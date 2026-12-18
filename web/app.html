@@ -1,6 +1,17 @@
-<div class="page" [class.dark]="dark && !publicView" [class.guest]="publicView">
+<div
+  class="page"
+  [class.dark]="dark && !publicView"
+  [class.guest]="publicView"
+  [class.signed-in]="!!state()?.user && !publicView"
+  [class.editing]="!!edit"
+>
+  <button class="skip-link" (click)="focusContent()">Zum Inhalt</button>
   <header>
-    <strong><i class="logo"></i>Presentcards</strong>
+    <a class="brand" href="/" aria-label="Presentcards Startseite"
+      ><img src="/logo.svg" width="36" height="36" alt="" /><strong
+        >Presentcards</strong
+      ></a
+    >
     @if (state()?.user && !edit && !publicView) {
       <nav aria-label="Hauptnavigation">
         @for (t of tabs; track t) {
@@ -35,7 +46,7 @@
       </div>
     }
   </header>
-  <main>
+  <main id="content" tabindex="-1">
     @if (error()) {
       <p role="alert">{{ error() }}</p>
     }
@@ -70,9 +81,24 @@
       }
     } @else if (state(); as s) {
       @if (!s.user) {
-        <form (ngSubmit)="request('login', { username, password })">
+        <form
+          class="login"
+          #login="ngForm"
+          (ngSubmit)="login.valid && request('login', { username, password })"
+        >
+          <img
+            class="login-mark"
+            src="/logo.svg"
+            width="56"
+            height="56"
+            alt=""
+          />
           <small>DEIN GEBURTSTAGSKALENDER</small>
-          <h1>Willkommen zurück</h1>
+          <h1>Schön, dass du da bist.</h1>
+          <p>
+            Behalte besondere Tage im Blick. Und mach aus einem Glückwunsch
+            etwas Persönliches.
+          </p>
           <label
             >Benutzername<input
               autocomplete="username"
@@ -87,11 +113,12 @@
               name="password"
               required
               [(ngModel)]="password" /></label
-          ><button>Anmelden</button>
+          ><button [disabled]="!login.valid">Anmelden</button>
         </form>
       } @else if (edit; as p) {
         <form
           #entry="ngForm"
+          class="editor"
           (ngSubmit)="entry.valid && validDate(p) && saveGreeting(p)"
         >
           <small>Person &amp; Karte</small>
@@ -299,112 +326,142 @@
               <i class="plus"></i><span>Person hinzufügen</span>
             </button>
           </div>
-          <div class="writing catalogue">
-            <ng-container [ngTemplateOutlet]="library"></ng-container>
+          <div class="overview-meta">
+            <span
+              >{{ s.people.length }}
+              {{ s.people.length === 1 ? "Person" : "Personen" }}</span
+            ><span><i class="cake"></i>{{ birthdaysToday() }} heute</span>
           </div>
-          @if (tab || s.people.length > 5) {
-            <label class="find"
-              ><i class="search"></i
-              ><input
-                aria-label="Person suchen"
-                type="search"
-                placeholder="Person suchen"
-                [(ngModel)]="query"
-            /></label>
-          }
-          @for (p of list(); track p.id) {
-            @let hero = !tab && !$index && !query;
-            @if ((!tab && $index === 1 && !query) || ($first && !!query)) {
-              <h3>{{ query ? "Suchergebnisse" : "Als Nächstes" }}</h3>
-            }
-            <section [id]="'p' + p.id" [class.hero]="hero">
-              <div class="row">
-                @if (hero) {
-                  <img src="/letter.svg" alt="" />
-                } @else {
-                  <div [class]="'date ' + p.theme">
-                    <b>{{ p.day }}</b>{{ month(p) }}
-                  </div>
+          <div class="dashboard">
+            <div class="people-feed">
+              @if (s.people.length) {
+                <label class="find"
+                  ><i class="search"></i
+                  ><input
+                    aria-label="Person suchen"
+                    type="search"
+                    placeholder="Person suchen"
+                    [(ngModel)]="query"
+                /></label>
+              }
+              @for (p of list(); track p.id) {
+                @let hero = !tab && !$index && !query;
+                @if ((!tab && $index === 1 && !query) || ($first && !!query)) {
+                  <h3>{{ query ? "Suchergebnisse" : "Als Nächstes" }}</h3>
                 }
-                <div class="who">
-                  @if (hero) {
-                    <small
-                      ><i class="cake"></i
-                      >{{
-                        active(p)
-                          ? "Heute Geburtstag"
-                          : when(p) + " · " + p.day + ". " + month(p)
-                      }}</small
-                    >
-                  }
-                  <h2>{{ p.name }}</h2>
-                  <p>
-                    {{ city(p) }} · {{ time(p) }} Uhr ·
-                    {{ designName(p.theme) }}
-                    @if (p.rotation && p.rotation !== "fixed") {
-                      · jährlich wechselnd
+                <section [id]="'p' + p.id" [class.hero]="hero">
+                  <div class="row">
+                    @if (hero) {
+                      <span class="avatar" aria-hidden="true">{{
+                        initials(p.name)
+                      }}</span>
+                    } @else {
+                      <div [class]="'date ' + p.theme">
+                        <b>{{ p.day }}</b>{{ month(p) }}
+                      </div>
                     }
+                    <div class="who">
+                      @if (hero) {
+                        <small
+                          ><i class="cake"></i
+                          >{{
+                            active(p)
+                              ? "Heute Geburtstag"
+                              : when(p) + " · " + p.day + ". " + month(p)
+                          }}</small
+                        >
+                      }
+                      <h2>{{ p.name }}</h2>
+                      <p>
+                        {{ city(p) }} · {{ time(p) }} Uhr ·
+                        {{ designName(p.theme) }}
+                        @if (p.rotation && p.rotation !== "fixed") {
+                          · jährlich wechselnd
+                        }
+                      </p>
+                    </div>
+                    @if (!hero) {
+                      <span class="when">{{ when(p) }}</span>
+                    }
+                    <div class="actions">
+                      @if (active(p)) {
+                        <button (click)="share(p)">
+                          <i class="send"></i
+                          >{{ hero ? "Karte teilen" : "Teilen" }}
+                        </button>
+                      }
+                      <button
+                        class="light"
+                        (click)="preview(p)"
+                        [attr.aria-expanded]="focus() === p.id"
+                      >
+                        <i class="eye"></i
+                        >{{ focus() === p.id ? "Schließen" : "Vorschau" }}
+                      </button>
+                      <button
+                        class="icon"
+                        (click)="change(p)"
+                        [attr.aria-label]="p.name + ' bearbeiten'"
+                        title="Bearbeiten"
+                      >
+                        <i class="pencil"></i>
+                      </button>
+                    </div>
+                  </div>
+                  @if (focus() === p.id) {
+                    <ng-container
+                      [ngTemplateOutlet]="greeting"
+                      [ngTemplateOutletContext]="{ $implicit: p }"
+                    ></ng-container>
+                    <div class="actions">
+                      <button class="light" (click)="renew(p)">
+                        Link erneuern</button
+                      ><button class="light" (click)="remove(p)">
+                        Löschen
+                      </button>
+                    </div>
+                  }
+                </section>
+              } @empty {
+                <div class="empty">
+                  <img src="/letter.svg" alt="" />
+                  <h2>
+                    {{
+                      query
+                        ? "Keine Person gefunden"
+                        : "Wem möchtest du gratulieren?"
+                    }}
+                  </h2>
+                  <p>
+                    {{
+                      query
+                        ? "Versuche einen anderen Namen."
+                        : "Lege den ersten
+            Geburtstag mit Tag und Monat an."
+                    }}
                   </p>
                 </div>
-                @if (!hero) {
-                  <span class="when">{{ when(p) }}</span>
-                }
-                <div class="actions">
-                  @if (active(p)) {
-                    <button (click)="share(p)">
-                      <i class="send"></i>{{ hero ? "Karte teilen" : "Teilen" }}
-                    </button>
-                  }
-                  <button
-                    class="light"
-                    (click)="preview(p)"
-                    [attr.aria-expanded]="focus() === p.id"
-                  >
-                    <i class="eye"></i
-                    >{{ focus() === p.id ? "Schließen" : "Vorschau" }}
-                  </button>
-                  <button
-                    class="icon"
-                    (click)="change(p)"
-                    [attr.aria-label]="p.name + ' bearbeiten'"
-                    title="Bearbeiten"
-                  >
-                    <i class="pencil"></i>
-                  </button>
-                </div>
-              </div>
-              @if (focus() === p.id) {
-                <ng-container
-                  [ngTemplateOutlet]="greeting"
-                  [ngTemplateOutletContext]="{ $implicit: p }"
-                ></ng-container>
-                <div class="actions">
-                  <button class="light" (click)="renew(p)">Link erneuern</button
-                  ><button class="light" (click)="remove(p)">Löschen</button>
-                </div>
               }
-            </section>
-          } @empty {
-            <div class="empty">
-              <img src="/letter.svg" alt="" />
-              <h2>
-                {{
-                  query
-                    ? "Keine Person gefunden"
-                    : "Wem möchtest du gratulieren?"
-                }}
-              </h2>
-              <p>
-                {{
-                  query
-                    ? "Versuche einen anderen Namen."
-                    : "Lege den ersten Geburtstag mit Tag und Monat an."
-                }}
-              </p>
             </div>
-          }
+            <aside class="inspiration" aria-label="Textvorlagen">
+              <small>FÜR DIE RICHTIGEN WORTE</small>
+              <h2>Worte, die bleiben.</h2>
+              <p>
+                Ein persönlicher Gruß macht den Unterschied. Finde einen Text,
+                der zu euch passt.
+              </p>
+              <div class="paper-stack" aria-hidden="true">
+                <i class="cake"></i><span>Von Herzen.<br />Für dich.</span>
+              </div>
+              <div class="writing catalogue">
+                <ng-container [ngTemplateOutlet]="library"></ng-container>
+              </div>
+            </aside>
+          </div>
         }
       }
+    } @else if (!error()) {
+      <p role="status">Presentcards wird geladen …</p>
     }
   </main>
 </div>
@@ -424,7 +481,9 @@
     <p>
       {{
         p.message.trim() ||
-          "Ich denke heute an dich und wünsche dir einen Geburtstag ganz nach deinem Geschmack. Für das neue Lebensjahr wünsche ich dir Menschen, bei denen du einfach du selbst sein kannst."
+          "Ich denke heute an dich und wünsche dir einen
+      Geburtstag ganz nach deinem Geschmack. Für das neue Lebensjahr wünsche ich
+      dir Menschen, bei denen du einfach du selbst sein kannst."
       }}
     </p>
     <div aria-hidden="true" class="stars">✧　✦　✧</div>

@@ -42,7 +42,7 @@
   }
   @assets {
    method GET HEAD
-   path /app.js /style.css /letter.svg /fraunces.woff2 /dm-sans.woff2 /great-vibes.woff2 /fraunces-license.txt /dm-sans-license.txt /great-vibes-license.txt /lucide-license.txt
+   path /logo.svg /192.png /app.js /style.css /letter.svg /fraunces.woff2 /dm-sans.woff2 /great-vibes.woff2 /fraunces-license.txt /dm-sans-license.txt /great-vibes-license.txt /lucide-license.txt
   }
   handle @assets {
    root * /srv
