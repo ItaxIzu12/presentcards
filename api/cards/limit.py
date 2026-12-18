@@ -1,0 +1,39 @@
+import time
+from django.db import connection
+from django.http import JsonResponse
+from django.utils.crypto import salted_hmac
+
+
+class Limit:
+    def __init__(self, get_response):
+        self.next = get_response
+
+    def __call__(self, r):
+        now = int(time.time())
+        ip = r.META.get("HTTP_X_REAL_IP", r.META.get("REMOTE_ADDR", ""))
+        for scope, cap in [
+            ("all", 120),
+            *(
+                [("login", 5)]
+                if r.path == "/api/login"
+                else [("card", 30)]
+                if r.path == "/api/card"
+                else []
+            ),
+        ]:
+            key = salted_hmac(
+                scope, ip + ":" + str(now // 60), algorithm="sha256"
+            ).hexdigest()
+            with connection.cursor() as c:
+                c.execute(
+                    """INSERT INTO cards_bucket (key,minute,hits) VALUES (%s,%s,1)
+    ON CONFLICT (key) DO UPDATE SET hits=cards_bucket.hits+1 RETURNING hits""",
+                    [key, now // 60],
+                )
+                if c.fetchone()[0] > cap:
+                    return JsonResponse(
+                        {"error": "Zu viele Anfragen"},
+                        status=429,
+                        headers={"Retry-After": str(60 - now % 60)},
+                    )
+        return self.next(r)

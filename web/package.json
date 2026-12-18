@@ -1,0 +1,32 @@
+{
+  "name": "web",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "ngc -p tsconfig.json && node build.mjs && cp public/* dist/"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@angular/common": "^21.2.27",
+    "@angular/compiler": "^21.2.27",
+    "@angular/compiler-cli": "^21.2.27",
+    "@angular/core": "^21.2.27",
+    "@angular/forms": "^21.2.27",
+    "@angular/platform-browser": "^21.2.27",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource/great-vibes": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "lucide-static": "^1.93.0",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.9.1",
+    "typescript": "5.9"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.20",
+    "prettier": "^3.10.3"
+  }
+}

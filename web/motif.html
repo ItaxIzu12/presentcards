@@ -1,0 +1,200 @@
+<svg
+  viewBox="0 0 240 96"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  @switch (theme) {
+    @case ("onyx") {
+      <g stroke-width="1">
+        @for (r of [29, 35, 41]; track r) {
+          <circle
+            cx="120"
+            cy="48"
+            [attr.r]="r"
+            [attr.stroke-dasharray]="r === 35 ? '1 4' : 'none'"
+          />
+        }
+        @for (a of [0, 45, 90, 135, 180, 225, 270, 315]; track a) {
+          <path
+            [attr.transform]="'rotate(' + a + ' 120 48)'"
+            d="M120 3L124 28L120 48L116 28Z"
+            fill="var(--card)"
+          />
+          <path
+            [attr.transform]="'rotate(' + a + ' 120 48)'"
+            d="M120 3L124 28L120 48Z"
+            fill="currentColor"
+          />
+        }
+        <path d="M20 48H90M150 48H220M118 48L120 45L122 48L120 51Z" />
+        <path
+          d="M42 43L49 48L42 53L35 48ZM198 43L205 48L198 53L191 48Z"
+          fill="currentColor"
+        />
+      </g>
+    }
+    @case ("pearl") {
+      <g stroke-width="1.15">
+        @for (a of [-70, -56, -42, -28, -14, 0, 14, 28, 42, 56, 70]; track a) {
+          <g [attr.transform]="'rotate(' + a + ' 120 77)'">
+            <path d="M120 77Q98 7 120 7Q142 7 120 77Z" fill="var(--card)" />
+            <path d="M120 21V77M117 25L120 77" opacity=".6" />
+          </g>
+        }
+        <circle cx="120" cy="70" r="17" fill="#eddbbf" />
+        <circle cx="119" cy="68" r="14" fill="#fffdf5" stroke="none" />
+        <path d="M78 80Q120 97 162 80M92 88Q120 96 148 88" />
+      </g>
+    }
+    @case ("jade") {
+      <g stroke-width="1.2">
+        @for (a of [-48, 48, 0]; track a) {
+          <g
+            [attr.transform]="
+              'translate(120 91) rotate(' +
+              a +
+              ') scale(' +
+              (a === 0 ? 1 : 0.81) +
+              ')'
+            "
+          >
+            <path
+              d="M0 0L0 -16Q-24 -55 -58 -54Q-45 -88 -6 -84L0 -67L6 -84Q45 -88 58 -54Q24 -55 0 -16Z"
+              fill="var(--card)"
+            />
+            @for (x of [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]; track x) {
+              <path
+                [attr.d]="
+                  'M0 -16 Q' +
+                  x * 3 +
+                  ' -55 ' +
+                  x * 10 +
+                  ' ' +
+                  (-82 + x * x * 0.9)
+                "
+              />
+            }
+          </g>
+        }
+      </g>
+    }
+    @case ("night") {
+      <path
+        fill="currentColor"
+        d="M130 14a33 33 0 1 0 22 48A31 31 0 0 1 130 14Z"
+      />
+      <path d="M38 61Q107 93 198 30M44 76Q112 90 186 45" opacity=".45" />
+      @for (
+        pos of [
+          "translate(62 39)",
+          "translate(153 27)",
+          "translate(178 69) scale(.7)",
+          "translate(77 16) scale(.45)",
+          "translate(199 24) scale(.45)",
+        ];
+        track pos
+      ) {
+        <path
+          [attr.transform]="pos"
+          fill="currentColor"
+          d="M0 -10 Q1 0 7 0Q0 1 0 10Q-1 0 -7 0Q0 -1 0 -10Z"
+        />
+      }
+    }
+    @case ("rose") {
+      @for (
+        pos of [
+          "translate(74 57) rotate(24) scale(.67)",
+          "translate(166 57) rotate(-24) scale(.67)",
+          "translate(120 39)",
+        ];
+        track pos
+      ) {
+        <g [attr.transform]="pos">
+          <path
+            d="M0 26Q8 38 0 49M4 40Q26 42 27 30Q13 30 4 40"
+            fill="#80936e"
+            stroke="#718863"
+          />
+          @for (angle of [0, 60, 120, 180, 240, 300]; track angle) {
+            <path
+              [attr.transform]="'rotate(' + angle + ')'"
+              d="M0 0C-31 -28 -4 -43 0 -30C4 -43 31 -28 0 0"
+              fill="#de7980"
+              stroke="#b74058"
+            />
+          }
+          <circle r="8" fill="#ffdb8d" />
+        </g>
+      }
+    }
+    @case ("sage") {
+      @for (
+        pos of [
+          "translate(119 86) rotate(-58) scale(.8)",
+          "translate(121 86) rotate(58) scale(.8)",
+          "translate(120 86)",
+        ];
+        track pos
+      ) {
+        <g [attr.transform]="pos">
+          <path d="M0 0V-65" />
+          @for (y of [0, 18, 36]; track y) {
+            <path
+              [attr.transform]="'translate(0 ' + -y + ')'"
+              d="M0 -7Q-25 -9 -22 -23Q-6 -23 0 -7Q6 -29 22 -28Q23 -14 0 -7"
+              fill="#7fa482"
+            />
+          }
+          <path d="M0 -58Q-13 -70 0 -83Q12 -72 0 -58" fill="#426b4e" />
+        </g>
+      }
+    }
+    @case ("alpine") {
+      <circle cx="145" cy="38" r="26" fill="#ed976c" stroke="none" />
+      <path
+        d="M16 78L68 34L94 56L125 18L159 57L181 40L224 78Z"
+        fill="#82a8ad"
+      />
+      <path d="M84 78L125 18L176 78" fill="#376478" />
+      <path d="M103 50L125 18L150 48L129 39L124 48L117 40Z" fill="#fffdf3" />
+      <path d="M28 80Q75 59 120 77T211 79" fill="#1d445a" />
+    }
+    @case ("sea") {
+      <circle cx="120" cy="46" r="32" fill="#f3a55d" stroke="none" />
+      <path
+        d="M54 31Q62 28 68 36Q72 26 81 27M159 17Q166 15 170 20Q173 12 181 13"
+      />
+      @for (y of [49, 59, 69, 79]; track y) {
+        <path
+          [attr.transform]="'translate(0 ' + y + ')'"
+          d="M28 0Q50 -11 74 0T120 0T166 0T212 0V10H28Z"
+          fill="var(--card)"
+          stroke="none"
+        />
+        <path
+          [attr.transform]="'translate(0 ' + y + ')'"
+          d="M28 0Q50 -11 74 0T120 0T166 0T212 0"
+        />
+      }
+    }
+    @case ("deco") {
+      @for (angle of [-60, -45, -30, -15, 0, 15, 30, 45, 60]; track angle) {
+        <path
+          [attr.transform]="'rotate(' + angle + ' 120 83)'"
+          d="M120 83L112 38L120 10L128 38Z"
+          fill="var(--card)"
+        />
+      }
+      <path
+        d="M25 81H215M46 88H194M120 46L139 66L120 86L101 66Z"
+        fill="var(--card)"
+      />
+      <path d="M120 54L130 66L120 78L110 66Z" fill="currentColor" />
+    }
+  }
+</svg>

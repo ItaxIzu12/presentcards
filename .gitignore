@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+*.pem
+__pycache__/
+*.sqlite3
+node_modules/
+dist/
+out/
+.venv/
+.ruff_cache/
+*.dump

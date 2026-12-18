@@ -1,0 +1,208 @@
+import json, os, re, uuid, secrets
+from datetime import date
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from django.contrib import auth
+from django.urls import path
+from django.http import JsonResponse
+from django.middleware.csrf import get_token
+from django.utils.timezone import now
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST, require_GET
+from .models import Person, Device
+from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES
+
+
+def error(status=400):
+    return JsonResponse({"error": "Anfrage nicht möglich"}, status=status)
+
+
+def show(p, t, private=False):
+    y, start, end = occurrence(p, t)
+    data = dict(
+        name=p.name,
+        theme=theme_for(p, y),
+        headline=p.headline if p.message_until and p.message_until > t else "",
+        message=p.message if p.message_until and p.message_until > t else "",
+        expires=end.isoformat(),
+    )
+    if private:
+        data.update(
+            id=p.pk,
+            rotation=p.rotation,
+            occurrenceYear=y,
+            day=p.day,
+            month=p.month,
+            zone=p.zone,
+            start=start.isoformat(),
+            link=token(p, y),
+        )
+    return data
+
+
+@never_cache
+@require_GET
+def state(r):
+    return state_data(r)
+
+
+def state_data(r):
+    t = now()
+    return JsonResponse(
+        dict(
+            csrf=get_token(r),
+            user=r.user.get_username(),
+            key=os.getenv("VAPID_PUBLIC", ""),
+            people=[
+                show(p, t, True)
+                for p in Person.objects.filter(owner=r.user).order_by("month", "day")
+            ]
+            if r.user.is_authenticated
+            else [],
+        )
+    )
+
+
+def string(d, k, n):
+    v = d[k]
+    if not isinstance(v, str) or not v.strip() or len(v) > n or "\0" in v:
+        raise ValueError
+    return v
+
+
+def number(d, k, lo, hi):
+    v = d[k]
+    if type(v) != int or not lo <= v <= hi:
+        raise ValueError
+    return v
+
+
+@never_cache
+@require_POST
+def action(r, op):
+    if r.content_type != "application/json":
+        return error(415)
+    try:
+        d = json.loads(r.body)
+        if not isinstance(d, dict):
+            return error()
+        if op == "card":
+            s = string(d, "link", 100)
+            if not re.fullmatch(r"[1-9]\d{0,17}\.\d{4}\.[0-9a-f]{64}", s):
+                return error(404)
+            p = Person.objects.filter(pk=int(s.split(".")[0])).first()
+            if not p:
+                return error(404)
+            t = now()
+            y, start, end = occurrence(p, t)
+            if not secrets.compare_digest(token(p, y), s) or not start <= t < end:
+                return error(404)
+            return JsonResponse(show(p, t))
+        if op == "login":
+            user = auth.authenticate(
+                r,
+                username=string(d, "username", 150),
+                password=string(d, "password", 256),
+            )
+            if not user:
+                return error(401)
+            auth.login(r, user)
+            return state_data(r)
+        if not r.user.is_authenticated:
+            return error(401)
+        if op == "logout":
+            auth.logout(r)
+        elif op in ("save", "delete", "revoke"):
+            if op == "save" and "id" not in d:
+                p = Person(owner=r.user)
+            else:
+                p = Person.objects.get(pk=number(d, "id", 1, 10**18), owner=r.user)
+            if op == "delete":
+                p.delete()
+            elif op == "revoke":
+                p.salt = uuid.uuid4()
+                p.save(update_fields=["salt"])
+            else:
+                if p.pk and "occurrenceYear" in d and d["occurrenceYear"] != occurrence(p, now())[0]:
+                    return error(409)
+                day, month = number(d, "day", 1, 31), number(d, "month", 1, 12)
+                date(2000, month, day)
+                zone = ZoneInfo(string(d, "zone", 64)).key
+                name = string(d, "name", 80).strip()
+                if (p.day, p.month, p.zone, p.name) != (day, month, zone, name):
+                    p.salt = uuid.uuid4()
+                p.name, p.day, p.month, p.zone = name, day, month, zone
+                year, _, expiry = occurrence(p, now())
+                mode = d.get("rotation", p.rotation)
+                if not isinstance(mode, str) or mode not in ("fixed", *CYCLES):
+                    return error()
+                theme = string(d, "theme", 20)
+                if theme not in CYCLES.get(mode, ALL_THEMES):
+                    return error()
+                p.theme = theme
+                p.rotation = mode
+                p.rotation_start = None if mode == "fixed" else year
+                p.headline = string(d, "headline", 90).strip() if d.get("headline") else ""
+                p.message = string(d, "message", 1200) if d.get("message") else ""
+                p.message_until = expiry if p.message or p.headline else None
+                p.save()
+        elif op in ("device", "disable", "sync"):
+            ep = string(d, "endpoint", 2048)
+            devices = Device.objects.filter(owner=r.user, endpoint=ep)
+            if op == "disable":
+                devices.delete()
+            else:
+                zone = ZoneInfo(string(d, "zone", 64)).key
+                if op == "sync":
+                    devices.update(zone=zone)
+                else:
+                    if not re.fullmatch(
+                        r"https://(?:fcm\.googleapis\.com|web\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)/[A-Za-z0-9_:/=.?&%+-]+",
+                        ep,
+                    ):
+                        return error()
+                    keys = {k: string(d["keys"], k, 128) for k in ("auth", "p256dh")}
+                    if d["mode"] not in ("smart", "local", "recipient"):
+                        return error()
+                    if (
+                        Device.objects.filter(endpoint=ep)
+                        .exclude(owner=r.user)
+                        .exists()
+                    ):
+                        return error()
+                    devices.update_or_create(
+                        owner=r.user,
+                        endpoint=ep,
+                        defaults=dict(
+                            keys=keys,
+                            zone=zone,
+                            hour=number(d, "hour", 0, 23),
+                            mode=d["mode"],
+                        ),
+                    )
+        else:
+            return error(404)
+        return state_data(r)
+    except Person.DoesNotExist:
+        return error(404)
+    except (
+        ValueError,
+        TypeError,
+        KeyError,
+        RecursionError,
+        OverflowError,
+        ZoneInfoNotFoundError,
+    ):
+        return error()
+
+
+@never_cache
+@require_GET
+def csrf(r):
+    return JsonResponse({"csrf": get_token(r)})
+
+
+urlpatterns = [
+    path("api/csrf", csrf),
+    path("api/state", state),
+    path("api/<str:op>", action),
+]

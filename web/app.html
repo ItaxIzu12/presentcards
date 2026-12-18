@@ -1,0 +1,498 @@
+<div class="page" [class.dark]="dark && !publicView" [class.guest]="publicView">
+  <header>
+    <strong><i class="logo"></i>Presentcards</strong>
+    @if (state()?.user && !edit && !publicView) {
+      <nav aria-label="Hauptnavigation">
+        @for (t of tabs; track t) {
+          <button
+            [attr.aria-current]="tab === $index ? 'page' : null"
+            (click)="switchTab($index)"
+          >
+            <i [class]="['home', 'calendar', 'bell'][$index]"></i>{{ t }}
+          </button>
+        }
+      </nav>
+    }
+    @if (!publicView) {
+      <div class="tools">
+        <button
+          class="icon"
+          (click)="toggle()"
+          [attr.aria-label]="dark ? 'Heller Modus' : 'Dunkler Modus'"
+        >
+          <i [class]="dark ? 'sun' : 'moon'"></i>
+        </button>
+        @if (state()?.user) {
+          <button
+            class="icon"
+            aria-label="Abmelden"
+            title="Abmelden"
+            (click)="request('logout', {})"
+          >
+            <i class="logout"></i>
+          </button>
+        }
+      </div>
+    }
+  </header>
+  <main>
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    @if (info()) {
+      <p role="status">{{ info() }}</p>
+    }
+    @if (publicView) {
+      @if (card(); as p) {
+        @if (!opened) {
+          <div [class]="'invite ' + p.theme">
+            <small>Eine Geburtstagskarte für</small>
+            <h1>{{ p.name }}</h1>
+            <button class="envelope" (click)="opened = true">
+              @if (luxury.includes(p.theme)) {
+                <div class="stationery" aria-hidden="true">
+                  <div class="seal">{{ p.name.slice(0, 1) }}</div>
+                </div>
+              } @else {
+                <img src="/letter.svg" alt="" />
+              }
+              <span>Deine Karte öffnen</span>
+            </button>
+          </div>
+        } @else {
+          <ng-container
+            [ngTemplateOutlet]="greeting"
+            [ngTemplateOutletContext]="{ $implicit: p }"
+          ></ng-container>
+        }
+      } @else if (!error()) {
+        <p>Karte wird geladen …</p>
+      }
+    } @else if (state(); as s) {
+      @if (!s.user) {
+        <form (ngSubmit)="request('login', { username, password })">
+          <small>DEIN GEBURTSTAGSKALENDER</small>
+          <h1>Willkommen zurück</h1>
+          <label
+            >Benutzername<input
+              autocomplete="username"
+              name="user"
+              required
+              [(ngModel)]="username"
+          /></label>
+          <label
+            >Passwort<input
+              type="password"
+              autocomplete="current-password"
+              name="password"
+              required
+              [(ngModel)]="password" /></label
+          ><button>Anmelden</button>
+        </form>
+      } @else if (edit; as p) {
+        <form
+          #entry="ngForm"
+          (ngSubmit)="entry.valid && validDate(p) && saveGreeting(p)"
+        >
+          <small>Person &amp; Karte</small>
+          <h1>{{ p.id ? "Karte bearbeiten" : "Person hinzufügen" }}</h1>
+          <label
+            >Name<input
+              name="name"
+              required
+              maxlength="80"
+              [(ngModel)]="p.name"
+          /></label>
+          <div class="pair">
+            <label
+              >Tag<input
+                name="day"
+                required
+                type="number"
+                min="1"
+                max="31"
+                [(ngModel)]="p.day"
+            /></label>
+            <label
+              >Monat<input
+                name="month"
+                required
+                type="number"
+                min="1"
+                max="12"
+                [(ngModel)]="p.month"
+            /></label>
+          </div>
+          @if (p.day && p.month && !validDate(p)) {
+            <p role="alert">Diesen Tag gibt es im gewählten Monat nicht.</p>
+          }
+          <label
+            >Zeitzone der Person<input
+              name="zone"
+              required
+              list="zones"
+              [(ngModel)]="p.zone"
+          /></label>
+          <datalist id="zones">
+            @for (z of zones; track z) {
+              <option [value]="z"></option>
+            }
+          </datalist>
+          <div class="writing">
+            <h3>Dein Glückwunsch</h3>
+            <p>
+              Schreib selbst oder wähle eine Vorlage. Der Name steht automatisch
+              unter der Überschrift.
+            </p>
+            <ng-container
+              [ngTemplateOutlet]="library"
+              [ngTemplateOutletContext]="{ $implicit: p }"
+            ></ng-container>
+            @if (previous) {
+              <button class="light undo" type="button" (click)="undoWish(p)">
+                Vorigen Entwurf wiederherstellen
+              </button>
+            }
+            <label
+              >Überschrift<input
+                name="headline"
+                maxlength="90"
+                placeholder="Alles Liebe zum Geburtstag"
+                [(ngModel)]="p.headline"
+            /></label>
+            <label
+              >Persönliche Nachricht<textarea
+                name="message"
+                rows="6"
+                placeholder="Was möchtest du diesem Menschen sagen?"
+                maxlength="1200"
+                [(ngModel)]="p.message"
+              ></textarea>
+            </label>
+            <div class="counter">{{ p.message.length }} / 1.200 Zeichen</div>
+            <p>
+              Leere Felder verwenden den Standardgruß. Deine Texte werden nach
+              dem Geburtstag gelöscht.
+            </p>
+          </div>
+          <div class="picker">
+            <fieldset>
+              <legend>Kartenwahl</legend>
+              <label class="mode"
+                >Jährliche Auswahl
+                <select
+                  name="rotation"
+                  [ngModel]="p.rotation"
+                  (ngModelChange)="rotate(p, $event)"
+                >
+                  <option value="luxury">Luxuskollektion · 4 Motive</option>
+                  <option value="all">Alle Karten · 9 Motive</option>
+                  <option value="fixed">Immer diese Karte</option>
+                </select></label
+              >
+              @if (p.rotation !== "fixed") {
+                <p>
+                  Wähle die Karte für den nächsten Geburtstag. Danach wechselt
+                  das Motiv jedes Jahr.
+                </p>
+                <ol class="timeline" aria-label="Deine nächsten drei Karten">
+                  @for (id of upcoming(p); track id) {
+                    <li>
+                      <span [class]="'dot ' + id"></span
+                      ><span>{{
+                        $first
+                          ? "Nächste Karte"
+                          : $index === 1
+                            ? "Ein Jahr später"
+                            : "Zwei Jahre später"
+                      }}</span
+                      ><b>{{ designName(id) }}</b>
+                    </li>
+                  }
+                </ol>
+              }
+              <p>Der Name erscheint automatisch auf der Karte.</p>
+              <div class="gallery" [class.four]="p.rotation === 'luxury'">
+                @for (design of choices(p); track design.id) {
+                  <label [class]="'tile ' + design.id">
+                    <input
+                      type="radio"
+                      name="theme"
+                      [(ngModel)]="p.theme"
+                      [value]="design.id"
+                      [attr.aria-label]="design.title"
+                    />
+                    <span class="sample" aria-hidden="true"
+                      ><pc-motif [theme]="design.id"></pc-motif>
+                      <span>{{ p.name.trim() || "Deine Karte" }}</span></span
+                    >
+                    <span class="caption"
+                      >{{ design.title }}
+                      @if (p.theme === design.id) {
+                        <b aria-hidden="true">✓</b>
+                      }
+                    </span>
+                  </label>
+                }
+              </div>
+            </fieldset>
+            <small>Vorschau · {{ designName(p.theme) }}</small>
+          </div>
+          <ng-container
+            [ngTemplateOutlet]="greeting"
+            [ngTemplateOutletContext]="{ $implicit: p }"
+          ></ng-container>
+          <div class="actions">
+            <button [disabled]="!entry.valid || !validDate(p)">Speichern</button
+            ><button type="button" class="light" (click)="back()">
+              Zurück
+            </button>
+          </div>
+        </form>
+      } @else {
+        @if (tab === 2) {
+          <div class="settings">
+            <small>Auf diesem Gerät</small>
+            <h1>Erinnerungen</h1>
+            <p>Deine Zeitzone · {{ zone }}</p>
+            <label
+              >Erinnere mich nach<select [(ngModel)]="mode">
+                <option value="smart">
+                  Meiner Zeit mit zweiter Erinnerung
+                </option>
+                <option value="local">Meiner Ortszeit</option>
+                <option value="recipient">
+                  Ortszeit des Geburtstagskindes
+                </option>
+              </select></label
+            >
+            <label
+              >Uhrzeit<select [(ngModel)]="hour">
+                @for (h of hours; track h) {
+                  <option [ngValue]="h">{{ h }}:00 Uhr</option>
+                }
+              </select></label
+            >
+            @if (mode === "smart") {
+              <p>
+                Du bekommst eine zweite Erinnerung um 8 Uhr am Ort des
+                Geburtstagskindes, wenn das mehr als eine Stunde später ist.
+              </p>
+            }
+            <div class="actions">
+              <button (click)="push(true)">
+                Push aktivieren &amp; speichern</button
+              ><button class="light" (click)="push(false)">Deaktivieren</button>
+            </div>
+          </div>
+        } @else {
+          <div class="heading">
+            <div>
+              <small>{{ tab ? "Jahresübersicht" : today() }}</small>
+              <h1>{{ tab ? "Kalender" : "Geburtstage" }}</h1>
+            </div>
+            <button
+              title="Person hinzufügen"
+              (click)="create()"
+              aria-label="Person hinzufügen"
+            >
+              <i class="plus"></i><span>Person hinzufügen</span>
+            </button>
+          </div>
+          <div class="writing catalogue">
+            <ng-container [ngTemplateOutlet]="library"></ng-container>
+          </div>
+          @if (tab || s.people.length > 5) {
+            <label class="find"
+              ><i class="search"></i
+              ><input
+                aria-label="Person suchen"
+                type="search"
+                placeholder="Person suchen"
+                [(ngModel)]="query"
+            /></label>
+          }
+          @for (p of list(); track p.id) {
+            @let hero = !tab && !$index && !query;
+            @if ((!tab && $index === 1 && !query) || ($first && !!query)) {
+              <h3>{{ query ? "Suchergebnisse" : "Als Nächstes" }}</h3>
+            }
+            <section [id]="'p' + p.id" [class.hero]="hero">
+              <div class="row">
+                @if (hero) {
+                  <img src="/letter.svg" alt="" />
+                } @else {
+                  <div [class]="'date ' + p.theme">
+                    <b>{{ p.day }}</b>{{ month(p) }}
+                  </div>
+                }
+                <div class="who">
+                  @if (hero) {
+                    <small
+                      ><i class="cake"></i
+                      >{{
+                        active(p)
+                          ? "Heute Geburtstag"
+                          : when(p) + " · " + p.day + ". " + month(p)
+                      }}</small
+                    >
+                  }
+                  <h2>{{ p.name }}</h2>
+                  <p>
+                    {{ city(p) }} · {{ time(p) }} Uhr ·
+                    {{ designName(p.theme) }}
+                    @if (p.rotation && p.rotation !== "fixed") {
+                      · jährlich wechselnd
+                    }
+                  </p>
+                </div>
+                @if (!hero) {
+                  <span class="when">{{ when(p) }}</span>
+                }
+                <div class="actions">
+                  @if (active(p)) {
+                    <button (click)="share(p)">
+                      <i class="send"></i>{{ hero ? "Karte teilen" : "Teilen" }}
+                    </button>
+                  }
+                  <button
+                    class="light"
+                    (click)="preview(p)"
+                    [attr.aria-expanded]="focus() === p.id"
+                  >
+                    <i class="eye"></i
+                    >{{ focus() === p.id ? "Schließen" : "Vorschau" }}
+                  </button>
+                  <button
+                    class="icon"
+                    (click)="change(p)"
+                    [attr.aria-label]="p.name + ' bearbeiten'"
+                    title="Bearbeiten"
+                  >
+                    <i class="pencil"></i>
+                  </button>
+                </div>
+              </div>
+              @if (focus() === p.id) {
+                <ng-container
+                  [ngTemplateOutlet]="greeting"
+                  [ngTemplateOutletContext]="{ $implicit: p }"
+                ></ng-container>
+                <div class="actions">
+                  <button class="light" (click)="renew(p)">Link erneuern</button
+                  ><button class="light" (click)="remove(p)">Löschen</button>
+                </div>
+              }
+            </section>
+          } @empty {
+            <div class="empty">
+              <img src="/letter.svg" alt="" />
+              <h2>
+                {{
+                  query
+                    ? "Keine Person gefunden"
+                    : "Wem möchtest du gratulieren?"
+                }}
+              </h2>
+              <p>
+                {{
+                  query
+                    ? "Versuche einen anderen Namen."
+                    : "Lege den ersten Geburtstag mit Tag und Monat an."
+                }}
+              </p>
+            </div>
+          }
+        }
+      }
+    }
+  </main>
+</div>
+<ng-template #greeting let-p
+  ><article [class]="'greeting ' + p.theme">
+    <pc-motif [theme]="p.theme"></pc-motif>
+    <small>{{ p.headline?.trim() || "Alles Liebe zum Geburtstag" }}</small>
+    <h2
+      [class.long]="p.name.trim().length > 10"
+      [class.foreign]="otherScript(p.name)"
+    >
+      {{ p.name.trim() || "Deine Karte" }}
+    </h2>
+    <div aria-hidden="true" class="heart">
+      {{ luxury.includes(p.theme) ? "◆" : "♥" }}
+    </div>
+    <p>
+      {{
+        p.message.trim() ||
+          "Ich denke heute an dich und wünsche dir einen Geburtstag ganz nach deinem Geschmack. Für das neue Lebensjahr wünsche ich dir Menschen, bei denen du einfach du selbst sein kannst."
+      }}
+    </p>
+    <div aria-hidden="true" class="stars">✧　✦　✧</div>
+  </article></ng-template
+>
+
+<ng-template #library let-p
+  ><details>
+    <summary>Textvorlagen nach Anlass</summary>
+    <label
+      >Anlass<select
+        [ngModel]="occasion"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="selectOccasion($event)"
+      >
+        @for (item of occasions; track item.name) {
+          <option [ngValue]="$index">
+            {{ item.name }} · {{ item.groups.length * 2 }} Texte
+          </option>
+        }
+      </select></label
+    >
+    @if (p && occasion !== 0) {
+      <p>
+        Der Kartenlink bleibt an den Geburtstag gebunden. Für andere Termine
+        kannst du den Text direkt kopieren.
+      </p>
+    }
+    <div class="tones" aria-label="Stil" role="group">
+      @for (group of wishes; track group.tone) {
+        <button
+          type="button"
+          [attr.aria-pressed]="tone === $index"
+          (click)="tone = $index; choice = 0; copied.set('')"
+        >
+          {{ group.tone }}
+        </button>
+      }
+    </div>
+    <div class="example" aria-live="polite">
+      <b>{{ example.headline }}</b>
+      <p>{{ example.message }}</p>
+    </div>
+    <div class="actions">
+      @if (p) {
+        <button
+          type="button"
+          (click)="applyWish(p)"
+          [disabled]="
+            p.headline === example.headline && p.message === example.message
+          "
+        >
+          Text übernehmen
+        </button>
+      }
+      <button type="button" [class.light]="!!p" (click)="copyWish()">
+        Text kopieren
+      </button>
+      <button
+        type="button"
+        class="light"
+        (click)="choice = 1 - choice; copied.set('')"
+      >
+        Variante {{ choice === 0 ? 2 : 1 }} ansehen
+      </button>
+    </div>
+    @if (copied()) {
+      <p role="status">{{ copied() }}</p>
+    }
+  </details></ng-template
+>

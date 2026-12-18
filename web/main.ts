@@ -1,0 +1,407 @@
+import { occasions } from "./wishes";
+import { NgTemplateOutlet } from "@angular/common";
+import { Component, Input, signal } from "@angular/core";
+import { bootstrapApplication } from "@angular/platform-browser";
+import { FormsModule } from "@angular/forms";
+type Rotation = "fixed" | "luxury" | "all";
+type Person = {
+  rotation?: Rotation;
+  occurrenceYear?: number;
+  id?: number;
+  name: string;
+  day: number;
+  month: number;
+  zone: string;
+  theme: string;
+  headline?: string;
+  message: string;
+  start?: string;
+  expires?: string;
+  link?: string;
+};
+type State = { csrf: string; user: string; key: string; people: Person[] };
+@Component({ selector: "pc-motif", templateUrl: "motif.html" })
+class Motif {
+  @Input({ required: true }) theme = "";
+}
+@Component({
+  selector: "pc-root",
+  imports: [FormsModule, NgTemplateOutlet, Motif],
+  templateUrl: "app.html",
+})
+class App {
+  state = signal<State | null>(null);
+  card = signal<Person | null>(null);
+  error = signal("");
+  info = signal("");
+  publicView = location.hash.startsWith("#c/");
+  zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  zones = Intl.supportedValuesOf("timeZone");
+  tabs = ["Übersicht", "Kalender", "Erinnerungen"];
+  tab = 0;
+  hours = Array.from({ length: 24 }, (_, i) => i);
+  renew(p: Person) {
+    if (confirm("Bisherigen Link ungültig machen?"))
+      this.request("revoke", { id: p.id });
+  }
+  query = "";
+  dark =
+    localStorage.getItem("pc-mode") === "dark" ||
+    (!localStorage.getItem("pc-mode") &&
+      matchMedia("(prefers-color-scheme: dark)").matches);
+  toggle() {
+    this.dark = !this.dark;
+    localStorage.setItem("pc-mode", this.dark ? "dark" : "light");
+  }
+  today() {
+    return new Date(this.now()).toLocaleDateString("de-DE", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    });
+  }
+  city(p: Person) {
+    return p.zone.split("/").pop()!.replaceAll("_", " ");
+  }
+  month(p: Person) {
+    return new Date(2000, p.month - 1, 1)
+      .toLocaleDateString("de-DE", { month: "short" })
+      .replace(".", "");
+  }
+  when(p: Person) {
+    if (this.active(p)) return "Heute";
+    const day = (t: number) => {
+      const a = new Date(t).toLocaleDateString("sv-SE", { timeZone: p.zone });
+      return Date.parse(a);
+    };
+    const n = Math.round(
+      (day(Date.parse(p.start!)) - day(this.now())) / 86400000,
+    );
+    return n === 1 ? "Morgen" : "In " + n + " Tagen";
+  }
+  switchTab(i: number) {
+    this.tab = i;
+    this.query = "";
+    this.focus.set(0);
+    window.scrollTo(0, 0);
+  }
+  preview(p: Person) {
+    this.focus.set(this.focus() === p.id ? 0 : p.id!);
+  }
+  back() {
+    this.previous = null;
+    this.occasion = 0;
+    this.tone = 0;
+    this.choice = 0;
+    this.edit = null;
+    window.scrollTo(0, 0);
+  }
+
+  username = "";
+  password = "";
+  hour = Number(localStorage.getItem("hour") ?? 8);
+  mode = localStorage.getItem("mode") || "smart";
+  edit: Person | null = null;
+  occasions = occasions;
+  occasion = 0;
+  copied = signal("");
+  get wishes() {
+    return occasions[this.occasion].groups;
+  }
+  selectOccasion(i: number) {
+    this.occasion = i;
+    this.tone = 0;
+    this.choice = 0;
+    this.copied.set("");
+  }
+  async copyWish() {
+    try {
+      await navigator.clipboard.writeText(
+        this.example.headline + "\n\n" + this.example.message,
+      );
+      this.copied.set("Text kopiert.");
+    } catch {
+      this.copied.set("Bitte markiere den Text und kopiere ihn manuell.");
+    }
+  }
+  tone = 0;
+  choice = 0;
+  previous: { headline: string; message: string } | null = null;
+  get example() {
+    return this.wishes[this.tone].texts[this.choice];
+  }
+  applyWish(p: Person) {
+    this.previous = { headline: p.headline ?? "", message: p.message };
+    Object.assign(p, this.example);
+  }
+  undoWish(p: Person) {
+    if (this.previous) Object.assign(p, this.previous);
+    this.previous = null;
+  }
+  saveGreeting(p: Person) {
+    return this.request("save", {
+      ...p,
+      headline: p.headline?.trim() || "",
+      message: p.message.trim(),
+    });
+  }
+
+  opened = false;
+  focus = signal<number>(Number(location.hash.split("/")[1]));
+  now = signal(Date.now());
+  constructor() {
+    addEventListener("hashchange", () => location.reload());
+    addEventListener("pageshow", (e) => {
+      if (e.persisted) location.reload();
+    });
+    if (this.publicView) {
+      this.loadCard();
+      return;
+    }
+    this.request("state").then(() => this.sync());
+    setInterval(() => {
+      this.now.set(Date.now());
+      if (this.state()?.user && document.visibilityState === "visible")
+        this.request("state");
+    }, 60000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        this.now.set(Date.now());
+        this.request("state").then(() => this.sync());
+      }
+    });
+  }
+  csrf = "";
+  async loadCard() {
+    try {
+      this.csrf = (await this.api("csrf")).csrf;
+      const p = await this.api("card", { link: location.hash.slice(3) });
+      this.card.set(p);
+      const expire = () => {
+        if (Date.now() >= Date.parse(p.expires)) {
+          this.card.set(null);
+          this.error.set("Diese Karte ist abgelaufen.");
+        }
+      };
+      setTimeout(expire, Math.max(0, Date.parse(p.expires) - Date.now() + 100));
+      document.addEventListener("visibilitychange", expire);
+    } catch {
+      this.error.set("Diese Karte ist gerade nicht verfügbar.");
+    }
+  }
+  async api(op: string, data?: unknown) {
+    const res = await fetch("/api/" + op, {
+      method: data ? "POST" : "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": this.state()?.csrf || this.csrf,
+      },
+      body: JSON.stringify(data),
+      cache: "no-store",
+    });
+    if (!res.ok)
+      throw Error(
+        res.status === 409
+          ? "Der Geburtstag ist inzwischen vorbei. Bitte zurückgehen und die Person erneut öffnen."
+          : res.status === 429
+            ? "Bitte " + res.headers.get("Retry-After") + " Sekunden warten."
+            : res.status === 401
+              ? "Anmeldung prüfen."
+              : "Anfrage fehlgeschlagen. Bitte Eingaben und Verbindung prüfen.",
+      );
+    return res.json();
+  }
+  async request(op: string, data?: unknown) {
+    this.error.set("");
+    this.info.set("");
+    try {
+      const response = await this.api(op, data);
+      if (["save", "delete", "logout"].includes(op)) this.back();
+      this.state.set(response);
+      if (
+        this.focus() &&
+        (op === "login" || op === "state") &&
+        location.hash.startsWith("#person/")
+      ) {
+        setTimeout(
+          () => document.getElementById("p" + this.focus())?.scrollIntoView(),
+          50,
+        );
+        if (response.user) history.replaceState(null, "", "/");
+      }
+      if (op === "save") this.info.set("Änderungen gespeichert.");
+      if (op === "login") {
+        this.password = "";
+        await this.sync();
+      }
+      if (op === "logout") location.replace("/");
+      if (op === "device") this.info.set("Benachrichtigungen aktiviert.");
+      if (op === "disable") this.info.set("Erinnerungen deaktiviert.");
+      if (op === "revoke") this.info.set("Der alte Link ist ungültig.");
+      return true;
+    } catch (e) {
+      this.error.set((e as Error).message);
+      return false;
+    }
+  }
+  async sync() {
+    this.zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (!this.state()?.user || !("serviceWorker" in navigator)) return;
+    const reg = await navigator.serviceWorker
+      .register("/sw.js")
+      .catch(() => undefined);
+    const sub = await reg?.pushManager?.getSubscription();
+    if (sub)
+      await this.request("sync", { endpoint: sub.endpoint, zone: this.zone });
+  }
+  async push(enable: boolean) {
+    try {
+      if (enable && (await Notification.requestPermission()) !== "granted")
+        throw Error();
+      if (!(await navigator.serviceWorker.getRegistration())) throw Error();
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!enable) {
+        if (sub && (await this.request("disable", { endpoint: sub.endpoint })))
+          await sub.unsubscribe();
+        return;
+      }
+      sub ??= await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: this.state()!.key,
+      });
+      if (
+        await this.request("device", {
+          ...sub.toJSON(),
+          zone: this.zone,
+          hour: this.hour,
+          mode: this.mode,
+        })
+      ) {
+        localStorage.setItem("hour", String(this.hour));
+        localStorage.setItem("mode", this.mode);
+      }
+    } catch {
+      this.error.set(
+        "Push nicht verfügbar. App installieren und Benachrichtigungen erlauben.",
+      );
+    }
+  }
+  list() {
+    const people = this.state()!.people.filter((p) =>
+      p.name
+        .toLocaleLowerCase()
+        .includes(this.query.toLocaleLowerCase().trim()),
+    );
+    return this.tab
+      ? people
+      : people.sort((a, b) => Date.parse(a.start!) - Date.parse(b.start!));
+  }
+  time(p: Person) {
+    return new Date(this.now()).toLocaleString("de-DE", {
+      timeZone: p.zone,
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+  active(p: Person) {
+    return (
+      Date.parse(p.start!) <= this.now() && this.now() < Date.parse(p.expires!)
+    );
+  }
+  validDate(p: Person) {
+    return (
+      p.day > 0 &&
+      Number.isInteger(p.day) &&
+      Number.isInteger(p.month) &&
+      p.month >= 1 &&
+      p.month <= 12 &&
+      p.day <= new Date(2000, p.month, 0).getDate()
+    );
+  }
+  otherScript(name: string) {
+    return /[^\u0000-\u024f]/u.test(name);
+  }
+  luxury = ["onyx", "pearl", "jade", "deco"];
+  sequence = [
+    "onyx",
+    "rose",
+    "alpine",
+    "pearl",
+    "night",
+    "sage",
+    "deco",
+    "sea",
+    "jade",
+  ];
+  designs = [
+    { id: "onyx", title: "Onyx" },
+    { id: "pearl", title: "Perlmutt" },
+    { id: "jade", title: "Jade" },
+    { id: "rose", title: "Blütenpost" },
+    { id: "night", title: "Mondnacht" },
+    { id: "sage", title: "Salbeigarten" },
+    { id: "alpine", title: "Alpenglühen" },
+    { id: "sea", title: "Meeresbrise" },
+    { id: "deco", title: "Art déco" },
+  ];
+  designName(id: string) {
+    return this.designs.find((d) => d.id === id)?.title;
+  }
+  choices(p: Person) {
+    return p.rotation === "luxury"
+      ? this.luxury.map((id) => this.designs.find((d) => d.id === id)!)
+      : this.designs;
+  }
+  upcoming(p: Person) {
+    const cycle = p.rotation === "luxury" ? this.luxury : this.sequence;
+    const start = cycle.indexOf(p.theme);
+    return [0, 1, 2].map((n) => cycle[(start + n) % cycle.length]);
+  }
+  rotate(p: Person, mode: Rotation) {
+    p.rotation = mode;
+    if (mode === "luxury" && !this.luxury.includes(p.theme)) p.theme = "onyx";
+  }
+  suggestion() {
+    const people = this.state()?.people ?? [];
+    const count = (id: string) => people.filter((p) => p.theme === id).length;
+    return this.designs
+      .filter((d) => this.luxury.includes(d.id))
+      .sort((a, b) => count(a.id) - count(b.id))[0].id;
+  }
+  create() {
+    this.selectOccasion(0);
+    window.scrollTo(0, 0);
+    this.edit = {
+      name: "",
+      day: 1,
+      month: 1,
+      zone: this.zone,
+      theme: this.suggestion(),
+      rotation: "luxury",
+      message: "",
+    };
+  }
+  change(p: Person) {
+    this.selectOccasion(0);
+    window.scrollTo(0, 0);
+    this.edit = { rotation: "fixed", ...p };
+  }
+  remove(p: Person) {
+    if (confirm("Person und Karte löschen?"))
+      this.request("delete", { id: p.id });
+  }
+  async share(p: Person) {
+    const url = location.origin + "/#c/" + p.link;
+    try {
+      if (navigator.share) await navigator.share({ url });
+      else {
+        await navigator.clipboard.writeText(url);
+        this.info.set("Link kopiert.");
+      }
+    } catch {
+      this.info.set("Nicht geteilt.");
+    }
+  }
+}
+bootstrapApplication(App);

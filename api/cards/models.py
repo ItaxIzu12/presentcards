@@ -1,0 +1,45 @@
+from django.db import models as m
+from django.contrib.auth.models import User
+import uuid
+
+
+class Person(m.Model):
+    owner = m.ForeignKey(User, on_delete=m.CASCADE)
+    name = m.CharField(max_length=80)
+    day = m.PositiveSmallIntegerField()
+    month = m.PositiveSmallIntegerField()
+    zone = m.CharField(max_length=64)
+    theme = m.CharField(max_length=20)
+    rotation = m.CharField(max_length=12, default="fixed")
+    rotation_start = m.PositiveSmallIntegerField(null=True)
+    headline = m.CharField(max_length=90, blank=True, default="")
+    message = m.CharField(max_length=1200, blank=True)
+    message_until = m.DateTimeField(null=True)
+    salt = m.UUIDField(default=uuid.uuid4)
+
+
+class Device(m.Model):
+    owner = m.ForeignKey(User, on_delete=m.CASCADE)
+    endpoint = m.CharField(max_length=2048, unique=True)
+    keys = m.JSONField()
+    zone = m.CharField(max_length=64)
+    hour = m.PositiveSmallIntegerField(default=8)
+    mode = m.CharField(max_length=16)
+
+
+class Notice(m.Model):
+    attempts = m.IntegerField(default=1)
+    retry_at = m.DateTimeField(null=True)
+    device = m.ForeignKey(Device, on_delete=m.CASCADE)
+    person = m.ForeignKey(Person, on_delete=m.CASCADE)
+    year = m.IntegerField()
+    kind = m.CharField(max_length=16)
+
+    class Meta:
+        unique_together = ("device", "person", "year", "kind")
+
+
+class Bucket(m.Model):
+    key = m.CharField(primary_key=True, max_length=64)
+    minute = m.BigIntegerField(db_index=True)
+    hits = m.IntegerField()
