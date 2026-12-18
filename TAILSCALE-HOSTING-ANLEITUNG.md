@@ -1,5 +1,7 @@
 # Webseiten privat auf dem GEEKOM mit Tailscale hosten
 
+> **Alternative ohne Tailscale auf Besuchergeräten:** Für eine öffentlich erreichbare Verwaltung mit geschützter App-Anmeldung siehe [PUBLIC-LOGIN.md](PUBLIC-LOGIN.md). Die folgende Anleitung beschreibt weiterhin die rein private Verwaltung.
+
 Persönliche Anleitung für Richard · Stand: 18. Dezember 2026
 
 Diese Anleitung dokumentiert deine Einrichtung und zeigt, wie du weitere Webseiten auf deinem GEEKOM betreiben kannst. Sie enthält keine Passwörter, privaten SSH-Schlüssel oder Zugangstoken.

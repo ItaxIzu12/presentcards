@@ -1,5 +1,7 @@
 # Öffentliche Grußkarten, private Verwaltung
 
+> **Alternative ohne Tailscale auf Besuchergeräten:** Für eine öffentlich erreichbare Verwaltung mit geschützter App-Anmeldung siehe [PUBLIC-LOGIN.md](PUBLIC-LOGIN.md). Die folgende Anleitung beschreibt weiterhin die rein private Verwaltung.
+
 Diese Erweiterung veröffentlicht ausschließlich den Karten-Zugang. Die bestehende Verwaltung bleibt hinter Tailscale. Sie ist optional; ohne das Profil `public-cards` bleibt die bisherige Installation unverändert.
 
 ## Die beiden Adressen

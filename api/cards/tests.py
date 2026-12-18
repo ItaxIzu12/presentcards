@@ -322,3 +322,62 @@ class PublicCardsTests(TestCase):
             self.assertEqual(self.post("/api/card", {"link": "invalid"}).status_code, 429)
             with override_settings(RATE_LIMIT_NAMESPACE=""):
                 self.assertNotEqual(self.post("/api/card", {"link": "invalid"}).status_code, 429)
+
+
+class PublicLoginSecurityTests(TestCase):
+    """The management endpoint is reachable publicly, but data still needs auth."""
+
+    def setUp(self):
+        self.user = User.objects.create_user('owner', password='Test-only-long-password-42!')
+        self.person = Person.objects.create(owner=self.user, name='Private birthday',
+                                           day=1, month=1, zone='UTC', theme='onyx')
+        self.browser = Client(enforce_csrf_checks=True)
+
+    def headers(self):
+        state = self.browser.get('/api/state', secure=True).json()
+        return {'HTTP_X_CSRFTOKEN': state['csrf'], 'HTTP_ORIGIN': 'https://testserver'}
+
+    def post(self, operation, data, headers):
+        return self.browser.post('/api/' + operation, data, content_type='application/json',
+                                 secure=True, **headers)
+
+    def test_anonymous_state_and_every_management_mutation(self):
+        response = self.browser.get('/api/state', secure=True)
+        self.assertEqual(response.json()['people'], [])
+        self.assertEqual(response.json()['user'], '')
+        self.assertIn('no-store', response['Cache-Control'])
+        for operation in ('save', 'delete', 'revoke', 'device', 'sync', 'disable', 'logout'):
+            self.assertEqual(self.post(operation, {'id': self.person.pk}, self.headers()).status_code, 401)
+        self.assertTrue(Person.objects.filter(pk=self.person.pk).exists())
+
+    def test_login_rotates_session_and_logout_invalidates_replay(self):
+        from django.conf import settings
+        headers = self.headers()
+        response = self.post('login', {'username': 'owner', 'password': 'Test-only-long-password-42!'}, headers)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['people'][0]['name'], 'Private birthday')
+        cookie = response.cookies[settings.SESSION_COOKIE_NAME]
+        self.assertTrue(cookie['secure'])
+        self.assertTrue(cookie['httponly'])
+        self.assertEqual(cookie['samesite'], 'Strict')
+        old_session = cookie.value
+        # CSRF token from before login must no longer authorize mutations.
+        self.assertEqual(self.post('delete', {'id': self.person.pk}, headers).status_code, 403)
+        self.assertEqual(self.post('logout', {}, self.headers()).status_code, 200)
+        replay = Client()
+        replay.cookies[settings.SESSION_COOKIE_NAME] = old_session
+        self.assertEqual(replay.get('/api/state', secure=True).json()['people'], [])
+
+    def test_login_rejects_bad_password_and_cross_origin(self):
+        headers = self.headers()
+        credentials = {'username': 'owner', 'password': 'wrong-password'}
+        self.assertEqual(self.post('login', credentials, headers).status_code, 401)
+        credentials['password'] = 'Test-only-long-password-42!'
+        self.assertEqual(self.post('login', credentials, {**headers, 'HTTP_ORIGIN': 'https://evil.example'}).status_code, 403)
+        self.assertEqual(self.browser.get('/api/state', secure=True).json()['people'], [])
+
+    def test_logged_in_account_cannot_read_other_accounts_birthdays(self):
+        other = User.objects.create_user('different-owner', password='Different-long-password-42!')
+        Person.objects.create(owner=other, name='Other private birthday', day=2, month=2, zone='UTC', theme='rose')
+        response = self.post('login', {'username': 'owner', 'password': 'Test-only-long-password-42!'}, self.headers())
+        self.assertEqual([p['name'] for p in response.json()['people']], ['Private birthday'])

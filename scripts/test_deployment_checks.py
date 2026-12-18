@@ -40,6 +40,30 @@ class DeploymentChecks(unittest.TestCase):
         config["Web"][HOST + ":8443"] = {"Handlers": {"/": {"Proxy": "http://127.0.0.1:8083"}}}
         self.assertEqual(self.run_check("check_tailscale_split.py", config, HOST, "--enabled").returncode, 0)
 
+    def test_public_login_requires_separate_public_family_endpoint(self):
+        config = self.serve()
+        self.assertNotEqual(self.run_check("check_tailscale_login.py", config, HOST).returncode, 0)
+        config["Web"][HOST + ":8443"] = {"Handlers": {"/": {"Proxy": "http://127.0.0.1:8083"}}}
+        config["AllowFunnel"][HOST + ":8443"] = True
+        self.assertEqual(self.run_check("check_tailscale_login.py", config, HOST).returncode, 0)
+        self.assertNotEqual(self.run_check("check_tailscale_login.py", config, HOST, "--enabled").returncode, 0)
+        config["AllowFunnel"][HOST + ":443"] = True
+        self.assertEqual(self.run_check("check_tailscale_login.py", config, HOST, "--enabled").returncode, 0)
+        # The old, private-only setup must continue to refuse this opt-in state.
+        self.assertNotEqual(self.run_check("check_tailscale_split.py", config, HOST).returncode, 0)
+
+    def test_public_login_refuses_extra_paths_and_wrong_targets(self):
+        config = self.serve()
+        config["Web"][HOST + ":8443"] = {"Handlers": {"/": {"Proxy": "http://127.0.0.1:8083"}}}
+        config["AllowFunnel"][HOST + ":8443"] = True
+        for port in (443, 8443):
+            bad = copy.deepcopy(config)
+            bad["Web"][HOST + ":" + str(port)]["Handlers"]["/extra"] = {"Proxy": "http://127.0.0.1:9000"}
+            self.assertNotEqual(self.run_check("check_tailscale_login.py", bad, HOST).returncode, 0)
+            bad = copy.deepcopy(config)
+            bad["Web"][HOST + ":" + str(port)]["Handlers"]["/"]["Proxy"] = "http://127.0.0.1:8000"
+            self.assertNotEqual(self.run_check("check_tailscale_login.py", bad, HOST).returncode, 0)
+
     def test_compose_rejects_external_bindings_and_wrong_api(self):
         services = {name: {} for name in ("db", "worker", "migrate")}
         services.update({
