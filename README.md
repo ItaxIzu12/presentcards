@@ -1,5 +1,15 @@
 # Presentcards
 
+## Private Verwaltung mit öffentlichen Grußkarten
+
+Für eine bestehende private Tailscale-Installation gibt es jetzt einen getrennten,
+optionalen Karten-Zugang über Funnel. Verwaltung und Geburtstagsliste bleiben privat;
+über **Teilen** erzeugte Kartenlinks verwenden nach Einrichtung die öffentliche Adresse.
+Einrichtung, Prüfung und Abschalten: [PUBLIC-CARDS.md](PUBLIC-CARDS.md).
+
+Der öffentliche Dienst wird ohne Aktivierung des Profils `public-cards` nicht gestartet.
+Keine Änderung der Datenbankstruktur erforderlich.
+
 Private Geburtstagsverwaltung und öffentliche Grußkarten. Angular 21, Django 5.2 mit JSON-API, PostgreSQL 17, Caddy, Web Push. Ein Worker prüft alle 30 Sekunden die fälligen Erinnerungen. Docker Compose startet fünf Dienste inklusive einmaliger Migration.
 
 ## Auf dem Ubuntu-Mini-PC

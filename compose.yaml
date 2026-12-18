@@ -7,6 +7,7 @@ x-app: &app
     CONTACT: ${CONTACT:?}
     VAPID_PUBLIC: ${VAPID_PUBLIC:?}
     VAPID_PRIVATE: ${VAPID_PRIVATE:?}
+    PUBLIC_CARD_ORIGIN: ${PUBLIC_CARD_ORIGIN:-}
   restart: unless-stopped
   read_only: true
   tmpfs: [/tmp]
@@ -46,6 +47,22 @@ services:
     ports: ["80:80","443:443"]
     volumes: [tls:/data]
     depends_on: [api]
+  public-api:
+    <<: *app
+    profiles: [public-cards]
+    environment:
+      DJANGO_SETTINGS_MODULE: public_settings
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      SECRET_KEY: ${SECRET_KEY:?}
+      DOMAIN: ${DOMAIN:?}
+      PUBLIC_CARD_ORIGIN: ${PUBLIC_CARD_ORIGIN:-}
+  public-web:
+    profiles: [public-cards]
+    build: ./web
+    restart: unless-stopped
+    ports: ["127.0.0.1:8083:80"]
+    volumes: ["./web/Caddyfile.public:/etc/caddy/Caddyfile:ro"]
+    depends_on: [public-api]
 volumes:
   database:
   tls:

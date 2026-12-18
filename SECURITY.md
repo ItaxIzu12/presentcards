@@ -1,5 +1,28 @@
 # Sicherheitsprüfung · 16.12.2026
 
+## Ergänzung: getrennte öffentliche Karten · 18.12.2026
+
+Das optionale Profil `public-cards` ergänzt eine separate API mit ausschließlich
+`GET /api/csrf` und `POST /api/card`, ohne Session- oder Authentifizierungs-Middleware.
+Ein eigener Webserver lässt nur diese Routen und die Kartenansicht samt benötigten
+statischen Dateien durch. Die private Verwaltungs-API wird nicht als öffentliches
+Proxy-Ziel verwendet. Die Datenbank bleibt gemeinsam; die Trennung erfolgt auf
+Prozess-, Routing- und Netzwerkebene, nicht über eine separate Datenbankrolle.
+
+Kartenname, Grußtext, Design und Ablaufzeit werden nur mit gültiger Signatur im
+bestehenden Zeitfenster ausgegeben. Ein weitergeleiteter gültiger Kartenlink erlaubt
+auch dem neuen Empfänger das Lesen. Geburtstagsliste und Bearbeitungsrouten bleiben
+gesperrt. Private Sitzungs-Cookies werden von der öffentlichen API nicht ausgewertet.
+Öffentliche CSRF-Cookies und Ratenlimits sind von der privaten Verwaltung getrennt.
+
+30 Django-Tests sowie ein HTTP-Integrationstest mit PostgreSQL und beiden Web/API-
+Zugängen wurden lokal ausgeführt. Darin enthalten sind Zugriffssperren, private
+Anmeldung, Gastabruf, CSRF, Linkwiderruf und Ablauf. Die Prüfung umfasst keine
+Freigabe auf dem GEEKOM und keinen externen Penetrationstest. Deployment und
+Abschalten stehen in [PUBLIC-CARDS.md](PUBLIC-CARDS.md).
+
+Der folgende Bericht beschreibt die ursprüngliche Basisversion.
+
 Manuelle Prüfung von Datenfluss und Code plus automatisierte Tests in einer lokalen Entwicklungsumgebung. Kein externer Penetrationstest oder Sicherheitszertifikat.
 
 ## API

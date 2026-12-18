@@ -1,6 +1,14 @@
 import os
+from urllib.parse import urlsplit
+from django.core.exceptions import ImproperlyConfigured
 
 env = os.environ
+PUBLIC_CARD_ORIGIN = env.get("PUBLIC_CARD_ORIGIN", "").rstrip("/")
+if PUBLIC_CARD_ORIGIN:
+    origin = urlsplit(PUBLIC_CARD_ORIGIN)
+    if (origin.scheme != "https" or not origin.hostname or origin.path
+            or origin.query or origin.fragment or origin.username or origin.password):
+        raise ImproperlyConfigured("PUBLIC_CARD_ORIGIN must be an HTTPS origin without a path")
 SECRET_KEY = env["SECRET_KEY"]
 ALLOWED_HOSTS = [env["DOMAIN"], "localhost"]
 ROOT_URLCONF = "cards.views"

@@ -1,7 +1,7 @@
 from django.utils.timezone import now
 from datetime import datetime, timezone, timedelta
 from unittest.mock import patch
-from django.test import TestCase, Client
+from django.test import TestCase, Client, override_settings
 from django.contrib.auth.models import User
 from .models import Person, Device
 from .calendar import window, token
@@ -232,3 +232,93 @@ class Tests(TestCase):
         for key, length in (("message",1200), ("headline",90)):
             self.assertEqual(self.post("save",**self.data,**{key:"a"*length}).status_code,200)
             self.assertEqual(self.post("save",**self.data,**{key:"a"*(length+1)}).status_code,400)
+
+    @override_settings(PUBLIC_CARD_ORIGIN="https://cards.example.com:8443")
+    def test_share_origin_is_only_returned_to_owner(self):
+        self.assertEqual(self.client.get("/api/state", secure=True).json()["publicCardOrigin"],
+                         "https://cards.example.com:8443")
+        self.client.logout()
+        result = self.client.get("/api/state", secure=True).json()
+        self.assertEqual(result["publicCardOrigin"], "")
+        self.assertEqual(result["people"], [])
+
+
+@override_settings(
+    ROOT_URLCONF="cards.public_urls",
+    MIDDLEWARE=[
+        "django.middleware.security.SecurityMiddleware",
+        "cards.limit.Limit",
+        "django.middleware.csrf.CsrfViewMiddleware",
+        "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    ],
+    CSRF_COOKIE_NAME="presentcards_public_csrf",
+    RATE_LIMIT_NAMESPACE="public-cards:",
+)
+class PublicCardsTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user("private-owner", password="private-test-password")
+        self.person = Person.objects.create(
+            owner=self.owner, name="Birthday guest", day=15, month=3,
+            zone="Europe/Berlin", theme="onyx", message="Just for you",
+            message_until=datetime(2027, 3, 16, tzinfo=timezone.utc),
+        )
+        self.client = Client(enforce_csrf_checks=True)
+        self.csrf = self.client.get("/api/csrf", secure=True).json()["csrf"]
+
+    def post(self, path, body):
+        return self.client.post(path, body, content_type="application/json", secure=True,
+                                HTTP_ORIGIN="https://testserver", HTTP_X_CSRFTOKEN=self.csrf)
+
+    def test_private_routes_absent_even_with_private_session(self):
+        self.client.force_login(self.owner)
+        for operation in ("state", "login", "logout", "save", "delete", "revoke", "device", "sync", "disable"):
+            for method in ("GET", "POST"):
+                with self.subTest(operation=operation, method=method):
+                    result = (self.client.get("/api/" + operation, secure=True) if method == "GET"
+                              else self.post("/api/" + operation, {"id": self.person.pk}))
+                    self.assertEqual(result.status_code, 404)
+        self.person.refresh_from_db()
+        self.assertEqual(self.person.name, "Birthday guest")
+
+    def test_card_returns_only_intended_fields(self):
+        with patch("cards.views.now", return_value=datetime(2027, 3, 15, 12, tzinfo=timezone.utc)):
+            result = self.post("/api/card", {"link": token(self.person, 2027)})
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(set(result.json()), {"name", "theme", "headline", "message", "expires"})
+        self.assertNotIn("sessionid", result.cookies)
+        self.assertEqual(result.json()["message"], "Just for you")
+
+    def test_expired_future_tampered_and_revoked_cards_rejected(self):
+        start, end = window(self.person, 2027)
+        link = token(self.person, 2027)
+        for moment in (start - timedelta(seconds=1), end):
+            with patch("cards.views.now", return_value=moment):
+                self.assertEqual(self.post("/api/card", {"link": link}).status_code, 404)
+        with patch("cards.views.now", return_value=start):
+            self.assertEqual(self.post("/api/card", {"link": link[:-1] + ("0" if link[-1] != "0" else "1")}).status_code, 404)
+            import uuid
+            self.person.salt = uuid.uuid4()
+            self.person.save(update_fields=["salt"])
+            self.assertEqual(self.post("/api/card", {"link": link}).status_code, 404)
+            self.assertEqual(self.post("/api/card", {"link": token(self.person, 2027)}).status_code, 200)
+
+    def test_csrf_required_and_cross_origin_rejected(self):
+        self.assertIn("presentcards_public_csrf", self.client.cookies)
+        self.assertEqual(self.client.post("/api/card", {}, content_type="application/json", secure=True).status_code, 403)
+        response = self.client.post("/api/card", {}, content_type="application/json", secure=True,
+                                    HTTP_ORIGIN="https://unrelated.example", HTTP_X_CSRFTOKEN=self.csrf)
+        self.assertEqual(response.status_code, 403)
+
+    def test_unsupported_methods_and_paths_rejected(self):
+        self.assertEqual(self.client.get("/api/card", secure=True).status_code, 405)
+        self.assertEqual(self.post("/api/csrf", {}).status_code, 405)
+        for path in ("/api/card/", "/api/state/", "/admin/", "/api/anything"):
+            self.assertEqual(self.client.get(path, secure=True).status_code, 404)
+
+    def test_public_limits_do_not_consume_private_limit(self):
+        with patch("cards.limit.time.time", return_value=1800000010):
+            for _ in range(30):
+                self.assertNotEqual(self.post("/api/card", {"link": "invalid"}).status_code, 429)
+            self.assertEqual(self.post("/api/card", {"link": "invalid"}).status_code, 429)
+            with override_settings(RATE_LIMIT_NAMESPACE=""):
+                self.assertNotEqual(self.post("/api/card", {"link": "invalid"}).status_code, 429)

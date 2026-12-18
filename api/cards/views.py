@@ -2,6 +2,7 @@ import json, os, re, uuid, secrets
 from datetime import date
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from django.contrib import auth
+from django.conf import settings
 from django.urls import path
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
@@ -52,6 +53,7 @@ def state_data(r):
             csrf=get_token(r),
             user=r.user.get_username(),
             key=os.getenv("VAPID_PUBLIC", ""),
+            publicCardOrigin=settings.PUBLIC_CARD_ORIGIN if r.user.is_authenticated else "",
             people=[
                 show(p, t, True)
                 for p in Person.objects.filter(owner=r.user).order_by("month", "day")

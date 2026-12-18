@@ -1,5 +1,6 @@
 import time
 from django.db import connection
+from django.conf import settings
 from django.http import JsonResponse
 from django.utils.crypto import salted_hmac
 
@@ -22,7 +23,8 @@ class Limit:
             ),
         ]:
             key = salted_hmac(
-                scope, ip + ":" + str(now // 60), algorithm="sha256"
+                getattr(settings, "RATE_LIMIT_NAMESPACE", "") + scope,
+                ip + ":" + str(now // 60), algorithm="sha256"
             ).hexdigest()
             with connection.cursor() as c:
                 c.execute(

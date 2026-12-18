@@ -1,12 +1,14 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
+python3 scripts/test_deployment_checks.py
 docker build -t presentcards-test ./api
 docker build -t presentcards-web-test ./web
 docker run --rm -e DOMAIN=localhost presentcards-web-test caddy validate --config /etc/caddy/Caddyfile
+docker run --rm -v "$PWD/web/Caddyfile.public:/etc/caddy/Caddyfile:ro" presentcards-web-test caddy validate --config /etc/caddy/Caddyfile
 net="pc-test-$$"
 docker network create "$net" >/dev/null
-trap 'docker rm -fv "$net" >/dev/null 2>&1 || true; docker network rm "$net" >/dev/null' EXIT
+trap 'docker rm -fv "$net-public-web" "$net-public-api" "$net-private-api" "$net" >/dev/null 2>&1 || true; docker network rm "$net" >/dev/null' EXIT
 export DB_PASSWORD=$(openssl rand -hex 32)
 export SECRET_KEY=$(openssl rand -hex 48)
 docker run -d --name "$net" --network "$net" --network-alias db -e POSTGRES_PASSWORD="$DB_PASSWORD" -e POSTGRES_USER=cards postgres:17-alpine >/dev/null
@@ -15,3 +17,9 @@ for t in $(seq 1 60); do
  sleep 1
 done
 docker run --rm --network "$net" -e DOMAIN=localhost -e DB_PASSWORD -e SECRET_KEY presentcards-test python -m django test
+export PUBLIC_CARD_ORIGIN=https://cards.example.com:8443
+docker run --rm --network "$net" -e DOMAIN=cards.example.com -e DB_PASSWORD -e SECRET_KEY presentcards-test python -m django migrate --noinput
+docker run -d --name "$net-private-api" --network "$net" --network-alias private-api -e DOMAIN=cards.example.com -e DB_PASSWORD -e SECRET_KEY -e PUBLIC_CARD_ORIGIN presentcards-test >/dev/null
+docker run -d --name "$net-public-api" --network "$net" --network-alias public-api -e DOMAIN=cards.example.com -e DB_PASSWORD -e SECRET_KEY -e PUBLIC_CARD_ORIGIN -e DJANGO_SETTINGS_MODULE=public_settings presentcards-test >/dev/null
+docker run -d --name "$net-public-web" --network "$net" --network-alias public-web -v "$PWD/web/Caddyfile.public:/etc/caddy/Caddyfile:ro" presentcards-web-test >/dev/null
+docker run --rm --network "$net" -e DOMAIN=cards.example.com -e DB_PASSWORD -e SECRET_KEY -v "$PWD/scripts/test_public_gateway.py:/check.py:ro" presentcards-test python -c 'exec(compile(open("/check.py").read(), "/check.py", "exec"))'

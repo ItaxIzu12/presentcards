@@ -6,6 +6,13 @@ Diese Anleitung dokumentiert deine Einrichtung und zeigt, wie du weitere Webseit
 
 **Deine Presentcards-App funktioniert bereits. Führe die Ersteinrichtung nicht erneut aus, wenn du nur die App benutzen möchtest.**
 
+**Erweiterung für Familie und Freunde:** Diese Anleitung beschreibt den vollständig
+privaten Betrieb. Für öffentlich lesbare Grußkarten bei weiterhin privater Verwaltung
+gibt es eine gesonderte, optionale Einrichtung in [PUBLIC-CARDS.md](PUBLIC-CARDS.md).
+Dabei bleibt Port 443 privat; ausschließlich der getrennte Karten-Dienst auf Port 8443
+wird über Funnel freigegeben. Die Aussagen über ausschließlich private Kartenlinks
+in dieser Anleitung gelten für den ursprünglichen Betrieb ohne diese Erweiterung.
+
 ## Inhalt
 
 1. [Deine aktuelle Einrichtung](#1-deine-aktuelle-einrichtung)

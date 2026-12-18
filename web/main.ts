@@ -19,7 +19,7 @@ type Person = {
   expires?: string;
   link?: string;
 };
-type State = { csrf: string; user: string; key: string; people: Person[] };
+type State = { csrf: string; user: string; key: string; people: Person[]; publicCardOrigin?: string };
 @Component({ selector: "pc-motif", templateUrl: "motif.html" })
 class Motif {
   @Input({ required: true }) theme = "";
@@ -34,7 +34,7 @@ class App {
   card = signal<Person | null>(null);
   error = signal("");
   info = signal("");
-  publicView = location.hash.startsWith("#c/");
+  publicView = document.documentElement.dataset["publicCard"] === "true" || location.hash.startsWith("#c/");
   zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   zones = Intl.supportedValuesOf("timeZone");
   tabs = ["Übersicht", "Kalender", "Erinnerungen"];
@@ -155,7 +155,8 @@ class App {
       if (e.persisted) location.reload();
     });
     if (this.publicView) {
-      this.loadCard();
+      if (location.hash.startsWith("#c/")) this.loadCard();
+      else this.error.set("Öffne bitte den vollständigen Grußkartenlink, den du erhalten hast.");
       return;
     }
     this.request("state").then(() => this.sync());
@@ -392,7 +393,7 @@ class App {
       this.request("delete", { id: p.id });
   }
   async share(p: Person) {
-    const url = location.origin + "/#c/" + p.link;
+    const url = (this.state()?.publicCardOrigin || location.origin) + "/#c/" + p.link;
     try {
       if (navigator.share) await navigator.share({ url });
       else {
