@@ -120,7 +120,7 @@
             height="56"
             alt=""
           />
-          <small>DEIN GEBURTSTAGSKALENDER</small>
+          <small>Dein Geburtstagskalender</small>
           <h1>Schön, dass du da bist.</h1>
           <p>
             Behalte besondere Tage im Blick. Und mach aus einem Glückwunsch
@@ -148,6 +148,7 @@
           class="editor"
           (ngSubmit)="entry.valid && validDate(p) && saveGreeting(p)"
         >
+          <div class="editor-fields">
           <small>Person &amp; Karte</small>
           <h1>{{ p.id ? "Karte bearbeiten" : "Person hinzufügen" }}</h1>
           <label
@@ -283,22 +284,25 @@
                     <span class="caption"
                       >{{ design.title }}
                       @if (p.theme === design.id) {
-                        <b aria-hidden="true">✓</b>
+                        <i class="check" aria-hidden="true"></i>
                       }
                     </span>
                   </label>
                 }
               </div>
             </fieldset>
+          </div>
+          </div>
+          <div class="editor-preview">
             <small
               >Vorschau · {{ designName(p.theme) }} ·
               {{ celebrationLabel(p.theme) }}</small
             >
+            <ng-container
+              [ngTemplateOutlet]="greeting"
+              [ngTemplateOutletContext]="{ $implicit: p }"
+            ></ng-container>
           </div>
-          <ng-container
-            [ngTemplateOutlet]="greeting"
-            [ngTemplateOutletContext]="{ $implicit: p }"
-          ></ng-container>
           <div class="actions">
             <button [disabled]="!entry.valid || !validDate(p)">Speichern</button
             ><button type="button" class="light" (click)="back()">
@@ -376,10 +380,15 @@
                     [(ngModel)]="query"
                 /></label>
               }
-              @for (p of list(); track p.id) {
+              @let rows = list();
+              @for (p of rows; track p.id) {
                 @let hero = !tab && !$index && !query;
                 @if ((!tab && $index === 1 && !query) || ($first && !!query)) {
                   <h3>{{ query ? "Suchergebnisse" : "Als Nächstes" }}</h3>
+                } @else if (
+                  tab && !query && ($first || rows[$index - 1].month !== p.month)
+                ) {
+                  <h3 class="month">{{ monthName(p) }}</h3>
                 }
                 <section [id]="'p' + p.id" [class.hero]="hero">
                   <div class="row">
@@ -405,16 +414,18 @@
                       }
                       <h2>{{ p.name }}</h2>
                       <p>
-                        {{ city(p) }} · {{ time(p) }} Uhr ·
+                        @if (!hero) {
+                          <span class="soon">{{ when(p) }}</span> ·
+                        }
                         {{ designName(p.theme) }}
                         @if (p.rotation && p.rotation !== "fixed") {
                           · jährlich wechselnd
                         }
+                        @if (p.zone !== zone) {
+                          · {{ city(p) }} {{ time(p) }} Uhr
+                        }
                       </p>
                     </div>
-                    @if (!hero) {
-                      <span class="when">{{ when(p) }}</span>
-                    }
                     <div class="actions">
                       @if (active(p)) {
                         <button (click)="share(p)">
@@ -422,14 +433,29 @@
                           >{{ hero ? "Karte teilen" : "Teilen" }}
                         </button>
                       }
-                      <button
-                        class="light"
-                        (click)="preview(p)"
-                        [attr.aria-expanded]="focus() === p.id"
-                      >
-                        <i class="eye"></i
-                        >{{ focus() === p.id ? "Schließen" : "Vorschau" }}
-                      </button>
+                      @if (hero) {
+                        <button
+                          class="light"
+                          (click)="preview(p)"
+                          [attr.aria-expanded]="focus() === p.id"
+                        >
+                          <i class="eye"></i
+                          >{{ focus() === p.id ? "Schließen" : "Vorschau" }}
+                        </button>
+                      } @else {
+                        <button
+                          class="icon"
+                          (click)="preview(p)"
+                          [attr.aria-expanded]="focus() === p.id"
+                          [attr.aria-label]="
+                            (focus() === p.id ? 'Vorschau schließen: ' : 'Vorschau: ') +
+                            p.name
+                          "
+                          [title]="focus() === p.id ? 'Schließen' : 'Vorschau'"
+                        >
+                          <i class="eye"></i>
+                        </button>
+                      }
                       <button
                         class="icon"
                         (click)="change(p)"
@@ -476,15 +502,11 @@
               }
             </div>
             <aside class="inspiration" aria-label="Textvorlagen">
-              <small>FÜR DIE RICHTIGEN WORTE</small>
-              <h2>Worte, die bleiben.</h2>
+              <h2>Textvorlagen</h2>
               <p>
-                Ein persönlicher Gruß macht den Unterschied. Finde einen Text,
-                der zu euch passt.
+                Für Geburtstag, Weihnachten, Hochzeit und sechs weitere Anlässe.
+                Kopieren und auf der Karte anpassen.
               </p>
-              <div class="paper-stack" aria-hidden="true">
-                <i class="cake"></i><span>Von Herzen.<br />Für dich.</span>
-              </div>
               <div class="writing catalogue">
                 <ng-container [ngTemplateOutlet]="library"></ng-container>
               </div>
@@ -539,7 +561,7 @@
 
 <ng-template #library let-p
   ><details>
-    <summary>Textvorlagen nach Anlass</summary>
+    <summary>{{ p ? "Textvorlagen nach Anlass" : "Vorlagen ansehen" }}</summary>
     <label
       >Anlass<select
         [ngModel]="occasion"

@@ -94,6 +94,11 @@ class App {
   city(p: Person) {
     return p.zone.split("/").pop()!.replaceAll("_", " ");
   }
+  monthName(p: Person) {
+    return new Date(2000, p.month - 1, 1).toLocaleDateString("de-DE", {
+      month: "long",
+    });
+  }
   month(p: Person) {
     return new Date(2000, p.month - 1, 1)
       .toLocaleDateString("de-DE", { month: "short" })
@@ -346,7 +351,7 @@ class App {
         .includes(this.query.toLocaleLowerCase().trim()),
     );
     return this.tab
-      ? people
+      ? people.sort((a, b) => a.month - b.month || a.day - b.day)
       : people.sort((a, b) => Date.parse(a.start!) - Date.parse(b.start!));
   }
   time(p: Person) {
