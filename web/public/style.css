@@ -2525,3 +2525,30 @@ button.combo-toggle[aria-expanded="true"] i {
     margin-bottom: 12px;
   }
 }
+
+/* Select boxes: the native arrow sits unevenly across browsers, so every
+   select gets the same lucide chevron (static files: the CSP allows no data: images), 16px, 14px from the right edge. */
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 44px;
+  background-image: url(/select-light.svg);
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px 16px;
+  cursor: pointer;
+}
+.dark select {
+  background-image: url(/select-dark.svg);
+}
+select::-ms-expand {
+  display: none;
+}
+/* The time zone field's arrow matches the select chevron. */
+button.combo-toggle {
+  border-left: 0;
+}
+button.combo-toggle > i {
+  width: 16px;
+  height: 16px;
+}

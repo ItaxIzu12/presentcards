@@ -450,7 +450,9 @@
                 </p>
               </div>
               @if (ps === "on") {
-                <button class="light" (click)="push(false)">Deaktivieren</button>
+                <button class="light" [disabled]="pushBusy()" (click)="push(false)">
+                  {{ pushBusy() ? "Wird deaktiviert …" : "Deaktivieren" }}
+                </button>
               } @else if (ps === "off") {
                 <button (click)="push(true)">
                   <i class="bell"></i>Aktivieren

@@ -414,6 +414,7 @@ class App {
       text: "Eine Erinnerung zur gewählten Uhrzeit am Ort des Geburtstagskindes.",
     },
   ];
+  pushBusy = signal(false);
   async checkPush() {
     if (
       !("Notification" in window) ||
@@ -461,8 +462,11 @@ class App {
       const reg = await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription();
       if (!enable) {
+        this.pushBusy.set(true);
         if (sub && (await this.request("disable", { endpoint: sub.endpoint })))
           await sub.unsubscribe();
+        await this.checkPush();
+        this.pushBusy.set(false);
         return;
       }
       sub ??= await reg.pushManager.subscribe({
@@ -481,6 +485,7 @@ class App {
         localStorage.setItem("mode", this.mode);
       }
     } catch {
+      this.pushBusy.set(false);
       await this.checkPush();
       this.error.set(
         "Push nicht verfügbar. App installieren und Benachrichtigungen erlauben.",
