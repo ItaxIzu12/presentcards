@@ -177,7 +177,24 @@ class App {
     });
   }
 
-  opened = false;
+  phase = signal<"closed" | "opening" | "open">("closed");
+  openCard() {
+    if (this.phase() !== "closed") return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return this.revealCard();
+    this.phase.set("opening");
+    // Matches the end of the envelope sequence in style.css (1.9s).
+    setTimeout(() => this.revealCard(), 1900);
+  }
+  revealCard() {
+    this.phase.set("open");
+    window.scrollTo(0, 0);
+    setTimeout(() =>
+      document
+        .querySelector<HTMLElement>(".guest .greeting")
+        ?.focus({ preventScroll: true }),
+    );
+  }
   focus = signal<number>(Number(location.hash.split("/")[1]));
   now = signal(Date.now());
   constructor() {

@@ -63,19 +63,38 @@
     }
     @if (publicView) {
       @if (card(); as p) {
-        @if (!opened) {
-          <div [class]="'invite ' + p.theme">
+        @if (phase() !== "open") {
+          <div
+            [class]="'invite ' + p.theme"
+            [class.opening]="phase() === 'opening'"
+          >
             <small>Eine Geburtstagskarte für</small>
             <h1>{{ p.name }}</h1>
-            <button class="envelope" (click)="opened = true">
-              @if (luxury.includes(p.theme)) {
-                <div class="stationery" aria-hidden="true">
-                  <div class="seal">{{ p.name.slice(0, 1) }}</div>
-                </div>
-              } @else {
-                <img src="/letter.svg" alt="" />
-              }
-              <span>Deine Karte öffnen</span>
+            <button
+              class="envelope"
+              aria-label="Deine Karte öffnen"
+              (click)="openCard()"
+            >
+              <span class="mail" aria-hidden="true">
+                <span class="mail-back"></span>
+                <span class="mail-letter"
+                  ><pc-card-symbol
+                    [kind]="celebration(p.theme)"
+                  ></pc-card-symbol
+                  ><span class="mail-name">{{ p.name.trim() }}</span></span
+                >
+                <span class="mail-pocket"></span>
+                <span class="mail-flap"></span>
+                <span class="mail-seal">{{ initials(p.name).slice(0, 1) }}</span>
+                @for (spark of [0, 1, 2, 3, 4]; track spark) {
+                  <span class="mail-spark"
+                    ><pc-card-symbol
+                      [kind]="celebration(p.theme)"
+                    ></pc-card-symbol
+                  ></span>
+                }
+              </span>
+              <span class="envelope-label">Deine Karte öffnen</span>
             </button>
           </div>
         } @else {
@@ -482,6 +501,7 @@
   ><article
     [class]="'greeting ' + p.theme"
     [attr.data-celebration]="celebration(p.theme)"
+    [attr.tabindex]="publicView ? -1 : null"
   >
     <div class="card-sparkles" aria-hidden="true">
       @for (particle of [0, 1, 2, 3, 4, 5]; track particle) {
