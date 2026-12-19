@@ -5,7 +5,7 @@ export const wishes = [
       {
         headline: "Zum Geburtstag alles Gute",
         message:
-          "Ich wünsche dir für das kommende Jahr die Freiheit, deine Zeit so zu verbringen, wie es dir guttut. Und Menschen, die sich mit dir freuen, wenn du deinen ganz eigenen Weg gehst.",
+          "Ich wünsche dir ein Jahr, in dem du deine Zeit so verbringst, wie es dir guttut, und Menschen um dich hast, die sich mitfreuen, wenn du etwas Eigenes wagst.",
       },
       {
         headline: "Für dein neues Lebensjahr",
@@ -20,7 +20,7 @@ export const wishes = [
       {
         headline: "Schön, dass es dich gibt",
         message:
-          "Ich sag es dir viel zu selten, aber ich bin wirklich gern mit dir zusammen. Ich hoffe, du spürst heute, wie viel du den Menschen um dich herum bedeutest. Mir bedeutest du viel.",
+          "Ich sag es dir viel zu selten, aber ich bin wirklich gern mit dir zusammen. Heute sollst du merken, wie viel du den Menschen um dich herum bedeutest, mir ganz besonders.",
       },
       {
         headline: "Von Herzen alles Liebe",
@@ -35,12 +35,12 @@ export const wishes = [
       {
         headline: "Auf unsere Freundschaft",
         message:
-          "Ich mag es, dass wir nach Wochen einfach da weiterreden können, wo wir aufgehört haben. Für dieses Jahr hab ich trotzdem einen Wunsch. Lass uns die Abstände ein bisschen kürzer machen.",
+          "Ich mag es, dass wir nach Wochen einfach da weiterreden können, wo wir aufgehört haben. Trotzdem wünsche ich mir für dieses Jahr, dass die Abstände ein bisschen kürzer werden.",
       },
       {
-        headline: "Alles Liebe zum Geburtstag",
+        headline: "Zu deinem Geburtstag",
         message:
-          "Bei dir kann ich auch mal sagen, dass es mir gerade nicht so gut geht. Du hörst zu und lässt mir Zeit. Das bedeutet mir viel. Ich hoffe, du weißt, dass du das bei mir auch kannst.",
+          "Bei dir kann ich auch mal sagen, dass es mir gerade nicht gut geht. Du hörst zu und lässt mir Zeit. Ich hoffe, du weißt, dass du das bei mir genauso kannst.",
       },
     ],
   },
@@ -65,10 +65,10 @@ export const wishes = [
       {
         headline: "Für dich, mein Herz",
         message:
-          "Manchmal passiert mir mitten am Tag etwas ganz Kleines, und mein erster Gedanke ist, dass ich es dir erzählen will. So viel schöner ist mein Alltag, seit du darin vorkommst.\n\nIch liebe dich.",
+          "Manchmal passiert mir mitten am Tag etwas ganz Kleines, und mein erster Gedanke ist, dass ich es dir erzählen will.\n\nIch liebe dich.",
       },
       {
-        headline: "Alles Liebe zum Geburtstag",
+        headline: "Alles Gute, mein Schatz",
         message:
           "Ich liebe es, wenn du von etwas erzählst, das dich begeistert. Dann leuchten deine Augen und ich könnte dir ewig zuhören. Ich bin gespannt, wofür du dich in diesem Jahr begeistern wirst.",
       },
@@ -80,7 +80,7 @@ export const wishes = [
       {
         headline: "Auf ein langes Frühstück",
         message:
-          "Ich wünsche dir einen Geburtstag, an dem das Frühstück so lange dauert, dass man direkt zum Kuchen übergehen kann. Für den Fall, dass du dabei Gesellschaft brauchst, halte ich mich bereit.",
+          "Ich wünsche dir einen Geburtstag, an dem das Frühstück so lange dauert, dass man direkt zum Kuchen übergehen kann. Falls du dabei Gesellschaft brauchst: Ich hätte Zeit.",
       },
       {
         headline: "Herzlichen Glückwunsch",
@@ -111,18 +111,18 @@ export const occasions = [
         "Herzlich",
         [
           "Frohe Weihnachten",
-          "Ich wünsche dir ein paar Tage, an denen die Uhr ruhig mal stehen bleiben darf. Mach es dir gemütlich und lass es dir gutgehen.",
+          "Ich wünsche dir ein paar Tage, an denen die Uhr ruhig mal stehen bleiben darf und niemand etwas von dir will.",
         ],
         [
           "Ein Weihnachtsgruß für dich",
-          "Ich denke gerade an dich. Ich hoffe, du hast es warm, etwas Gutes auf dem Teller und jemanden zum Lachen an deiner Seite.",
+          "Ich denke gerade an dich und hoffe, du hast es warm, etwas Gutes auf dem Teller und jemanden zum Lachen neben dir.",
         ],
       ),
       group(
         "Familie",
         [
           "Weihnachten mit euch",
-          "Von all den Dingen, auf die ich mich an Weihnachten freue, ist mir eins am liebsten. Wir sitzen alle an einem Tisch und erzählen dieselben Geschichten wie jedes Jahr.",
+          "Am meisten freue ich mich an Weihnachten darauf, dass wir alle an einem Tisch sitzen und dieselben Geschichten erzählen wie jedes Jahr.",
         ],
         [
           "Auch aus der Ferne",
@@ -149,7 +149,7 @@ export const occasions = [
         "Humorvoll",
         [
           "Mein guter Vorsatz",
-          "Dieses Jahr möchte ich öfter mit dir essen gehen. Das ist endlich mal ein Vorsatz, bei dem ich mir ziemlich sicher bin, dass ich ihn einhalte.",
+          "Dieses Jahr möchte ich öfter mit dir essen gehen. Endlich mal ein Vorsatz, den ich bestimmt einhalte.",
         ],
         [
           "Auf uns",
@@ -169,7 +169,7 @@ export const occasions = [
         ],
         [
           "Ein glückliches neues Jahr",
-          "Ich wünsche dir einen schönen Start ins neue Jahr. Möge sich eine Gelegenheit für etwas ergeben, das du schon lange ausprobieren möchtest.",
+          "Ich wünsche dir einen guten Start ins neue Jahr und endlich Gelegenheit für das, was du schon lange ausprobieren möchtest.",
         ],
       ),
       group(
@@ -180,7 +180,7 @@ export const occasions = [
         ],
         [
           "Ein Gruß nach Hause",
-          "Auch wenn uns heute viele Kilometer trennen, bin ich in Gedanken bei euch. Ich freue mich darauf, euch bald wieder in die Arme zu schließen.",
+          "Heute liegen viele Kilometer zwischen uns. Ich denke an euch und freue mich auf den Tag, an dem ich wieder bei euch vor der Tür stehe.",
         ],
       ),
     ],
@@ -196,7 +196,7 @@ export const occasions = [
         ],
         [
           "Alles Liebe für euch beide",
-          "Genießt diesen besonderen Tag. Und wenn es zwischendurch ganz schön trubelig wird, stehlt euch für ein paar Minuten davon, nur ihr zwei.",
+          "Wenn es heute zwischendurch zu trubelig wird, stehlt euch für ein paar Minuten davon, nur ihr zwei.",
         ],
       ),
       group(
@@ -207,7 +207,7 @@ export const occasions = [
         ],
         [
           "Für euer Leben zu zweit",
-          "Bleibt neugierig aufeinander. Ich wünsche euch, dass ihr auch nach vielen gemeinsamen Jahren noch neue Seiten aneinander entdeckt.",
+          "Ich wünsche euch, dass ihr auch nach vielen gemeinsamen Jahren noch neue Seiten aneinander entdeckt.",
         ],
       ),
     ],
@@ -219,7 +219,7 @@ export const occasions = [
         "Romantisch",
         [
           "Ein weiteres Jahr mit dir",
-          "Wenn ich an uns denke, sehe ich uns in der Küche stehen, Musik hören und beim Kochen die Zeit vergessen. Genau solche Abende wünsche ich mir noch ganz viele mit dir.",
+          "Wenn ich an uns denke, sehe ich uns in der Küche stehen, Musik hören und beim Kochen die Zeit vergessen. Von solchen Abenden wünsche ich mir noch ganz viele.",
         ],
         [
           "Für uns zwei",
@@ -257,7 +257,7 @@ export const occasions = [
         "Humorvoll",
         [
           "Endlich geschafft",
-          "Du darfst jetzt wieder ein Buch aufschlagen, ohne dir dabei etwas merken zu müssen. Herzlichen Glückwunsch zur bestandenen Prüfung!",
+          "Herzlichen Glückwunsch! Ab heute darfst du wieder ein Buch aufschlagen, ohne dir etwas merken zu müssen.",
         ],
         [
           "Bestanden",
@@ -284,7 +284,7 @@ export const occasions = [
         "Kurz",
         [
           "Danke für deine Zeit",
-          "Du hattest selbst so viel um die Ohren und hast dir trotzdem Zeit für mich genommen. Das weiß ich sehr zu schätzen.",
+          "Du hattest selbst so viel um die Ohren und hast dir trotzdem Zeit für mich genommen. Das vergesse ich dir nie.",
         ],
         [
           "Von Herzen danke",
