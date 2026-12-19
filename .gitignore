@@ -10,3 +10,8 @@ out/
 .venv/
 .ruff_cache/
 *.dump
+
+# Local agent skills and settings
+.agents/
+.claude/
+skills-lock.json
