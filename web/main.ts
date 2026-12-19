@@ -1,3 +1,4 @@
+import { Admin } from "./admin";
 import { occasions } from "./wishes";
 import { NgTemplateOutlet } from "@angular/common";
 import { Component, Input, signal } from "@angular/core";
@@ -22,6 +23,7 @@ type Person = {
 type State = {
   csrf: string;
   user: string;
+  isAdmin: boolean;
   key: string;
   people: Person[];
   publicCardOrigin?: string;
@@ -36,7 +38,7 @@ class CardSymbol {
 }
 @Component({
   selector: "pc-root",
-  imports: [FormsModule, NgTemplateOutlet, Motif, CardSymbol],
+  imports: [FormsModule, NgTemplateOutlet, Motif, CardSymbol, Admin],
   templateUrl: "app.html",
 })
 class App {

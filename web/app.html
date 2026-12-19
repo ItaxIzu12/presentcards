@@ -22,6 +22,14 @@
             <i [class]="['home', 'calendar', 'bell'][$index]"></i>{{ t }}
           </button>
         }
+        @if (state()?.isAdmin) {
+          <button
+            [attr.aria-current]="tab === 3 ? 'page' : null"
+            (click)="switchTab(3)"
+          >
+            <i class="users"></i>Konten
+          </button>
+        }
       </nav>
     }
     @if (!publicView) {
@@ -280,7 +288,9 @@
           </div>
         </form>
       } @else {
-        @if (tab === 2) {
+        @if (tab === 3 && s.isAdmin) {
+          <pc-admin [csrf]="s.csrf"></pc-admin>
+        } @else if (tab === 2) {
           <div class="settings">
             <small>Auf diesem Gerät</small>
             <h1>Erinnerungen</h1>

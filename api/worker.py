@@ -59,7 +59,7 @@ def tick():
     Bucket.objects.filter(minute__lt=int(t.timestamp()) // 60 - 2).delete()
     Session.objects.filter(expire_date__lt=t).delete()
     Notice.objects.filter(year__lt=t.year - 1).delete()
-    for d in Device.objects.all():
+    for d in Device.objects.filter(owner__is_active=True):
         for p in Person.objects.filter(owner=d.owner):
             for y, kind, end in due(d, p, t):
                 n, new = Notice.objects.get_or_create(

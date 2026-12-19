@@ -43,7 +43,7 @@ for (const [pkg, font] of [
   copy(base + "LICENSE", "dist/" + font + "-license.txt");
 }
 copy("node_modules/lucide-static/LICENSE", "dist/lucide-license.txt");
-for (const icon of "house calendar-days bell mail-open moon sun send eye pencil log-out plus search cake check".split(
+for (const icon of "users-round house calendar-days bell mail-open moon sun send eye pencil log-out plus search cake check".split(
   " ",
 ))
   copy(

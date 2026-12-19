@@ -1,0 +1,181 @@
+<div class="admin-panel" [attr.aria-busy]="busy()">
+  <div class="heading">
+    <div>
+      <small>ADMINISTRATION</small>
+      <h1>Benutzerkonten</h1>
+    </div>
+    <button (click)="open('create')" [disabled]="busy()">Konto anlegen</button>
+  </div>
+  <p>
+    Jedes Konto verwaltet eigene Geburtstage. Neue Konten erhalten keine
+    Administratorrechte.
+  </p>
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p role="status">{{ notice() }}</p>
+  }
+  @if (action) {
+    <form
+      id="account-editor"
+      tabindex="-1"
+      class="admin-editor"
+      #entry="ngForm"
+      (ngSubmit)="entry.valid && submit()"
+    >
+      <h2>
+        {{
+          action === "create"
+            ? "Neues Benutzerkonto"
+            : action === "password"
+              ? "Passwort zurücksetzen"
+              : target?.active
+                ? "Konto sperren"
+                : "Konto freigeben"
+        }}
+      </h2>
+      @if (target) {
+        <p class="admin-target">{{ target.username }}</p>
+      }
+      @if (action === "create") {
+        <label
+          >Benutzername<input
+            name="newUsername"
+            autocomplete="off"
+            required
+            maxlength="150"
+            [(ngModel)]="username"
+            [disabled]="busy()"
+        /></label>
+      }
+      @if (action !== "status") {
+        <p>
+          Mindestens 12 Zeichen. Verwende ein einzigartiges Passwort; bestehende
+          Passwörter können nicht angezeigt werden.
+        </p>
+        <label
+          >Neues Passwort<input
+            name="newPassword"
+            type="password"
+            autocomplete="new-password"
+            required
+            minlength="12"
+            maxlength="256"
+            [(ngModel)]="password"
+            [disabled]="busy()"
+        /></label>
+        <label
+          >Neues Passwort wiederholen<input
+            name="repeatPassword"
+            type="password"
+            autocomplete="new-password"
+            required
+            maxlength="256"
+            [(ngModel)]="repeat"
+            [disabled]="busy()"
+        /></label>
+        @if (action === "password") {
+          <p>
+            Bisherige Sitzungen werden beendet. Push-Erinnerungen müssen auf den
+            Geräten erneut aktiviert werden. Ein gesperrtes Konto bleibt
+            gesperrt.
+          </p>
+        }
+      } @else {
+        <p>
+          {{
+            target?.active
+              ? "Die Anmeldung und geteilte Karten werden gesperrt. Sitzungen und Push-Anmeldungen werden beendet. Geburtstagsdaten bleiben erhalten."
+              : "Die Anmeldung und noch gültige Kartenlinks werden wieder freigegeben. Alte Sitzungen bleiben ungültig; Push-Erinnerungen müssen erneut aktiviert werden."
+          }}
+        </p>
+      }
+      <label
+        >Dein Administratorpasswort zur Bestätigung<input
+          name="adminPassword"
+          type="password"
+          autocomplete="current-password"
+          required
+          maxlength="256"
+          [(ngModel)]="adminPassword"
+          [disabled]="busy()"
+      /></label>
+      <div class="actions">
+        <button [disabled]="busy() || !entry.valid">
+          {{
+            busy()
+              ? "Wird gespeichert …"
+              : action === "create"
+                ? "Konto erstellen"
+                : action === "password"
+                  ? "Neues Passwort speichern"
+                  : target?.active
+                    ? "Jetzt sperren"
+                    : "Jetzt freigeben"
+          }}</button
+        ><button
+          type="button"
+          class="light"
+          (click)="close()"
+          [disabled]="busy()"
+        >
+          Abbrechen
+        </button>
+      </div>
+    </form>
+  }
+  <div class="admin-list-tools">
+    <label class="find"
+      ><i class="search"></i
+      ><input
+        aria-label="Benutzerkonto suchen"
+        placeholder="Benutzerkonto suchen"
+        type="search"
+        [(ngModel)]="query" /></label
+    ><button class="light" (click)="refresh()" [disabled]="busy()">
+      Aktualisieren
+    </button>
+  </div>
+  @if (!ready() && busy()) {
+    <p role="status">Benutzerkonten werden geladen …</p>
+  }
+  @for (user of filtered(); track user.id) {
+    <section class="account-row">
+      <div>
+        <h2>{{ user.username }}</h2>
+        <p>
+          {{
+            user.protected
+              ? "Administrator / geschütztes Konto"
+              : "Benutzerkonto"
+          }}
+          · {{ user.active ? "Aktiv" : "Gesperrt" }}
+        </p>
+      </div>
+      @if (!user.protected) {
+        <div class="actions">
+          <button
+            class="light"
+            (click)="open('password', user)"
+            [disabled]="busy()"
+          >
+            Passwort zurücksetzen</button
+          ><button
+            class="light"
+            (click)="open('status', user)"
+            [disabled]="busy()"
+          >
+            {{ user.active ? "Sperren" : "Freigeben" }}
+          </button>
+        </div>
+      } @else {
+        <small>Vor Änderungen geschützt</small>
+      }
+    </section>
+  } @empty {
+    @if (ready() && !error()) {
+      <p>Keine passenden Konten gefunden.</p>
+    }
+  }
+</div>

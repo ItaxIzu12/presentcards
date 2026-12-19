@@ -10,6 +10,7 @@ from django.utils.timezone import now
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_GET
 from .models import Person, Device
+from . import accounts
 from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES
 
 
@@ -52,6 +53,7 @@ def state_data(r):
         dict(
             csrf=get_token(r),
             user=r.user.get_username(),
+            isAdmin=bool(r.user.is_authenticated and r.user.is_active and r.user.is_superuser),
             key=os.getenv("VAPID_PUBLIC", ""),
             publicCardOrigin=settings.PUBLIC_CARD_ORIGIN if r.user.is_authenticated else "",
             people=[
@@ -91,7 +93,7 @@ def action(r, op):
             s = string(d, "link", 100)
             if not re.fullmatch(r"[1-9]\d{0,17}\.\d{4}\.[0-9a-f]{64}", s):
                 return error(404)
-            p = Person.objects.filter(pk=int(s.split(".")[0])).first()
+            p = Person.objects.filter(pk=int(s.split(".")[0]), owner__is_active=True).first()
             if not p:
                 return error(404)
             t = now()
@@ -204,6 +206,8 @@ def csrf(r):
 
 
 urlpatterns = [
+    path("api/admin/users", accounts.users),
+    path("api/admin/<str:operation>", accounts.change),
     path("api/csrf", csrf),
     path("api/state", state),
     path("api/<str:op>", action),
