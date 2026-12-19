@@ -178,6 +178,44 @@
                 [(ngModel)]="p.month"
             /></label>
           </div>
+          <button
+            type="button"
+            class="light pick-date"
+            [attr.aria-expanded]="datePicker"
+            aria-controls="date-picker"
+            (click)="datePicker = !datePicker"
+          >
+            <i class="calendar"></i
+            >{{ datePicker ? "Auswahl schließen" : "Tag und Monat auswählen" }}
+          </button>
+          @if (datePicker) {
+            <div class="date-picker" id="date-picker">
+              <div class="picker-months" role="group" aria-label="Monat">
+                @for (name of shortMonths; track name) {
+                  <button
+                    type="button"
+                    [attr.aria-pressed]="p.month === $index + 1"
+                    [attr.aria-label]="monthNames[$index]"
+                    (click)="pickMonth(p, $index + 1)"
+                  >
+                    {{ name }}
+                  </button>
+                }
+              </div>
+              <div class="picker-days" role="group" aria-label="Tag">
+                @for (d of daysIn(p.month); track d) {
+                  <button
+                    type="button"
+                    [attr.aria-pressed]="p.day === d"
+                    [attr.aria-label]="d + '. ' + monthNames[p.month - 1]"
+                    (click)="pickDay(p, d)"
+                  >
+                    {{ d }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
           @if (p.day && p.month && !validDate(p)) {
             <p role="alert">Diesen Tag gibt es im gewählten Monat nicht.</p>
           }
@@ -193,43 +231,6 @@
               <option [value]="z"></option>
             }
           </datalist>
-          <div class="writing">
-            <h3>Dein Glückwunsch</h3>
-            <p>
-              Schreib selbst oder wähle eine Vorlage. Der Name steht automatisch
-              unter der Überschrift.
-            </p>
-            <ng-container
-              [ngTemplateOutlet]="library"
-              [ngTemplateOutletContext]="{ $implicit: p }"
-            ></ng-container>
-            @if (previous) {
-              <button class="light undo" type="button" (click)="undoWish(p)">
-                Vorigen Entwurf wiederherstellen
-              </button>
-            }
-            <label
-              >Überschrift<input
-                name="headline"
-                maxlength="90"
-                placeholder="Alles Liebe zum Geburtstag"
-                [(ngModel)]="p.headline"
-            /></label>
-            <label
-              >Persönliche Nachricht<textarea
-                name="message"
-                rows="6"
-                placeholder="Was möchtest du diesem Menschen sagen?"
-                maxlength="1200"
-                [(ngModel)]="p.message"
-              ></textarea>
-            </label>
-            <div class="counter">{{ p.message.length }} / 1.200 Zeichen</div>
-            <p>
-              Leere Felder verwenden den Standardgruß. Deine Texte werden nach
-              dem Geburtstag gelöscht.
-            </p>
-          </div>
           <div class="picker">
             <fieldset>
               <legend>Kartenwahl</legend>
@@ -292,6 +293,43 @@
               </div>
             </fieldset>
           </div>
+          <div class="writing">
+            <h3>Dein Glückwunsch</h3>
+            <p>
+              Schreib selbst oder wähle eine Vorlage. Der Name steht automatisch
+              unter der Überschrift.
+            </p>
+            <ng-container
+              [ngTemplateOutlet]="library"
+              [ngTemplateOutletContext]="{ $implicit: p }"
+            ></ng-container>
+            @if (previous) {
+              <button class="light undo" type="button" (click)="undoWish(p)">
+                Vorigen Entwurf wiederherstellen
+              </button>
+            }
+            <label
+              >Überschrift<input
+                name="headline"
+                maxlength="90"
+                placeholder="Alles Liebe zum Geburtstag"
+                [(ngModel)]="p.headline"
+            /></label>
+            <label
+              >Persönliche Nachricht<textarea
+                name="message"
+                rows="6"
+                placeholder="Was möchtest du diesem Menschen sagen?"
+                maxlength="1200"
+                [(ngModel)]="p.message"
+              ></textarea>
+            </label>
+            <div class="counter">{{ p.message.length }} / 1.200 Zeichen</div>
+            <p>
+              Leere Felder verwenden den Standardgruß. Deine Texte werden nach
+              dem Geburtstag gelöscht.
+            </p>
+          </div>
           </div>
           <div class="editor-preview">
             <small
@@ -351,7 +389,7 @@
         } @else {
           <div class="heading">
             <div>
-              <small>{{ tab ? "Jahresübersicht" : today() }}</small>
+              <small>{{ tab ? "Monatsansicht" : today() }}</small>
               <h1>{{ tab ? "Kalender" : "Geburtstage" }}</h1>
             </div>
             <button
@@ -380,15 +418,76 @@
                     [(ngModel)]="query"
                 /></label>
               }
+              @if (tab === 1 && !query) {
+                @let grid = calendarCells();
+                <div class="month-view" aria-labelledby="month-title">
+                  <div class="month-bar">
+                    <h3 id="month-title" aria-live="polite">
+                      {{ calendarTitle() }}
+                    </h3>
+                    @if (!isThisMonth()) {
+                      <button class="light today-button" (click)="thisMonth()">
+                        Heute
+                      </button>
+                    }
+                    <button
+                      class="icon"
+                      aria-label="Vorheriger Monat"
+                      title="Vorheriger Monat"
+                      (click)="shiftMonth(-1)"
+                    >
+                      <i class="chevron-left"></i>
+                    </button>
+                    <button
+                      class="icon"
+                      aria-label="Nächster Monat"
+                      title="Nächster Monat"
+                      (click)="shiftMonth(1)"
+                    >
+                      <i class="chevron-right"></i>
+                    </button>
+                  </div>
+                  <div class="month-grid">
+                    @for (w of weekdays; track w) {
+                      <span class="weekday" aria-hidden="true">{{ w }}</span>
+                    }
+                    @for (cell of grid.cells; track cell.day) {
+                      @if (cell.people.length) {
+                        <button
+                          class="cell has"
+                          [class.today]="cell.today"
+                          [style.grid-column-start]="
+                            $first ? grid.offset + 1 : null
+                          "
+                          [attr.aria-label]="dayLabel(cell.day, cell.people)"
+                          (click)="jumpTo(cell.people[0])"
+                        >
+                          <span class="num">{{ cell.day }}</span>
+                          @for (person of cell.people; track person.id) {
+                            <span class="cal-name">{{ person.name }}</span>
+                          }
+                        </button>
+                      } @else {
+                        <span
+                          class="cell"
+                          [class.today]="cell.today"
+                          [style.grid-column-start]="
+                            $first ? grid.offset + 1 : null
+                          "
+                          ><span class="num">{{ cell.day }}</span></span
+                        >
+                      }
+                    }
+                  </div>
+                </div>
+              }
               @let rows = list();
               @for (p of rows; track p.id) {
                 @let hero = !tab && !$index && !query;
                 @if ((!tab && $index === 1 && !query) || ($first && !!query)) {
                   <h3>{{ query ? "Suchergebnisse" : "Als Nächstes" }}</h3>
-                } @else if (
-                  tab && !query && ($first || rows[$index - 1].month !== p.month)
-                ) {
-                  <h3 class="month">{{ monthName(p) }}</h3>
+                } @else if (tab === 1 && !query && $first) {
+                  <h3>Im {{ monthNames[calMonth] }}</h3>
                 }
                 <section [id]="'p' + p.id" [class.hero]="hero">
                   <div class="row">
@@ -481,6 +580,11 @@
                   }
                 </section>
               } @empty {
+                @if (tab === 1 && !query && s.people.length) {
+                  <p class="month-empty">
+                    Im {{ monthNames[calMonth] }} hat niemand Geburtstag.
+                  </p>
+                } @else {
                 <div class="empty">
                   <img src="/letter.svg" alt="" />
                   <h2>
@@ -499,6 +603,7 @@
                     }}
                   </p>
                 </div>
+                }
               }
             </div>
             <aside class="inspiration" aria-label="Textvorlagen">

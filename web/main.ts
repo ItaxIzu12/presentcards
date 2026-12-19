@@ -94,11 +94,6 @@ class App {
   city(p: Person) {
     return p.zone.split("/").pop()!.replaceAll("_", " ");
   }
-  monthName(p: Person) {
-    return new Date(2000, p.month - 1, 1).toLocaleDateString("de-DE", {
-      month: "long",
-    });
-  }
   month(p: Person) {
     return new Date(2000, p.month - 1, 1)
       .toLocaleDateString("de-DE", { month: "short" })
@@ -125,6 +120,7 @@ class App {
     this.focus.set(this.focus() === p.id ? 0 : p.id!);
   }
   back() {
+    this.datePicker = false;
     this.previous = null;
     this.occasion = 0;
     this.tone = 0;
@@ -344,6 +340,91 @@ class App {
       );
     }
   }
+  // Calendar month view. Birthdays repeat yearly; 29 February falls on
+  // the 28th in other years, as the reminders and card links do.
+  calYear = new Date().getFullYear();
+  calMonth = new Date().getMonth();
+  weekdays = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+  monthNames = Array.from({ length: 12 }, (_, i) =>
+    new Date(2000, i, 1).toLocaleDateString("de-DE", { month: "long" }),
+  );
+  shortMonths = Array.from({ length: 12 }, (_, i) =>
+    new Date(2000, i, 1)
+      .toLocaleDateString("de-DE", { month: "short" })
+      .replace(".", ""),
+  );
+  calendarTitle() {
+    return this.monthNames[this.calMonth] + " " + this.calYear;
+  }
+  shiftMonth(step: number) {
+    const d = new Date(this.calYear, this.calMonth + step, 1);
+    this.calYear = d.getFullYear();
+    this.calMonth = d.getMonth();
+  }
+  thisMonth() {
+    const d = new Date(this.now());
+    this.calYear = d.getFullYear();
+    this.calMonth = d.getMonth();
+  }
+  isThisMonth() {
+    const d = new Date(this.now());
+    return d.getFullYear() === this.calYear && d.getMonth() === this.calMonth;
+  }
+  calendarCells() {
+    const y = this.calYear;
+    const m = this.calMonth;
+    const length = new Date(y, m + 1, 0).getDate();
+    const leap = new Date(y, 1, 29).getMonth() === 1;
+    const now = new Date(this.now());
+    const people = this.state()?.people ?? [];
+    const cells: { day: number; today: boolean; people: Person[] }[] = [];
+    for (let day = 1; day <= length; day++) {
+      cells.push({
+        day,
+        today:
+          now.getFullYear() === y &&
+          now.getMonth() === m &&
+          now.getDate() === day,
+        people: people.filter(
+          (p) =>
+            p.month === m + 1 &&
+            (p.day === day ||
+              (!leap && m === 1 && p.day === 29 && day === 28)),
+        ),
+      });
+    }
+    return { offset: (new Date(y, m, 1).getDay() + 6) % 7, cells };
+  }
+  dayLabel(day: number, people: Person[]) {
+    return (
+      day +
+      ". " +
+      this.monthNames[this.calMonth] +
+      ": " +
+      people.map((p) => p.name).join(", ")
+    );
+  }
+  jumpTo(p: Person) {
+    document
+      .getElementById("p" + p.id)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  // Day and month picker in the editor; typing in the fields still works.
+  datePicker = false;
+  daysIn(month: number) {
+    return Array.from(
+      { length: new Date(2000, month || 1, 0).getDate() },
+      (_, i) => i + 1,
+    );
+  }
+  pickMonth(p: Person, month: number) {
+    p.month = month;
+    p.day = Math.min(p.day || 1, this.daysIn(month).length);
+  }
+  pickDay(p: Person, day: number) {
+    p.day = day;
+    this.datePicker = false;
+  }
   list() {
     const people = this.state()!.people.filter((p) =>
       p.name
@@ -351,7 +432,9 @@ class App {
         .includes(this.query.toLocaleLowerCase().trim()),
     );
     return this.tab
-      ? people.sort((a, b) => a.month - b.month || a.day - b.day)
+      ? people
+          .filter((p) => this.query.trim() || p.month === this.calMonth + 1)
+          .sort((a, b) => a.month - b.month || a.day - b.day)
       : people.sort((a, b) => Date.parse(a.start!) - Date.parse(b.start!));
   }
   time(p: Person) {
