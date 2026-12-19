@@ -377,38 +377,116 @@
         @if (tab === 3 && s.isAdmin) {
           <pc-admin [csrf]="s.csrf"></pc-admin>
         } @else if (tab === 2) {
-          <div class="settings">
+          <div class="settings reminders">
             <small>Auf diesem Gerät</small>
             <h1>Erinnerungen</h1>
-            <p>Deine Zeitzone · {{ zone }}</p>
-            <label
-              >Erinnere mich nach<select [(ngModel)]="mode">
-                <option value="smart">
-                  Meiner Zeit mit zweiter Erinnerung
-                </option>
-                <option value="local">Meiner Ortszeit</option>
-                <option value="recipient">
-                  Ortszeit des Geburtstagskindes
-                </option>
-              </select></label
-            >
-            <label
-              >Uhrzeit<select [(ngModel)]="hour">
-                @for (h of hours; track h) {
-                  <option [ngValue]="h">{{ h }}:00 Uhr</option>
+            @let ps = pushState();
+            <div class="push-status" [attr.data-state]="ps" aria-live="polite">
+              <span class="status-icon"
+                ><i [class]="ps === 'on' ? 'bell' : 'bell-off'"></i
+              ></span>
+              <div>
+                <h2>
+                  {{
+                    ps === "on"
+                      ? "Erinnerungen sind an"
+                      : ps === "denied"
+                        ? "Benachrichtigungen blockiert"
+                        : ps === "unsupported"
+                          ? "Auf diesem Gerät nicht verfügbar"
+                          : ps === "checking"
+                            ? "Status wird geprüft"
+                            : "Erinnerungen sind aus"
+                  }}
+                </h2>
+                <p>
+                  {{
+                    ps === "on"
+                      ? "Dieses Gerät meldet sich am Geburtstag mit dem Link zur Karte."
+                      : ps === "denied"
+                        ? "Erlaube Benachrichtigungen für Presentcards in den Einstellungen deines Browsers oder Geräts."
+                        : ps === "unsupported"
+                          ? "Installiere Presentcards auf dem Home-Bildschirm, dann sind Push-Nachrichten möglich."
+                          : "Aktiviere Push, damit du keinen Geburtstag verpasst."
+                  }}
+                </p>
+              </div>
+              @if (ps === "on") {
+                <button class="light" (click)="push(false)">Deaktivieren</button>
+              } @else if (ps === "off") {
+                <button (click)="push(true)">
+                  <i class="bell"></i>Aktivieren
+                </button>
+              }
+            </div>
+
+            <div class="reminder-block">
+              <h3 id="hour-label">Uhrzeit</h3>
+              <div class="hour-row">
+                <div class="hour-chips" role="group" aria-labelledby="hour-label">
+                  @for (h of hourChips; track h) {
+                    <button
+                      type="button"
+                      class="light"
+                      [attr.aria-pressed]="hour === h"
+                      (click)="hour = h"
+                    >
+                      {{ h }}:00
+                    </button>
+                  }
+                </div>
+                <label class="hour-other"
+                  ><select [(ngModel)]="hour" aria-label="Andere Uhrzeit">
+                    @for (h of hours; track h) {
+                      <option [ngValue]="h">{{ h }}:00 Uhr</option>
+                    }
+                  </select></label
+                >
+              </div>
+            </div>
+
+            <div class="reminder-block">
+              <h3 id="mode-label">Zeitzone</h3>
+              <p class="hint">Deine Zeitzone ist {{ zoneCity(zone) }}.</p>
+              <div class="mode-list" role="radiogroup" aria-labelledby="mode-label">
+                @for (m of reminderModes; track m.id) {
+                  <label class="mode-option" [class.selected]="mode === m.id">
+                    <input
+                      type="radio"
+                      name="reminder-mode"
+                      [value]="m.id"
+                      [(ngModel)]="mode"
+                    />
+                    <span>
+                      <strong>{{ m.title }}</strong>
+                      <small>{{ m.text }}</small>
+                    </span>
+                  </label>
                 }
-              </select></label
-            >
-            @if (mode === "smart") {
-              <p>
-                Du bekommst eine zweite Erinnerung um 8 Uhr am Ort des
-                Geburtstagskindes, wenn das mehr als eine Stunde später ist.
-              </p>
+              </div>
+            </div>
+
+            @let next = nextReminder();
+            @if (next) {
+              <div class="reminder-block">
+                <h3>Nächste Erinnerung</h3>
+                <div class="notice-preview" aria-label="Beispiel der nächsten Benachrichtigung">
+                  <img src="/192.png" alt="" width="40" height="40" />
+                  <div>
+                    <div class="notice-top">
+                      <strong>Presentcards</strong><span>{{ next.text }}</span>
+                    </div>
+                    <p>Ein Geburtstag steht an. Karte ansehen</p>
+                    <small>{{ next.name }} · {{ next.when }}</small>
+                  </div>
+                </div>
+              </div>
             }
+
             <div class="actions">
-              <button (click)="push(true)">
-                Push aktivieren &amp; speichern</button
-              ><button class="light" (click)="push(false)">Deaktivieren</button>
+              <button (click)="push(true)" [disabled]="ps === 'denied' || ps === 'unsupported'">
+                {{ ps === "on" ? "Einstellungen speichern" : "Aktivieren und speichern" }}
+              </button>
             </div>
           </div>
         } @else {

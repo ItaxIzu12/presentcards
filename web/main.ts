@@ -54,6 +54,7 @@ class App {
   tabs = ["Übersicht", "Kalender", "Erinnerungen"];
   tab = 0;
   hours = Array.from({ length: 24 }, (_, i) => i);
+  hourChips = [7, 8, 9, 12, 18, 20];
   renew(p: Person) {
     if (confirm("Bisherigen Link ungültig machen?"))
       this.request("revoke", { id: p.id });
@@ -92,7 +93,10 @@ class App {
     });
   }
   city(p: Person) {
-    return p.zone.split("/").pop()!.replaceAll("_", " ");
+    return this.zoneCity(p.zone);
+  }
+  zoneCity(zone: string) {
+    return zone.split("/").pop()!.replaceAll("_", " ");
   }
   month(p: Person) {
     return new Date(2000, p.month - 1, 1)
@@ -112,6 +116,7 @@ class App {
   }
   switchTab(i: number) {
     this.tab = i;
+    if (i === 2) this.checkPush();
     this.query = "";
     this.closePreview();
     window.scrollTo(0, 0);
@@ -330,6 +335,66 @@ class App {
     if (sub)
       await this.request("sync", { endpoint: sub.endpoint, zone: this.zone });
   }
+  // Reminder status on this device, read from the browser.
+  pushState = signal<"checking" | "on" | "off" | "denied" | "unsupported">(
+    "checking",
+  );
+  reminderModes = [
+    {
+      id: "smart",
+      title: "Meine Zeit plus Ortszeit",
+      text: "Lebt die Person in einer anderen Zeitzone, kommt eine zweite Erinnerung um 8 Uhr bei ihr, wenn das mehr als eine Stunde später ist.",
+    },
+    {
+      id: "local",
+      title: "Meine Ortszeit",
+      text: "Eine Erinnerung zur gewählten Uhrzeit in deiner Zeitzone.",
+    },
+    {
+      id: "recipient",
+      title: "Ortszeit der Person",
+      text: "Eine Erinnerung zur gewählten Uhrzeit am Ort des Geburtstagskindes.",
+    },
+  ];
+  async checkPush() {
+    if (
+      !("Notification" in window) ||
+      !("serviceWorker" in navigator) ||
+      !("PushManager" in window)
+    )
+      return this.pushState.set("unsupported");
+    if (Notification.permission === "denied")
+      return this.pushState.set("denied");
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = await reg?.pushManager.getSubscription();
+    this.pushState.set(sub ? "on" : "off");
+  }
+  nextReminder() {
+    // The first birthday whose reminder time (start day at the chosen
+    // hour) is still ahead.
+    const at = (p: Person) => {
+      const d = new Date(Date.parse(p.start!));
+      d.setHours(this.hour, 0, 0, 0);
+      return d.getTime();
+    };
+    const next = (this.state()?.people ?? [])
+      .filter((p) => p.start && at(p) > Date.now())
+      .sort((a, b) => at(a) - at(b))[0];
+    if (!next) return null;
+    const date = new Date(Date.parse(next.start!)).toLocaleDateString(
+      "de-DE",
+      { weekday: "short", day: "numeric", month: "long", timeZone: next.zone },
+    );
+    const where =
+      this.mode === "recipient" && next.zone !== this.zone
+        ? " in " + this.city(next)
+        : "";
+    return {
+      name: next.name,
+      text: date + " um " + this.hour + ":00 Uhr" + where,
+      when: this.when(next),
+    };
+  }
   async push(enable: boolean) {
     try {
       if (enable && (await Notification.requestPermission()) !== "granted")
@@ -358,10 +423,13 @@ class App {
         localStorage.setItem("mode", this.mode);
       }
     } catch {
+      await this.checkPush();
       this.error.set(
         "Push nicht verfügbar. App installieren und Benachrichtigungen erlauben.",
       );
+      return;
     }
+    await this.checkPush();
   }
   // Calendar month view. Birthdays repeat yearly; 29 February falls on
   // the 28th in other years, as the reminders and card links do.
