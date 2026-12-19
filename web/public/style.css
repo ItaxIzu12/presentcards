@@ -1972,43 +1972,6 @@ button.cell.has:hover:not(:disabled) {
 .x {
   --icon: url(/x.svg);
 }
-/* Headers with a close button: title on the left, X on the right. */
-.form-head,
-.sheet-head,
-.picker-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-.form-head > div {
-  min-width: 0;
-}
-.form-head small {
-  display: block;
-  margin-bottom: 8px;
-}
-.close {
-  flex-shrink: 0;
-  margin: -8px -8px 0 0;
-}
-.picker-head {
-  align-items: center;
-  margin: -4px -4px 8px 0;
-  font-size: 14px;
-  font-weight: 500;
-}
-.picker-head .close {
-  margin: 0;
-}
-.date-picker .picker-head button.close {
-  min-height: 40px;
-  min-width: 40px;
-  background: transparent;
-  border-color: transparent;
-  color: var(--muted);
-}
-
 /* Card preview modal: centred on wide screens, a bottom sheet on phones. */
 html:has(dialog[open]) {
   overflow: hidden;
@@ -2306,5 +2269,259 @@ button.light.danger {
   .hour-other,
   .hour-other select {
     width: 100%;
+  }
+}
+
+.chevron-down {
+  --icon: url(/chevron-down.svg);
+}
+.refresh-cw {
+  --icon: url(/refresh-cw.svg);
+}
+.trash-2 {
+  --icon: url(/trash-2.svg);
+}
+
+/* Icons in buttons: one size and one gap everywhere (navigation keeps 20). */
+button {
+  gap: 8px;
+}
+button > i {
+  width: 18px;
+  height: 18px;
+}
+nav button {
+  gap: 12px;
+}
+nav button > i {
+  width: 20px;
+  height: 20px;
+}
+
+/* Dialog headers: title left, a 40px close button in the top right corner,
+   pulled out by 8px so its icon lines up with the content edge. */
+.form-head,
+.sheet-head,
+.picker-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.form-head {
+  margin-bottom: 4px;
+}
+.form-head > div,
+.sheet-head > div {
+  min-width: 0;
+}
+.form-head small,
+.sheet-head small {
+  display: block;
+  margin-bottom: 8px;
+}
+.form-head h1,
+.form-head h2,
+.sheet-head h2 {
+  margin: 0;
+}
+button.close {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  margin: -8px -8px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+}
+button.close:hover:not(:disabled) {
+  box-shadow: none;
+  background: var(--tint);
+  color: var(--primary);
+}
+button.close > i {
+  width: 20px;
+  height: 20px;
+}
+
+/* Preview sheet: 24px on every edge, 16px on phones. */
+.sheet-head {
+  padding: 24px 24px 16px;
+}
+.sheet-body {
+  padding: 0 24px;
+}
+.sheet-body .greeting {
+  margin: 0 0 24px;
+}
+.sheet-note {
+  margin: 0 24px 16px;
+}
+.sheet-actions {
+  gap: 8px;
+  padding: 16px 24px calc(24px + env(safe-area-inset-bottom));
+}
+
+/* Day and month picker */
+.date-picker {
+  padding: 16px;
+}
+.picker-head {
+  align-items: center;
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.picker-head button.close {
+  margin: -8px -8px -8px 0;
+}
+.date-picker .picker-head button.close {
+  background: transparent;
+  color: var(--muted);
+}
+.date-picker .picker-head button.close:hover {
+  background: var(--tint);
+  color: var(--primary);
+}
+.picker-months,
+.picker-days {
+  gap: 8px;
+}
+.picker-months {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+}
+.pick-date {
+  min-height: 40px;
+  padding: 8px 16px 8px 12px;
+}
+
+/* Time zone combobox */
+.combo {
+  position: relative;
+  margin-top: 20px;
+}
+.combo > label {
+  margin: 0;
+}
+.combo-box {
+  position: relative;
+  margin-top: 8px;
+}
+.combo-box input {
+  margin: 0;
+  padding-right: 52px;
+}
+button.combo-toggle {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  width: 44px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0 7px 7px 0;
+  background: transparent;
+  color: var(--muted);
+}
+button.combo-toggle:hover:not(:disabled) {
+  box-shadow: none;
+  background: var(--tint);
+  color: var(--primary);
+}
+button.combo-toggle i {
+  transition: transform 0.15s ease;
+}
+button.combo-toggle[aria-expanded="true"] i {
+  transform: rotate(180deg);
+}
+.combo-list {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  max-height: 280px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 0 12px 32px #1114;
+}
+.combo-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.combo-list li small {
+  flex: 1;
+  color: var(--muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.combo-list li i {
+  width: 16px;
+  height: 16px;
+  color: var(--primary);
+}
+.combo-list li:hover,
+.combo-list li.active {
+  background: var(--tint);
+}
+.combo-list li[aria-selected="true"] span {
+  color: var(--primary);
+  font-weight: 500;
+}
+.combo-list .combo-empty {
+  color: var(--muted);
+  cursor: default;
+}
+.combo-list .combo-empty:hover {
+  background: none;
+}
+
+@media (max-width: 760px) {
+  .sheet-head {
+    padding: 16px 16px 12px;
+  }
+  .sheet-body {
+    padding: 0 16px;
+  }
+  .sheet-body .greeting {
+    margin-bottom: 16px;
+  }
+  .sheet-note {
+    margin: 0 16px 12px;
+  }
+  .sheet-actions {
+    padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  .date-picker {
+    padding: 12px;
+  }
+  .picker-months,
+  .picker-days {
+    gap: 6px;
+  }
+  .picker-months {
+    padding-bottom: 12px;
+    margin-bottom: 12px;
   }
 }

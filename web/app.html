@@ -244,18 +244,56 @@
           @if (p.day && p.month && !validDate(p)) {
             <p role="alert">Diesen Tag gibt es im gewählten Monat nicht.</p>
           }
-          <label
-            >Zeitzone der Person<input
-              name="zone"
-              required
-              list="zones"
-              [(ngModel)]="p.zone"
-          /></label>
-          <datalist id="zones">
-            @for (z of zones; track z) {
-              <option [value]="z"></option>
+          <div class="combo">
+            <label for="zone-input">Zeitzone der Person</label>
+            <div class="combo-box">
+              <input
+                id="zone-input"
+                name="zone"
+                required
+                autocomplete="off"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-controls="zone-list"
+                [attr.aria-expanded]="zoneOpen"
+                [attr.aria-activedescendant]="
+                  zoneOpen ? 'zone-opt-' + zoneActive : null
+                "
+                [(ngModel)]="p.zone"
+                (input)="zoneQuery = p.zone; zoneOpen = true; zoneActive = 0"
+                (keydown)="zoneKey($event, p)"
+                (blur)="zoneOpen = false"
+              /><button
+                type="button"
+                class="combo-toggle"
+                tabindex="-1"
+                aria-label="Alle Zeitzonen anzeigen"
+                [attr.aria-expanded]="zoneOpen"
+                (mousedown)="$event.preventDefault()"
+                (click)="toggleZones(p)"
+              >
+                <i class="chevron-down"></i>
+              </button>
+            </div>
+            @if (zoneOpen) {
+              <ul id="zone-list" class="combo-list" role="listbox" aria-label="Zeitzonen">
+                @for (z of zoneMatches(); track z; let i = $index) {
+                  <li
+                    role="option"
+                    [id]="'zone-opt-' + i"
+                    [attr.aria-selected]="z === p.zone"
+                    [class.active]="i === zoneActive"
+                    (mousedown)="$event.preventDefault(); pickZone(p, z)"
+                  >
+                    <span>{{ zoneCity(z) }}</span><small>{{ zoneRegion(z) }}</small
+                    >@if (z === p.zone) {<i class="check"></i>}
+                  </li>
+                } @empty {
+                  <li class="combo-empty">Keine passende Zeitzone</li>
+                }
+              </ul>
             }
-          </datalist>
+          </div>
           <div class="picker">
             <fieldset>
               <legend>Kartenwahl</legend>
@@ -752,10 +790,10 @@
             <i class="pencil"></i>Bearbeiten
           </button>
           <button type="button" class="light" (click)="renew(p)">
-            Link erneuern
+            <i class="refresh-cw"></i>Link erneuern
           </button>
           <button type="button" class="light danger" (click)="remove(p)">
-            Löschen
+            <i class="trash-2"></i>Löschen
           </button>
         </div>
       }

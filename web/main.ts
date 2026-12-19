@@ -98,6 +98,63 @@ class App {
   zoneCity(zone: string) {
     return zone.split("/").pop()!.replaceAll("_", " ");
   }
+  zoneRegion(zone: string) {
+    return zone.split("/").slice(0, -1).join(" / ").replaceAll("_", " ");
+  }
+  // Time zone combobox: type to filter, or open the full list with the arrow.
+  zoneOpen = false;
+  zoneQuery: string | null = null;
+  zoneActive = 0;
+  zoneMatches() {
+    const q = (this.zoneQuery ?? "").trim().toLowerCase().replaceAll(" ", "_");
+    return q ? this.zones.filter((z) => z.toLowerCase().includes(q)) : this.zones;
+  }
+  showActiveZone() {
+    setTimeout(() =>
+      document
+        .getElementById("zone-opt-" + this.zoneActive)
+        ?.scrollIntoView({ block: "nearest" }),
+    );
+  }
+  toggleZones(p: Person) {
+    if (this.zoneOpen) {
+      this.zoneOpen = false;
+      return;
+    }
+    this.zoneQuery = null;
+    this.zoneActive = Math.max(0, this.zones.indexOf(p.zone));
+    this.zoneOpen = true;
+    document.getElementById("zone-input")?.focus();
+    setTimeout(() =>
+      document
+        .getElementById("zone-opt-" + this.zoneActive)
+        ?.scrollIntoView({ block: "center" }),
+    );
+  }
+  pickZone(p: Person, zone: string) {
+    p.zone = zone;
+    this.zoneQuery = null;
+    this.zoneOpen = false;
+  }
+  zoneKey(event: KeyboardEvent, p: Person) {
+    const list = this.zoneMatches();
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!this.zoneOpen) return this.toggleZones(p);
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      this.zoneActive = Math.min(
+        list.length - 1,
+        Math.max(0, this.zoneActive + step),
+      );
+      this.showActiveZone();
+    } else if (event.key === "Enter" && this.zoneOpen && list[this.zoneActive]) {
+      event.preventDefault();
+      this.pickZone(p, list[this.zoneActive]);
+    } else if (event.key === "Escape" && this.zoneOpen) {
+      event.preventDefault();
+      this.zoneOpen = false;
+    }
+  }
   month(p: Person) {
     return new Date(2000, p.month - 1, 1)
       .toLocaleDateString("de-DE", { month: "short" })
@@ -147,6 +204,7 @@ class App {
     this.change(p);
   }
   back() {
+    this.zoneOpen = false;
     this.datePicker = false;
     this.previous = null;
     this.occasion = 0;
