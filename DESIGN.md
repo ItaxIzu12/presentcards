@@ -22,3 +22,9 @@ Die getrennte öffentliche Oberfläche behält ihre eigene Zugriffsbeschränkung
 ## Prüfung dieser Überarbeitung
 
 Der Angular-Produktionsbuild, 30 Django-Tests, fünf Deployment-Prüfungen und der HTTP-Integrationstest für den öffentlichen Karten-Endpunkt wurden erfolgreich ausgeführt. Die lokale Browserprüfung mit ausschließlich erfundenen Testpersonen umfasste 320, 390, 768 und 1440 Pixel, Hell-/Dunkelmodus, Anmeldung, Suche, Kalender, Kartenbearbeitung mit Speichern, Kartenvorschau und die Erinnerungsansicht. Echte Push-Zustellung und einzelne physische Endgeräte waren nicht Teil dieser Designprüfung.
+
+## Animierte Grußkarten
+
+Die Motive bestimmen die zusätzliche Dekoration: Blütenpost, Salbeigarten und Jade erhalten Blüten; Perlmutt, Mondnacht und Meeresbrise Herzen; Onyx, Alpenglühen und Art déco Geburtstagstorten mit Kerzen. Die vorhandenen Hauptillustrationen bleiben erhalten. SVG-Symbole sind lokal eingebettet und benötigen keine zusätzlichen öffentlichen Routen. Öffnungs-, Blüten-, Herz- und Kerzenanimationen enden nach spätestens 4,5 Sekunden. Bei reduzierter Bewegung bleiben sie statisch. Die Darstellung gilt für gespeicherte Karten und die Vorschau, ohne Datenmigration oder neue Kartenlinks.
+
+Prüfung der Karten-Erweiterung: Angular-Produktionsbuild lokal und im Docker-Webimage erfolgreich. Die öffentliche Kartenansicht wurde mit ausschließlich lokalen Testantworten für Blütenpost, Perlmutt und Onyx geöffnet und visuell geprüft (Desktop, 390 und 320 Pixel). Die drei Effektarten und einmalige Animationen wurden im gerenderten DOM bestätigt; kein horizontaler Überlauf. Die Reduced-Motion-Regel wurde im CSS geprüft, nicht durch eine Änderung der Betriebssystemeinstellungen. Bestehende Backend-/Anmeldefunktionen wurden bei dieser reinen Darstellungsänderung nicht verändert.

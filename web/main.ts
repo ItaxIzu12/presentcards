@@ -30,9 +30,13 @@ type State = {
 class Motif {
   @Input({ required: true }) theme = "";
 }
+@Component({ selector: "pc-card-symbol", templateUrl: "card-symbol.html" })
+class CardSymbol {
+  @Input({ required: true }) kind = "birthday";
+}
 @Component({
   selector: "pc-root",
-  imports: [FormsModule, NgTemplateOutlet, Motif],
+  imports: [FormsModule, NgTemplateOutlet, Motif, CardSymbol],
   templateUrl: "app.html",
 })
 class App {
@@ -374,6 +378,18 @@ class App {
     { id: "sea", title: "Meeresbrise" },
     { id: "deco", title: "Art déco" },
   ];
+  celebration(theme: string) {
+    if (["rose", "sage", "jade"].includes(theme)) return "flowers";
+    if (["pearl", "night", "sea"].includes(theme)) return "hearts";
+    return "birthday";
+  }
+  celebrationLabel(theme: string) {
+    return {
+      flowers: "Blüten",
+      hearts: "Herzen",
+      birthday: "Geburtstagslichter",
+    }[this.celebration(theme)];
+  }
   designName(id: string) {
     return this.designs.find((d) => d.id === id)?.title;
   }

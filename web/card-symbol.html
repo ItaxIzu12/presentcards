@@ -1,0 +1,45 @@
+<svg
+  viewBox="0 0 48 48"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.7"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  @switch (kind) {
+    @case ("flowers") {
+      <g class="symbol-petals">
+        @for (angle of [0, 60, 120, 180, 240, 300]; track angle) {
+          <ellipse
+            cx="24"
+            cy="14"
+            rx="5.5"
+            ry="9"
+            [attr.transform]="'rotate(' + angle + ' 24 24)'"
+            fill="var(--card)"
+          />
+        }
+        <circle cx="24" cy="24" r="5" fill="currentColor" />
+      </g>
+    }
+    @case ("hearts") {
+      <path
+        d="M24 39S6 28 6 16C6 6 19 4 24 14C29 4 42 6 42 16C42 28 24 39 24 39Z"
+        fill="currentColor"
+        fill-opacity=".12"
+      />
+      <path d="M12 17C12 13 15 11 18 12" />
+    }
+    @default {
+      <path
+        d="M9 29Q14 23 19 29T29 29T39 29V40H9ZM7 40H41M9 29V24H39V29M16 24V17M24 24V14M32 24V17"
+      />
+      <g class="symbol-flames" fill="currentColor" stroke="none">
+        <path
+          d="M16 6Q10 14 16 14Q22 14 16 6ZM24 3Q18 11 24 11Q30 11 24 3ZM32 6Q26 14 32 14Q38 14 32 6Z"
+        />
+      </g>
+    }
+  }
+</svg>

@@ -263,7 +263,10 @@
                 }
               </div>
             </fieldset>
-            <small>Vorschau · {{ designName(p.theme) }}</small>
+            <small
+              >Vorschau · {{ designName(p.theme) }} ·
+              {{ celebrationLabel(p.theme) }}</small
+            >
           </div>
           <ng-container
             [ngTemplateOutlet]="greeting"
@@ -466,7 +469,20 @@
   </main>
 </div>
 <ng-template #greeting let-p
-  ><article [class]="'greeting ' + p.theme">
+  ><article
+    [class]="'greeting ' + p.theme"
+    [attr.data-celebration]="celebration(p.theme)"
+  >
+    <div class="card-sparkles" aria-hidden="true">
+      @for (particle of [0, 1, 2, 3, 4, 5]; track particle) {
+        <span class="card-particle"
+          ><pc-card-symbol [kind]="celebration(p.theme)"></pc-card-symbol
+        ></span>
+      }
+    </div>
+    <div class="card-edition" aria-hidden="true">
+      {{ designName(p.theme) }} <span>·</span> Für dich
+    </div>
     <pc-motif [theme]="p.theme"></pc-motif>
     <small>{{ p.headline?.trim() || "Alles Liebe zum Geburtstag" }}</small>
     <h2
@@ -476,7 +492,7 @@
       {{ p.name.trim() || "Deine Karte" }}
     </h2>
     <div aria-hidden="true" class="heart">
-      {{ luxury.includes(p.theme) ? "◆" : "♥" }}
+      <pc-card-symbol [kind]="celebration(p.theme)"></pc-card-symbol>
     </div>
     <p>
       {{
@@ -486,9 +502,10 @@
       dir Menschen, bei denen du einfach du selbst sein kannst."
       }}
     </p>
-    <div aria-hidden="true" class="stars">✧　✦　✧</div>
-  </article></ng-template
->
+    <div aria-hidden="true" class="card-signoff">
+      <span></span>Mit lieben Gedanken<span></span>
+    </div></article
+></ng-template>
 
 <ng-template #library let-p
   ><details>
