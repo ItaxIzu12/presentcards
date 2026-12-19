@@ -113,11 +113,33 @@ class App {
   switchTab(i: number) {
     this.tab = i;
     this.query = "";
-    this.focus.set(0);
+    this.closePreview();
     window.scrollTo(0, 0);
   }
+  // Card preview opens in a native modal dialog (Escape, focus return and
+  // the inert background come from the browser).
+  previewPerson() {
+    return this.state()?.people.find((p) => p.id === this.focus()) ?? null;
+  }
+  previewDialog() {
+    return document.getElementById("preview-dialog") as HTMLDialogElement | null;
+  }
   preview(p: Person) {
-    this.focus.set(this.focus() === p.id ? 0 : p.id!);
+    this.focus.set(p.id!);
+    const dialog = this.previewDialog();
+    if (dialog && !dialog.open) dialog.showModal();
+  }
+  closePreview() {
+    const dialog = this.previewDialog();
+    if (dialog?.open) dialog.close();
+    this.focus.set(0);
+  }
+  backdropClose(event: MouseEvent) {
+    if (event.target === event.currentTarget) this.closePreview();
+  }
+  editFromPreview(p: Person) {
+    this.closePreview();
+    this.change(p);
   }
   back() {
     this.datePicker = false;
@@ -270,16 +292,17 @@ class App {
     try {
       const response = await this.api(op, data);
       if (["save", "delete", "logout"].includes(op)) this.back();
+      if (op === "delete") this.closePreview();
       this.state.set(response);
       if (
         this.focus() &&
         (op === "login" || op === "state") &&
         location.hash.startsWith("#person/")
       ) {
-        setTimeout(
-          () => document.getElementById("p" + this.focus())?.scrollIntoView(),
-          50,
-        );
+        setTimeout(() => {
+          const person = this.previewPerson();
+          if (person) this.preview(person);
+        }, 50);
         if (response.user) history.replaceState(null, "", "/");
       }
       if (op === "save") this.info.set("Änderungen gespeichert.");

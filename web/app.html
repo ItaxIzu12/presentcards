@@ -149,8 +149,21 @@
           (ngSubmit)="entry.valid && validDate(p) && saveGreeting(p)"
         >
           <div class="editor-fields">
-          <small>Person &amp; Karte</small>
-          <h1>{{ p.id ? "Karte bearbeiten" : "Person hinzufügen" }}</h1>
+          <div class="form-head">
+            <div>
+              <small>Person &amp; Karte</small>
+              <h1>{{ p.id ? "Karte bearbeiten" : "Person hinzufügen" }}</h1>
+            </div>
+            <button
+              type="button"
+              class="icon close"
+              aria-label="Schließen"
+              title="Schließen"
+              (click)="back()"
+            >
+              <i class="x"></i>
+            </button>
+          </div>
           <label
             >Name<input
               name="name"
@@ -190,6 +203,18 @@
           </button>
           @if (datePicker) {
             <div class="date-picker" id="date-picker">
+              <div class="picker-head">
+                <span>Tag und Monat</span>
+                <button
+              type="button"
+              class="icon close"
+              aria-label="Auswahl schließen"
+              title="Auswahl schließen"
+              (click)="datePicker = false"
+            >
+              <i class="x"></i>
+            </button>
+              </div>
               <div class="picker-months" role="group" aria-label="Monat">
                 @for (name of shortMonths; track name) {
                   <button
@@ -535,22 +560,18 @@
                       @if (hero) {
                         <button
                           class="light"
+                          aria-haspopup="dialog"
                           (click)="preview(p)"
-                          [attr.aria-expanded]="focus() === p.id"
                         >
-                          <i class="eye"></i
-                          >{{ focus() === p.id ? "Schließen" : "Vorschau" }}
+                          <i class="eye"></i>Vorschau
                         </button>
                       } @else {
                         <button
                           class="icon"
+                          aria-haspopup="dialog"
+                          [attr.aria-label]="'Vorschau: ' + p.name"
+                          title="Vorschau"
                           (click)="preview(p)"
-                          [attr.aria-expanded]="focus() === p.id"
-                          [attr.aria-label]="
-                            (focus() === p.id ? 'Vorschau schließen: ' : 'Vorschau: ') +
-                            p.name
-                          "
-                          [title]="focus() === p.id ? 'Schließen' : 'Vorschau'"
                         >
                           <i class="eye"></i>
                         </button>
@@ -565,19 +586,6 @@
                       </button>
                     </div>
                   </div>
-                  @if (focus() === p.id) {
-                    <ng-container
-                      [ngTemplateOutlet]="greeting"
-                      [ngTemplateOutletContext]="{ $implicit: p }"
-                    ></ng-container>
-                    <div class="actions">
-                      <button class="light" (click)="renew(p)">
-                        Link erneuern</button
-                      ><button class="light" (click)="remove(p)">
-                        Löschen
-                      </button>
-                    </div>
-                  }
                 </section>
               } @empty {
                 @if (tab === 1 && !query && s.people.length) {
@@ -623,6 +631,58 @@
       <p role="status">Presentcards wird geladen …</p>
     }
   </main>
+  @if (!publicView) {
+    <dialog
+      id="preview-dialog"
+      class="sheet"
+      aria-labelledby="preview-title"
+      (close)="focus.set(0)"
+      (click)="backdropClose($event)"
+    >
+      @if (previewPerson(); as p) {
+        <div class="sheet-head">
+          <div>
+            <small>{{ when(p) }} · {{ p.day }}. {{ month(p) }}</small>
+            <h2 id="preview-title">{{ p.name }}</h2>
+          </div>
+          <button
+            type="button"
+            class="icon close"
+            aria-label="Schließen"
+            title="Schließen"
+            (click)="closePreview()"
+          >
+            <i class="x"></i>
+          </button>
+        </div>
+        <div class="sheet-body">
+          <ng-container
+            [ngTemplateOutlet]="greeting"
+            [ngTemplateOutletContext]="{ $implicit: p }"
+          ></ng-container>
+        </div>
+        @if (info() || error()) {
+          <p class="sheet-note" role="status">{{ info() || error() }}</p>
+        }
+        <div class="sheet-actions">
+          @if (active(p)) {
+            <button type="button" (click)="share(p)">
+              <i class="send"></i>Karte teilen
+            </button>
+          }
+          <button type="button" class="light" (click)="editFromPreview(p)">
+            <i class="pencil"></i>Bearbeiten
+          </button>
+          <button type="button" class="light" (click)="renew(p)">
+            Link erneuern
+          </button>
+          <button type="button" class="light danger" (click)="remove(p)">
+            Löschen
+          </button>
+        </div>
+      }
+    </dialog>
+  }
 </div>
 <ng-template #greeting let-p
   ><article

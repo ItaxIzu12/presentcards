@@ -24,17 +24,29 @@
       #entry="ngForm"
       (ngSubmit)="entry.valid && submit()"
     >
-      <h2>
-        {{
-          action === "create"
-            ? "Neues Benutzerkonto"
-            : action === "password"
-              ? "Passwort zurücksetzen"
-              : target?.active
-                ? "Konto sperren"
-                : "Konto freigeben"
-        }}
-      </h2>
+      <div class="form-head">
+        <h2>
+          {{
+            action === "create"
+              ? "Neues Benutzerkonto"
+              : action === "password"
+                ? "Passwort zurücksetzen"
+                : target?.active
+                  ? "Konto sperren"
+                  : "Konto freigeben"
+          }}
+        </h2>
+        <button
+          type="button"
+          class="icon close"
+          aria-label="Schließen"
+          title="Schließen"
+          (click)="close()"
+          [disabled]="busy()"
+        >
+          <i class="x"></i>
+        </button>
+      </div>
       @if (target) {
         <p class="admin-target">{{ target.username }}</p>
       }
