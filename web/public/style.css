@@ -3313,3 +3313,23 @@ button.danger-solid:disabled {
   height: 16px;
   margin-right: 8px;
 }
+
+/* Before app.js has rendered .page, <html> already has the page
+   background (theme.js sets .pc-dark), so the start never flashes white. */
+html {
+  background: #f5f5f3;
+}
+html.pc-dark {
+  background: #17171b;
+  color-scheme: dark;
+}
+/* The loading line only shows if starting takes noticeably long;
+   a fast start goes straight to the content without a flicker. */
+main > p.loading {
+  animation: loading-in 300ms ease 700ms both;
+}
+@keyframes loading-in {
+  from {
+    opacity: 0;
+  }
+}

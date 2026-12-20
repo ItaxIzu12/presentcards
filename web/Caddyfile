@@ -1,12 +1,17 @@
 {$DOMAIN} {
+ # Static files are public and compressed; the browser keeps them but
+ # revalidates on every load (no-cache), so a deploy shows up at once.
+ # API answers stay no-store.
+ encode zstd gzip
  header {
   Content-Security-Policy "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'"
   Referrer-Policy no-referrer
   X-Content-Type-Options nosniff
-  Cache-Control "no-store"
+  Cache-Control "no-cache"
   X-Robots-Tag "noindex, nofollow"
  }
  handle /api/* {
+  header >Cache-Control "no-store"
   request_body {
    max_size 16KB
   }

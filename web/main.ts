@@ -67,6 +67,10 @@ class App {
   toggle() {
     this.dark = !this.dark;
     localStorage.setItem("pc-mode", this.dark ? "dark" : "light");
+    document.documentElement.classList.toggle("pc-dark", this.dark);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", this.dark ? "#17171b" : "#f5f5f3");
   }
   focusContent() {
     document.getElementById("content")?.focus();
@@ -342,18 +346,26 @@ class App {
         );
       return;
     }
-    this.request("state").then(() => this.sync());
+    this.loadState().then(() => this.sync());
     setInterval(() => {
       this.now.set(Date.now());
       if (this.state()?.user && document.visibilityState === "visible")
-        this.request("state");
+        this.loadState();
     }, 60000);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
         this.now.set(Date.now());
-        this.request("state").then(() => this.sync());
+        this.loadState().then(() => this.sync());
       }
     });
+  }
+  // One state request at a time: start-up and a visibility change at the
+  // same moment used to fetch /api/state twice.
+  private stateLoad?: Promise<boolean>;
+  loadState() {
+    return (this.stateLoad ??= this.request("state").finally(
+      () => (this.stateLoad = undefined),
+    ));
   }
   csrf = "";
   async loadCard() {
