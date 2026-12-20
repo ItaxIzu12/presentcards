@@ -282,12 +282,6 @@ main {
   width: 16px;
   height: 16px;
 }
-.dashboard {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  gap: 28px;
-  align-items: start;
-}
 .people-feed {
   min-width: 0;
 }
@@ -438,33 +432,6 @@ section > .actions {
 }
 section > .greeting {
   margin: 4px 16px 16px;
-}
-.inspiration {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 24px;
-}
-.inspiration h2 {
-  font-size: 20px;
-  margin-bottom: 8px;
-}
-.inspiration > p {
-  font-size: 14px;
-  line-height: 1.7;
-}
-.inspiration summary {
-  font-size: 14px;
-}
-.inspiration .actions button {
-  width: 100%;
-}
-.inspiration .tones {
-  gap: 4px;
-}
-.inspiration .tones button {
-  padding: 8px;
-  font-size: 12px;
 }
 label {
   display: block;
@@ -618,11 +585,6 @@ form > p,
 }
 .undo {
   margin-top: 16px;
-}
-.catalogue {
-  border: 0;
-  padding: 0;
-  margin: 0;
 }
 details {
   min-width: 0;
@@ -999,15 +961,6 @@ pc-motif svg {
     font-size: 20px;
   }
 }
-@media (max-width: 1250px) {
-  .dashboard {
-    grid-template-columns: minmax(0, 1fr) 250px;
-    gap: 20px;
-  }
-  .inspiration {
-    padding: 20px;
-  }
-}
 @media (max-width: 1099px) {
   .page {
     padding: 0 24px 120px;
@@ -1031,9 +984,6 @@ pc-motif svg {
     gap: 4px;
     font-size: 12px;
     min-height: 56px;
-  }
-  .dashboard {
-    grid-template-columns: minmax(0, 1fr) 260px;
   }
   .guest {
     padding-bottom: 32px;
@@ -1062,18 +1012,6 @@ pc-motif svg {
   }
   main {
     margin: 28px auto;
-  }
-  .dashboard {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .inspiration {
-    margin-top: 12px;
-  }
-  .inspiration > p {
-    margin-bottom: 16px;
-  }
-  .inspiration .actions button {
-    width: auto;
   }
   .heading {
     align-items: flex-end;
