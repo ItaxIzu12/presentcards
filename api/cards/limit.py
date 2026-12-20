@@ -16,11 +16,12 @@ class Limit:
             ("all", 120),
             *(
                 [("login", 5)]
-                if r.path == "/api/login" or (r.path.startswith("/api/admin/") and r.method == "POST")
+                if r.path in ("/api/login", "/api/register")
+                or (r.path.startswith("/api/admin/") and r.method == "POST")
                 else [("push-test", 3)]
                 if r.path == "/api/push-test"
                 else [("card", 30)]
-                if r.path == "/api/card"
+                if r.path in ("/api/card", "/api/card-interest")
                 else []
             ),
         ]:

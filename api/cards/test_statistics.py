@@ -47,7 +47,9 @@ class StatisticsTests(TestCase):
         self.assertTrue(self.client.get("/api/state", secure=True).json()["canViewStats"])
         result = self.client.get(self.url, secure=True)
         self.assertIn("no-store", result["Cache-Control"])
-        self.assertEqual(result.json(), dict(registered=2, active=1, birthdays=1, devices=1,
+        body = result.json()
+        self.assertEqual(body.pop("phase")["cardsShared"], 0)
+        self.assertEqual(body, dict(registered=2, active=1, birthdays=1, devices=1,
             shared=2, copied=1, themes=[dict(theme="jade", shared=2, copied=1, total=3)]))
 
     def test_csrf(self):

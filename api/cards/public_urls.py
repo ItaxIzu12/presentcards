@@ -9,7 +9,13 @@ def card(request):
     return action(request, "card")
 
 
+@require_POST
+def interest(request):
+    return action(request, "card-interest")
+
+
 urlpatterns = [
     path("api/csrf", csrf),
     path("api/card", card),
+    path("api/card-interest", interest),
 ]

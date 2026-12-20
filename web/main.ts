@@ -234,6 +234,69 @@ class App {
 
   username = "";
   password = "";
+  repeat = "";
+  // A single-use sign-up link: /#invite/<token>
+  invite = location.hash.startsWith("#invite/") ? location.hash.slice(8) : "";
+  registering = signal(false);
+  async register() {
+    if (this.registering()) return;
+    this.error.set("");
+    if (this.password !== this.repeat) {
+      this.error.set("Die Passwörter stimmen nicht überein.");
+      return;
+    }
+    this.registering.set(true);
+    try {
+      const res = await fetch("/api/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": this.state()?.csrf || "",
+        },
+        body: JSON.stringify({
+          invite: this.invite,
+          username: this.username,
+          password: this.password,
+        }),
+        cache: "no-store",
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok)
+        throw Error(
+          res.status === 429
+            ? "Zu viele Versuche. Bitte " +
+                (res.headers.get("Retry-After") || "60") +
+                " Sekunden warten."
+            : body.error || "Anfrage fehlgeschlagen. Bitte Verbindung prüfen.",
+        );
+      this.invite = "";
+      history.replaceState(null, "", "/");
+      this.password = "";
+      this.repeat = "";
+      this.state.set(body);
+      this.infoTitle.set("Willkommen bei Sealday");
+      this.info.set(
+        "Dein Konto ist angelegt. Trag als Erstes die Geburtstage ein, an die du erinnert werden möchtest.",
+      );
+    } catch (e) {
+      this.error.set((e as Error).message);
+    } finally {
+      this.registering.set(false);
+    }
+  }
+  leaveInvite() {
+    this.invite = "";
+    this.error.set("");
+    history.replaceState(null, "", "/");
+  }
+  // Recipients can say they would like to use Sealday too; counted once per card.
+  interested = signal(false);
+  showInterest() {
+    this.interested.set(true);
+    void this.api("card-interest", { link: location.hash.slice(3) }).catch(
+      () => {},
+    );
+  }
   hour = Number(localStorage.getItem("hour") ?? 8);
   mode = localStorage.getItem("mode") || "smart";
   edit: Person | null = null;
@@ -916,7 +979,7 @@ class App {
       }
       // Counting is optional and must never turn a successful share into an error.
       void this.api("share-count", {
-        theme: p.theme, kind: nativeShare ? "shared" : "copied",
+        theme: p.theme, kind: nativeShare ? "shared" : "copied", id: p.id,
       }).catch(() => {});
     } catch {
       this.info.set("Nicht geteilt.");

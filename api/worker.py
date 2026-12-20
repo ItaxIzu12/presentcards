@@ -129,6 +129,7 @@ def tick():
                 ttl=max(0, min(3600, int((end - now()).total_seconds()))),
                 timeout=10,
             )
+            Notice.objects.filter(pk=n.pk).update(delivered=now())
         except WebPushException as e:
             if e.response is not None and e.response.status_code in (404, 410):
                 d.delete()

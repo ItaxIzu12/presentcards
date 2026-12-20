@@ -1,6 +1,9 @@
 """Superuser-only account management. No birthdays or stored password hashes are returned."""
+import hashlib
 import json
 import logging
+import secrets
+from datetime import timedelta
 from django.contrib import auth
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
@@ -12,7 +15,9 @@ from django.utils.timezone import now
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
-from .models import Device
+from .models import Device, Invite
+
+INVITE_DAYS = 14
 
 
 def denied(request):
@@ -51,7 +56,7 @@ def change(request, operation):
     failure = denied(request)
     if failure:
         return failure
-    if operation not in ('create', 'status', 'password', 'delete'):
+    if operation not in ('create', 'status', 'password', 'delete', 'invite'):
         return JsonResponse({'error': 'Nicht gefunden.'}, status=404)
     try:
         if request.content_type != 'application/json':
@@ -65,6 +70,16 @@ def change(request, operation):
         verified = auth.authenticate(request, username=request.user.username, password=confirmation)
         if not verified or not verified.is_superuser:
             return JsonResponse({'error': 'Dein Administratorpasswort stimmt nicht.'}, status=403)
+        if operation == 'invite':
+            if set(data) != {'adminPassword'}:
+                raise ValueError
+            # The token is shown once; the database only keeps its digest.
+            code = secrets.token_urlsafe(32)
+            invite = Invite.objects.create(
+                digest=hashlib.sha256(code.encode()).hexdigest(), created_by=request.user,
+                expires=now() + timedelta(days=INVITE_DAYS))
+            logging.warning('Account management: actor=%s operation=invite target=%s', request.user.pk, invite.pk)
+            return JsonResponse({'invite': code, 'expires': invite.expires.isoformat()})
         with transaction.atomic():
             if operation == 'create':
                 if set(data) - {'username', 'password', 'adminPassword'}:

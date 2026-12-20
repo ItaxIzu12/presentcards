@@ -34,6 +34,7 @@ class Notice(m.Model):
     person = m.ForeignKey(Person, on_delete=m.CASCADE)
     year = m.IntegerField()
     kind = m.CharField(max_length=16)
+    delivered = m.DateTimeField(null=True)
 
     class Meta:
         unique_together = ("device", "person", "year", "kind")
@@ -54,3 +55,24 @@ class ThemeTotal(m.Model):
     theme = m.CharField(primary_key=True, max_length=20)
     shared = m.PositiveBigIntegerField(default=0)
     copied = m.PositiveBigIntegerField(default=0)
+
+
+class CardEvent(m.Model):
+    """One row per card occurrence and kind: no recipient data, no repeats."""
+    person = m.ForeignKey(Person, on_delete=m.CASCADE)
+    year = m.IntegerField()
+    kind = m.CharField(max_length=12)  # shared, opened or interest
+    at = m.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        unique_together = ("person", "year", "kind")
+
+
+class Invite(m.Model):
+    """Single-use sign-up link. Only the SHA-256 digest of the token is stored."""
+    digest = m.CharField(max_length=64, unique=True)
+    created_by = m.ForeignKey(User, null=True, on_delete=m.SET_NULL, related_name="+")
+    created = m.DateTimeField(auto_now_add=True)
+    expires = m.DateTimeField()
+    used_by = m.OneToOneField(User, null=True, on_delete=m.SET_NULL, related_name="+")
+    used = m.DateTimeField(null=True)

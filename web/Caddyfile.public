@@ -15,7 +15,7 @@
   }
   @card {
    method POST
-   path /api/card
+   path /api/card /api/card-interest
   }
   handle @csrf {
    header >Cache-Control "no-store"

@@ -4,7 +4,12 @@
       <small>Administration</small>
       <h1>Benutzerkonten</h1>
     </div>
-    <button (click)="open('create')" [disabled]="busy()">Konto anlegen</button>
+    <div class="actions">
+      <button class="light" (click)="open('invite')" [disabled]="busy()">
+        Einladung erstellen
+      </button>
+      <button (click)="open('create')" [disabled]="busy()">Konto anlegen</button>
+    </div>
   </div>
   <p>
     Jedes Konto verwaltet eigene Geburtstage. Neue Konten erhalten keine
@@ -17,6 +22,25 @@
         @if (statsError()) {
           <p role="alert">Statistik nicht verfügbar. Bitte Anmeldung und Verbindung prüfen.</p>
         } @else if (totals(); as stats) {
+          <h2>Testphase · letzte {{ stats.phase.days }} Tage</h2>
+          <dl>
+            <div><dt>Erinnerungen zugestellt</dt><dd>{{ stats.phase.reminders }}</dd></div>
+            <div><dt>Karten geteilt</dt><dd>{{ stats.phase.cardsShared }}</dd></div>
+            <div><dt>Karten geöffnet</dt><dd>{{ stats.phase.cardsOpened }}</dd></div>
+            <div><dt>Interesse von Empfängern</dt><dd>{{ stats.phase.interest }}</dd></div>
+            <div><dt>Einladungen offen</dt><dd>{{ stats.phase.invitesOpen }}</dd></div>
+            <div><dt>Einladungen genutzt</dt><dd>{{ stats.phase.invitesUsed }}</dd></div>
+          </dl>
+          <p>
+            Aus Erinnerung wird Karte:
+            <strong>{{ percent(stats.phase.cardsShared, stats.phase.reminders) }}</strong>.
+            Geöffnet von geteilten Karten:
+            <strong>{{ percent(stats.phase.cardsOpened, stats.phase.cardsShared) }}</strong>.
+            Jede Karte zählt pro Geburtstag einmal, egal wie oft sie geteilt
+            oder aufgerufen wird. Erinnerungen zählen nur, wenn der Push-Dienst
+            sie angenommen hat.
+          </p>
+          <h2>Gesamt</h2>
           <dl>
             <div><dt>Registrierte Konten</dt><dd>{{ stats.registered }}</dd></div>
             <div><dt>Aktiv · 30 Tage</dt><dd>{{ stats.active }}</dd></div>
@@ -36,7 +60,7 @@
           } @empty {
             <p>Noch keine Karten geteilt oder Links kopiert.</p>
           }
-          <p>Die Rangliste zählt Teilen und Linkkopien seit Einführung der Statistik, auch mehrfach pro Karte. Zustellung und Öffnungen werden nicht erfasst.</p>
+          <p>Die Rangliste zählt Teilen und Linkkopien seit Einführung der Statistik, auch mehrfach pro Karte.</p>
         }
         <button class="light" [disabled]="loadingStats()" (click)="loadStats()">
           {{ loadingStats() ? "Wird geladen …" : "Statistik aktualisieren" }}
@@ -88,7 +112,9 @@
       <div class="form-head">
         <h2 id="account-title">
           {{
-            action === "create"
+            action === "invite"
+              ? "Einladung erstellen"
+              : action === "create"
               ? "Neues Benutzerkonto"
               : action === "password"
                 ? "Passwort zurücksetzen"
@@ -124,7 +150,30 @@
             [disabled]="busy()"
         /></label>
       }
-      @if (action === "create" || action === "password") {
+      @if (action === "invite") {
+        @if (inviteLink()) {
+          <p>
+            Schick diesen Link persönlich, zum Beispiel per Nachricht. Er wird
+            nur jetzt angezeigt, gilt 14 Tage und nur für ein Konto.
+          </p>
+          <label
+            >Einladungslink<input
+              name="inviteLink"
+              readonly
+              [value]="inviteLink()"
+              (focus)="$any($event.target).select()"
+          /></label>
+          <div class="actions">
+            <button type="button" (click)="copyInvite()">Link kopieren</button
+            ><button type="button" class="light" (click)="close()">Fertig</button>
+          </div>
+        } @else {
+          <p>
+            Wer den Link öffnet, legt sich selbst ein normales Konto an, ohne
+            Administratorrechte. Der Link gilt 14 Tage und nur einmal.
+          </p>
+        }
+      } @else if (action === "create" || action === "password") {
         <p>
           Mindestens 12 Zeichen. Verwende ein einzigartiges Passwort; bestehende
           Passwörter können nicht angezeigt werden.
@@ -189,6 +238,7 @@
           }}
         </p>
       }
+      @if (!inviteLink()) {
       <label
         >Dein Administratorpasswort zur Bestätigung<input
           name="adminPassword"
@@ -216,6 +266,8 @@
           {{
             busy()
               ? "Wird gespeichert …"
+              : action === "invite"
+                ? "Link erstellen"
               : action === "create"
                 ? "Konto erstellen"
                 : action === "password"
@@ -235,6 +287,7 @@
           Abbrechen
         </button>
       </div>
+      }
     </form>
   }
   </dialog>

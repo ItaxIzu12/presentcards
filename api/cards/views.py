@@ -1,7 +1,11 @@
-import json, os, re, uuid, secrets
+import hashlib, json, os, re, uuid, secrets
 from datetime import date, datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from django.contrib import auth
+from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 from django.conf import settings
 from django.urls import path
 from django.http import JsonResponse, HttpResponseNotModified
@@ -11,7 +15,8 @@ from django.middleware.csrf import get_token
 from django.utils.timezone import now
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_GET
-from .models import Person, Device
+from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
+from .models import CardEvent, Invite, Person, Device
 from . import accounts, statistics
 from .push import subscription_keys
 from pywebpush import webpush, WebPushException
@@ -111,6 +116,55 @@ def string(d, k, n):
     return v
 
 
+def valid_card(d):
+    """The person and year behind a full, current card link, or None."""
+    s = string(d, "link", 100)
+    if not re.fullmatch(r"[1-9]\d{0,17}\.\d{4}\.[0-9a-f]{64}", s):
+        return None
+    p = Person.objects.filter(pk=int(s.split(".")[0]), owner__is_active=True).first()
+    if not p:
+        return None
+    t = now()
+    y, start, end = occurrence(p, t)
+    if not secrets.compare_digest(token(p, y), s) or not start <= t < end:
+        return None
+    return p, y, t
+
+
+@sensitive_variables("d")
+def register(r, d):
+    """Create an ordinary account from a single-use invite and sign it in."""
+    if set(d) != {"invite", "username", "password"}:
+        return error()
+    code = string(d, "invite", 64)
+    if not re.fullmatch(r"[A-Za-z0-9_-]{43}", code):
+        return JsonResponse({"error": "Diese Einladung ist ungültig oder abgelaufen."}, status=404)
+    password = d["password"]
+    if not isinstance(password, str) or not 12 <= len(password) <= 256:
+        return JsonResponse({"error": "Das Passwort muss 12 bis 256 Zeichen lang sein."}, status=400)
+    try:
+        with transaction.atomic():
+            invite = (Invite.objects.select_for_update()
+                      .filter(digest=hashlib.sha256(code.encode()).hexdigest(),
+                              used__isnull=True, expires__gt=now()).first())
+            if not invite:
+                return JsonResponse({"error": "Diese Einladung ist ungültig oder abgelaufen."}, status=404)
+            user = User(username=string(d, "username", 150).strip(),
+                        is_active=True, is_staff=False, is_superuser=False)
+            user.full_clean(exclude=["password"])
+            validate_password(password, user=user)
+            user.set_password(password)
+            user.save()
+            invite.used_by, invite.used = user, now()
+            invite.save(update_fields=["used_by", "used"])
+    except ValidationError:
+        return JsonResponse({"error": "Benutzername vergeben oder ungültig, oder das Passwort ist zu einfach."}, status=400)
+    except IntegrityError:
+        return JsonResponse({"error": "Dieser Benutzername ist bereits vergeben."}, status=409)
+    auth.login(r, user, backend="django.contrib.auth.backends.ModelBackend")
+    return state_data(r)
+
+
 def number(d, k, lo, hi):
     v = d[k]
     if type(v) != int or not lo <= v <= hi:
@@ -120,6 +174,7 @@ def number(d, k, lo, hi):
 
 @never_cache
 @require_POST
+@sensitive_post_parameters()
 def action(r, op):
     if r.content_type != "application/json":
         return error(415)
@@ -127,18 +182,17 @@ def action(r, op):
         d = json.loads(r.body)
         if not isinstance(d, dict):
             return error()
-        if op == "card":
-            s = string(d, "link", 100)
-            if not re.fullmatch(r"[1-9]\d{0,17}\.\d{4}\.[0-9a-f]{64}", s):
+        if op in ("card", "card-interest"):
+            found = valid_card(d)
+            if not found:
                 return error(404)
-            p = Person.objects.filter(pk=int(s.split(".")[0]), owner__is_active=True).first()
-            if not p:
-                return error(404)
-            t = now()
-            y, start, end = occurrence(p, t)
-            if not secrets.compare_digest(token(p, y), s) or not start <= t < end:
-                return error(404)
-            return JsonResponse(show(p, t))
+            p, y, t = found
+            # Counted once per card and year; nothing about the reader is kept.
+            CardEvent.objects.get_or_create(
+                person=p, year=y, kind="opened" if op == "card" else "interest")
+            return JsonResponse(show(p, t) if op == "card" else {"ok": True})
+        if op == "register":
+            return register(r, d)
         if op == "login":
             user = auth.authenticate(
                 r,
@@ -152,7 +206,7 @@ def action(r, op):
         if not r.user.is_authenticated:
             return error(401)
         if op == "share-count":
-            return statistics.record(d)
+            return statistics.record(d, r.user)
         if op == "logout":
             auth.logout(r)
         elif op in ("save", "delete", "revoke"):

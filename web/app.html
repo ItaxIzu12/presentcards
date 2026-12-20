@@ -99,6 +99,27 @@
             [ngTemplateOutlet]="greeting"
             [ngTemplateOutletContext]="{ $implicit: p }"
           ></ng-container>
+          <aside class="sealday-note">
+            <img src="/logo.svg" width="32" height="32" alt="" />
+            <div>
+              <p>
+                <strong>Mit Sealday verschickt.</strong> Sealday erinnert an
+                die Geburtstage der Menschen, die dir wichtig sind, und macht
+                daraus eine Karte wie diese.
+              </p>
+              @if (interested()) {
+                <p role="status">
+                  Schön. Sealday ist gerade in einem kleinen Test. Frag die
+                  Person, die dir diese Karte geschickt hat, nach einer
+                  Einladung.
+                </p>
+              } @else {
+                <button type="button" class="light" (click)="showInterest()">
+                  Ich möchte Sealday auch nutzen
+                </button>
+              }
+            </div>
+          </aside>
           <div [class]="'confetti ' + p.theme" aria-hidden="true">
             @for (bit of confetti; track $index) {
               <span
@@ -116,7 +137,66 @@
         <p>Karte wird geladen …</p>
       }
     } @else if (state(); as s) {
-      @if (!s.user) {
+      @if (!s.user && invite) {
+        <form
+          class="login"
+          #signup="ngForm"
+          (ngSubmit)="signup.valid && register()"
+        >
+          <img
+            class="login-mark"
+            src="/logo.svg"
+            width="56"
+            height="56"
+            alt=""
+          />
+          <small>Einladung</small>
+          <h1>Willkommen bei Sealday.</h1>
+          <p>
+            Leg dir ein Konto an. Danach trägst du die Geburtstage ein, an die
+            du erinnert werden möchtest.
+          </p>
+          <label
+            >Benutzername<input
+              autocomplete="username"
+              autocapitalize="off"
+              spellcheck="false"
+              name="newUser"
+              required
+              maxlength="150"
+              [(ngModel)]="username"
+              [disabled]="registering()"
+          /></label>
+          <label
+            >Passwort<input
+              type="password"
+              autocomplete="new-password"
+              name="newPassword"
+              required
+              minlength="12"
+              maxlength="256"
+              [(ngModel)]="password"
+              [disabled]="registering()"
+          /></label>
+          <label
+            >Passwort wiederholen<input
+              type="password"
+              autocomplete="new-password"
+              name="repeatPassword"
+              required
+              maxlength="256"
+              [(ngModel)]="repeat"
+              [disabled]="registering()"
+          /></label>
+          <small>Mindestens 12 Zeichen. Der Einladungslink gilt nur einmal.</small>
+          <button [disabled]="!signup.valid || registering()">
+            {{ registering() ? "Konto wird angelegt …" : "Konto anlegen" }}
+          </button>
+          <button type="button" class="light" (click)="leaveInvite()">
+            Ich habe schon ein Konto
+          </button>
+        </form>
+      } @else if (!s.user) {
         <form
           class="login"
           #login="ngForm"
@@ -150,7 +230,7 @@
               required
               [(ngModel)]="password" /></label
           ><button [disabled]="!login.valid">Anmelden</button>
-          <small>Für die Statistik zählen wir Teilen und Linkkopien je Motiv. Die Zähler speichern keine Namen, Nachrichten oder Empfänger.</small>
+          <small>Für die Statistik zählen wir zugestellte Erinnerungen sowie geteilte und geöffnete Karten, je Karte einmal. Die Zähler speichern keine Namen, Nachrichten oder Empfänger.</small>
         </form>
       } @else if (edit; as p) {
         <form

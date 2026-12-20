@@ -3421,3 +3421,36 @@ details p.library-note + .tones {
   .usage dl div { padding: 10px; }
   .usage-body { padding: 0 12px 14px; }
 }
+
+/* Quiet note under a received card: who sent it, and a way in */
+.sealday-note {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  max-width: 560px;
+  margin: 32px auto 0;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  position: relative;
+  z-index: 1;
+}
+.sealday-note img {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.sealday-note strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.sealday-note p + p,
+.sealday-note button {
+  margin-top: 12px;
+}
+.login button.light {
+  margin-top: 8px;
+}

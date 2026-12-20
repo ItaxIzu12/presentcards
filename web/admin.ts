@@ -8,7 +8,17 @@ type Totals = {
   shared: number;
   copied: number;
   themes: { theme: string; total: number }[];
+  phase: {
+    days: number;
+    reminders: number;
+    cardsShared: number;
+    cardsOpened: number;
+    interest: number;
+    invitesOpen: number;
+    invitesUsed: number;
+  };
 };
+type Action = "create" | "status" | "password" | "delete" | "invite";
 type Account = {
   id: number;
   username: string;
@@ -52,7 +62,20 @@ export class Admin implements OnInit {
   notice = signal("");
   ready = signal(false);
   query = "";
-  action: "create" | "status" | "password" | "delete" | null = null;
+  action: Action | null = null;
+  // Shown once after creating an invite; only its digest is stored.
+  inviteLink = signal("");
+  percent(part: number, whole: number) {
+    return whole ? Math.round((100 * part) / whole) + " %" : "–";
+  }
+  async copyInvite() {
+    try {
+      await navigator.clipboard.writeText(this.inviteLink());
+      this.notice.set("Einladungslink kopiert.");
+    } catch {
+      this.notice.set("Bitte den Link markieren und kopieren.");
+    }
+  }
   target: Account | null = null;
   username = "";
   password = "";
@@ -67,10 +90,7 @@ export class Admin implements OnInit {
       u.username.toLocaleLowerCase().includes(this.query.toLocaleLowerCase()),
     );
   }
-  open(
-    action: "create" | "status" | "password" | "delete",
-    target: Account | null = null,
-  ) {
+  open(action: Action, target: Account | null = null) {
     this.close();
     this.action = action;
     this.target = target;
@@ -104,6 +124,7 @@ export class Admin implements OnInit {
     this.repeat = "";
     this.adminPassword = "";
     this.confirm = "";
+    this.inviteLink.set("");
   }
   async call(path: string, data?: unknown) {
     const response = await fetch("/api/admin/" + path, {
@@ -125,9 +146,10 @@ export class Admin implements OnInit {
               "Anfrage fehlgeschlagen. Bitte Anmeldung und Verbindung prüfen.",
       );
     }
-    this.users.set(result.users);
+    if (result.users) this.users.set(result.users);
     void this.loadStats();
     this.ready.set(true);
+    return result;
   }
   async refresh() {
     this.busy.set(true);
@@ -152,6 +174,20 @@ export class Admin implements OnInit {
     this.busy.set(true);
     this.error.set("");
     const action = this.action;
+    if (action === "invite") {
+      try {
+        const result = await this.call("invite", {
+          adminPassword: this.adminPassword,
+        });
+        this.inviteLink.set(location.origin + "/#invite/" + result.invite);
+      } catch (e) {
+        this.error.set((e as Error).message);
+      } finally {
+        this.adminPassword = "";
+        this.busy.set(false);
+      }
+      return;
+    }
     const data =
       action === "create"
         ? {
