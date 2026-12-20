@@ -8,7 +8,7 @@ Stand: private Testphase mit eingeladenen Testern. Konten gibt es nur über Einl
 
 ## Aufbau
 
-- **Frontend** in `web/`: Angular 21 ohne Zone.js, Signals, eigener Build mit `ngc` und esbuild. Die Styles liegen nach Bereichen getrennt in `web/styles/` und werden beim Build in Dateinamen-Reihenfolge zu einer `style.css` zusammengefügt. Schriften und Icons kommen lokal mit, nichts lädt von fremden Servern.
+- **Frontend** in `web/`: Angular 21 ohne Zone.js, Signals, eigener Build mit `ngc` und esbuild. `web/main.ts` ist die Wurzelkomponente mit Kontostand, API, Navigation und Meldungen. Jeder Bildschirm ist eine eigene Komponente in `web/app/` (Anmeldung, Übersicht und Kalender, Editor, Textvorlagen, Erinnerungen, Empfängerkarte, Karte, Meldung) und erreicht den gemeinsamen Zustand über das Token `APP`. Reine Hilfsfunktionen für Datum und Designs liegen in `web/app/dates.ts` und `web/app/designs.ts`. Die Styles liegen nach Bereichen getrennt in `web/styles/` und werden beim Build in Dateinamen-Reihenfolge zu einer `style.css` zusammengefügt. Schriften und Icons kommen lokal mit, nichts lädt von fremden Servern.
 - **API** in `api/`: Django 5.2 mit JSON-API, PostgreSQL 17.
 - **Worker**: prüft alle 30 Sekunden fällige Erinnerungen und verschickt Web Push.
 - **Caddy** liefert Frontend und API aus, mit strenger Content-Security-Policy.

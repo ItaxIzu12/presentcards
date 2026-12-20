@@ -1,0 +1,97 @@
+import type { Person } from "./types";
+
+export const weekdays = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+export const monthNames = Array.from({ length: 12 }, (_, i) =>
+  new Date(2000, i, 1).toLocaleDateString("de-DE", { month: "long" }),
+);
+export const shortMonths = Array.from({ length: 12 }, (_, i) =>
+  new Date(2000, i, 1)
+    .toLocaleDateString("de-DE", { month: "short" })
+    .replace(".", ""),
+);
+
+export function zoneCity(zone: string) {
+  return zone.split("/").pop()!.replaceAll("_", " ");
+}
+
+export function zoneRegion(zone: string) {
+  return zone.split("/").slice(0, -1).join(" / ").replaceAll("_", " ");
+}
+
+export function initials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => Array.from(part)[0] || "")
+    .join("")
+    .toLocaleUpperCase("de-DE");
+}
+
+/** Names in scripts beyond Latin get a different typeface on the card. */
+export function otherScript(name: string) {
+  return /[^\u0000-\u024f]/u.test(name);
+}
+
+export function validDate(p: Person) {
+  return (
+    p.day > 0 &&
+    Number.isInteger(p.day) &&
+    Number.isInteger(p.month) &&
+    p.month >= 1 &&
+    p.month <= 12 &&
+    p.day <= new Date(2000, p.month, 0).getDate()
+  );
+}
+
+export function daysIn(month: number) {
+  return Array.from(
+    { length: new Date(2000, month || 1, 0).getDate() },
+    (_, i) => i + 1,
+  );
+}
+
+/** Whether the card link is open right now (start and expiry come from the API). */
+export function isActive(p: Person, now: number) {
+  return Date.parse(p.start!) <= now && now < Date.parse(p.expires!);
+}
+
+/** "Heute", "Morgen" or "In n Tagen", counted in the person's time zone. */
+export function whenLabel(p: Person, now: number) {
+  if (isActive(p, now)) return "Heute";
+  const day = (t: number) =>
+    Date.parse(new Date(t).toLocaleDateString("sv-SE", { timeZone: p.zone }));
+  const n = Math.round((day(Date.parse(p.start!)) - day(now)) / 86400000);
+  return n === 1 ? "Morgen" : "In " + n + " Tagen";
+}
+
+/**
+ * One calendar month. Birthdays repeat yearly; 29 February falls on the
+ * 28th in other years, as the reminders and card links do.
+ */
+export function calendarCells(
+  year: number,
+  month: number,
+  now: number,
+  people: Person[],
+) {
+  const length = new Date(year, month + 1, 0).getDate();
+  const leap = new Date(year, 1, 29).getMonth() === 1;
+  const today = new Date(now);
+  const cells: { day: number; today: boolean; people: Person[] }[] = [];
+  for (let day = 1; day <= length; day++) {
+    cells.push({
+      day,
+      today:
+        today.getFullYear() === year &&
+        today.getMonth() === month &&
+        today.getDate() === day,
+      people: people.filter(
+        (p) =>
+          p.month === month + 1 &&
+          (p.day === day || (!leap && month === 1 && p.day === 29 && day === 28)),
+      ),
+    });
+  }
+  return { offset: (new Date(year, month, 1).getDay() + 6) % 7, cells };
+}

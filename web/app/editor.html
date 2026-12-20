@@ -1,0 +1,269 @@
+<form
+  #entry="ngForm"
+  class="editor"
+  (ngSubmit)="entry.valid && validDate(p) && app.saveGreeting(p)"
+>
+  <div class="editor-fields">
+  <div class="form-head">
+    <div>
+      <small>Person &amp; Karte</small>
+      <h1>{{ p.id ? "Karte bearbeiten" : "Person hinzufügen" }}</h1>
+    </div>
+    <button
+      type="button"
+      class="icon close"
+      aria-label="Schließen"
+      title="Schließen"
+      (click)="app.back()"
+    >
+      <i class="x"></i>
+    </button>
+  </div>
+  <label
+    >Name<input
+      name="name"
+      required
+      maxlength="80"
+      [(ngModel)]="p.name"
+  /></label>
+  <div class="pair">
+    <label
+      >Tag<input
+        name="day"
+        required
+        type="number"
+        min="1"
+        max="31"
+        [(ngModel)]="p.day"
+    /></label>
+    <label
+      >Monat<input
+        name="month"
+        required
+        type="number"
+        min="1"
+        max="12"
+        [(ngModel)]="p.month"
+    /></label>
+  </div>
+  <button
+    type="button"
+    class="light pick-date"
+    [attr.aria-expanded]="datePicker"
+    aria-controls="date-picker"
+    (click)="datePicker = !datePicker"
+  >
+    <i class="calendar"></i
+    >{{ datePicker ? "Auswahl schließen" : "Tag und Monat auswählen" }}
+  </button>
+  @if (datePicker) {
+    <div class="date-picker" id="date-picker">
+      <div class="picker-head">
+        <span>Tag und Monat</span>
+        <button
+      type="button"
+      class="icon close"
+      aria-label="Auswahl schließen"
+      title="Auswahl schließen"
+      (click)="datePicker = false"
+    >
+      <i class="x"></i>
+    </button>
+      </div>
+      <div class="picker-months" role="group" aria-label="Monat">
+        @for (name of shortMonths; track name) {
+          <button
+            type="button"
+            [attr.aria-pressed]="p.month === $index + 1"
+            [attr.aria-label]="monthNames[$index]"
+            (click)="pickMonth(p, $index + 1)"
+          >
+            {{ name }}
+          </button>
+        }
+      </div>
+      <div class="picker-days" role="group" aria-label="Tag">
+        @for (d of daysIn(p.month); track d) {
+          <button
+            type="button"
+            [attr.aria-pressed]="p.day === d"
+            [attr.aria-label]="d + '. ' + monthNames[p.month - 1]"
+            (click)="pickDay(p, d)"
+          >
+            {{ d }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+  @if (p.day && p.month && !validDate(p)) {
+    <p role="alert">Diesen Tag gibt es im gewählten Monat nicht.</p>
+  }
+  <div class="combo">
+    <label for="zone-input">Zeitzone der Person</label>
+    <div class="combo-box">
+      <input
+        id="zone-input"
+        name="zone"
+        required
+        autocomplete="off"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-controls="zone-list"
+        [attr.aria-expanded]="zoneOpen"
+        [attr.aria-activedescendant]="
+          zoneOpen ? 'zone-opt-' + zoneActive : null
+        "
+        [(ngModel)]="p.zone"
+        (input)="zoneQuery = p.zone; zoneOpen = true; zoneActive = 0"
+        (keydown)="zoneKey($event, p)"
+        (blur)="zoneOpen = false"
+      /><button
+        type="button"
+        class="combo-toggle"
+        tabindex="-1"
+        aria-label="Alle Zeitzonen anzeigen"
+        [attr.aria-expanded]="zoneOpen"
+        (mousedown)="$event.preventDefault()"
+        (click)="toggleZones(p)"
+      >
+        <i class="chevron-down"></i>
+      </button>
+    </div>
+    @if (zoneOpen) {
+      <ul id="zone-list" class="combo-list" role="listbox" aria-label="Zeitzonen">
+        @for (z of zoneMatches(); track z; let i = $index) {
+          <li
+            role="option"
+            [id]="'zone-opt-' + i"
+            [attr.aria-selected]="z === p.zone"
+            [class.active]="i === zoneActive"
+            (mousedown)="$event.preventDefault(); pickZone(p, z)"
+          >
+            <span>{{ zoneCity(z) }}</span><small>{{ zoneRegion(z) }}</small
+            >@if (z === p.zone) {<i class="check"></i>}
+          </li>
+        } @empty {
+          <li class="combo-empty">Keine passende Zeitzone</li>
+        }
+      </ul>
+    }
+  </div>
+  <div class="picker">
+    <fieldset>
+      <legend>Kartenwahl</legend>
+      <label class="mode"
+        >Jährliche Auswahl
+        <select
+          name="rotation"
+          [ngModel]="p.rotation"
+          (ngModelChange)="rotate(p, $event)"
+        >
+          <option value="luxury2">Luxuskollektion · 7 Motive</option>
+          <option value="all2">Alle Karten · 12 Motive</option>
+          <option value="fixed">Immer diese Karte</option>
+          @if (p.rotation === "luxury" || p.rotation === "all") {
+            <option [value]="p.rotation">
+              Bisherige
+              {{ p.rotation === "luxury" ? "Luxuskollektion · 4" : "Auswahl · 9" }}
+              Motive
+            </option>
+          }
+        </select></label
+      >
+      @if (p.rotation !== "fixed") {
+        <p>
+          Wähle die Karte für den nächsten Geburtstag. Danach wechselt
+          das Motiv jedes Jahr.
+        </p>
+        <ol class="timeline" aria-label="Deine nächsten drei Karten">
+          @for (id of upcoming(p); track id) {
+            <li>
+              <span [class]="'dot ' + id"></span
+              ><span>{{
+                $first
+                  ? "Nächste Karte"
+                  : $index === 1
+                    ? "Ein Jahr später"
+                    : "Zwei Jahre später"
+              }}</span
+              ><b>{{ designName(id) }}</b>
+            </li>
+          }
+        </ol>
+      }
+      <p>Der Name erscheint automatisch auf der Karte.</p>
+      <div class="gallery">
+        @for (design of choices(p); track design.id) {
+          <label [class]="'tile ' + design.id">
+            <input
+              type="radio"
+              name="theme"
+              [(ngModel)]="p.theme"
+              [value]="design.id"
+              [attr.aria-label]="design.title"
+            />
+            <span class="sample" aria-hidden="true"
+              ><pc-motif [theme]="design.id"></pc-motif>
+              <span>{{ p.name.trim() || "Deine Karte" }}</span></span
+            >
+            <span class="caption"
+              >{{ design.title }}
+              @if (p.theme === design.id) {
+                <i class="check" aria-hidden="true"></i>
+              }
+            </span>
+          </label>
+        }
+      </div>
+    </fieldset>
+  </div>
+  <div class="writing">
+    <h3>Dein Glückwunsch</h3>
+    <p>
+      Schreib selbst oder wähle eine Vorlage. Der Name steht automatisch
+      unter der Überschrift.
+    </p>
+    <pc-library [p]="p" (apply)="applyWish($event)"></pc-library>
+    @if (previous) {
+      <button class="light undo" type="button" (click)="undoWish(p)">
+        Vorigen Entwurf wiederherstellen
+      </button>
+    }
+    <label
+      >Überschrift<input
+        name="headline"
+        maxlength="90"
+        placeholder="Alles Liebe zum Geburtstag"
+        [(ngModel)]="p.headline"
+    /></label>
+    <label
+      >Persönliche Nachricht<textarea
+        name="message"
+        rows="6"
+        placeholder="Was möchtest du diesem Menschen sagen?"
+        maxlength="1200"
+        [(ngModel)]="p.message"
+      ></textarea>
+    </label>
+    <div class="counter">{{ p.message.length }} / 1.200 Zeichen</div>
+    <p>
+      Leere Felder verwenden den Standardgruß. Deine Texte werden nach
+      dem Geburtstag gelöscht.
+    </p>
+  </div>
+  </div>
+  <div class="editor-preview">
+    <small
+      >Vorschau · {{ designName(p.theme) }} ·
+      {{ celebrationLabel(p.theme) }}</small
+    >
+    <article pcGreeting [p]="p"></article>
+  </div>
+  <div class="actions">
+    <button [disabled]="!entry.valid || !validDate(p)">Speichern</button
+    ><button type="button" class="light" (click)="app.back()">
+      Zurück
+    </button>
+  </div>
+</form>

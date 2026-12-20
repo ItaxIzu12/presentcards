@@ -1,0 +1,219 @@
+@let s = app.state()!;
+<div class="heading">
+  <div>
+    <small>{{ app.tab ? "Monatsansicht" : today() }}</small>
+    <h1>{{ app.tab ? "Kalender" : "Geburtstage" }}</h1>
+  </div>
+  <button
+    title="Person hinzufügen"
+    (click)="app.create()"
+    aria-label="Person hinzufügen"
+  >
+    <i class="plus"></i><span>Person hinzufügen</span>
+  </button>
+</div>
+<div class="overview-meta">
+  <span
+    >{{ s.people.length }}
+    {{ s.people.length === 1 ? "Person" : "Personen" }}</span
+  ><span><i class="cake"></i>{{ birthdaysToday() }} heute</span>
+</div>
+<div class="dashboard">
+  <div class="people-feed">
+    @if (s.people.length) {
+      <label class="find"
+        ><i class="search"></i
+        ><input
+          aria-label="Person suchen"
+          type="search"
+          placeholder="Person suchen"
+          [(ngModel)]="app.query"
+          (ngModelChange)="app.resetShown()"
+      /></label>
+    }
+    @if (app.tab === 1 && !app.query) {
+      @let grid = calendarCells();
+      <div class="month-view" aria-labelledby="month-title">
+        <div class="month-bar">
+          <h3 id="month-title" aria-live="polite">
+            {{ calendarTitle() }}
+          </h3>
+          @if (!isThisMonth()) {
+            <button class="light today-button" (click)="thisMonth()">
+              Heute
+            </button>
+          }
+          <button
+            class="icon"
+            aria-label="Vorheriger Monat"
+            title="Vorheriger Monat"
+            (click)="shiftMonth(-1)"
+          >
+            <i class="chevron-left"></i>
+          </button>
+          <button
+            class="icon"
+            aria-label="Nächster Monat"
+            title="Nächster Monat"
+            (click)="shiftMonth(1)"
+          >
+            <i class="chevron-right"></i>
+          </button>
+        </div>
+        <div class="month-grid">
+          @for (w of weekdays; track w) {
+            <span class="weekday" aria-hidden="true">{{ w }}</span>
+          }
+          @for (cell of grid.cells; track cell.day) {
+            @if (cell.people.length) {
+              <button
+                class="cell has"
+                [class.today]="cell.today"
+                [style.grid-column-start]="
+                  $first ? grid.offset + 1 : null
+                "
+                [attr.aria-label]="dayLabel(cell.day, cell.people)"
+                (click)="jumpTo(cell.people[0])"
+              >
+                <span class="num">{{ cell.day }}</span>
+                @for (person of cell.people; track person.id) {
+                  <span class="cal-name">{{ person.name }}</span>
+                }
+              </button>
+            } @else {
+              <span
+                class="cell"
+                [class.today]="cell.today"
+                [style.grid-column-start]="
+                  $first ? grid.offset + 1 : null
+                "
+                ><span class="num">{{ cell.day }}</span></span
+              >
+            }
+          }
+        </div>
+      </div>
+    }
+    @let rows = list();
+    @for (p of rows.slice(0, app.shown); track p.id) {
+      @let hero = !app.tab && !$index && !app.query;
+      @if ((!app.tab && $index === 1 && !app.query) || ($first && !!app.query)) {
+        <h3>{{ app.query ? "Suchergebnisse" : "Als Nächstes" }}</h3>
+      } @else if (app.tab === 1 && !app.query && $first) {
+        <h3>
+          {{ rows.length }}
+          {{ rows.length === 1 ? "Geburtstag" : "Geburtstage" }}
+        </h3>
+      }
+      <section [id]="'p' + p.id" [class.hero]="hero">
+        <div class="row">
+          <div [class]="'date ' + p.theme" [class.big]="hero">
+            <b>{{ p.day }}</b>{{ app.month(p) }}
+          </div>
+          <div class="who">
+            @if (hero) {
+              <small
+                ><i class="cake"></i
+                >{{
+                  app.active(p)
+                    ? "Heute Geburtstag"
+                    : app.when(p) + " · " + p.day + ". " + app.month(p)
+                }}</small
+              >
+            }
+            <h2>{{ p.name }}</h2>
+            <p [title]="hero ? null : app.when(p) + ' · ' + designName(p.theme)">
+              @if (!hero) {
+                <span class="soon">{{ app.when(p) }}</span> ·
+              }
+              {{ designName(p.theme) }}
+              @if (p.rotation && p.rotation !== "fixed") {
+                · jährlich wechselnd
+              }
+              @if (p.zone !== app.zone) {
+                · {{ app.city(p) }} {{ app.time(p) }} Uhr
+              }
+            </p>
+          </div>
+          <div class="actions">
+            @if (app.active(p)) {
+              <button (click)="app.share(p)">
+                <i class="send"></i
+                >{{ hero ? "Karte teilen" : "Teilen" }}
+              </button>
+            }
+            @if (hero) {
+              <button
+                class="light"
+                aria-haspopup="dialog"
+                (click)="app.preview(p)"
+              >
+                <i class="eye"></i>Vorschau
+              </button>
+            } @else {
+              <button
+                class="icon"
+                aria-haspopup="dialog"
+                [attr.aria-label]="'Vorschau: ' + p.name"
+                title="Vorschau"
+                (click)="app.preview(p)"
+              >
+                <i class="eye"></i>
+              </button>
+            }
+            @if (hero) {
+              <button class="light" (click)="app.change(p)">
+                <i class="pencil"></i>Bearbeiten
+              </button>
+            } @else {
+              <button
+                class="icon"
+                (click)="app.change(p)"
+                [attr.aria-label]="p.name + ' bearbeiten'"
+                title="Bearbeiten"
+              >
+                <i class="pencil"></i>
+              </button>
+            }
+          </div>
+        </div>
+      </section>
+    } @empty {
+      @if (app.tab === 1 && !app.query && s.people.length) {
+        <p class="month-empty">
+          Im {{ monthNames[app.calMonth] }} hat niemand Geburtstag.
+        </p>
+      } @else {
+      <div class="empty">
+        <img src="/letter.svg" alt="" />
+        <h2>
+          {{
+            app.query
+              ? "Keine Person gefunden"
+              : "Wem möchtest du gratulieren?"
+          }}
+        </h2>
+        <p>
+          {{
+            app.query
+              ? "Versuche einen anderen Namen."
+              : "Lege den ersten
+  Geburtstag mit Tag und Monat an."
+          }}
+        </p>
+      </div>
+      }
+    }
+    @if (rows.length > app.shown) {
+      <div class="more">
+        <button type="button" class="light" (click)="showMore(rows)">
+          <i class="chevron-down"></i>Weitere anzeigen
+        </button>
+        <small
+          >{{ app.shown }} von {{ rows.length }} ·
+          noch {{ rows.length - app.shown }}</small
+        >
+      </div>
+    }
+  </div>
+</div>

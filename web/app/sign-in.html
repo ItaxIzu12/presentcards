@@ -1,0 +1,100 @@
+@if (app.invite) {
+  <form
+    class="login"
+    #signup="ngForm"
+    (ngSubmit)="signup.valid && register()"
+  >
+    <img
+      class="login-mark"
+      src="/logo.svg"
+      width="56"
+      height="56"
+      alt=""
+    />
+    <small>Einladung</small>
+    <h1>Willkommen bei Sealday.</h1>
+    <p>
+      Leg dir ein Konto an. Danach trägst du die Geburtstage ein, an die
+      du erinnert werden möchtest.
+    </p>
+    <label
+      >Benutzername<input
+        autocomplete="username"
+        autocapitalize="off"
+        spellcheck="false"
+        name="newUser"
+        required
+        maxlength="150"
+        [(ngModel)]="username"
+        [disabled]="registering()"
+    /></label>
+    <label
+      >Passwort<input
+        type="password"
+        autocomplete="new-password"
+        name="newPassword"
+        required
+        minlength="12"
+        maxlength="256"
+        [(ngModel)]="password"
+        [disabled]="registering()"
+    /></label>
+    <label
+      >Passwort wiederholen<input
+        type="password"
+        autocomplete="new-password"
+        name="repeatPassword"
+        required
+        maxlength="256"
+        [(ngModel)]="repeat"
+        [disabled]="registering()"
+    /></label>
+    <small>Mindestens 12 Zeichen. Der Einladungslink gilt nur einmal.</small>
+    <button [disabled]="!signup.valid || registering()">
+      {{ registering() ? "Konto wird angelegt …" : "Konto anlegen" }}
+    </button>
+    <button type="button" class="light" (click)="leaveInvite()">
+      Ich habe schon ein Konto
+    </button>
+  </form>
+} @else {
+  <form
+    class="login"
+    #login="ngForm"
+    (ngSubmit)="login.valid && signIn()"
+  >
+    <img
+      class="login-mark"
+      src="/logo.svg"
+      width="56"
+      height="56"
+      alt=""
+    />
+    <small>Dein Geburtstagskalender</small>
+    <h1>Geburtstage im Blick</h1>
+    <p>
+      Sealday erinnert dich rechtzeitig und macht aus deinem Glückwunsch
+      eine Karte im Umschlag, die man öffnen kann.
+    </p>
+    <label
+      >Benutzername<input
+        autocomplete="username"
+        name="user"
+        required
+        [(ngModel)]="username"
+    /></label>
+    <label
+      >Passwort<input
+        type="password"
+        autocomplete="current-password"
+        name="password"
+        required
+        [(ngModel)]="password" /></label
+    ><button [disabled]="!login.valid">Anmelden</button>
+    <small>Für die Statistik zählen wir zugestellte Erinnerungen sowie geteilte und geöffnete Karten, je Karte einmal. Die Zähler speichern keine Namen, Nachrichten oder Empfänger.</small>
+    <small class="legal-links">
+      <a href="/datenschutz.html">Datenschutz</a> ·
+      <a href="/impressum.html">Impressum</a>
+    </small>
+  </form>
+}

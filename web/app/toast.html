@@ -1,0 +1,27 @@
+<div class="toast-region" aria-live="polite">
+  @if (app.error() || app.info()) {
+    <div
+      class="toast"
+      [class.is-error]="!!app.error()"
+      [attr.role]="app.error() ? 'alert' : 'status'"
+      [style.--life]="app.error() ? null : app.toastLife() + 'ms'"
+    >
+      <i [class]="app.error() ? 'circle-alert' : 'circle-check'"></i>
+      <div>
+        @if (!app.error() && app.infoTitle()) {
+          <strong>{{ app.infoTitle() }}</strong>
+        }
+        <p>{{ app.error() || app.info() }}</p>
+      </div>
+      <button
+        type="button"
+        class="icon close"
+        aria-label="Meldung schließen"
+        title="Schließen"
+        (click)="app.dismissToast()"
+      >
+        <i class="x"></i>
+      </button>
+    </div>
+  }
+</div>

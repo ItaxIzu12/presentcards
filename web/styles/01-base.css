@@ -89,6 +89,17 @@ small {
   font-weight: 500;
   color: var(--muted);
 }
+/* Section components add no box of their own, so the layout and the
+   sibling selectors behave as if their content sat directly in place. */
+pc-public-card,
+pc-sign-in,
+pc-editor,
+pc-reminders,
+pc-overview,
+pc-library,
+pc-toast {
+  display: contents;
+}
 .page {
   display: flow-root;
   --bg: #f5f5f3;
