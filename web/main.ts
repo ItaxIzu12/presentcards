@@ -107,7 +107,9 @@ class App {
   zoneActive = 0;
   zoneMatches() {
     const q = (this.zoneQuery ?? "").trim().toLowerCase().replaceAll(" ", "_");
-    return q ? this.zones.filter((z) => z.toLowerCase().includes(q)) : this.zones;
+    return q
+      ? this.zones.filter((z) => z.toLowerCase().includes(q))
+      : this.zones;
   }
   showActiveZone() {
     setTimeout(() =>
@@ -147,7 +149,11 @@ class App {
         Math.max(0, this.zoneActive + step),
       );
       this.showActiveZone();
-    } else if (event.key === "Enter" && this.zoneOpen && list[this.zoneActive]) {
+    } else if (
+      event.key === "Enter" &&
+      this.zoneOpen &&
+      list[this.zoneActive]
+    ) {
       event.preventDefault();
       this.pickZone(p, list[this.zoneActive]);
     } else if (event.key === "Escape" && this.zoneOpen) {
@@ -187,7 +193,9 @@ class App {
     return this.state()?.people.find((p) => p.id === this.focus()) ?? null;
   }
   previewDialog() {
-    return document.getElementById("preview-dialog") as HTMLDialogElement | null;
+    return document.getElementById(
+      "preview-dialog",
+    ) as HTMLDialogElement | null;
   }
   preview(p: Person) {
     this.focus.set(p.id!);
@@ -427,9 +435,9 @@ class App {
       await this.request("sync", { endpoint: sub.endpoint, zone: this.zone });
   }
   // Reminder status on this device, read from the browser.
-  pushState = signal<"checking" | "on" | "off" | "denied" | "unsupported">(
-    "checking",
-  );
+  pushState = signal<
+    "checking" | "on" | "off" | "denied" | "unsupported" | "error"
+  >("checking");
   reminderModes = [
     {
       id: "smart",
@@ -466,10 +474,66 @@ class App {
       return this.pushState.set("unsupported");
     if (Notification.permission === "denied")
       return this.pushState.set("denied");
-    const reg = await navigator.serviceWorker.getRegistration();
-    const sub = await reg?.pushManager.getSubscription();
-    this.pushState.set(sub ? "on" : "off");
+    this.pushState.set("checking");
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      const sub = await reg?.pushManager.getSubscription();
+      if (!sub) return this.pushState.set("off");
+      const status = await this.api("push-status", { endpoint: sub.endpoint });
+      if (status.active) {
+        const dirty = this.reminderDirty();
+        this.savedHour = status.hour;
+        this.savedMode = status.mode;
+        if (!dirty) {
+          this.hour = status.hour;
+          this.mode = status.mode;
+        }
+      }
+      this.pushState.set(status.active ? "on" : "off");
+    } catch {
+      this.pushState.set("error");
+    }
   }
+  pushTestFeedback = signal("");
+  async testPush() {
+    if (this.pushBusy() || this.pushState() !== "on") return;
+    this.pushBusy.set(true);
+    this.error.set("");
+    this.info.set("");
+    this.pushTestFeedback.set("");
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      await reg?.update();
+      const sub = await reg?.pushManager.getSubscription();
+      if (!sub) throw Error("Erinnerungen bitte erneut aktivieren.");
+      const response = await fetch("/api/push-test", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": this.state()!.csrf,
+        },
+        body: JSON.stringify({ endpoint: sub.endpoint }),
+      });
+      const result = await response.json();
+      if (!response.ok)
+        throw Error(
+          response.status === 429
+            ? "Bitte " +
+                (response.headers.get("Retry-After") || "60") +
+                " Sekunden warten."
+            : result.error || "Test konnte nicht versendet werden.",
+        );
+      this.pushTestFeedback.set(
+        "Test an den Push-Dienst übergeben. Prüfe die Mitteilungen dieses Geräts. Das bestätigt noch nicht den Empfang.",
+      );
+    } catch (e) {
+      this.pushTestFeedback.set((e as Error).message);
+    } finally {
+      await this.checkPush();
+      this.pushBusy.set(false);
+    }
+  }
+
   nextReminder() {
     // The first birthday whose reminder time (start day at the chosen
     // hour) is still ahead.
@@ -482,10 +546,12 @@ class App {
       .filter((p) => p.start && at(p) > Date.now())
       .sort((a, b) => at(a) - at(b))[0];
     if (!next) return null;
-    const date = new Date(Date.parse(next.start!)).toLocaleDateString(
-      "de-DE",
-      { weekday: "short", day: "numeric", month: "long", timeZone: next.zone },
-    );
+    const date = new Date(Date.parse(next.start!)).toLocaleDateString("de-DE", {
+      weekday: "short",
+      day: "numeric",
+      month: "long",
+      timeZone: next.zone,
+    });
     const where =
       this.mode === "recipient" && next.zone !== this.zone
         ? " in " + this.city(next)
@@ -497,6 +563,8 @@ class App {
     };
   }
   async push(enable: boolean) {
+    if (this.pushBusy()) return;
+    this.pushBusy.set(true);
     try {
       if (enable && (await Notification.requestPermission()) !== "granted")
         throw Error();
@@ -537,6 +605,7 @@ class App {
       return;
     }
     await this.checkPush();
+    this.pushBusy.set(false);
   }
   // Calendar month view. Birthdays repeat yearly; 29 February falls on
   // the 28th in other years, as the reminders and card links do.
@@ -588,8 +657,7 @@ class App {
         people: people.filter(
           (p) =>
             p.month === m + 1 &&
-            (p.day === day ||
-              (!leap && m === 1 && p.day === 29 && day === 28)),
+            (p.day === day || (!leap && m === 1 && p.day === 29 && day === 28)),
         ),
       });
     }
@@ -616,7 +684,9 @@ class App {
     // Keyboard and screen reader users continue at the first new row.
     if (first)
       setTimeout(() =>
-        document.querySelector<HTMLElement>("#p" + first.id + " button")?.focus(),
+        document
+          .querySelector<HTMLElement>("#p" + first.id + " button")
+          ?.focus(),
       );
   }
   jumpTo(p: Person) {

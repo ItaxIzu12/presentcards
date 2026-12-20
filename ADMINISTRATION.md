@@ -31,3 +31,11 @@ App neu laden und als bisheriger Administrator anmelden. Wenn **Konten** fehlt, 
 ## Abnahme
 
 Mit einem normalen Testkonto kann `/api/admin/users` nicht gelesen werden (403). Anonyme Anfragen werden mit 401 abgewiesen. Über den separaten Kartenserver liefern alle `/api/admin/…`-Routen 404. Erst mit einem Superuser und korrektem Administratorpasswort funktionieren Änderungen. Nach Sperren/Freigeben muss ein zuvor angemeldeter Testbrowser erneut nach der Anmeldung fragen. Verwende für Tests ausschließlich erfundene Geburtstage.
+
+## Erinnerungsstatus und Push-Test
+
+Die Erinnerungsseite prüft Browserberechtigung, lokale Push-Anmeldung und die gespeicherte Anmeldung für das aktuelle Konto auf dem Server. „An“ bestätigt die Einrichtung, nicht die tatsächliche Zustellung. Bei Verbindungsfehlern erscheint ein eigener Status; „Status aktualisieren“ prüft erneut.
+
+„Testbenachrichtigung senden“ versendet eine echte Web-Push-Mitteilung ausschließlich an das aktuelle, diesem Konto zugeordnete Gerät. Es werden keine Geburtstagsdaten übertragen oder Termine verändert. Maximal drei Testanfragen pro Minute und Quell-IP sind erlaubt (hinter einem Proxy ggf. gemeinsam). Abgelaufene Push-Anmeldungen werden entfernt und können erneut aktiviert werden. Erfolg bedeutet Annahme durch den Push-Dienst; Betriebssystem, Berechtigungen und Energiesparen können den Empfang beeinflussen.
+
+Nach dem Update die App neu laden, Erinnerungen aktivieren und den Test auf dem gewünschten Handy auslösen. Die Systemmitteilung lautet „Test erfolgreich: Dieses Gerät empfängt Presentcards-Mitteilungen.“ Ein Tipp öffnet Presentcards. Eine Datenbankmigration ist nicht nötig.

@@ -441,38 +441,74 @@
                   {{
                     ps === "on"
                       ? "Erinnerungen sind an"
-                      : ps === "denied"
-                        ? "Benachrichtigungen blockiert"
-                        : ps === "unsupported"
-                          ? "Auf diesem Gerät nicht verfügbar"
-                          : ps === "checking"
-                            ? "Status wird geprüft"
-                            : "Erinnerungen sind aus"
+                      : ps === "error"
+                        ? "Status konnte nicht geprüft werden"
+                        : ps === "denied"
+                          ? "Benachrichtigungen blockiert"
+                          : ps === "unsupported"
+                            ? "Auf diesem Gerät nicht verfügbar"
+                            : ps === "checking"
+                              ? "Status wird geprüft"
+                              : "Erinnerungen sind aus"
                   }}
                 </h2>
                 <p>
                   {{
                     ps === "on"
-                      ? "Am Geburtstag um " + savedHour + ":00 Uhr · " + modeTitle(savedMode) + "."
-                      : ps === "denied"
-                        ? "Erlaube Benachrichtigungen für Presentcards in den Einstellungen deines Browsers oder Geräts."
-                        : ps === "unsupported"
-                          ? "Installiere Presentcards auf dem Home-Bildschirm, dann sind Push-Nachrichten möglich."
-                          : "Aktiviere Push, damit du keinen Geburtstag verpasst."
+                      ? "Am Geburtstag um " +
+                        savedHour +
+                        ":00 Uhr · " +
+                        modeTitle(savedMode) +
+                        "."
+                      : ps === "error"
+                        ? "Prüfe deine Verbindung und Anmeldung und versuche es erneut."
+                        : ps === "denied"
+                          ? "Erlaube Benachrichtigungen für Presentcards in den Einstellungen deines Browsers oder Geräts."
+                          : ps === "unsupported"
+                            ? "Dieser Browser unterstützt keine Push-Mitteilungen. Verwende einen unterstützten Browser; auf dem iPhone öffne die installierte Home-Bildschirm-App."
+                            : "Aktiviere Push, damit du keinen Geburtstag verpasst."
                   }}
                 </p>
               </div>
               @if (ps === "on") {
-                <button class="light" [disabled]="pushBusy()" (click)="push(false)">
+                <button
+                  class="light"
+                  [disabled]="pushBusy()"
+                  (click)="push(false)"
+                >
                   {{ pushBusy() ? "Wird deaktiviert …" : "Deaktivieren" }}
                 </button>
               } @else if (ps === "off") {
-                <button (click)="push(true)">
+                <button [disabled]="pushBusy()" (click)="push(true)">
                   <i class="bell"></i>Aktivieren
                 </button>
               }
             </div>
 
+            <div class="actions">
+              <button
+                class="light"
+                (click)="checkPush()"
+                [disabled]="pushBusy() || ps === 'checking'"
+              >
+                Status aktualisieren
+              </button>
+              <button
+                (click)="testPush()"
+                [disabled]="pushBusy() || ps !== 'on'"
+              >
+                {{
+                  pushBusy() ? "Bitte warten …" : "Testbenachrichtigung senden"
+                }}
+              </button>
+            </div>
+            <p class="save-note" role="status">{{ pushTestFeedback() }}</p>
+            <p class="hint">
+              Der Test geht nur an dieses Gerät. Benachrichtigungen erscheinen
+              in den Systemmitteilungen, auch ohne geöffnetes App-Fenster. Bei
+              ausbleibendem Empfang prüfe die Mitteilungs- und
+              Energiespareinstellungen.
+            </p>
             <div class="reminder-block">
               <h3 id="hour-label" class="with-value">
                 Uhrzeit<span>{{ hour }}:00 Uhr</span>
@@ -573,7 +609,7 @@
             <div class="actions">
               <button
                 (click)="push(true)"
-                [disabled]="ps === 'denied' || ps === 'unsupported'"
+                [disabled]="pushBusy() || ps === 'checking' || ps === 'denied' || ps === 'unsupported'"
               >
                 {{ ps === "on" ? "Änderungen speichern" : "Aktivieren und speichern" }}
               </button>

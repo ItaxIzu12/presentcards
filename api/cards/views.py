@@ -11,6 +11,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_GET
 from .models import Person, Device
 from . import accounts
+from pywebpush import webpush, WebPushException
 from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES
 
 
@@ -149,6 +150,26 @@ def action(r, op):
                 p.message = string(d, "message", 1200) if d.get("message") else ""
                 p.message_until = expiry if p.message or p.headline else None
                 p.save()
+        elif op in ("push-status", "push-test"):
+            device = Device.objects.filter(owner=r.user, endpoint=string(d, "endpoint", 2048)).first()
+            if op == "push-status":
+                return JsonResponse({"active": bool(device), "hour": device.hour if device else None,
+                                     "mode": device.mode if device else None})
+            if not device:
+                return JsonResponse({"error": "Erinnerungen auf diesem Gerät zuerst aktivieren."}, status=404)
+            try:
+                webpush(subscription_info=dict(endpoint=device.endpoint, keys=device.keys),
+                        data="test", vapid_private_key=os.environ["VAPID_PRIVATE"],
+                        vapid_claims={"sub": "mailto:" + os.environ["CONTACT"]},
+                        ttl=60, timeout=10)
+            except WebPushException as exc:
+                if exc.response is not None and exc.response.status_code in (404, 410):
+                    device.delete()
+                    return JsonResponse({"error": "Die Anmeldung ist abgelaufen. Erinnerungen bitte erneut aktivieren."}, status=410)
+                return JsonResponse({"error": "Push-Dienst nicht erreichbar. Bitte später erneut versuchen."}, status=502)
+            except Exception:
+                return JsonResponse({"error": "Test konnte nicht versendet werden. Bitte Serverkonfiguration prüfen."}, status=503)
+            return JsonResponse({"sent": True})
         elif op in ("device", "disable", "sync"):
             ep = string(d, "endpoint", 2048)
             devices = Device.objects.filter(owner=r.user, endpoint=ep)
