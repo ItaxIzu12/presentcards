@@ -34,7 +34,12 @@ def token(p, y):
 # Stored offsets refer to these immutable editions. Version future editions separately.
 LUXURY = ("onyx", "pearl", "jade", "deco")
 ALL_THEMES = ("onyx", "rose", "alpine", "pearl", "night", "sage", "deco", "sea", "jade")
-CYCLES = {"luxury": LUXURY, "all": ALL_THEMES}
+# Second edition (December 2026): adds Bordeaux, Champagner and Marmor. A new
+# cycle instead of extending the old ones, so stored offsets keep their cards.
+NEW_THEMES = ("bordeaux", "champagne", "marble")
+LUXURY_2 = ("onyx", "bordeaux", "pearl", "champagne", "jade", "marble", "deco")
+ALL_THEMES_2 = ALL_THEMES + NEW_THEMES
+CYCLES = {"luxury": LUXURY, "all": ALL_THEMES, "luxury2": LUXURY_2, "all2": ALL_THEMES_2}
 
 
 def theme_for(p, year):

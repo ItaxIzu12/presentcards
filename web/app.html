@@ -313,9 +313,16 @@
                   [ngModel]="p.rotation"
                   (ngModelChange)="rotate(p, $event)"
                 >
-                  <option value="luxury">Luxuskollektion · 4 Motive</option>
-                  <option value="all">Alle Karten · 9 Motive</option>
+                  <option value="luxury2">Luxuskollektion · 7 Motive</option>
+                  <option value="all2">Alle Karten · 12 Motive</option>
                   <option value="fixed">Immer diese Karte</option>
+                  @if (p.rotation === "luxury" || p.rotation === "all") {
+                    <option [value]="p.rotation">
+                      Bisherige
+                      {{ p.rotation === "luxury" ? "Luxuskollektion · 4" : "Auswahl · 9" }}
+                      Motive
+                    </option>
+                  }
                 </select></label
               >
               @if (p.rotation !== "fixed") {
@@ -340,7 +347,7 @@
                 </ol>
               }
               <p>Der Name erscheint automatisch auf der Karte.</p>
-              <div class="gallery" [class.four]="p.rotation === 'luxury'">
+              <div class="gallery">
                 @for (design of choices(p); track design.id) {
                   <label [class]="'tile ' + design.id">
                     <input
@@ -959,7 +966,7 @@
       >
         @for (item of occasions; track item.name) {
           <option [ngValue]="$index">
-            {{ item.name }} · {{ item.groups.length * 2 }} Texte
+            {{ item.name }} · {{ item.groups.length * 3 }} Texte
           </option>
         }
       </select></label
@@ -975,16 +982,35 @@
         <button
           type="button"
           [attr.aria-pressed]="tone === $index"
-          (click)="tone = $index; choice = 0; copied.set('')"
+          (click)="tone = $index; choice = 0"
         >
           {{ group.tone }}
         </button>
       }
     </div>
-    <div class="example" aria-live="polite">
-      <b>{{ example.headline }}</b>
-      <p>{{ example.message }}</p>
-    </div>
+    <fieldset class="variants">
+      <legend class="sr-only">Drei Varianten in diesem Stil</legend>
+      @for (t of wishes[tone].texts; track $index) {
+        <label class="variant">
+          <input
+            type="radio"
+            name="variant"
+            [checked]="choice === $index"
+            (change)="choice = $index"
+          />
+          <span class="variant-head"
+            ><span class="variant-no">Variante {{ $index + 1 }}</span>
+            @if (p && p.headline === t.headline && p.message === t.message) {
+              <span class="variant-used"
+                ><i class="check" aria-hidden="true"></i>Auf der Karte</span
+              >
+            }</span
+          >
+          <b>{{ t.headline }}</b>
+          <span class="variant-text">{{ t.message }}</span>
+        </label>
+      }
+    </fieldset>
     <div class="actions">
       @if (p) {
         <button
@@ -994,18 +1020,11 @@
             p.headline === example.headline && p.message === example.message
           "
         >
-          Text übernehmen
+          Variante {{ choice + 1 }} übernehmen
         </button>
       }
       <button type="button" [class.light]="!!p" (click)="copyWish()">
         Text kopieren
-      </button>
-      <button
-        type="button"
-        class="light"
-        (click)="choice = 1 - choice; copied.set('')"
-      >
-        Variante {{ choice === 0 ? 2 : 1 }} ansehen
       </button>
     </div>
   </details></ng-template

@@ -12,7 +12,7 @@ from django.views.decorators.http import require_POST, require_GET
 from .models import Person, Device
 from . import accounts
 from pywebpush import webpush, WebPushException
-from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES
+from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES_2
 
 
 def error(status=400):
@@ -141,7 +141,7 @@ def action(r, op):
                 if not isinstance(mode, str) or mode not in ("fixed", *CYCLES):
                     return error()
                 theme = string(d, "theme", 20)
-                if theme not in CYCLES.get(mode, ALL_THEMES):
+                if theme not in CYCLES.get(mode, ALL_THEMES_2):
                     return error()
                 p.theme = theme
                 p.rotation = mode

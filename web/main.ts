@@ -4,7 +4,7 @@ import { NgTemplateOutlet } from "@angular/common";
 import { Component, Input, effect, signal } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { FormsModule } from "@angular/forms";
-type Rotation = "fixed" | "luxury" | "all";
+type Rotation = "fixed" | "luxury" | "all" | "luxury2" | "all2";
 type Person = {
   rotation?: Rotation;
   occurrenceYear?: number;
@@ -238,7 +238,6 @@ class App {
   edit: Person | null = null;
   occasions = occasions;
   occasion = 0;
-  copied = signal("");
   get wishes() {
     return occasions[this.occasion].groups;
   }
@@ -246,7 +245,6 @@ class App {
     this.occasion = i;
     this.tone = 0;
     this.choice = 0;
-    this.copied.set("");
   }
   async copyWish() {
     try {
@@ -793,20 +791,36 @@ class App {
   otherScript(name: string) {
     return /[^\u0000-\u024f]/u.test(name);
   }
-  luxury = ["onyx", "pearl", "jade", "deco"];
-  sequence = [
-    "onyx",
-    "rose",
-    "alpine",
-    "pearl",
-    "night",
-    "sage",
-    "deco",
-    "sea",
-    "jade",
-  ];
+  // Yearly cycles, same order as api/cards/calendar.py. The first edition
+  // ("luxury", "all") stays unchanged for people who already use it; new
+  // cards use the second edition with Bordeaux, Champagner and Marmor.
+  cycles: Record<string, string[]> = {
+    luxury: ["onyx", "pearl", "jade", "deco"],
+    all: ["onyx", "rose", "alpine", "pearl", "night", "sage", "deco", "sea", "jade"],
+    luxury2: ["onyx", "bordeaux", "pearl", "champagne", "jade", "marble", "deco"],
+    all2: [
+      "onyx",
+      "rose",
+      "alpine",
+      "pearl",
+      "night",
+      "sage",
+      "deco",
+      "sea",
+      "jade",
+      "bordeaux",
+      "champagne",
+      "marble",
+    ],
+  };
+  cycleOf(p: Person) {
+    return this.cycles[p.rotation ?? ""] ?? this.cycles["all2"];
+  }
   designs = [
     { id: "onyx", title: "Onyx" },
+    { id: "bordeaux", title: "Bordeaux" },
+    { id: "champagne", title: "Champagner" },
+    { id: "marble", title: "Marmor" },
     { id: "pearl", title: "Perlmutt" },
     { id: "jade", title: "Jade" },
     { id: "rose", title: "Blütenpost" },
@@ -817,8 +831,8 @@ class App {
     { id: "deco", title: "Art déco" },
   ];
   celebration(theme: string) {
-    if (["rose", "sage", "jade"].includes(theme)) return "flowers";
-    if (["pearl", "night", "sea"].includes(theme)) return "hearts";
+    if (["rose", "sage", "jade", "marble"].includes(theme)) return "flowers";
+    if (["pearl", "night", "sea", "bordeaux"].includes(theme)) return "hearts";
     return "birthday";
   }
   celebrationLabel(theme: string) {
@@ -832,24 +846,25 @@ class App {
     return this.designs.find((d) => d.id === id)?.title;
   }
   choices(p: Person) {
-    return p.rotation === "luxury"
-      ? this.luxury.map((id) => this.designs.find((d) => d.id === id)!)
-      : this.designs;
+    if (p.rotation === "fixed") return this.designs;
+    const cycle = this.cycleOf(p);
+    return this.designs.filter((d) => cycle.includes(d.id));
   }
   upcoming(p: Person) {
-    const cycle = p.rotation === "luxury" ? this.luxury : this.sequence;
+    const cycle = this.cycleOf(p);
     const start = cycle.indexOf(p.theme);
     return [0, 1, 2].map((n) => cycle[(start + n) % cycle.length]);
   }
   rotate(p: Person, mode: Rotation) {
     p.rotation = mode;
-    if (mode === "luxury" && !this.luxury.includes(p.theme)) p.theme = "onyx";
+    if (mode !== "fixed" && !this.cycleOf(p).includes(p.theme))
+      p.theme = "onyx";
   }
   suggestion() {
     const people = this.state()?.people ?? [];
     const count = (id: string) => people.filter((p) => p.theme === id).length;
     return this.designs
-      .filter((d) => this.luxury.includes(d.id))
+      .filter((d) => this.cycles["luxury2"].includes(d.id))
       .sort((a, b) => count(a.id) - count(b.id))[0].id;
   }
   create() {
@@ -861,7 +876,7 @@ class App {
       month: 1,
       zone: this.zone,
       theme: this.suggestion(),
-      rotation: "luxury",
+      rotation: "luxury2",
       message: "",
     };
   }

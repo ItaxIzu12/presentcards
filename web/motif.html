@@ -182,6 +182,103 @@
         />
       }
     }
+    @case ("bordeaux") {
+      <!-- Wax seal in a laurel wreath, ribbon tails below -->
+      @for (side of ["", "matrix(-1 0 0 1 240 0)"]; track side) {
+        <g [attr.transform]="side || null" stroke-width="1.1">
+          <path d="M100 86Q64 52 100 12" />
+          @for (
+            leaf of [
+            "translate(92.4 77.8) rotate(-178) scale(0.96)",
+            "translate(86.1 67.9) rotate(-66) scale(0.91)",
+            "translate(82.7 57.8) rotate(-151) scale(0.86)",
+            "translate(82.1 47.5) rotate(-36) scale(0.81)",
+            "translate(84.3 37.0) rotate(-121) scale(0.76)",
+            "translate(89.4 26.2) rotate(-9) scale(0.71)",
+            "translate(96.6 16.0) rotate(-101) scale(0.67)"
+            ];
+            track leaf
+          ) {
+            <path
+              [attr.transform]="leaf"
+              d="M0 0Q8 -5.5 16 0Q8 5.5 0 0Z"
+              fill="var(--card)"
+            />
+          }
+        </g>
+      }
+      <path
+        d="M110 64L100 90L108 86L112 92L118 68M130 64L140 90L132 86L128 92L122 68"
+        fill="currentColor"
+      />
+      <path
+        d="M120 23Q129 22 134 28Q142 31 142 40Q146 47 142 55Q142 64 134 67Q128 74 120 72Q111 74 106 67Q98 64 98 55Q94 47 98 40Q98 31 106 28Q111 22 120 23Z"
+        fill="currentColor"
+      />
+      <circle cx="120" cy="48" r="15" stroke="var(--card)" stroke-width="1" />
+      <path
+        d="M120 37L122.6 44.4L130.5 44.6L124.2 49.4L126.5 57L120 52.5L113.5 57L115.8 49.4L109.5 44.6L117.4 44.4Z"
+        fill="var(--card)"
+        stroke="none"
+      />
+    }
+    @case ("champagne") {
+      <!-- Two flutes clinking, bubbles and a spark at the rims -->
+      @for (
+        pos of ["translate(101 92) rotate(15)", "translate(139 92) rotate(-15)"];
+        track pos
+      ) {
+        <g [attr.transform]="pos" stroke-width="1.3">
+          <path d="M-9 -82L9 -82Q10 -52 0 -46Q-10 -52 -9 -82Z" fill="var(--card)" />
+          <path
+            d="M-8.6 -68L8.6 -68Q9 -53 0 -48.5Q-9 -53 -8.6 -68Z"
+            fill="currentColor"
+            fill-opacity=".35"
+            stroke="none"
+          />
+          <path d="M0 -46V-6M-11 0Q0 -8 11 0Z" />
+        </g>
+      }
+      @for (
+        b of [
+          [112, 40, 1.6],
+          [116, 30, 1.2],
+          [127, 36, 1.4],
+          [124, 26, 1],
+          [100, 18, 1.3],
+          [141, 14, 1.1],
+          [92, 30, 0.9],
+          [150, 28, 1.2],
+        ];
+        track $index
+      ) {
+        <circle [attr.cx]="b[0]" [attr.cy]="b[1]" [attr.r]="b[2]" />
+      }
+      <path
+        fill="currentColor"
+        stroke="none"
+        d="M120 2Q121 9 127 10Q121 11 120 18Q119 11 113 10Q119 9 120 2Z"
+      />
+    }
+    @case ("marble") {
+      <!-- Classical filigree: mirrored scrolls around a cut diamond -->
+      @for (side of ["", "matrix(-1 0 0 1 240 0)"]; track side) {
+        <g [attr.transform]="side || null" stroke-width="1.2">
+          <path
+            d="M108 48C96 30 70 28 62 42C56 54 70 64 79 57C86 51 80 43 73 47"
+          />
+          <path d="M108 48C96 66 72 70 64 62" opacity=".7" />
+          <path d="M62 42C48 36 34 44 22 48" />
+          <circle cx="18" cy="48" r="2" fill="currentColor" />
+          <path d="M88 33Q92 24 101 24" opacity=".7" />
+          <circle cx="73" cy="47" r="1.6" fill="currentColor" />
+        </g>
+      }
+      <path d="M120 30L132 48L120 66L108 48Z" fill="var(--card)" />
+      <path d="M120 36L128 48L120 60L112 48Z" fill="currentColor" />
+      <path d="M120 22Q114 14 120 6Q126 14 120 22Z" fill="currentColor" />
+      <path d="M120 74Q114 82 120 90Q126 82 120 74Z" fill="currentColor" />
+    }
     @case ("deco") {
       @for (angle of [-60, -45, -30, -15, 0, 15, 30, 45, 60]; track angle) {
         <path

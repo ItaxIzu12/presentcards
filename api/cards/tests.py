@@ -198,6 +198,19 @@ class Tests(TestCase):
         self.p.refresh_from_db()
         self.assertEqual(theme_for(self.p,2040),"jade")
 
+    def test_second_edition_keeps_old_cycles_and_adds_new_designs(self):
+        from .calendar import theme_for, LUXURY, ALL_THEMES
+        self.assertEqual(LUXURY, ("onyx", "pearl", "jade", "deco"))
+        self.assertEqual(len(ALL_THEMES), 9)
+        t = datetime(2027, 3, 15, 8, tzinfo=timezone.utc)
+        with patch("cards.views.now", return_value=t):
+            for theme in ("bordeaux", "champagne", "marble"):
+                self.assertEqual(self.post("save", **{**self.data, "id": self.p.pk, "rotation": "fixed", "theme": theme}).status_code, 200)
+            self.assertEqual(self.post("save", **{**self.data, "id": self.p.pk, "rotation": "luxury", "theme": "marble"}).status_code, 400)
+            self.assertEqual(self.post("save", **{**self.data, "id": self.p.pk, "rotation": "luxury2", "theme": "marble"}).status_code, 200)
+        self.p.refresh_from_db()
+        self.assertEqual([theme_for(self.p, y) for y in range(2027, 2030)], ["marble", "deco", "onyx"])
+
     def test_rotation_boundary(self):
         from .views import show
         self.p.theme="onyx"
