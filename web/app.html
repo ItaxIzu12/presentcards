@@ -643,19 +643,16 @@
                 @if ((!tab && $index === 1 && !query) || ($first && !!query)) {
                   <h3>{{ query ? "Suchergebnisse" : "Als Nächstes" }}</h3>
                 } @else if (tab === 1 && !query && $first) {
-                  <h3>Im {{ monthNames[calMonth] }}</h3>
+                  <h3>
+                    {{ rows.length }}
+                    {{ rows.length === 1 ? "Geburtstag" : "Geburtstage" }}
+                  </h3>
                 }
                 <section [id]="'p' + p.id" [class.hero]="hero">
                   <div class="row">
-                    @if (hero) {
-                      <span class="avatar" aria-hidden="true">{{
-                        initials(p.name)
-                      }}</span>
-                    } @else {
-                      <div [class]="'date ' + p.theme">
-                        <b>{{ p.day }}</b>{{ month(p) }}
-                      </div>
-                    }
+                    <div [class]="'date ' + p.theme" [class.big]="hero">
+                      <b>{{ p.day }}</b>{{ month(p) }}
+                    </div>
                     <div class="who">
                       @if (hero) {
                         <small
@@ -668,7 +665,7 @@
                         >
                       }
                       <h2>{{ p.name }}</h2>
-                      <p>
+                      <p [title]="hero ? null : when(p) + ' · ' + designName(p.theme)">
                         @if (!hero) {
                           <span class="soon">{{ when(p) }}</span> ·
                         }
@@ -707,14 +704,20 @@
                           <i class="eye"></i>
                         </button>
                       }
-                      <button
-                        class="icon"
-                        (click)="change(p)"
-                        [attr.aria-label]="p.name + ' bearbeiten'"
-                        title="Bearbeiten"
-                      >
-                        <i class="pencil"></i>
-                      </button>
+                      @if (hero) {
+                        <button class="light" (click)="change(p)">
+                          <i class="pencil"></i>Bearbeiten
+                        </button>
+                      } @else {
+                        <button
+                          class="icon"
+                          (click)="change(p)"
+                          [attr.aria-label]="p.name + ' bearbeiten'"
+                          title="Bearbeiten"
+                        >
+                          <i class="pencil"></i>
+                        </button>
+                      }
                     </div>
                   </div>
                 </section>
