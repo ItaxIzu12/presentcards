@@ -1164,6 +1164,11 @@ pc-motif svg {
   .hero .row > .actions > button:first-child:not(.light) {
     order: -1;
   }
+  /* Without "Karte teilen" (no birthday today) Vorschau leads the row;
+     Bearbeiten then gets the full width too instead of half. */
+  .hero .row > .actions > button.light:first-child ~ button {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Greeting stationery: flat colours, original SVG details, one short entrance. */
