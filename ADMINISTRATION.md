@@ -35,7 +35,7 @@ Mit einem normalen Testkonto kann `/api/admin/users` nicht gelesen werden (403).
 
 ## Erinnerungsstatus und Push-Test
 
-Die Erinnerungsseite prüft Browserberechtigung, lokale Push-Anmeldung und die gespeicherte Anmeldung für das aktuelle Konto auf dem Server. „An“ bestätigt die Einrichtung, nicht die tatsächliche Zustellung. Bei Verbindungsfehlern erscheint ein eigener Status; „Status aktualisieren“ prüft erneut.
+Die Erinnerungsseite prüft Browserberechtigung, lokale Push-Anmeldung und die gespeicherte Anmeldung für das aktuelle Konto auf dem Server. „An“ bestätigt die Einrichtung, nicht die tatsächliche Zustellung. Die Seite prüft den Status beim Öffnen. Bei Verbindungsfehlern erscheint ein eigener Status mit „Erneut prüfen“.
 
 „Testbenachrichtigung senden“ ist ausschließlich für aktive Administratoren (Superuser) sichtbar und serverseitig erlaubt. Normale Benutzer und reine Staff-Konten erhalten auch bei direkten API-Anfragen keinen Zugriff (403); ihre regulären Erinnerungen und deren Status bleiben verfügbar. Der Test versendet eine echte Web-Push-Mitteilung ausschließlich an das aktuelle, diesem Konto zugeordnete Gerät. Es werden keine Geburtstagsdaten übertragen oder Termine verändert. Maximal drei Testanfragen pro Minute und Quell-IP sind erlaubt (hinter einem Proxy ggf. gemeinsam). Abgelaufene Push-Anmeldungen werden entfernt und können erneut aktiviert werden. Erfolg bedeutet Annahme durch den Push-Dienst; Betriebssystem, Berechtigungen und Energiesparen können den Empfang beeinflussen.
 

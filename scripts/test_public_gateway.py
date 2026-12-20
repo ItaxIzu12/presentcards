@@ -69,7 +69,8 @@ link = token(person, year)
 status, body, _ = guest.request("/")
 assert status == 200 and b'data-public-card="true"' in body
 assert b'rel="manifest"' not in body
-for path in ("/app.js", "/style.css", "/letter.svg", "/fraunces.woff2", "/dm-sans.woff2"):
+for path in ("/app.js", "/style.css", "/letter.svg", "/fraunces.woff2", "/dm-sans.woff2",
+             "/legal.css", "/datenschutz.html", "/impressum.html"):
     assert guest.request(path)[0] == 200, path
 for path in ("/api/state", "/api/login", "/api/save", "/api/delete", "/api/revoke",
              "/api/device", "/api/sync", "/api/disable", "/api/logout", "/admin/",

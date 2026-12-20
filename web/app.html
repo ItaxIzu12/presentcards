@@ -119,6 +119,10 @@
                   Ich möchte Sealday auch nutzen
                 </button>
               }
+              <p class="legal-links">
+                <a href="/datenschutz.html">Datenschutz</a> ·
+                <a href="/impressum.html">Impressum</a>
+              </p>
             </div>
           </aside>
           <div [class]="'confetti ' + p.theme" aria-hidden="true">
@@ -211,10 +215,10 @@
             alt=""
           />
           <small>Dein Geburtstagskalender</small>
-          <h1>Schön, dass du da bist.</h1>
+          <h1>Geburtstage im Blick</h1>
           <p>
-            Behalte besondere Tage im Blick. Und mach aus einem Glückwunsch
-            etwas Persönliches.
+            Sealday erinnert dich rechtzeitig und macht aus deinem Glückwunsch
+            eine Karte im Umschlag, die man öffnen kann.
           </p>
           <label
             >Benutzername<input
@@ -232,6 +236,10 @@
               [(ngModel)]="password" /></label
           ><button [disabled]="!login.valid">Anmelden</button>
           <small>Für die Statistik zählen wir zugestellte Erinnerungen sowie geteilte und geöffnete Karten, je Karte einmal. Die Zähler speichern keine Namen, Nachrichten oder Empfänger.</small>
+          <small class="legal-links">
+            <a href="/datenschutz.html">Datenschutz</a> ·
+            <a href="/impressum.html">Impressum</a>
+          </small>
         </form>
       } @else if (edit; as p) {
         <form
@@ -570,14 +578,17 @@
               }
             </div>
 
+            @if (ps === "error" || s.isAdmin) {
             <div class="actions">
-              <button
-                class="light"
-                (click)="checkPush()"
-                [disabled]="pushBusy() || ps === 'checking'"
-              >
-                Status aktualisieren
-              </button>
+              @if (ps === "error") {
+                <button
+                  class="light"
+                  (click)="checkPush()"
+                  [disabled]="pushBusy()"
+                >
+                  Erneut prüfen
+                </button>
+              }
               @if (s.isAdmin) {
               <button
                 (click)="testPush()"
@@ -589,15 +600,14 @@
               </button>
               }
             </div>
+            }
             @if (s.isAdmin) {
             <p class="save-note" role="status">{{ pushTestFeedback() }}</p>
             <p class="hint">Der Test geht nur an dieses Gerät.</p>
             }
             <p class="hint">
-              Benachrichtigungen erscheinen
-              in den Systemmitteilungen, auch ohne geöffnetes App-Fenster. Bei
-              ausbleibendem Empfang prüfe die Mitteilungs- und
-              Energiespareinstellungen.
+              Kommt nichts an? Prüfe die Mitteilungs- und
+              Energiespareinstellungen deines Geräts.
             </p>
             <div class="reminder-block">
               <h3 id="hour-label" class="with-value">
@@ -698,7 +708,7 @@
                     <div class="notice-top">
                       <strong>Sealday</strong><span>{{ next.text }}</span>
                     </div>
-                    <p>{{ showName ? next.name + " hat heute Geburtstag!" : "Ein Geburtstag steht an. Karte ansehen" }}</p>
+                    <p>{{ showName ? next.name + " hat heute Geburtstag. Die Karte ist bereit." : "Heute hat jemand Geburtstag. Die Karte ist bereit." }}</p>
                     <small>{{ next.name }} · {{ next.when }}</small>
                   </div>
                 </div>

@@ -9,10 +9,11 @@ docker run --rm -v "$PWD/web/Caddyfile.public:/etc/caddy/Caddyfile:ro" presentca
 net="pc-test-$$"
 docker network create "$net" >/dev/null
 trap 'docker rm -fv "$net-public-web" "$net-public-api" "$net-private-api" "$net" >/dev/null 2>&1 || true; docker network rm "$net" >/dev/null' EXIT
-export DB_PASSWORD=$(openssl rand -hex 32)
-export SECRET_KEY=$(openssl rand -hex 48)
+DB_PASSWORD="$(openssl rand -hex 32)"
+SECRET_KEY="$(openssl rand -hex 48)"
+export DB_PASSWORD SECRET_KEY
 docker run -d --name "$net" --network "$net" --network-alias db -e POSTGRES_PASSWORD="$DB_PASSWORD" -e POSTGRES_USER=cards postgres:17-alpine >/dev/null
-for t in $(seq 1 60); do
+for _ in $(seq 1 60); do
  docker exec "$net" pg_isready -h 127.0.0.1 -U cards >/dev/null && break
  sleep 1
 done

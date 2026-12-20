@@ -30,6 +30,7 @@ sudo env PUBLIC_CARD_ORIGIN="$origin" COMPOSE_PROFILES=public-cards \
 umask 077
 backup_dir="$HOME/presentcards-backups/public-cards-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$backup_dir"
+# shellcheck disable=SC2024 # the dump belongs to the user, not root
 sudo docker compose exec -T db pg_dump -U postgres -Fc cards > "$backup_dir/cards.dump"
 sudo docker compose exec -T db pg_restore --list < "$backup_dir/cards.dump" > /dev/null
 tar -czf "$backup_dir/config.tar.gz" .env .private compose.override.yaml

@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Texte und Skripte
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kartentexte prüfen
+        run: python3 scripts/check_wishes.py
+      - name: Shell-Skripte prüfen
+        run: shellcheck -S warning scripts/*.sh setup.sh test.sh db-init.sh
+
+  frontend:
+    name: Frontend-Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  stack:
+    name: Backend-Tests und Gateway
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests mit PostgreSQL, Caddy und öffentlichem Kartendienst
+        run: sh test.sh

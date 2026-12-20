@@ -22,6 +22,7 @@ echo "Transport geprüft: Dienste nur lokal gebunden; Karten-Dienst getrennt."
 umask 077
 backup_dir="$HOME/presentcards-backups/public-login-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$backup_dir"
+# shellcheck disable=SC2024 # the dump belongs to the user, not root
 sudo docker compose exec -T db pg_dump -U postgres -Fc cards > "$backup_dir/cards.dump"
 sudo docker compose exec -T db pg_restore --list < "$backup_dir/cards.dump" > /dev/null
 sudo tar -czf "$backup_dir/config.tar.gz" .env .private compose.override.yaml

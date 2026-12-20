@@ -4,13 +4,13 @@ self.addEventListener("push", (e) => {
   let data = e.data?.text() || "";
   let body = data === "test"
     ? "Test erfolgreich: Dieses Gerät empfängt Sealday-Mitteilungen."
-    : "Ein Geburtstag steht an. Karte ansehen";
+    : "Heute hat jemand Geburtstag. Die Karte ist bereit.";
   if (data.startsWith("{")) {
     try {
       const payload = JSON.parse(data);
       if (/^\d+$/.test(payload.id) && typeof payload.name === "string") {
         data = String(payload.id);
-        body = payload.name + " hat heute Geburtstag!";
+        body = payload.name + " hat heute Geburtstag. Die Karte ist bereit.";
       }
     } catch {
       data = "";

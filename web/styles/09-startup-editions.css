@@ -1,0 +1,195 @@
+/* Before app.js has rendered .page, <html> already has the page
+   background (theme.js sets .pc-dark), so the start never flashes white. */
+html {
+  background: #f5f5f3;
+}
+html.pc-dark {
+  background: #17171b;
+  color-scheme: dark;
+}
+/* The loading line only shows if starting takes noticeably long;
+   a fast start goes straight to the content without a flicker. */
+main > p.loading {
+  animation: loading-in 300ms ease 700ms both;
+}
+@keyframes loading-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Second edition designs (Dezember 2026) */
+.bordeaux {
+  --card: #4a1523;
+  --text: #f9e8d0;
+  --gold: #ddb36f;
+}
+.champagne {
+  --card: #f5ead6;
+  --text: #5a4026;
+  --gold: #a9813f;
+}
+.marble {
+  --card: #f6f4ef;
+  --text: #2d2a2e;
+  --gold: #a48143;
+  --card-art: url(/marble.svg);
+}
+/* Marmor carries fine veining as its paper; the colour stays underneath
+   for every place that only reads --card. */
+.greeting.marble,
+.marble .sample,
+.marble .mail-letter {
+  background-image: var(--card-art);
+  background-size: cover;
+  background-position: center;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Three variants per style, all readable at once; the chosen one is
+   marked, the one already on the card says so. */
+.variants {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.variant {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  font-weight: 400;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.variant:hover {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--line));
+}
+.variant:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--tint);
+}
+.variant:has(input:focus-visible) {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.variant input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+.variant-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.variant:has(input:checked) .variant-no {
+  color: var(--primary);
+  font-weight: 500;
+}
+.variant-used {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--primary);
+}
+.variant-used i {
+  width: 14px;
+  height: 14px;
+}
+.variant b {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.variant-text {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink);
+  white-space: pre-wrap;
+  text-wrap: pretty;
+}
+
+/* Hint under the occasion select: clear of the select's focus ring
+   (3px + 4px offset) and set apart as secondary text. */
+details p.library-note {
+  margin: 16px 0 0;
+  color: var(--muted);
+}
+details p.library-note + .tones {
+  margin-top: 16px;
+}
+
+.usage {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  margin: 20px 0;
+}
+.usage summary { padding: 18px 20px; font-size: 1.15rem; font-weight: 700; cursor: pointer; }
+.usage-body { padding: 0 20px 20px; }
+.usage dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.usage dl div { background: var(--bg); border-radius: 12px; padding: 14px; }
+.usage dt, .usage p { color: var(--muted); font-size: .88rem; line-height: 1.5; overflow-wrap: anywhere; }
+.usage dd { margin: 4px 0 0; font-size: 1.65rem; font-weight: 700; color: var(--primary); }
+.usage h2 { margin: 22px 0 12px; font-size: 1rem; }
+.usage-row { display: grid; grid-template-columns: 7em 1fr auto; align-items: center; gap: 10px; margin: 8px 0; font-variant-numeric: tabular-nums; }
+.usage-track, .usage-track span { display: block; height: 8px; border-radius: 6px; background: var(--tint); }
+.usage-track span { background: var(--primary); }
+@media (max-width: 640px) {
+  .usage dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .usage dl div { padding: 10px; }
+  .usage-body { padding: 0 12px 14px; }
+}
+
+/* Quiet note under a received card: who sent it, and a way in */
+.sealday-note {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  max-width: 560px;
+  margin: 32px auto 0;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  position: relative;
+  z-index: 1;
+}
+.sealday-note img {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.sealday-note strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.sealday-note p + p,
+.sealday-note button {
+  margin-top: 12px;
+}
+.login button.light {
+  margin-top: 8px;
+}

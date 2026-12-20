@@ -50,3 +50,16 @@ for (const icon of "users-round house calendar-days bell mail-open moon sun send
     "node_modules/lucide-static/icons/" + icon + ".svg",
     "dist/" + icon + ".svg",
   );
+
+// Styles live in styles/ split by area and are joined in file-name order
+// into one stylesheet, so the cascade stays exactly as written and the page
+// still loads a single file.
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+writeFileSync(
+  "dist/style.css",
+  readdirSync("styles")
+    .filter((f) => f.endsWith(".css"))
+    .sort()
+    .map((f) => readFileSync("styles/" + f, "utf8"))
+    .join(""),
+);

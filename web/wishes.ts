@@ -1,7 +1,9 @@
 // Text library: occasions → tones → exactly three variants each.
-// Written in plain, personal German: concrete moments instead of stock
-// phrases, "ich" and "du", no exclamation marks except where someone
-// would really say them. Headline ≤ 90 characters, message ≤ 1200.
+// Written in plain, personal German with "ich" and "du". A template must not
+// claim things the sender may never have experienced (no invented shared
+// memories), since several people may send the same text. No exclamation
+// marks. scripts/check_wishes.py enforces the measurable rules in CI:
+// headline ≤ 90 characters, message ≤ 1200, few "Ich wünsche" openings.
 
 type Text = { headline: string; message: string };
 type Pair = [string, string];
@@ -20,11 +22,11 @@ export const wishes: Group[] = [
     "Elegant",
     [
       "Zum Geburtstag alles Gute",
-      "Ich wünsche dir ein Jahr, in dem du deine Zeit so verbringst, wie es dir guttut, und Menschen um dich hast, die sich mitfreuen, wenn du etwas Eigenes wagst.",
+      "Für dein neues Jahr hoffe ich auf viel Zeit für das, was dir guttut, und auf Menschen um dich, die sich mitfreuen, wenn du etwas Eigenes wagst.",
     ],
     [
       "Für dein neues Lebensjahr",
-      "Ich wünsche dir Begegnungen, die dich neugierig machen, und Gespräche, die noch lange in dir nachklingen. Auf eines davon mit dir freue ich mich schon.",
+      "Auf Begegnungen, die dich neugierig machen, und Gespräche, die noch lange nachklingen. Auf eines davon mit dir freue ich mich schon.",
     ],
     [
       "Auf dich und dieses Jahr",
@@ -39,11 +41,11 @@ export const wishes: Group[] = [
     ],
     [
       "Von Herzen alles Liebe",
-      "Wenn du im nächsten Jahr etwas zu feiern hast, feiere ich gern mit dir. Und wenn du an einem ganz gewöhnlichen Dienstag jemanden zum Reden brauchst, bin ich genauso gern da.",
+      "Wenn du im nächsten Jahr etwas zu feiern hast, feiere ich gern mit dir. Und wenn es dir mal nicht gut geht und du jemanden zum Reden brauchst, bin ich genauso gern da.",
     ],
     [
       "Alles Liebe zu deinem Tag",
-      "Ich habe heute Morgen an dich gedacht und musste lächeln. Ich hoffe, dein Tag ist voller Menschen, die dich genauso gern haben wie ich.",
+      "Beim Schreiben dieser Karte musste ich lächeln, weil mir so viel Schönes mit dir einfällt. Ich hoffe, dein Tag ist voller Menschen, die dich genauso gern haben wie ich.",
     ],
   ),
   group(
@@ -58,14 +60,14 @@ export const wishes: Group[] = [
     ],
     [
       "Für meine liebste Gesellschaft",
-      "Mit dir sind sogar Umzugskartons und verspätete Züge irgendwie lustig. Ich wünsche dir ein Jahr, das dir genauso viel zurückgibt, wie du anderen schenkst.",
+      "Mit dir wird sogar ein verregneter Nachmittag ein guter Tag. Ich hoffe, dein neues Jahr gibt dir so viel zurück, wie du anderen schenkst.",
     ],
   ),
   group(
     "Familie",
     [
       "Zum Geburtstag eine Umarmung",
-      "Wenn ich an unsere schönsten Stunden denke, sitzen wir meistens noch am Tisch, obwohl längst alle fertig sind. Ich wünsche uns dieses Jahr ganz viele solcher Abende.",
+      "Wenn ich an unsere schönsten Stunden denke, sitzen wir meistens noch am Tisch, obwohl längst alle fertig sind. Davon hätte ich dieses Jahr gern ganz viele mit dir.",
     ],
     [
       "Heute denke ich an dich",
@@ -73,7 +75,7 @@ export const wishes: Group[] = [
     ],
     [
       "Für dich, von uns allen",
-      "Du bist bei uns die, die an alle Geburtstage denkt. Heute drehen wir den Spieß um: Lehn dich zurück, lass dich feiern und überlass das Aufräumen ausnahmsweise den anderen.",
+      "Sonst kümmerst du dich um alle anderen. Heute drehen wir den Spieß um: Lehn dich zurück, lass dich feiern und überlass das Aufräumen ausnahmsweise uns.",
     ],
   ),
   group(
@@ -88,14 +90,14 @@ export const wishes: Group[] = [
     ],
     [
       "Noch ein Jahr an deiner Seite",
-      "Ich kenne inzwischen, wie du deinen Kaffee trinkst, wann du leise wirst und worüber du am lautesten lachst. Und trotzdem überraschst du mich immer noch. Alles Gute, mein Liebling.",
+      "Ich weiß inzwischen, wie du deinen Kaffee trinkst, wann du leise wirst und worüber du am lautesten lachst. Und trotzdem überraschst du mich immer noch. Alles Gute, mein Liebling.",
     ],
   ),
   group(
     "Humorvoll",
     [
       "Auf ein langes Frühstück",
-      "Ich wünsche dir einen Geburtstag, an dem das Frühstück so lange dauert, dass man direkt zum Kuchen übergehen kann. Falls du dabei Gesellschaft brauchst: Ich hätte Zeit.",
+      "Hoffentlich dauert dein Geburtstagsfrühstück so lange, dass man direkt zum Kuchen übergehen kann. Falls du dabei Gesellschaft brauchst: Ich hätte Zeit.",
     ],
     [
       "Herzlichen Glückwunsch",
@@ -114,7 +116,7 @@ export const wishes: Group[] = [
     ],
     [
       "Zu deinem großen Tag",
-      "Ich wünsche dir für dieses neue Jahrzehnt genau die richtige Mischung aus Vertrautem und Neuem. Und für heute einen Abend, an dem alle da sind, die dir wichtig sind.",
+      "Fürs neue Jahrzehnt hoffe ich auf genau die richtige Mischung aus Vertrautem und Neuem. Und heute auf einen Abend, an dem alle da sind, die dir wichtig sind.",
     ],
     [
       "Auf die nächsten zehn Jahre",
@@ -133,7 +135,7 @@ export const wishes: Group[] = [
     ],
     [
       "Für einen schönen Tag",
-      "Ich wünsche dir heute vor allem eins: dass dein Postfach still bleibt und du den Tag mit Menschen verbringst, die dir guttun. Alles Gute für dein neues Jahr.",
+      "Heute soll dein Postfach still bleiben, und den Tag verbringst du hoffentlich mit Menschen, die dir guttun. Alles Gute für dein neues Jahr.",
     ],
   ),
 ];
@@ -147,7 +149,7 @@ export const occasions: Occasion[] = [
         "Herzlich",
         [
           "Frohe Weihnachten",
-          "Ich wünsche dir ein paar Tage, an denen die Uhr ruhig mal stehen bleiben darf und niemand etwas von dir will.",
+          "Hoffentlich darf die Uhr über die Feiertage ruhig mal stehen bleiben, und niemand will etwas von dir.",
         ],
         [
           "Ein Weihnachtsgruß für dich",
@@ -166,18 +168,18 @@ export const occasions: Occasion[] = [
         ],
         [
           "Auch aus der Ferne",
-          "Dieses Weihnachten fehlt mir unser gemeinsames Frühstück. Ich schicke dir eine feste Umarmung und freue mich auf den nächsten Morgen, an dem wir wieder zusammen am Tisch sitzen.",
+          "Dieses Weihnachten sind wir nicht zusammen, und das merke ich. Ich schicke dir eine feste Umarmung und freue mich auf den Tag, an dem wir wieder an einem Tisch sitzen.",
         ],
         [
           "Frohe Weihnachten, ihr Lieben",
-          "Bei uns riecht es schon nach Zimt, und irgendwer hat wieder die Hälfte der Plätzchen vor dem Fest gegessen. Ich wünsche euch Tage voller Ruhe, gutem Essen und langen Gesprächen.",
+          "Ich hoffe, bei euch riecht es schon nach Zimt und von den Plätzchen ist bis zum Fest noch etwas übrig. Habt ruhige Tage mit gutem Essen und langen Gesprächen.",
         ],
       ),
       group(
         "Elegant",
         [
           "Besinnliche Feiertage",
-          "Ich wünsche dir zum Fest stille Stunden, warmes Licht und Menschen, mit denen du gern zusammen bist. Danke für alles, was du dieses Jahr geteilt hast.",
+          "Ich wünsche dir zum Fest stille Stunden, warmes Licht und Menschen, mit denen du gern zusammen bist. Danke für alles, was du dieses Jahr mit mir geteilt hast.",
         ],
         [
           "Zu Weihnachten alles Gute",
@@ -197,7 +199,7 @@ export const occasions: Occasion[] = [
         "Herzlich",
         [
           "Frohes neues Jahr",
-          "Ich wünsche dir ein Jahr, in dem du oft Zeit für das findest, was dir im Alltag fehlt. Ein paar dieser Stunden würde ich sehr gern mit dir verbringen.",
+          "Hoffentlich findest du dieses Jahr oft Zeit für das, was im Alltag zu kurz kommt. Ein paar dieser Stunden würde ich sehr gern mit dir verbringen.",
         ],
         [
           "Auf das neue Jahr",
@@ -205,7 +207,7 @@ export const occasions: Occasion[] = [
         ],
         [
           "Alles Gute für dein Jahr",
-          "Ich wünsche dir zwölf Monate, in denen du öfter tust, worauf du Lust hast, und seltener, was nur erledigt werden muss. Auf ein gutes Jahr für dich.",
+          "Für dieses Jahr: öfter tun, worauf du Lust hast, und seltener, was nur erledigt werden muss. Auf ein gutes Jahr für dich.",
         ],
       ),
       group(
@@ -236,7 +238,7 @@ export const occasions: Occasion[] = [
         ],
         [
           "Ein glückliches neues Jahr",
-          "Ich wünsche dir einen guten Start ins neue Jahr und endlich Gelegenheit für das, was du schon lange ausprobieren möchtest.",
+          "Auf einen guten Start ins neue Jahr und endlich Gelegenheit für das, was du schon lange ausprobieren möchtest.",
         ],
         [
           "Für ein gutes neues Jahr",
@@ -255,7 +257,7 @@ export const occasions: Occasion[] = [
         ],
         [
           "Für euch zum neuen Jahr",
-          "Ich sehe uns noch zusammen Teigtaschen falten, und keine sah aus wie die andere. Ich wünsche euch ein Jahr voller Gesundheit und solcher Abende.",
+          "Ich denke an volle Tische, an Teigtaschen, von denen keine wie die andere aussieht, und an das Lachen dazu. Ich wünsche euch ein Jahr voller Gesundheit und solcher Abende.",
         ],
       ),
     ],
@@ -271,7 +273,7 @@ export const occasions: Occasion[] = [
         ],
         [
           "Mein Lieblingsmensch",
-          "Mit dir fühlt sich ein ganz normaler Mittwoch an wie ein kleiner Urlaub. Danke, dass du da bist.",
+          "Mit dir fühlt sich sogar der Alltag an wie ein kleiner Urlaub. Danke, dass du da bist.",
         ],
         [
           "Für dich, mein Herz",
@@ -310,18 +312,18 @@ export const occasions: Occasion[] = [
         ],
         [
           "Für euren schönsten Tag",
-          "Ich war dabei, als aus euch zweien ein Wir wurde, und ich freue mich so sehr für euch. Feiert heute, bis die Schuhe drücken.",
+          "Ich freue mich so sehr für euch, dass aus euch zweien ein Wir geworden ist. Feiert heute, bis die Schuhe drücken.",
         ],
       ),
       group(
         "Elegant",
         [
           "Für euren gemeinsamen Weg",
-          "Ich wünsche euch ein Zuhause, in dem ihr beide gehört werdet und eure eigenen Träume genauso viel Platz haben wie die gemeinsamen.",
+          "Auf ein Zuhause, in dem ihr beide gehört werdet und eure eigenen Träume genauso viel Platz haben wie die gemeinsamen.",
         ],
         [
           "Für euer Leben zu zweit",
-          "Ich wünsche euch, dass ihr auch nach vielen gemeinsamen Jahren noch neue Seiten aneinander entdeckt.",
+          "Hoffentlich entdeckt ihr auch nach vielen gemeinsamen Jahren noch neue Seiten aneinander.",
         ],
         [
           "Zur Vermählung alles Gute",
@@ -380,7 +382,7 @@ export const occasions: Occasion[] = [
         ],
         [
           "Für eure kleine Familie",
-          "Gestern wart ihr noch zu zweit, heute schon zu dritt. Ich wünsche euch viele ruhige Nächte und noch mehr Momente, in denen ihr einfach nur staunt.",
+          "Eure Familie ist gewachsen. Ich wünsche euch viele ruhige Nächte und noch mehr Momente, in denen ihr einfach nur staunt.",
         ],
       ),
       group(
@@ -395,7 +397,7 @@ export const occasions: Occasion[] = [
         ],
         [
           "Für deinen Weg",
-          "Ich wünsche dir Mut für neue Wege, Freunde, die mit dir lachen, und an jedem Tag einen Grund, dich behütet zu fühlen.",
+          "Auf Mut für Neues, Freunde, die mit dir lachen, und an jedem Tag einen Grund, dich behütet zu fühlen.",
         ],
       ),
     ],
@@ -407,7 +409,7 @@ export const occasions: Occasion[] = [
         "Herzlich",
         [
           "Willkommen im neuen Zuhause",
-          "Ich wünsche euch, dass sich die neuen Räume schnell nach euch anfühlen. Und dass dort bald die erste Tasse Kaffee mit Freunden getrunken wird.",
+          "Hoffentlich fühlen sich die neuen Räume schnell nach euch an. Und bald gibt es dort die erste Tasse Kaffee mit Freunden.",
         ],
         [
           "Alles Gute zum Einzug",
@@ -442,7 +444,7 @@ export const occasions: Occasion[] = [
         "Herzlich",
         [
           "Du hast es geschafft",
-          "Ich weiß, wie viel Zeit du dir dafür genommen hast und wie oft du trotzdem gezweifelt hast. Ich freue mich riesig für dich. Heute feiern wir!",
+          "Ich weiß, wie viel Zeit du dir dafür genommen hast und wie oft du trotzdem gezweifelt hast. Ich freue mich riesig für dich. Heute wird gefeiert.",
         ],
         [
           "Herzlichen Glückwunsch zum Abschluss",
@@ -450,14 +452,14 @@ export const occasions: Occasion[] = [
         ],
         [
           "Ich bin so stolz auf dich",
-          "Ich habe die späten Abende und die vollen Schreibtische gesehen. Dass du jetzt fertig bist, hast du dir verdient. Lass dich heute richtig feiern.",
+          "Hinter diesem Abschluss stecken viele späte Abende und mehr Geduld, als man von außen sieht. Du hast ihn dir verdient. Lass dich heute richtig feiern.",
         ],
       ),
       group(
         "Humorvoll",
         [
           "Endlich geschafft",
-          "Herzlichen Glückwunsch! Ab heute darfst du wieder ein Buch aufschlagen, ohne dir etwas merken zu müssen.",
+          "Herzlichen Glückwunsch. Ab heute darfst du wieder ein Buch aufschlagen, ohne dir etwas merken zu müssen.",
         ],
         [
           "Bestanden",
@@ -516,11 +518,11 @@ export const occasions: Occasion[] = [
         ],
         [
           "Für dich heute",
-          "Du hast mir das Fahrradfahren beigebracht, meine Tränen getrocknet und mir Mut gemacht, wenn ich ihn nicht hatte. Heute möchte ich einfach Danke sagen.",
+          "Du hast mir so vieles beigebracht, oft ohne dass ich es gemerkt habe, und du hast mir Mut gemacht, wenn ich keinen hatte. Heute möchte ich einfach Danke sagen.",
         ],
         [
           "Alles Liebe für dich",
-          "Ich rufe dich heute an, aber ich wollte es dir auch aufschreiben: Ich hab dich lieb, und ich bin dankbar für jeden Sonntag an deinem Tisch.",
+          "Ich rufe dich heute an, aber ich wollte es dir auch aufschreiben: Ich hab dich lieb, und ich bin dankbar für jede Stunde an deinem Tisch.",
         ],
       ),
       group(
@@ -555,7 +557,7 @@ export const occasions: Occasion[] = [
         ],
         [
           "Schöne Feiertage",
-          "Ich denke an unsere Ostern, als wir die Eier immer zu gut versteckt haben. Ich wünsche dir sonnige Tage und ein volles Osternest.",
+          "Hoffentlich sind die Ostereier dieses Jahr nicht so gut versteckt, dass man sie erst im Sommer findet. Ich wünsche dir sonnige Tage und ein volles Osternest.",
         ],
       ),
       group(
@@ -566,7 +568,7 @@ export const occasions: Occasion[] = [
         ],
         [
           "Für euch zu Ostern",
-          "Ich schicke euch einen Frühlingsgruß und hoffe, die Kinder finden alle Eier, bevor der Hund es tut.",
+          "Ich schicke euch einen Frühlingsgruß und hoffe, alle Eier werden gefunden, bevor die Schokolade in der Sonne schmilzt.",
         ],
         [
           "Ostern ist für uns da",
@@ -621,7 +623,7 @@ export const occasions: Occasion[] = [
         ],
         [
           "Für dich",
-          "Ich wünsche dir, dass du heute ein wenig zur Ruhe kommst. Wenn dir nach Gesellschaft ist, sitze ich auch gern einfach still neben dir.",
+          "Hoffentlich kommst du heute ein wenig zur Ruhe. Wenn dir nach Gesellschaft ist, sitze ich auch gern einfach still neben dir.",
         ],
         [
           "Werd bald wieder gesund",
@@ -636,11 +638,11 @@ export const occasions: Occasion[] = [
         ],
         [
           "Ein kleiner Gruß",
-          "Unsere Spaziergänge fehlen mir. Bis du wieder Lust darauf hast, bringe ich den Kaffee gern zu dir. Gute Besserung!",
+          "Unsere Spaziergänge fehlen mir. Bis du wieder Lust darauf hast, bringe ich den Kaffee gern zu dir. Gute Besserung.",
         ],
         [
           "Gute Besserung",
-          "Ich hab dir einen Stapel Lieblingsfilme zusammengesucht. Ich bring sie vorbei, wenn du magst, und koche sogar Suppe dazu.",
+          "Wenn du magst, bringe ich dir einen Stapel Lieblingsfilme vorbei und koche sogar Suppe dazu.",
         ],
       ),
     ],
@@ -656,7 +658,7 @@ export const occasions: Occasion[] = [
         ],
         [
           "Ich denke an dich",
-          "Ich habe so viele warme Erinnerungen an unsere gemeinsamen Begegnungen. Ich wünsche dir viel Kraft in dieser Zeit und Menschen, die dich halten.",
+          "Ich denke an dich und an alles, was du gerade trägst. Ich wünsche dir viel Kraft in dieser Zeit und Menschen, die dich halten.",
         ],
         [
           "Mein tiefes Mitgefühl",

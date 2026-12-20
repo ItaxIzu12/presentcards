@@ -1,0 +1,568 @@
+/* Privacy policy and legal notice links: quiet, under the content. */
+.legal-links {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.legal-links a {
+  color: inherit;
+}
+.legal-links a:hover {
+  color: var(--ink);
+}
+
+/* unslop polish pass */
+/* Today's card carries the date sheet, the screen's signature, at full size. */
+.date.big {
+  width: 68px;
+  height: 68px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.date.big::after {
+  width: 18px;
+  height: 18px;
+  right: -6px;
+  bottom: -6px;
+}
+.date.big b {
+  font-size: 28px;
+  font-weight: 500;
+}
+@media (max-width: 760px) {
+  .date.big {
+    width: 56px;
+    height: 56px;
+    font-size: 12px;
+  }
+  .date.big b {
+    font-size: 24px;
+  }
+  /* One line per row on phones; the full line sits in the title. */
+  section:not(.hero) .who p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+/* Calendar: weekday labels line up with the day numbers. */
+.weekday {
+  text-align: left;
+  padding-left: 9px;
+}
+.cell {
+  padding: 8px;
+}
+@media (max-width: 760px) {
+  .weekday {
+    text-align: center;
+    padding-left: 0;
+  }
+  .cell {
+    padding: 4px 2px;
+  }
+}
+/* A selection is tint and accent ink; a filled accent is kept for the one
+   primary action per screen (and for today in the calendar). */
+.hour-chips button[aria-pressed="true"],
+.date-picker button[aria-pressed="true"] {
+  background: var(--tint);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 500;
+}
+.push-status[data-state="on"] .status-icon {
+  background: var(--paper);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+  color: var(--primary);
+}
+.dark .notice-preview {
+  box-shadow: none;
+}
+
+/* Slower timeline with pauses between the steps (about 2 s longer each).
+   One smooth ease-out, no overshoot.
+   Envelope, 3.9 s: label and seal 0-0.7 · pause · flap 0.8-1.7 · pause ·
+   letter rises 1.9-3.0 with sparks · pause · letter grows, envelope
+   falls 3.2-3.9 (main.ts reveals the card at 3.9 s). */
+.invite.opening .envelope-label {
+  animation: mail-fade 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.invite.opening .mail-seal {
+  animation: seal-break 600ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+}
+.invite.opening .mail-flap {
+  animation:
+    flap-open 900ms cubic-bezier(0.45, 0, 0.25, 1) 800ms both,
+    mail-fall 700ms cubic-bezier(0.55, 0, 0.75, 0.2) 3.2s forwards;
+}
+.invite.opening .mail-letter {
+  animation:
+    letter-rise 1100ms cubic-bezier(0.22, 1, 0.36, 1) 1.9s both,
+    letter-grow 700ms cubic-bezier(0.55, 0, 0.45, 1) 3.2s forwards;
+}
+.invite.opening .mail-spark {
+  animation: spark-burst 1300ms cubic-bezier(0.22, 1, 0.36, 1) 2.1s both;
+}
+.invite.opening .mail-back,
+.invite.opening .mail-pocket {
+  animation: mail-fall 700ms cubic-bezier(0.55, 0, 0.75, 0.2) 3.2s both;
+}
+.invite.opening > small,
+.invite.opening > h1 {
+  animation: mail-fade 600ms cubic-bezier(0.22, 1, 0.36, 1) 3.2s both;
+}
+
+/* Opened card, about 6.9 s: card 0-1.2 · edition 0.6 · motif 1.1 ·
+   headline 2.0 · name written 2.6-4.2 · lines and symbol 4.0-5.0 ·
+   message 4.6 · sign-off 5.1 · light sweep 5.3-6.9. */
+.guest .greeting {
+  animation: card-unveil 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.guest .greeting .card-edition,
+.guest .greeting p,
+.guest .greeting .card-signoff {
+  animation: part-rise 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.guest .greeting .card-edition {
+  animation-delay: 0.6s;
+}
+.guest .greeting > pc-motif {
+  animation:
+    motif-pop 1100ms cubic-bezier(0.22, 1, 0.36, 1) 1.1s both,
+    motif-unfold 3.8s ease-in-out 2.2s both;
+}
+.guest .greeting > small {
+  animation:
+    part-rise 1000ms cubic-bezier(0.22, 1, 0.36, 1) 2s both,
+    tracking-in 1400ms cubic-bezier(0.22, 1, 0.36, 1) 2s both;
+}
+.guest .greeting h2 {
+  animation: ink-write 1.6s cubic-bezier(0.45, 0, 0.25, 1) 2.6s both;
+}
+.guest .greeting .heart::before,
+.guest .greeting .heart::after {
+  animation: line-draw 900ms cubic-bezier(0.22, 1, 0.36, 1) 4s both;
+}
+.guest .greeting .heart > pc-card-symbol {
+  animation: symbol-pop 800ms cubic-bezier(0.22, 1, 0.36, 1) 4.2s both;
+}
+.guest .greeting[data-celebration] .heart .symbol-petals,
+.guest .greeting[data-celebration] .heart .symbol-flames {
+  animation-delay: 4.6s;
+}
+.guest .greeting p {
+  animation-delay: 4.6s;
+}
+.guest .greeting .card-signoff {
+  animation-delay: 5.1s;
+}
+.guest .greeting .card-particle {
+  animation-delay: 2.2s;
+}
+.guest .greeting::after {
+  animation: card-sheen 1.6s cubic-bezier(0.45, 0, 0.25, 1) 5.3s both;
+}
+@keyframes part-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes motif-pop {
+  from {
+    opacity: 0;
+    scale: 0.8;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    filter: none;
+  }
+}
+@keyframes symbol-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* Reminders: chosen hour in the heading, custom hour marked, save feedback
+   next to the button, a short explanation. */
+.reminder-block h3.with-value {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.reminder-block h3.with-value span {
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+.hour-other select.chosen {
+  background-color: var(--tint);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 500;
+}
+.settings .actions {
+  align-items: center;
+}
+.unsaved {
+  font-size: 13px;
+  color: var(--muted);
+}
+.unsaved::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+.save-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+  border-radius: 10px;
+  background: var(--tint);
+  font-size: 14px;
+}
+.save-note i {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: var(--primary);
+}
+.save-note.error {
+  border-color: #a13a3a55;
+}
+.save-note.error i {
+  color: #a13a3a;
+}
+.dark .save-note.error i {
+  color: #f0a3a3;
+}
+.how {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.how summary {
+  color: var(--primary);
+  font-weight: 500;
+  cursor: pointer;
+}
+.how ul {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.how li + li {
+  margin-top: 8px;
+}
+@media (max-width: 760px) {
+  .settings .actions {
+    align-items: stretch;
+  }
+  .unsaved {
+    text-align: center;
+  }
+}
+
+/* Name written more slowly (2.4 s) with a soft, feathered pen edge instead
+   of a hard clip; padding keeps script flourishes inside the mask. The
+   later steps move back by 0.8 s. */
+.guest .greeting h2 {
+  padding: 0.2em 0.4em;
+  margin: calc(12px - 0.2em) -0.4em -0.2em;
+  -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+  mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+  -webkit-mask-size: 250% 100%;
+  mask-size: 250% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: ink-flow 2.4s cubic-bezier(0.37, 0, 0.63, 1) 2.6s both;
+}
+@keyframes ink-flow {
+  from {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+    opacity: 0.6;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+    opacity: 1;
+  }
+}
+.guest .greeting .heart::before,
+.guest .greeting .heart::after {
+  animation-delay: 4.8s;
+}
+.guest .greeting .heart > pc-card-symbol {
+  animation-delay: 5s;
+}
+.guest .greeting[data-celebration] .heart .symbol-petals,
+.guest .greeting[data-celebration] .heart .symbol-flames {
+  animation-delay: 5.4s;
+}
+.guest .greeting p {
+  animation-delay: 5.4s;
+}
+.guest .greeting .card-signoff {
+  animation-delay: 5.9s;
+}
+.guest .greeting::after {
+  animation-delay: 6.1s;
+}
+/* The mask spans only the written name, so the pen edge spends its whole
+   2.4 s on the letters instead of empty space around a short name. */
+.guest .greeting h2 {
+  width: fit-content;
+  max-width: calc(100% + 0.8em);
+  margin-inline: auto;
+}
+
+/* Confirmation banners leave on their own after 4 s: in, hold, fade out. */
+main > p[role="status"]:not(.loading),
+.save-note[role="status"],
+.sheet-note:not(.is-error) {
+  animation: note-life 4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes note-life {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  8%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  main > p[role="status"],
+  .save-note[role="status"],
+  .sheet-note {
+    animation: none;
+  }
+}
+
+.circle-check {
+  --icon: url(/circle-check.svg);
+}
+.circle-alert {
+  --icon: url(/circle-alert.svg);
+}
+/* Messages as a pop-up: top right on wide screens, across the top on
+   phones, above everything (also inside the open preview dialog).
+   Confirmations leave after --life; errors stay until closed. */
+.toast-region {
+  position: fixed;
+  z-index: 1000;
+  top: 24px;
+  right: 24px;
+  width: min(400px, calc(100% - 48px));
+  pointer-events: none;
+}
+.toast {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 40px;
+  align-items: start;
+  gap: 12px;
+  padding: 16px 12px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 16px 40px #1112;
+  pointer-events: auto;
+  animation: toast-life var(--life, 1s) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.toast.is-error {
+  animation: toast-in 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.toast > i {
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  color: var(--primary);
+}
+.toast.is-error > i {
+  color: #a13a3a;
+}
+.dark .toast.is-error > i {
+  color: #f0a3a3;
+}
+.toast strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.toast p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.toast strong + p {
+  color: var(--muted);
+}
+.toast button.close {
+  margin: -8px -4px -8px 0;
+}
+.dark .toast {
+  box-shadow: 0 16px 40px #0008;
+  border-color: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes toast-life {
+  0% {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.98);
+  }
+  8%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@media (max-width: 760px) {
+  .toast-region {
+    top: calc(12px + env(safe-area-inset-top));
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast.is-error {
+    animation: none;
+  }
+}
+
+/* Account form as a modal (administration) */
+.account-dialog {
+  width: min(520px, calc(100% - 48px));
+}
+.account-dialog .admin-editor {
+  max-width: none;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  border-radius: 0;
+  overflow-y: auto;
+}
+.account-dialog .form-head {
+  margin-bottom: 8px;
+}
+.account-dialog .admin-editor .actions {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: color-mix(in srgb, #a13a3a 10%, var(--paper));
+  font-size: 14px;
+}
+.form-error i {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: #a13a3a;
+}
+.dark .form-error i {
+  color: #f0a3a3;
+}
+@media (max-width: 760px) {
+  .account-dialog {
+    width: 100%;
+  }
+  .account-dialog .admin-editor {
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Deleting an account: the warning and the final button read as
+   destructive; the button stays disabled until the name matches. */
+.delete-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: color-mix(in srgb, #a13a3a 10%, var(--paper));
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.delete-warning i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: #a13a3a;
+}
+.dark .delete-warning i {
+  color: #f0a3a3;
+}
+.account-dialog label b {
+  font-weight: 600;
+}
+button.danger-solid {
+  background: #a13a3a;
+  border-color: #a13a3a;
+  color: #fff;
+}
+.dark button.danger-solid {
+  background: #c25555;
+  border-color: #c25555;
+}
+button.danger-solid:disabled {
+  opacity: 0.45;
+}
+.admin-panel .actions button i {
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+}
