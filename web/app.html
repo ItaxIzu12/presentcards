@@ -102,6 +102,18 @@
             [ngTemplateOutlet]="greeting"
             [ngTemplateOutletContext]="{ $implicit: p }"
           ></ng-container>
+          <div [class]="'confetti ' + p.theme" aria-hidden="true">
+            @for (bit of confetti; track $index) {
+              <span
+                [class]="'bit ' + bit.kind"
+                [style.--x]="bit.x"
+                [style.--delay]="bit.delay"
+                [style.--duration]="bit.duration"
+                [style.--turn]="bit.turn"
+                [style.--sway]="bit.sway"
+              ></span>
+            }
+          </div>
         }
       } @else if (!error()) {
         <p>Karte wird geladen …</p>
