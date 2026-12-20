@@ -3449,3 +3449,13 @@ main > p.loading {
   white-space: pre-wrap;
   text-wrap: pretty;
 }
+
+/* Hint under the occasion select: clear of the select's focus ring
+   (3px + 4px offset) and set apart as secondary text. */
+details p.library-note {
+  margin: 16px 0 0;
+  color: var(--muted);
+}
+details p.library-note + .tones {
+  margin-top: 16px;
+}
