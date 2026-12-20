@@ -1,10 +1,12 @@
 import json, os, re, uuid, secrets
-from datetime import date
+from datetime import date, datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from django.contrib import auth
 from django.conf import settings
 from django.urls import path
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponseNotModified
+from django.db import connection
+from django.utils.crypto import salted_hmac
 from django.middleware.csrf import get_token
 from django.utils.timezone import now
 from django.views.decorators.cache import never_cache
@@ -46,10 +48,43 @@ def show(p, t, private=False):
 @never_cache
 @require_GET
 def state(r):
-    return state_data(r)
+    if not r.user.is_authenticated:
+        return state_data(r)
+    # PostgreSQL changes xmin whenever a row is rewritten, including revocations.
+    # Only use this as a short-lived revalidation hint, never for authorization.
+    t = now()
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT string_agg(id::text || ':' || xmin::text, ',' ORDER BY id)
+            FROM cards_person WHERE owner_id = %s
+        """, [r.user.pk])
+        versions = cursor.fetchone()[0]
+    if not r.META.get("CSRF_COOKIE"):
+        get_token(r)  # Bind the first response to the cookie it will set.
+    identity = (r.user.pk, r.user.username, r.user.is_superuser,
+                statistics.allowed(r.user), r.META.get("CSRF_COOKIE"), versions)
+
+    def tag(until):
+        signature = salted_hmac("state-v1", repr((identity, until)), algorithm="sha256")
+        return f'"{until}-{signature.hexdigest()}"'
+
+    supplied = r.headers.get("If-None-Match", "")
+    match = re.fullmatch(r'"([0-9]{1,12})-[0-9a-f]{64}"', supplied)
+    if match:
+        until = int(match[1])
+        if t.timestamp() < until and secrets.compare_digest(supplied, tag(until)):
+            return HttpResponseNotModified(headers={"ETag": supplied})
+    people = [show(p, t, True) for p in Person.objects.filter(owner=r.user).order_by("month", "day")]
+    # The next occurrence, message and link can change without a database write.
+    until = int(t.timestamp()) + 900
+    for person in people:
+        until = min(until, int(datetime.fromisoformat(person["expires"]).timestamp()))
+    response = state_data(r, people)
+    response["ETag"] = tag(until)
+    return response
 
 
-def state_data(r):
+def state_data(r, people=None):
     t = now()
     return JsonResponse(
         dict(
@@ -59,7 +94,7 @@ def state_data(r):
             isAdmin=bool(r.user.is_authenticated and r.user.is_active and r.user.is_superuser),
             key=os.getenv("VAPID_PUBLIC", ""),
             publicCardOrigin=settings.PUBLIC_CARD_ORIGIN if r.user.is_authenticated else "",
-            people=[
+            people=people if people is not None else [
                 show(p, t, True)
                 for p in Person.objects.filter(owner=r.user).order_by("month", "day")
             ]

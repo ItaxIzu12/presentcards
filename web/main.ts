@@ -384,16 +384,20 @@ class App {
       this.error.set("Diese Karte ist gerade nicht verfügbar.");
     }
   }
+  private stateTag = "";
   async api(op: string, data?: unknown) {
+    const tag = op === "state" ? this.stateTag : "";
     const res = await fetch("/api/" + op, {
       method: data ? "POST" : "GET",
       headers: {
         "Content-Type": "application/json",
         "X-CSRFToken": this.state()?.csrf || this.csrf,
+        ...(tag ? { "If-None-Match": tag } : {}),
       },
       body: JSON.stringify(data),
       cache: "no-store",
     });
+    if (op === "state" && res.status === 304 && tag) return null;
     if (!res.ok)
       throw Error(
         res.status === 409
@@ -404,13 +408,17 @@ class App {
               ? "Anmeldung prüfen."
               : "Anfrage fehlgeschlagen. Bitte Eingaben und Verbindung prüfen.",
       );
-    return res.json();
+    const result = await res.json();
+    if (op === "state") this.stateTag = res.headers.get("ETag") || "";
+    return result;
   }
   async request(op: string, data?: unknown) {
     this.error.set("");
     this.info.set("");
     try {
       const response = await this.api(op, data);
+      if (op === "state" && response === null) return true;
+      if (op !== "state") this.stateTag = "";
       if (["save", "delete", "logout"].includes(op)) this.back();
       if (op === "delete") this.closePreview();
       this.state.set(response);
