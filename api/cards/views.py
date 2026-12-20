@@ -151,6 +151,10 @@ def action(r, op):
                 p.message_until = expiry if p.message or p.headline else None
                 p.save()
         elif op in ("push-status", "push-test"):
+            if op == "push-test":
+                failure = accounts.denied(r)
+                if failure:
+                    return failure
             device = Device.objects.filter(owner=r.user, endpoint=string(d, "endpoint", 2048)).first()
             if op == "push-status":
                 return JsonResponse({"active": bool(device), "hour": device.hour if device else None,

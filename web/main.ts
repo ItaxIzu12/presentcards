@@ -496,7 +496,7 @@ class App {
   }
   pushTestFeedback = signal("");
   async testPush() {
-    if (this.pushBusy() || this.pushState() !== "on") return;
+    if (!this.state()?.isAdmin || this.pushBusy() || this.pushState() !== "on") return;
     this.pushBusy.set(true);
     this.error.set("");
     this.info.set("");

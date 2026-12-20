@@ -493,6 +493,7 @@
               >
                 Status aktualisieren
               </button>
+              @if (s.isAdmin) {
               <button
                 (click)="testPush()"
                 [disabled]="pushBusy() || ps !== 'on'"
@@ -501,10 +502,14 @@
                   pushBusy() ? "Bitte warten …" : "Testbenachrichtigung senden"
                 }}
               </button>
+              }
             </div>
+            @if (s.isAdmin) {
             <p class="save-note" role="status">{{ pushTestFeedback() }}</p>
+            <p class="hint">Der Test geht nur an dieses Gerät.</p>
+            }
             <p class="hint">
-              Der Test geht nur an dieses Gerät. Benachrichtigungen erscheinen
+              Benachrichtigungen erscheinen
               in den Systemmitteilungen, auch ohne geöffnetes App-Fenster. Bei
               ausbleibendem Empfang prüfe die Mitteilungs- und
               Energiespareinstellungen.

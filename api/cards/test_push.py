@@ -7,7 +7,7 @@ from .models import Device, Bucket
 
 class PushTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user('push-owner')
+        self.user = User.objects.create_superuser('push-owner')
         self.client.force_login(self.user)
         self.device = Device.objects.create(owner=self.user, endpoint='https://fcm.googleapis.com/test',
                                             keys={'auth': 'dummy', 'p256dh': 'dummy'}, zone='Europe/Berlin', hour=9, mode='local')
@@ -17,7 +17,7 @@ class PushTests(TestCase):
 
     def test_status_checks_ownership_and_saved_preferences(self):
         self.assertEqual(self.post('push-status').json(), {'active': True, 'hour': 9, 'mode': 'local'})
-        self.client.force_login(User.objects.create_user('other'))
+        self.client.force_login(User.objects.create_superuser('other'))
         self.assertFalse(self.post('push-status').json()['active'])
         with patch('cards.views.webpush') as send:
             self.assertEqual(self.post('push-test').status_code, 404)
@@ -50,3 +50,14 @@ class PushTests(TestCase):
         client = Client(enforce_csrf_checks=True)
         client.force_login(self.user)
         self.assertEqual(client.post('/api/push-test', {'endpoint': self.device.endpoint}, content_type='application/json', secure=True).status_code, 403)
+
+    @patch('cards.views.webpush')
+    def test_normal_and_staff_users_cannot_send_even_to_own_device(self, send):
+        for staff in (False, True):
+            user = User.objects.create_user('regular-' + str(staff), is_staff=staff)
+            self.device.owner = user
+            self.device.save()
+            self.client.force_login(user)
+            self.assertTrue(self.post('push-status').json()['active'])
+            self.assertEqual(self.post('push-test').status_code, 403)
+        send.assert_not_called()
