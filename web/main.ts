@@ -269,8 +269,8 @@ class App {
   // visit looks the same and nothing depends on Math.random.
   confetti = Array.from({ length: 36 }, (_, i) => ({
     x: ((i * 37 + 11) % 100) + "%",
-    delay: ((i * 7) % 12) * 0.07 + "s",
-    duration: (2.8 + ((i * 13) % 10) * 0.16).toFixed(2) + "s",
+    delay: (((i * 7) % 12) * 0.12).toFixed(2) + "s",
+    duration: (4.2 + ((i * 13) % 10) * 0.22).toFixed(2) + "s",
     turn: ((i * 53) % 360) + "deg",
     sway: ((i * 29) % 40) - 20 + "vw",
     kind: ["strip", "dot", "square"][i % 3] + " tone" + (i % 4),
@@ -280,8 +280,8 @@ class App {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches)
       return this.revealCard();
     this.phase.set("opening");
-    // Matches the end of the envelope sequence in style.css (1.9s).
-    setTimeout(() => this.revealCard(), 1900);
+    // Matches the end of the envelope sequence in style.css (3.9s).
+    setTimeout(() => this.revealCard(), 3900);
   }
   revealCard() {
     this.phase.set("open");
