@@ -3221,3 +3221,95 @@ main > p[role="status"]:not(.loading),
     animation: none;
   }
 }
+
+/* Account form as a modal (administration) */
+.account-dialog {
+  width: min(520px, calc(100% - 48px));
+}
+.account-dialog .admin-editor {
+  max-width: none;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  border-radius: 0;
+  overflow-y: auto;
+}
+.account-dialog .form-head {
+  margin-bottom: 8px;
+}
+.account-dialog .admin-editor .actions {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: color-mix(in srgb, #a13a3a 10%, var(--paper));
+  font-size: 14px;
+}
+.form-error i {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: #a13a3a;
+}
+.dark .form-error i {
+  color: #f0a3a3;
+}
+@media (max-width: 760px) {
+  .account-dialog {
+    width: 100%;
+  }
+  .account-dialog .admin-editor {
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Deleting an account: the warning and the final button read as
+   destructive; the button stays disabled until the name matches. */
+.delete-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: color-mix(in srgb, #a13a3a 10%, var(--paper));
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.delete-warning i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: #a13a3a;
+}
+.dark .delete-warning i {
+  color: #f0a3a3;
+}
+.account-dialog label b {
+  font-weight: 600;
+}
+button.danger-solid {
+  background: #a13a3a;
+  border-color: #a13a3a;
+  color: #fff;
+}
+.dark button.danger-solid {
+  background: #c25555;
+  border-color: #c25555;
+}
+button.danger-solid:disabled {
+  opacity: 0.45;
+}
+.admin-panel .actions button i {
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+}

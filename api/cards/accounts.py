@@ -51,7 +51,7 @@ def change(request, operation):
     failure = denied(request)
     if failure:
         return failure
-    if operation not in ('create', 'status', 'password'):
+    if operation not in ('create', 'status', 'password', 'delete'):
         return JsonResponse({'error': 'Nicht gefunden.'}, status=404)
     try:
         if request.content_type != 'application/json':
@@ -75,13 +75,26 @@ def change(request, operation):
                 user = User(username=username.strip(), is_active=True, is_staff=False, is_superuser=False)
                 user.full_clean(exclude=['password'])
             else:
-                if set(data) - {'id', 'active' if operation == 'status' else 'password', 'adminPassword'}:
+                field = {'status': 'active', 'password': 'password', 'delete': 'confirm'}[operation]
+                if set(data) - {'id', field, 'adminPassword'}:
                     raise ValueError
                 if type(data.get('id')) is not int:
                     raise ValueError
                 user = User.objects.select_for_update().get(pk=data['id'])
                 if user.pk == request.user.pk or user.is_staff or user.is_superuser:
                     return JsonResponse({'error': 'Administratorkonten sind hier vor Änderungen geschützt.'}, status=403)
+            if operation == 'delete':
+                # The typed username must match exactly: a second, deliberate
+                # confirmation besides the admin password. Deleting removes the
+                # account with all its birthdays and push devices; shared card
+                # links stop working. It cannot be undone.
+                if data.get('confirm') != user.username:
+                    return JsonResponse({'error': 'Der eingegebene Benutzername stimmt nicht überein.'}, status=400)
+                invalidate_sessions(user)
+                target = user.pk
+                user.delete()
+                logging.warning('Account management: actor=%s operation=delete target=%s', request.user.pk, target)
+                return listing()
             if operation in ('create', 'password'):
                 password = data.get('password')
                 if not isinstance(password, str) or not 12 <= len(password) <= 256:

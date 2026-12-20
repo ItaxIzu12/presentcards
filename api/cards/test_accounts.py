@@ -30,7 +30,7 @@ class AccountManagementTests(TestCase):
             Bucket.objects.all().delete()
             self.client.force_login(user)
             self.assertEqual(self.client.get('/api/admin/users', secure=True).status_code, 403)
-            for op in ('create', 'status', 'password'):
+            for op in ('create', 'status', 'password', 'delete'):
                 self.assertEqual(self.post(op).status_code, 403)
             self.assertFalse(self.client.get('/api/state', secure=True).json()['isAdmin'])
         self.client.force_login(self.admin)
@@ -63,8 +63,10 @@ class AccountManagementTests(TestCase):
     def test_self_and_other_admins_are_protected(self):
         other = User.objects.create_superuser('second-owner', password=ADMIN_PASSWORD)
         for user in (self.admin, other):
+            Bucket.objects.all().delete()
             self.assertEqual(self.post('status', id=user.pk, active=False).status_code, 403)
             self.assertEqual(self.post('password', id=user.pk, password=NEW_PASSWORD).status_code, 403)
+            self.assertEqual(self.post('delete', id=user.pk, confirm=user.username).status_code, 403)
             user.refresh_from_db()
             self.assertTrue(user.is_active)
             self.assertTrue(user.check_password(ADMIN_PASSWORD))
@@ -114,6 +116,26 @@ class AccountManagementTests(TestCase):
             for _ in range(5):
                 self.assertEqual(self.post('status', id=self.friend.pk, active=False, adminPassword='wrong').status_code, 403)
             self.assertEqual(self.post('status', id=self.friend.pk, active=False).status_code, 429)
+
+    def test_delete_requires_typed_username_and_removes_everything(self):
+        person = Person.objects.create(owner=self.friend, name='Card', day=19, month=12, zone='UTC', theme='onyx')
+        Device.objects.create(owner=self.friend, endpoint='https://push.example/x', keys={}, zone='UTC', mode='smart')
+        session = Client()
+        session.force_login(self.friend)
+        for data in ({'confirm': 'Friend'}, {'confirm': ''}, {'confirm': 'friend', 'adminPassword': 'wrong'}):
+            Bucket.objects.all().delete()
+            self.assertIn(self.post('delete', id=self.friend.pk, **data).status_code, (400, 403))
+            self.assertTrue(User.objects.filter(pk=self.friend.pk).exists())
+        with patch('cards.views.now', return_value=datetime(2026, 12, 19, 12, tzinfo=timezone.utc)):
+            link = token(person, 2026)
+            response = self.post('delete', id=self.friend.pk, confirm='friend')
+            self.assertEqual(response.status_code, 200)
+            self.assertNotIn('friend', [u['username'] for u in response.json()['users']])
+            self.assertFalse(Person.objects.filter(pk=person.pk).exists())
+            self.assertFalse(Device.objects.filter(owner_id=self.friend.pk).exists())
+            self.assertFalse(session.get('/api/state', secure=True).json().get('user'))
+            guest = Client()
+            self.assertEqual(guest.post('/api/card', {'link': link}, content_type='application/json', secure=True).status_code, 404)
 
     def test_cards_of_suspended_owner_are_unavailable(self):
         person = Person.objects.create(owner=self.friend, name='Card', day=19, month=12, zone='UTC', theme='onyx')

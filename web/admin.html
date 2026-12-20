@@ -10,28 +10,57 @@
     Jedes Konto verwaltet eigene Geburtstage. Neue Konten erhalten keine
     Administratorrechte.
   </p>
-  @if (error()) {
-    <p role="alert">{{ error() }}</p>
+  @if (!action) {
+    <div class="toast-region" aria-live="polite">
+      @if (error() || notice()) {
+        <div
+          class="toast"
+          [class.is-error]="!!error()"
+          [attr.role]="error() ? 'alert' : 'status'"
+          [style.--life]="error() ? null : '7000ms'"
+        >
+          <i [class]="error() ? 'circle-alert' : 'circle-check'"></i>
+          <div>
+            <p>{{ error() || notice() }}</p>
+          </div>
+          <button
+            type="button"
+            class="icon close"
+            aria-label="Meldung schließen"
+            title="Schließen"
+            (click)="error.set(''); notice.set('')"
+          >
+            <i class="x"></i>
+          </button>
+        </div>
+      }
+    </div>
   }
-  @if (notice()) {
-    <p role="status">{{ notice() }}</p>
-  }
+  <dialog
+    id="account-dialog"
+    class="sheet account-dialog"
+    aria-labelledby="account-title"
+    (close)="close()"
+    (cancel)="busy() && $event.preventDefault()"
+    (click)="backdropClose($event)"
+  >
   @if (action) {
     <form
       id="account-editor"
-      tabindex="-1"
       class="admin-editor"
       #entry="ngForm"
       (ngSubmit)="entry.valid && submit()"
     >
       <div class="form-head">
-        <h2>
+        <h2 id="account-title">
           {{
             action === "create"
               ? "Neues Benutzerkonto"
               : action === "password"
                 ? "Passwort zurücksetzen"
-                : target?.active
+                : action === "delete"
+                  ? "Konto löschen"
+                  : target?.active
                   ? "Konto sperren"
                   : "Konto freigeben"
           }}
@@ -61,7 +90,7 @@
             [disabled]="busy()"
         /></label>
       }
-      @if (action !== "status") {
+      @if (action === "create" || action === "password") {
         <p>
           Mindestens 12 Zeichen. Verwende ein einzigartiges Passwort; bestehende
           Passwörter können nicht angezeigt werden.
@@ -94,6 +123,29 @@
             gesperrt.
           </p>
         }
+      } @else if (action === "delete") {
+        <p class="delete-warning">
+          <i class="circle-alert"></i>
+          <span
+            >Das Konto wird mit allen gespeicherten Geburtstagen und
+            Push-Anmeldungen endgültig gelöscht. Geteilte Kartenlinks
+            funktionieren danach nicht mehr. Das lässt sich nicht rückgängig
+            machen. Wenn das Konto nur vorübergehend nicht genutzt werden soll,
+            sperre es stattdessen.</span
+          >
+        </p>
+        <label
+          >Zur Bestätigung den Benutzernamen <b>{{ target?.username }}</b>
+          eingeben<input
+            name="confirmName"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            required
+            maxlength="150"
+            [(ngModel)]="confirm"
+            [disabled]="busy()"
+        /></label>
       } @else {
         <p>
           {{
@@ -113,8 +165,20 @@
           [(ngModel)]="adminPassword"
           [disabled]="busy()"
       /></label>
+      @if (error()) {
+        <p class="form-error" role="alert">
+          <i class="circle-alert"></i>{{ error() }}
+        </p>
+      }
       <div class="actions">
-        <button [disabled]="busy() || !entry.valid">
+        <button
+          [class.danger-solid]="action === 'delete'"
+          [disabled]="
+            busy() ||
+            !entry.valid ||
+            (action === 'delete' && confirm !== target?.username)
+          "
+        >
           {{
             busy()
               ? "Wird gespeichert …"
@@ -122,7 +186,9 @@
                 ? "Konto erstellen"
                 : action === "password"
                   ? "Neues Passwort speichern"
-                  : target?.active
+                  : action === "delete"
+                    ? "Endgültig löschen"
+                    : target?.active
                     ? "Jetzt sperren"
                     : "Jetzt freigeben"
           }}</button
@@ -137,6 +203,7 @@
       </div>
     </form>
   }
+  </dialog>
   <div class="admin-list-tools">
     <label class="find"
       ><i class="search"></i
@@ -178,7 +245,13 @@
             (click)="open('status', user)"
             [disabled]="busy()"
           >
-            {{ user.active ? "Sperren" : "Freigeben" }}
+            {{ user.active ? "Sperren" : "Freigeben" }}</button
+          ><button
+            class="light danger"
+            (click)="open('delete', user)"
+            [disabled]="busy()"
+          >
+            <i class="trash-2"></i>Löschen
           </button>
         </div>
       } @else {

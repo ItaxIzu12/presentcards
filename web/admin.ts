@@ -20,12 +20,13 @@ export class Admin implements OnInit {
   notice = signal("");
   ready = signal(false);
   query = "";
-  action: "create" | "status" | "password" | null = null;
+  action: "create" | "status" | "password" | "delete" | null = null;
   target: Account | null = null;
   username = "";
   password = "";
   repeat = "";
   adminPassword = "";
+  confirm = "";
   ngOnInit() {
     void this.refresh();
   }
@@ -35,7 +36,7 @@ export class Admin implements OnInit {
     );
   }
   open(
-    action: "create" | "status" | "password",
+    action: "create" | "status" | "password" | "delete",
     target: Account | null = null,
   ) {
     this.close();
@@ -43,15 +44,34 @@ export class Admin implements OnInit {
     this.target = target;
     this.error.set("");
     this.notice.set("");
-    setTimeout(() => document.getElementById("account-editor")?.focus());
+    const dialog = this.dialog();
+    if (dialog && !dialog.open) dialog.showModal();
+    setTimeout(() =>
+      document
+        .querySelector<HTMLInputElement>("#account-editor input")
+        ?.focus(),
+    );
+  }
+  // The account form is a native modal dialog (Escape, focus return,
+  // inert background); Escape and the backdrop wait while saving.
+  dialog() {
+    return document.getElementById("account-dialog") as HTMLDialogElement | null;
+  }
+  backdropClose(event: MouseEvent) {
+    if (event.target === event.currentTarget && !this.busy()) this.close();
   }
   close() {
+    const dialog = this.dialog();
+    if (dialog?.open) dialog.close();
+    // A form error belongs to the closed form, not to the page.
+    if (this.action) this.error.set("");
     this.action = null;
     this.target = null;
     this.username = "";
     this.password = "";
     this.repeat = "";
     this.adminPassword = "";
+    this.confirm = "";
   }
   async call(path: string, data?: unknown) {
     const response = await fetch("/api/admin/" + path, {
@@ -89,7 +109,10 @@ export class Admin implements OnInit {
   }
   async submit() {
     if (this.busy() || !this.action) return;
-    if (this.action !== "status" && this.password !== this.repeat) {
+    if (
+      (this.action === "create" || this.action === "password") &&
+      this.password !== this.repeat
+    ) {
       this.error.set("Die neuen Passwörter stimmen nicht überein.");
       return;
     }
@@ -103,7 +126,13 @@ export class Admin implements OnInit {
             password: this.password,
             adminPassword: this.adminPassword,
           }
-        : action === "status"
+        : action === "delete"
+          ? {
+              id: this.target!.id,
+              confirm: this.confirm,
+              adminPassword: this.adminPassword,
+            }
+          : action === "status"
           ? {
               id: this.target!.id,
               active: !this.target!.active,
@@ -115,12 +144,16 @@ export class Admin implements OnInit {
               adminPassword: this.adminPassword,
             };
     try {
+      const name = this.target?.username;
       await this.call(action, data);
       this.close();
+      setTimeout(() => this.notice.set(""), 7000);
       this.notice.set(
         action === "create"
           ? "Konto angelegt. Zugangsdaten persönlich und sicher übergeben."
-          : action === "password"
+          : action === "delete"
+            ? "Konto " + name + " mit allen Daten gelöscht."
+            : action === "password"
             ? "Passwort geändert. Bisherige Sitzungen und Push-Anmeldungen wurden beendet."
             : "Kontostatus aktualisiert.",
       );
