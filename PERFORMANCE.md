@@ -1,10 +1,28 @@
 # Lasttest und Betrieb
 
-Mit `sh scripts/benchmark-reminders.sh` lokal auf einem Entwicklungsrechner mit Docker ausführen.
+Im laufenden Compose-Projekt auf dem GEEKOM ausführen
+
+```sh
+cd ~/presentcards
+sudo sh scripts/benchmark-reminders.sh
+```
+
+Der Test verwendet das bereits installierte API-Image des Compose-Projekts und das lokale
+Image `postgres:17-alpine`. Er lädt und baut keine Images. Auf Entwicklungsrechnern
+verwendet `sh scripts/benchmark-reminders.sh --local-image` das vorhandene Image
+`sealday-load-test:latest` für die API.
+
+Testdatenbank und Testprozess erhalten jeweils 0,5 CPU und 512 MiB RAM.
+Zusammen entspricht das höchstens einem CPU-Kern und 1 GiB RAM für die beiden Container.
+Das Skript prüft beide Grenzen über cgroup v2 und bricht bei fehlendem Nachweis ab.
+Docker selbst und die Datenträgerzugriffe sind davon ausgenommen.
+Die Laufzeiten können durch die Begrenzung höher ausfallen als im früheren Vergleich unten.
+
 Das Skript verwendet eine eigene PostgreSQL-17-Testdatenbank in einem internen Docker-Netz.
 Es erzeugt 500 Testkonten mit je 100 Geburtstagen, vier Zeitzonen und zwei Geräten pro Konto.
 Der Versand wird simuliert. Die Prüfung erwartet 274 eindeutige Zustellungen und keine Wiederholungen.
 Es werden weder echte Nutzerdaten noch Push-Schlüssel benötigt.
+Der Test misst die Verarbeitung dieser Daten, keine 500 gleichzeitigen Anmeldungen.
 
 ## Vergleich mit 24001c3
 
