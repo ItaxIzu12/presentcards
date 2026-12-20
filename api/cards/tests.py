@@ -137,7 +137,9 @@ class Tests(TestCase):
         self.assertCountEqual([json.loads(c.kwargs["data"]) for c in push.call_args_list],
                          [{"id": str(p.pk), "name": p.name} for p in (self.p, second)])
         self.assertEqual(push.call_args.kwargs["subscription_info"]["keys"], settings["keys"])
-        self.post("device", **settings, showName=False)
+        # The future worker tick also purges expired sessions.
+        self.client.force_login(self.u)
+        self.assertEqual(self.post("device", **settings, showName=False).status_code, 200)
         self.assertFalse(self.post("push-status", endpoint=self.d.endpoint).json()["showName"])
 
     def test_push_destination(self):
