@@ -3,10 +3,10 @@ self.addEventListener("activate", (e) => e.waitUntil(clients.claim()));
 self.addEventListener("push", (e) => {
   const data = e.data?.text() || "";
   e.waitUntil(
-    self.registration.showNotification("Presentcards", {
+    self.registration.showNotification("Sealday", {
       body:
         data === "test"
-          ? "Test erfolgreich: Dieses Gerät empfängt Presentcards-Mitteilungen."
+          ? "Test erfolgreich: Dieses Gerät empfängt Sealday-Mitteilungen."
           : "Ein Geburtstag steht an. Karte ansehen",
       icon: "/192.png",
       data,

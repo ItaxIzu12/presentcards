@@ -7,9 +7,9 @@
 >
   <button class="skip-link" (click)="focusContent()">Zum Inhalt</button>
   <header>
-    <a class="brand" href="/" aria-label="Presentcards Startseite"
+    <a class="brand" href="/" aria-label="Sealday Startseite"
       ><img src="/logo.svg" width="36" height="36" alt="" /><strong
-        >Presentcards</strong
+        >Sealday</strong
       ></a
     >
     @if (state()?.user && !edit && !publicView) {
@@ -467,7 +467,7 @@
                       : ps === "error"
                         ? "Prüfe deine Verbindung und Anmeldung und versuche es erneut."
                         : ps === "denied"
-                          ? "Erlaube Benachrichtigungen für Presentcards in den Einstellungen deines Browsers oder Geräts."
+                          ? "Erlaube Benachrichtigungen für Sealday in den Einstellungen deines Browsers oder Geräts."
                           : ps === "unsupported"
                             ? "Dieser Browser unterstützt keine Push-Mitteilungen. Verwende einen unterstützten Browser; auf dem iPhone öffne die installierte Home-Bildschirm-App."
                             : "Aktiviere Push, damit du keinen Geburtstag verpasst."
@@ -574,7 +574,7 @@
                 <summary>So funktionieren Erinnerungen</summary>
                 <ul>
                   <li>
-                    Am Geburtstag schickt Presentcards eine Push-Nachricht an
+                    Am Geburtstag schickt Sealday eine Push-Nachricht an
                     dieses Gerät. Ein Tipp darauf öffnet die Person, von dort
                     teilst du den Kartenlink.
                   </li>
@@ -606,7 +606,7 @@
                   <img src="/192.png" alt="" width="40" height="40" />
                   <div>
                     <div class="notice-top">
-                      <strong>Presentcards</strong><span>{{ next.text }}</span>
+                      <strong>Sealday</strong><span>{{ next.text }}</span>
                     </div>
                     <p>Ein Geburtstag steht an. Karte ansehen</p>
                     <small>{{ next.name }} · {{ next.when }}</small>
@@ -859,7 +859,7 @@
         }
       }
     } @else if (!error()) {
-      <p class="loading" role="status">Presentcards wird geladen …</p>
+      <p class="loading" role="status">Sealday wird geladen …</p>
     }
   </main>
   @if (!publicView && !previewOpen()) {

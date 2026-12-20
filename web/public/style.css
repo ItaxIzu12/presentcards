@@ -192,10 +192,12 @@ button,
   white-space: nowrap;
   gap: 10px;
 }
+/* Wordmark in Fraunces, the serif the cards are set in */
 .brand strong {
-  font-size: 20px;
+  font-family: F, serif;
+  font-size: 22px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 .brand img {
   flex-shrink: 0;
