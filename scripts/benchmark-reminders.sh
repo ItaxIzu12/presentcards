@@ -28,6 +28,41 @@ check_limits='
   echo "Limit aktiv: 0,5 CPU / 512 MiB RAM"
   cd "$workdir"
 '
+# Sample inside each container so Docker Desktop and native Linux use the
+# same counters. Files live only in the disposable container layers.
+monitor=$(cat <<'SH'
+set -eu
+cd /sys/fs/cgroup
+while :; do
+  read -r seconds rest < /proc/uptime
+  read -r key usage < cpu.stat
+  [ "$key" = usage_usec ]
+  read -r ram < memory.current
+  echo "$seconds $usage $ram" >> /tmp/bench.samples
+  [ ! -f /tmp/bench.stop ] || break
+  sleep 0.25
+done
+source_label=Stichprobe
+peak=0
+if [ -r memory.peak ]; then
+  read -r peak < memory.peak
+  source_label=memory.peak
+fi
+awk -v label="$1" -v peak="$peak" -v source_label="$source_label" '
+  NR > 1 {
+    if ($1 <= t || $2 < u) exit 1
+    cpu = ($2-u) / (($1-t)*10000)
+    if (cpu > highest) highest = cpu
+  }
+  { t=$1; u=$2; if ($3 > peak) peak=$3 }
+  END {
+    if (NR < 2) exit 1
+    printf "%s | CPU-Maximum %.1f %% | RAM-Maximum %.1f MiB (%s)\n", label, highest, peak/1048576, source_label
+  }
+' /tmp/bench.samples > /tmp/bench.result
+mv /tmp/bench.result /tmp/bench.done
+SH
+)
 net="sealday-load-$(openssl rand -hex 8)"
 docker network create --internal "$net" >/dev/null
 cleanup() {
@@ -46,6 +81,7 @@ limited_run() {
 limited_run --name "$net" --network-alias db -e POSTGRES_USER=cards \
   -e POSTGRES_PASSWORD="$DB_PASSWORD" -d postgres:17-alpine >/dev/null
 docker exec "$net" sh -c "$check_limits"
+docker exec -d "$net" sh -c "$monitor" sh Testdatenbank
 for i in $(seq 1 40); do
   if docker exec "$net" pg_isready -h 127.0.0.1 -U cards >/dev/null; then break; fi
   if [ "$i" = 40 ]; then echo "Testdatenbank nicht bereit." >&2; exit 1; fi
@@ -53,5 +89,20 @@ for i in $(seq 1 40); do
 done
 limited_run --name "$net-runner" --rm -i -e SEALDAY_BENCHMARK=isolated \
   -e DB_PASSWORD -e SECRET_KEY=synthetic -e DOMAIN=localhost -e PYTHONPATH=/app \
-  "$api_image" sh -c "$check_limits
-  exec python -" < scripts/benchmark_reminders.py
+  "$api_image" sh -c "$check_limits"'
+  sh -c "$1" sh Testprozess &
+  sampler=$!
+  python -
+  touch /tmp/bench.stop
+  wait "$sampler"
+  echo "Spitzenwerte des Lasttests (100 % CPU = ein Kern)"
+  cat /tmp/bench.done' sh "$monitor" < scripts/benchmark_reminders.py
+docker exec "$net" sh -ec '
+  touch /tmp/bench.stop
+  for i in $(seq 1 50); do
+    if [ -f /tmp/bench.done ]; then cat /tmp/bench.done; exit 0; fi
+    sleep 0.1
+  done
+  echo "Messung der Testdatenbank fehlgeschlagen." >&2
+  exit 1
+'

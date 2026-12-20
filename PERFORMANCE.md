@@ -24,6 +24,21 @@ Der Versand wird simuliert. Die Prüfung erwartet 274 eindeutige Zustellungen un
 Es werden weder echte Nutzerdaten noch Push-Schlüssel benötigt.
 Der Test misst die Verarbeitung dieser Daten, keine 500 gleichzeitigen Anmeldungen.
 
+## Spitzenwerte am Testende
+
+Das Skript zeigt CPU und RAM für Testprozess und Testdatenbank getrennt an.
+Es misst nur die beiden Testcontainer einschließlich der Messprozesse.
+Die Spitzen können zu unterschiedlichen Zeiten auftreten.
+
+- **CPU** ist der höchste Intervallmittelwert aus der verbrauchten CPU-Zeit
+  (`cpu.stat`) bei etwa 250 ms Messabstand. 100 % entsprechen einem Kern.
+  Die Messfenster überlappen die Zeitfenster der Docker-Quote. Deshalb können
+  einzelne Messwerte trotz aktiver Begrenzung über 50 % liegen.
+- **RAM** ist der vom Kernel gespeicherte Höchstwert in MiB (`memory.peak`),
+  einschließlich Dateicache. Fehlt dieser Zähler, erscheint der höchste
+  Stichprobenwert aus `memory.current` mit dem Zusatz „Stichprobe“.
+  Kurze Spitzen zwischen Messungen können dabei fehlen.
+
 ## Vergleich mit 24001c3
 
 Lokale Messung mit demselben Datenbestand und derselben Docker-Umgebung.
