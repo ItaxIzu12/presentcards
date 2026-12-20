@@ -1,3 +1,4 @@
+import json
 from django.utils.timezone import now
 from datetime import datetime, timezone, timedelta
 from unittest.mock import patch
@@ -119,6 +120,25 @@ class Tests(TestCase):
             tick()
             tick()
             push.assert_called_once()
+
+            self.assertEqual(push.call_args.kwargs["data"], str(self.p.pk))
+
+    @patch.dict("os.environ", VAPID_PRIVATE="fake", CONTACT="test@example.com")
+    @patch("worker.webpush")
+    def test_names_per_device(self, push):
+        settings = dict(endpoint=self.d.endpoint, keys=dict(auth="a", p256dh="b"),
+                        mode="local", hour=8, zone=self.d.zone)
+        self.assertEqual(self.post("device", **settings, showName="false").status_code, 400)
+        self.assertEqual(self.post("device", **settings, showName=True).status_code, 200)
+        self.assertTrue(self.post("push-status", endpoint=self.d.endpoint).json()["showName"])
+        second = Person.objects.create(owner=self.u, **{**self.data, "name": "Léa"})
+        with patch("worker.now", return_value=datetime(2027, 3, 15, tzinfo=timezone.utc)):
+            tick()
+        self.assertCountEqual([json.loads(c.kwargs["data"]) for c in push.call_args_list],
+                         [{"id": str(p.pk), "name": p.name} for p in (self.p, second)])
+        self.assertEqual(push.call_args.kwargs["subscription_info"]["keys"], settings["keys"])
+        self.post("device", **settings, showName=False)
+        self.assertFalse(self.post("push-status", endpoint=self.d.endpoint).json()["showName"])
 
     def test_push_destination(self):
         self.assertEqual(

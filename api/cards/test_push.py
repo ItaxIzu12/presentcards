@@ -16,7 +16,7 @@ class PushTests(TestCase):
         return self.client.post('/api/' + op, {'endpoint': self.device.endpoint, **extra}, content_type='application/json', secure=True)
 
     def test_status_checks_ownership_and_saved_preferences(self):
-        self.assertEqual(self.post('push-status').json(), {'active': True, 'hour': 9, 'mode': 'local'})
+        self.assertEqual(self.post('push-status').json(), {'active': True, 'hour': 9, 'mode': 'local', 'showName': False})
         self.client.force_login(User.objects.create_superuser('other'))
         self.assertFalse(self.post('push-status').json()['active'])
         with patch('cards.views.webpush') as send:

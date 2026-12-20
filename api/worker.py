@@ -1,3 +1,4 @@
+import json
 import os, time, logging
 from datetime import datetime, timedelta, timezone
 import wsgi
@@ -8,6 +9,7 @@ from zoneinfo import ZoneInfo
 from pywebpush import webpush, WebPushException
 from cards.models import Device, Notice, Person, Bucket
 from cards.calendar import window
+from cards.push import subscription_keys
 
 
 def due(d, p, t):
@@ -75,8 +77,9 @@ def tick():
                     n.attempts += 1
                 try:
                     webpush(
-                        subscription_info=dict(endpoint=d.endpoint, keys=d.keys),
-                        data=str(p.pk),
+                        subscription_info=dict(endpoint=d.endpoint, keys=subscription_keys(d)),
+                        data=(json.dumps({"id": str(p.pk), "name": p.name}, ensure_ascii=False)
+                              if d.keys.get("showName") is True else str(p.pk)),
                         vapid_private_key=os.environ["VAPID_PRIVATE"],
                         vapid_claims={"sub": "mailto:" + os.environ["CONTACT"]},
                         ttl=max(0, min(3600, int((end - now()).total_seconds()))),

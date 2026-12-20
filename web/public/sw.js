@@ -1,13 +1,24 @@
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(clients.claim()));
 self.addEventListener("push", (e) => {
-  const data = e.data?.text() || "";
+  let data = e.data?.text() || "";
+  let body = data === "test"
+    ? "Test erfolgreich: Dieses Gerät empfängt Sealday-Mitteilungen."
+    : "Ein Geburtstag steht an. Karte ansehen";
+  if (data.startsWith("{")) {
+    try {
+      const payload = JSON.parse(data);
+      if (/^\d+$/.test(payload.id) && typeof payload.name === "string") {
+        data = String(payload.id);
+        body = payload.name + " hat heute Geburtstag!";
+      }
+    } catch {
+      data = "";
+    }
+  }
   e.waitUntil(
     self.registration.showNotification("Sealday", {
-      body:
-        data === "test"
-          ? "Test erfolgreich: Dieses Gerät empfängt Sealday-Mitteilungen."
-          : "Ein Geburtstag steht an. Karte ansehen",
+      body,
       icon: "/192.png",
       data,
     }),

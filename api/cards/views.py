@@ -11,6 +11,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_GET
 from .models import Person, Device
 from . import accounts, statistics
+from .push import subscription_keys
 from pywebpush import webpush, WebPushException
 from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES_2
 
@@ -161,11 +162,12 @@ def action(r, op):
             device = Device.objects.filter(owner=r.user, endpoint=string(d, "endpoint", 2048)).first()
             if op == "push-status":
                 return JsonResponse({"active": bool(device), "hour": device.hour if device else None,
-                                     "mode": device.mode if device else None})
+                                     "mode": device.mode if device else None,
+                                     "showName": bool(device and device.keys.get("showName") is True)})
             if not device:
                 return JsonResponse({"error": "Erinnerungen auf diesem Gerät zuerst aktivieren."}, status=404)
             try:
-                webpush(subscription_info=dict(endpoint=device.endpoint, keys=device.keys),
+                webpush(subscription_info=dict(endpoint=device.endpoint, keys=subscription_keys(device)),
                         data="test", vapid_private_key=os.environ["VAPID_PRIVATE"],
                         vapid_claims={"sub": "mailto:" + os.environ["CONTACT"]},
                         ttl=60, timeout=10)
@@ -193,6 +195,10 @@ def action(r, op):
                     ):
                         return error()
                     keys = {k: string(d["keys"], k, 128) for k in ("auth", "p256dh")}
+                    if type(d.get("showName", False)) is not bool:
+                        return error()
+                    if d.get("showName"):
+                        keys["showName"] = True
                     if d["mode"] not in ("smart", "local", "recipient"):
                         return error()
                     if (

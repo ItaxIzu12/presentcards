@@ -598,6 +598,15 @@
               </details>
             </div>
 
+            <div class="reminder-block">
+              <label class="mode-option" [class.selected]="showName">
+                <input type="checkbox" [(ngModel)]="showName" [disabled]="pushBusy() || ps === 'checking'" />
+                <span>
+                  <strong>Namen in Benachrichtigungen anzeigen</strong>
+                  <small>Der Name kann auch auf dem Sperrbildschirm dieses Geräts sichtbar sein.</small>
+                </span>
+              </label>
+            </div>
             @let next = nextReminder();
             @if (next) {
               <div class="reminder-block">
@@ -608,7 +617,7 @@
                     <div class="notice-top">
                       <strong>Sealday</strong><span>{{ next.text }}</span>
                     </div>
-                    <p>Ein Geburtstag steht an. Karte ansehen</p>
+                    <p>{{ showName ? next.name + " hat heute Geburtstag!" : "Ein Geburtstag steht an. Karte ansehen" }}</p>
                     <small>{{ next.name }} · {{ next.when }}</small>
                   </div>
                 </div>

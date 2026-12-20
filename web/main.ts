@@ -498,8 +498,10 @@ class App {
   // What this device last saved, to show unsaved changes.
   savedHour = Number(localStorage.getItem("hour") ?? 8);
   savedMode = localStorage.getItem("mode") || "smart";
+  showName = false;
+  savedShowName = false;
   reminderDirty() {
-    return this.hour !== this.savedHour || this.mode !== this.savedMode;
+    return this.hour !== this.savedHour || this.mode !== this.savedMode || this.showName !== this.savedShowName;
   }
   modeTitle(id: string) {
     return this.reminderModes.find((m) => m.id === id)?.title ?? "";
@@ -522,6 +524,8 @@ class App {
       if (status.active) {
         const dirty = this.reminderDirty();
         this.savedHour = status.hour;
+        if (this.showName === this.savedShowName) this.showName = status.showName === true;
+        this.savedShowName = status.showName === true;
         this.savedMode = status.mode;
         if (!dirty) {
           this.hour = status.hour;
@@ -628,12 +632,14 @@ class App {
           zone: this.zone,
           hour: this.hour,
           mode: this.mode,
+          showName: this.showName,
         })
       ) {
         localStorage.setItem("hour", String(this.hour));
         localStorage.setItem("mode", this.mode);
         this.savedHour = this.hour;
         this.savedMode = this.mode;
+        this.savedShowName = this.showName;
       }
     } catch {
       this.pushBusy.set(false);
