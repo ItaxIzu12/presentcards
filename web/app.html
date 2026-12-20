@@ -55,10 +55,11 @@
     }
   </header>
   <main id="content" tabindex="-1">
-    @if (error()) {
+    @let inReminders = tab === 2 && !publicView && state()?.user;
+    @if (error() && !inReminders) {
       <p role="alert">{{ error() }}</p>
     }
-    @if (info()) {
+    @if (info() && !inReminders) {
       <p role="status">{{ info() }}</p>
     }
     @if (publicView) {
@@ -452,7 +453,7 @@
                 <p>
                   {{
                     ps === "on"
-                      ? "Dieses Gerät meldet sich am Geburtstag mit dem Link zur Karte."
+                      ? "Am Geburtstag um " + savedHour + ":00 Uhr · " + modeTitle(savedMode) + "."
                       : ps === "denied"
                         ? "Erlaube Benachrichtigungen für Presentcards in den Einstellungen deines Browsers oder Geräts."
                         : ps === "unsupported"
@@ -473,7 +474,9 @@
             </div>
 
             <div class="reminder-block">
-              <h3 id="hour-label">Uhrzeit</h3>
+              <h3 id="hour-label" class="with-value">
+                Uhrzeit<span>{{ hour }}:00 Uhr</span>
+              </h3>
               <div class="hour-row">
                 <div class="hour-chips" role="group" aria-labelledby="hour-label">
                   @for (h of hourChips; track h) {
@@ -488,7 +491,13 @@
                   }
                 </div>
                 <label class="hour-other"
-                  ><select [(ngModel)]="hour" aria-label="Andere Uhrzeit">
+                  ><select
+                    aria-label="Andere Uhrzeit"
+                    [class.chosen]="!hourChips.includes(hour)"
+                    [ngModel]="hourChips.includes(hour) ? null : hour"
+                    (ngModelChange)="hour = $event"
+                  >
+                    <option [ngValue]="null" disabled>Andere Uhrzeit</option>
                     @for (h of hours; track h) {
                       <option [ngValue]="h">{{ h }}:00 Uhr</option>
                     }
@@ -516,6 +525,32 @@
                   </label>
                 }
               </div>
+              <details class="how">
+                <summary>So funktionieren Erinnerungen</summary>
+                <ul>
+                  <li>
+                    Am Geburtstag schickt Presentcards eine Push-Nachricht an
+                    dieses Gerät. Ein Tipp darauf öffnet die Person, von dort
+                    teilst du den Kartenlink.
+                  </li>
+                  <li>
+                    Die Uhrzeit gilt für jede Person in deiner Liste. Die
+                    Einstellung gilt nur für dieses Gerät; auf einem anderen
+                    Gerät aktivierst du Erinnerungen dort.
+                  </li>
+                  <li>
+                    Bei „Meine Zeit plus Ortszeit“ kommt die zweite
+                    Erinnerung nur, wenn 8 Uhr bei der Person mehr als eine
+                    Stunde nach deiner Uhrzeit liegt, damit du ihr zum
+                    Tagesbeginn gratulieren kannst.
+                  </li>
+                  <li>
+                    Nach einer Änderung an Uhrzeit oder Zeitzone auf
+                    „Änderungen speichern“ tippen, sonst bleibt die alte
+                    Einstellung aktiv.
+                  </li>
+                </ul>
+              </details>
             </div>
 
             @let next = nextReminder();
@@ -536,10 +571,25 @@
             }
 
             <div class="actions">
-              <button (click)="push(true)" [disabled]="ps === 'denied' || ps === 'unsupported'">
-                {{ ps === "on" ? "Einstellungen speichern" : "Aktivieren und speichern" }}
+              <button
+                (click)="push(true)"
+                [disabled]="ps === 'denied' || ps === 'unsupported'"
+              >
+                {{ ps === "on" ? "Änderungen speichern" : "Aktivieren und speichern" }}
               </button>
+              @if (ps === "on" && reminderDirty()) {
+                <span class="unsaved">Nicht gespeichert</span>
+              }
             </div>
+            @if (error()) {
+              <p class="save-note error" role="alert">
+                <i class="x"></i>{{ error() }}
+              </p>
+            } @else if (info()) {
+              <p class="save-note" role="status">
+                <i class="check"></i>{{ info() }}
+              </p>
+            }
           </div>
         } @else {
           <div class="heading">
@@ -773,7 +823,7 @@
         }
       }
     } @else if (!error()) {
-      <p role="status">Presentcards wird geladen …</p>
+      <p class="loading" role="status">Presentcards wird geladen …</p>
     }
   </main>
   @if (!publicView) {
@@ -807,7 +857,7 @@
           ></ng-container>
         </div>
         @if (info() || error()) {
-          <p class="sheet-note" role="status">{{ info() || error() }}</p>
+          <p class="sheet-note" [class.is-error]="!info()" role="status">{{ info() || error() }}</p>
         }
         <div class="sheet-actions">
           @if (active(p)) {

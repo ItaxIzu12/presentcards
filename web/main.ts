@@ -1,7 +1,7 @@
 import { Admin } from "./admin";
 import { occasions } from "./wishes";
 import { NgTemplateOutlet } from "@angular/common";
-import { Component, Input, signal } from "@angular/core";
+import { Component, Input, effect, signal } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { FormsModule } from "@angular/forms";
 type Rotation = "fixed" | "luxury" | "all";
@@ -173,6 +173,8 @@ class App {
   }
   switchTab(i: number) {
     this.tab = i;
+    this.info.set("");
+    this.error.set("");
     this.resetShown();
     if (i === 2) this.checkPush();
     this.query = "";
@@ -294,7 +296,18 @@ class App {
   }
   focus = signal<number>(Number(location.hash.split("/")[1]));
   now = signal(Date.now());
+  // Confirmations ("Erinnerungen aktiviert", "Änderungen gespeichert", …)
+  // fade out after 4 s; errors stay until the next action.
+  private infoTimer?: ReturnType<typeof setTimeout>;
   constructor() {
+    effect(() => {
+      const text = this.info();
+      clearTimeout(this.infoTimer);
+      if (text)
+        this.infoTimer = setTimeout(() => {
+          if (this.info() === text) this.info.set("");
+        }, 4000);
+    });
     addEventListener("hashchange", () => location.reload());
     addEventListener("pageshow", (e) => {
       if (e.persisted) location.reload();
@@ -385,7 +398,16 @@ class App {
         await this.sync();
       }
       if (op === "logout") location.replace("/");
-      if (op === "device") this.info.set("Benachrichtigungen aktiviert.");
+      if (op === "device")
+        this.info.set(
+          this.pushState() === "on"
+            ? "Änderungen gespeichert. Erinnerung um " +
+                this.hour +
+                ":00 Uhr, " +
+                this.modeTitle(this.mode) +
+                "."
+            : "Erinnerungen aktiviert. Erinnerung um " + this.hour + ":00 Uhr.",
+        );
       if (op === "disable") this.info.set("Erinnerungen deaktiviert.");
       if (op === "revoke") this.info.set("Der alte Link ist ungültig.");
       return true;
@@ -426,6 +448,15 @@ class App {
     },
   ];
   pushBusy = signal(false);
+  // What this device last saved, to show unsaved changes.
+  savedHour = Number(localStorage.getItem("hour") ?? 8);
+  savedMode = localStorage.getItem("mode") || "smart";
+  reminderDirty() {
+    return this.hour !== this.savedHour || this.mode !== this.savedMode;
+  }
+  modeTitle(id: string) {
+    return this.reminderModes.find((m) => m.id === id)?.title ?? "";
+  }
   async checkPush() {
     if (
       !("Notification" in window) ||
@@ -494,6 +525,8 @@ class App {
       ) {
         localStorage.setItem("hour", String(this.hour));
         localStorage.setItem("mode", this.mode);
+        this.savedHour = this.hour;
+        this.savedMode = this.mode;
       }
     } catch {
       this.pushBusy.set(false);
