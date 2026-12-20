@@ -199,6 +199,7 @@ class App {
   }
   preview(p: Person) {
     this.focus.set(p.id!);
+    this.previewOpen.set(true);
     const dialog = this.previewDialog();
     if (dialog && !dialog.open) dialog.showModal();
   }
@@ -206,6 +207,7 @@ class App {
     const dialog = this.previewDialog();
     if (dialog?.open) dialog.close();
     this.focus.set(0);
+    this.previewOpen.set(false);
   }
   backdropClose(event: MouseEvent) {
     if (event.target === event.currentTarget) this.closePreview();
@@ -247,9 +249,9 @@ class App {
       await navigator.clipboard.writeText(
         this.example.headline + "\n\n" + this.example.message,
       );
-      this.copied.set("Text kopiert.");
+      this.info.set("Text kopiert.");
     } catch {
-      this.copied.set("Bitte markiere den Text und kopiere ihn manuell.");
+      this.error.set("Bitte markiere den Text und kopiere ihn manuell.");
     }
   }
   tone = 0;
@@ -307,14 +309,26 @@ class App {
   // Confirmations ("Erinnerungen aktiviert", "Änderungen gespeichert", …)
   // fade out after 4 s; errors stay until the next action.
   private infoTimer?: ReturnType<typeof setTimeout>;
+  // Every message shows as a pop-up; an optional title leads it.
+  infoTitle = signal("");
+  previewOpen = signal(false);
+  toastLife() {
+    // Long confirmations get a little more reading time.
+    return this.info().length > 100 ? 7000 : 4000;
+  }
+  dismissToast() {
+    this.info.set("");
+    this.error.set("");
+  }
   constructor() {
     effect(() => {
       const text = this.info();
       clearTimeout(this.infoTimer);
+      if (!text) this.infoTitle.set("");
       if (text)
         this.infoTimer = setTimeout(() => {
           if (this.info() === text) this.info.set("");
-        }, 4000);
+        }, this.toastLife());
     });
     addEventListener("hashchange", () => location.reload());
     addEventListener("pageshow", (e) => {
@@ -406,17 +420,31 @@ class App {
         await this.sync();
       }
       if (op === "logout") location.replace("/");
-      if (op === "device")
-        this.info.set(
+      if (op === "device") {
+        const rule =
+          this.mode === "smart"
+            ? " Lebt sie in einer anderen Zeitzone, kommt zusätzlich eine um 8 Uhr bei ihr."
+            : this.mode === "recipient"
+              ? " Es gilt die Uhrzeit am Ort der Person."
+              : " Es gilt deine Uhrzeit.";
+        const next = this.nextReminder();
+        this.infoTitle.set(
           this.pushState() === "on"
-            ? "Änderungen gespeichert. Erinnerung um " +
-                this.hour +
-                ":00 Uhr, " +
-                this.modeTitle(this.mode) +
-                "."
-            : "Erinnerungen aktiviert. Erinnerung um " + this.hour + ":00 Uhr.",
+            ? "Erinnerung gespeichert"
+            : "Erinnerungen aktiviert",
         );
-      if (op === "disable") this.info.set("Erinnerungen deaktiviert.");
+        this.info.set(
+          "Am Geburtstag einer Person bekommst du um " +
+            this.hour +
+            ":00 Uhr eine Push-Nachricht auf diesem Gerät." +
+            rule +
+            (next ? " Als Nächstes: " + next.name + ", " + next.text + "." : ""),
+        );
+      }
+      if (op === "disable") {
+        this.infoTitle.set("Erinnerungen deaktiviert");
+        this.info.set("Dieses Gerät bekommt keine Geburtstags-Erinnerungen mehr.");
+      }
       if (op === "revoke") this.info.set("Der alte Link ist ungültig.");
       return true;
     } catch (e) {

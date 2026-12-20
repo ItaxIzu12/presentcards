@@ -55,12 +55,8 @@
     }
   </header>
   <main id="content" tabindex="-1">
-    @let inReminders = tab === 2 && !publicView && state()?.user;
-    @if (error() && !inReminders) {
+    @if (publicView && error()) {
       <p role="alert">{{ error() }}</p>
-    }
-    @if (info() && !inReminders) {
-      <p role="status">{{ info() }}</p>
     }
     @if (publicView) {
       @if (card(); as p) {
@@ -622,15 +618,6 @@
                 <span class="unsaved">Nicht gespeichert</span>
               }
             </div>
-            @if (error()) {
-              <p class="save-note error" role="alert">
-                <i class="x"></i>{{ error() }}
-              </p>
-            } @else if (info()) {
-              <p class="save-note" role="status">
-                <i class="check"></i>{{ info() }}
-              </p>
-            }
           </div>
         } @else {
           <div class="heading">
@@ -867,12 +854,15 @@
       <p class="loading" role="status">Presentcards wird geladen …</p>
     }
   </main>
+  @if (!publicView && !previewOpen()) {
+    <ng-container [ngTemplateOutlet]="toast"></ng-container>
+  }
   @if (!publicView) {
     <dialog
       id="preview-dialog"
       class="sheet"
       aria-labelledby="preview-title"
-      (close)="focus.set(0)"
+      (close)="focus.set(0); previewOpen.set(false)"
       (click)="backdropClose($event)"
     >
       @if (previewPerson(); as p) {
@@ -897,9 +887,7 @@
             [ngTemplateOutletContext]="{ $implicit: p }"
           ></ng-container>
         </div>
-        @if (info() || error()) {
-          <p class="sheet-note" [class.is-error]="!info()" role="status">{{ info() || error() }}</p>
-        }
+        <ng-container [ngTemplateOutlet]="toast"></ng-container>
         <div class="sheet-actions">
           @if (active(p)) {
             <button type="button" (click)="share(p)">
@@ -1020,8 +1008,35 @@
         Variante {{ choice === 0 ? 2 : 1 }} ansehen
       </button>
     </div>
-    @if (copied()) {
-      <p role="status">{{ copied() }}</p>
-    }
   </details></ng-template
+>
+
+<ng-template #toast
+  ><div class="toast-region" aria-live="polite">
+    @if (error() || info()) {
+      <div
+        class="toast"
+        [class.is-error]="!!error()"
+        [attr.role]="error() ? 'alert' : 'status'"
+        [style.--life]="error() ? null : toastLife() + 'ms'"
+      >
+        <i [class]="error() ? 'circle-alert' : 'circle-check'"></i>
+        <div>
+          @if (!error() && infoTitle()) {
+            <strong>{{ infoTitle() }}</strong>
+          }
+          <p>{{ error() || info() }}</p>
+        </div>
+        <button
+          type="button"
+          class="icon close"
+          aria-label="Meldung schließen"
+          title="Schließen"
+          (click)="dismissToast()"
+        >
+          <i class="x"></i>
+        </button>
+      </div>
+    }
+  </div></ng-template
 >
