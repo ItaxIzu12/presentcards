@@ -559,6 +559,7 @@
                     type="search"
                     placeholder="Person suchen"
                     [(ngModel)]="query"
+                    (ngModelChange)="resetShown()"
                 /></label>
               }
               @if (tab === 1 && !query) {
@@ -625,7 +626,7 @@
                 </div>
               }
               @let rows = list();
-              @for (p of rows; track p.id) {
+              @for (p of rows.slice(0, shown); track p.id) {
                 @let hero = !tab && !$index && !query;
                 @if ((!tab && $index === 1 && !query) || ($first && !!query)) {
                   <h3>{{ query ? "Suchergebnisse" : "Als Nächstes" }}</h3>
@@ -730,6 +731,17 @@
                   </p>
                 </div>
                 }
+              }
+              @if (rows.length > shown) {
+                <div class="more">
+                  <button type="button" class="light" (click)="showMore(rows)">
+                    <i class="chevron-down"></i>Weitere anzeigen
+                  </button>
+                  <small
+                    >{{ shown }} von {{ rows.length }} ·
+                    noch {{ rows.length - shown }}</small
+                  >
+                </div>
               }
             </div>
             <aside class="inspiration" aria-label="Textvorlagen">

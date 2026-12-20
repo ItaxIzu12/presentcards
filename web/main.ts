@@ -173,6 +173,7 @@ class App {
   }
   switchTab(i: number) {
     this.tab = i;
+    this.resetShown();
     if (i === 2) this.checkPush();
     this.query = "";
     this.closePreview();
@@ -511,11 +512,13 @@ class App {
     return this.monthNames[this.calMonth] + " " + this.calYear;
   }
   shiftMonth(step: number) {
+    this.resetShown();
     const d = new Date(this.calYear, this.calMonth + step, 1);
     this.calYear = d.getFullYear();
     this.calMonth = d.getMonth();
   }
   thisMonth() {
+    this.resetShown();
     const d = new Date(this.now());
     this.calYear = d.getFullYear();
     this.calMonth = d.getMonth();
@@ -558,7 +561,28 @@ class App {
       people.map((p) => p.name).join(", ")
     );
   }
+  // Lists show 8 people at a time; "Weitere anzeigen" adds the next 8.
+  pageSize = 8;
+  shown = 8;
+  resetShown() {
+    this.shown = this.pageSize;
+  }
+  showMore(rows: Person[]) {
+    const first = rows[this.shown];
+    this.shown += this.pageSize;
+    // Keyboard and screen reader users continue at the first new row.
+    if (first)
+      setTimeout(() =>
+        document.querySelector<HTMLElement>("#p" + first.id + " button")?.focus(),
+      );
+  }
   jumpTo(p: Person) {
+    const index = this.list().findIndex((q) => q.id === p.id);
+    if (index >= this.shown)
+      this.shown = Math.ceil((index + 1) / this.pageSize) * this.pageSize;
+    setTimeout(() => this.scrollToRow(p));
+  }
+  scrollToRow(p: Person) {
     document
       .getElementById("p" + p.id)
       ?.scrollIntoView({ behavior: "smooth", block: "center" });

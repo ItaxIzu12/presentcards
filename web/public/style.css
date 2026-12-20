@@ -2552,3 +2552,22 @@ button.combo-toggle > i {
   width: 16px;
   height: 16px;
 }
+
+/* "Weitere anzeigen" below a list longer than 8 people */
+.more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.more small {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  .more button {
+    width: 100%;
+  }
+}
