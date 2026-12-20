@@ -10,6 +10,40 @@
     Jedes Konto verwaltet eigene Geburtstage. Neue Konten erhalten keine
     Administratorrechte.
   </p>
+  @if (canViewStats) {
+    <details class="usage" open>
+      <summary>Statistik</summary>
+      <div class="usage-body" [attr.aria-busy]="loadingStats()">
+        @if (statsError()) {
+          <p role="alert">Statistik nicht verfügbar. Bitte Anmeldung und Verbindung prüfen.</p>
+        } @else if (totals(); as stats) {
+          <dl>
+            <div><dt>Registrierte Konten</dt><dd>{{ stats.registered }}</dd></div>
+            <div><dt>Aktiv · 30 Tage</dt><dd>{{ stats.active }}</dd></div>
+            <div><dt>Geburtstage</dt><dd>{{ stats.birthdays }}</dd></div>
+            <div><dt>Push-Anmeldungen</dt><dd>{{ stats.devices }}</dd></div>
+            <div><dt>Teilen-Aktionen</dt><dd>{{ stats.shared }}</dd></div>
+            <div><dt>Linkkopien</dt><dd>{{ stats.copied }}</dd></div>
+          </dl>
+          <p>Aktiv sind freigeschaltete Konten mit Anmeldung in den letzten 30 Tagen. Push zählt angemeldete Geräte.</p>
+          <h2>Beliebteste Motive</h2>
+          @for (item of stats.themes; track item.theme) {
+            <div class="usage-row">
+              <span>{{ themeTitle(item.theme) }}</span>
+              <span class="usage-track" aria-hidden="true"><span [style.width.%]="100 * item.total / stats.themes[0].total"></span></span>
+              <strong>{{ item.total }}</strong>
+            </div>
+          } @empty {
+            <p>Noch keine Karten geteilt oder Links kopiert.</p>
+          }
+          <p>Die Rangliste zählt Teilen und Linkkopien seit Einführung der Statistik, auch mehrfach pro Karte. Zustellung und Öffnungen werden nicht erfasst.</p>
+        }
+        <button class="light" [disabled]="loadingStats()" (click)="loadStats()">
+          {{ loadingStats() ? "Wird geladen …" : "Statistik aktualisieren" }}
+        </button>
+      </div>
+    </details>
+  }
   @if (!action) {
     <div class="toast-region" aria-live="polite">
       @if (error() || notice()) {

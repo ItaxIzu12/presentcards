@@ -20,11 +20,12 @@ Vorher wie gewohnt Datenbank und Einstellungen sichern. Dann im bestehenden Proj
 ```bash
 cd ~/presentcards &&
 git pull --ff-only origin main &&
-sudo docker compose build api worker web public-api public-web &&
+sudo docker compose build migrate api worker web public-api public-web &&
+sudo docker compose run --rm --no-deps migrate &&
 sudo docker compose up -d --no-deps api worker web public-api public-web
 ```
 
-Dieser Befehl gilt für die bereits eingerichtete öffentliche Familienkarten-Installation. Ohne diesen Dienst nur `api worker web` aktualisieren. Es werden keine neuen Datenbanktabellen benötigt. `.env`, private Overrides, Tailscale-Freigaben und vorhandene Konten bleiben bestehen.
+Dieser Befehl gilt für die bereits eingerichtete öffentliche Familienkarten-Installation. Ohne diesen Dienst beim Bauen und Starten `public-api public-web` weglassen. Die Datenbank muss laufen. Migration 0006 ergänzt zwei Tabellen. `.env`, private Overrides, Tailscale-Freigaben und vorhandene Konten bleiben bestehen.
 
 App neu laden und als bisheriger Administrator anmelden. Wenn **Konten** fehlt, den Superuser-Status des eigenen App-Kontos prüfen: Ubuntu-`sudo`-Rechte sind keine App-Rechte. Bestehende Konten werden durch dieses Update nicht automatisch hochgestuft.
 
@@ -39,3 +40,18 @@ Die Erinnerungsseite prüft Browserberechtigung, lokale Push-Anmeldung und die g
 „Testbenachrichtigung senden“ ist ausschließlich für aktive Administratoren (Superuser) sichtbar und serverseitig erlaubt. Normale Benutzer und reine Staff-Konten erhalten auch bei direkten API-Anfragen keinen Zugriff (403); ihre regulären Erinnerungen und deren Status bleiben verfügbar. Der Test versendet eine echte Web-Push-Mitteilung ausschließlich an das aktuelle, diesem Konto zugeordnete Gerät. Es werden keine Geburtstagsdaten übertragen oder Termine verändert. Maximal drei Testanfragen pro Minute und Quell-IP sind erlaubt (hinter einem Proxy ggf. gemeinsam). Abgelaufene Push-Anmeldungen werden entfernt und können erneut aktiviert werden. Erfolg bedeutet Annahme durch den Push-Dienst; Betriebssystem, Berechtigungen und Energiesparen können den Empfang beeinflussen.
 
 Nach dem Update die App neu laden, Erinnerungen aktivieren und den Test auf dem gewünschten Handy auslösen. Die Systemmitteilung lautet „Test erfolgreich: Dieses Gerät empfängt Presentcards-Mitteilungen.“ Ein Tipp öffnet Presentcards. Eine Datenbankmigration ist nicht nötig.
+
+## Statistik unter Konten
+
+Bei der Migration übernimmt genau ein vorhandener, aktiver Superuser den Statistikzugriff. Gibt es mehrere Superuser (auch gesperrte), keinen oder nur einen gesperrten, wird niemand zugewiesen. Später hinzugefügte Administratoren haben keinen Zugriff. Für die Zuweisung bei einer Neuinstallation oder mehreren Admins im Projektordner auf dem Server den eigenen Presentcards-Benutzernamen eingeben:
+
+```bash
+sudo docker compose exec api python -m django shell -c 'from django.contrib.auth.models import User; from cards.models import StatisticsOwner; u=User.objects.get(username=input("Mein Presentcards-Benutzername: ").strip(),is_active=True,is_superuser=True); StatisticsOwner.objects.update_or_create(pk=1, defaults={"owner":u})'
+```
+
+Dieser Befehl ersetzt eine vorhandene Zuweisung. Er verleiht keine Administratorrechte. Die Beschränkung gilt innerhalb der App. Wer die Serverdatenbank verwaltet, hat technisch Zugriff.
+
+- Registriert umfasst alle Konten einschließlich gesperrter und eigener Konten. Aktiv bedeutet freigeschaltet und innerhalb von 30 Tagen zuletzt angemeldet. Lange laufende Sitzungen zählen ohne erneute Anmeldung nicht als neuer Login.
+- Geburtstage sind alle gespeicherten Einträge. Push-Anmeldungen sind gespeicherte Abonnements aktiver Konten, keine Zustellbestätigungen.
+- Erfolgreiche Systemfreigaben und Linkkopien im Teilen-Dialog der App erhöhen jeweils nur einen Summenzähler pro Motiv. Die App zählt keine abgebrochenen Aktionen. Mehrfachaktionen zählen mehrfach. Es gibt keine rückwirkenden Werte, keine Empfangskontrolle und keine Öffnungsstatistik. Offlinebetrieb, Verbindungsfehler oder manipulierte Anfragen können die Werte verfälschen.
+- Die Zähler enthalten weder Benutzer- noch Kartenkennungen, Namen, Texte, Empfänger oder Zeitstempel. Sie bleiben nach Kontolöschung bestehen. Die Anmeldung informiert über die Zählung. Bei wenigen Konten lassen sich aus Summen dennoch Rückschlüsse ziehen. Die bestehende Kontenliste und technische Serverprotokolle sind davon getrennt.

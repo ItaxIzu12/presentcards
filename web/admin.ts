@@ -1,5 +1,14 @@
 import { Component, Input, OnInit, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+type Totals = {
+  registered: number;
+  active: number;
+  birthdays: number;
+  devices: number;
+  shared: number;
+  copied: number;
+  themes: { theme: string; total: number }[];
+};
 type Account = {
   id: number;
   username: string;
@@ -14,6 +23,29 @@ type Account = {
 })
 export class Admin implements OnInit {
   @Input({ required: true }) csrf = "";
+  @Input() canViewStats = false;
+  @Input() designs: { id: string; title: string }[] = [];
+  totals = signal<Totals | null>(null);
+  loadingStats = signal(false);
+  statsError = signal(false);
+  themeTitle(id: string) {
+    return this.designs.find(d => d.id === id)?.title ?? id;
+  }
+  async loadStats() {
+    if (!this.canViewStats || this.loadingStats()) return;
+    this.loadingStats.set(true);
+    this.statsError.set(false);
+    try {
+      const result = await fetch("/api/admin/statistics", { cache: "no-store" });
+      if (!result.ok) throw Error();
+      this.totals.set(await result.json());
+    } catch {
+      this.totals.set(null);
+      this.statsError.set(true);
+    } finally {
+      this.loadingStats.set(false);
+    }
+  }
   users = signal<Account[]>([]);
   busy = signal(false);
   error = signal("");
@@ -94,6 +126,7 @@ export class Admin implements OnInit {
       );
     }
     this.users.set(result.users);
+    void this.loadStats();
     this.ready.set(true);
   }
   async refresh() {

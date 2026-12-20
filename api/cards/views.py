@@ -10,7 +10,7 @@ from django.utils.timezone import now
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_GET
 from .models import Person, Device
-from . import accounts
+from . import accounts, statistics
 from pywebpush import webpush, WebPushException
 from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES_2
 
@@ -54,6 +54,7 @@ def state_data(r):
         dict(
             csrf=get_token(r),
             user=r.user.get_username(),
+            canViewStats=statistics.allowed(r.user),
             isAdmin=bool(r.user.is_authenticated and r.user.is_active and r.user.is_superuser),
             key=os.getenv("VAPID_PUBLIC", ""),
             publicCardOrigin=settings.PUBLIC_CARD_ORIGIN if r.user.is_authenticated else "",
@@ -114,6 +115,8 @@ def action(r, op):
             return state_data(r)
         if not r.user.is_authenticated:
             return error(401)
+        if op == "share-count":
+            return statistics.record(d)
         if op == "logout":
             auth.logout(r)
         elif op in ("save", "delete", "revoke"):
@@ -231,6 +234,7 @@ def csrf(r):
 
 
 urlpatterns = [
+    path("api/admin/statistics", statistics.summary),
     path("api/admin/users", accounts.users),
     path("api/admin/<str:operation>", accounts.change),
     path("api/csrf", csrf),

@@ -24,6 +24,7 @@ type State = {
   csrf: string;
   user: string;
   isAdmin: boolean;
+  canViewStats: boolean;
   key: string;
   people: Person[];
   publicCardOrigin?: string;
@@ -893,11 +894,16 @@ class App {
     const url =
       (this.state()?.publicCardOrigin || location.origin) + "/#c/" + p.link;
     try {
-      if (navigator.share) await navigator.share({ url });
+      const nativeShare = typeof navigator.share === "function";
+      if (nativeShare) await navigator.share({ url });
       else {
         await navigator.clipboard.writeText(url);
         this.info.set("Link kopiert.");
       }
+      // Counting is optional and must never turn a successful share into an error.
+      void this.api("share-count", {
+        theme: p.theme, kind: nativeShare ? "shared" : "copied",
+      }).catch(() => {});
     } catch {
       this.info.set("Nicht geteilt.");
     }

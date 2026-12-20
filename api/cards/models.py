@@ -43,3 +43,14 @@ class Bucket(m.Model):
     key = m.CharField(primary_key=True, max_length=64)
     minute = m.BigIntegerField(db_index=True)
     hits = m.IntegerField()
+
+
+class StatisticsOwner(m.Model):
+    id = m.PositiveSmallIntegerField(primary_key=True, default=1)
+    owner = m.ForeignKey(User, on_delete=m.CASCADE)
+
+
+class ThemeTotal(m.Model):
+    theme = m.CharField(primary_key=True, max_length=20)
+    shared = m.PositiveBigIntegerField(default=0)
+    copied = m.PositiveBigIntegerField(default=0)

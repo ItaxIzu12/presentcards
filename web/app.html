@@ -150,6 +150,7 @@
               required
               [(ngModel)]="password" /></label
           ><button [disabled]="!login.valid">Anmelden</button>
+          <small>Für die Statistik zählen wir Teilen und Linkkopien je Motiv. Die Zähler speichern keine Namen, Nachrichten oder Empfänger.</small>
         </form>
       } @else if (edit; as p) {
         <form
@@ -429,7 +430,7 @@
         </form>
       } @else {
         @if (tab === 3 && s.isAdmin) {
-          <pc-admin [csrf]="s.csrf"></pc-admin>
+          <pc-admin [csrf]="s.csrf" [canViewStats]="s.canViewStats" [designs]="designs"></pc-admin>
         } @else if (tab === 2) {
           <div class="settings reminders">
             <small>Auf diesem Gerät</small>
