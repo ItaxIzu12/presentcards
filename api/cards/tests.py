@@ -121,7 +121,9 @@ class Tests(TestCase):
             tick()
             push.assert_called_once()
 
-            self.assertEqual(push.call_args.kwargs["data"], str(self.p.pk))
+            data = json.loads(push.call_args.kwargs["data"])
+            self.assertEqual((data["id"], data["y"], data["k"]), (str(self.p.pk), 2027, "local"))
+            self.assertNotIn("name", data)
 
     @patch.dict("os.environ", VAPID_PRIVATE="fake", CONTACT="test@example.com")
     @patch("worker.webpush")
@@ -134,8 +136,9 @@ class Tests(TestCase):
         second = Person.objects.create(owner=self.u, **{**self.data, "name": "Léa"})
         with patch("worker.now", return_value=datetime(2027, 3, 15, tzinfo=timezone.utc)):
             tick()
-        self.assertCountEqual([json.loads(c.kwargs["data"]) for c in push.call_args_list],
-                         [{"id": str(p.pk), "name": p.name} for p in (self.p, second)])
+        self.assertCountEqual([{k: v for k, v in json.loads(c.kwargs["data"]).items() if k in ("id", "name")}
+                               for c in push.call_args_list],
+                              [{"id": str(p.pk), "name": p.name} for p in (self.p, second)])
         self.assertEqual(push.call_args.kwargs["subscription_info"]["keys"], settings["keys"])
         # The future worker tick also purges expired sessions.
         self.client.force_login(self.u)

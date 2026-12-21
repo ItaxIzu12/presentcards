@@ -2,7 +2,7 @@ import { Component, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
 import { zoneCity } from "./dates";
-import type { Person } from "./types";
+import type { Person, TodayReminder } from "./types";
 
 /**
  * What this device should be reminded about. Lives on the root component so
@@ -60,6 +60,10 @@ export class Reminders {
   >("checking");
   pushBusy = signal(false);
   pushTestFeedback = signal("");
+  // Today's reminders on this device, as the server last reported them.
+  today = signal<TodayReminder[]>([]);
+  checkedAt = signal("");
+  rescheduleFeedback = signal("");
 
   constructor() {
     void this.checkPush();
@@ -85,6 +89,8 @@ export class Reminders {
       const status = await this.app.api("push-status", {
         endpoint: sub.endpoint,
       });
+      this.today.set(status.today ?? []);
+      this.checkedAt.set(this.clock(status.now));
       if (status.active) {
         const dirty = r.reminderDirty();
         r.savedHour = status.hour;
@@ -141,6 +147,109 @@ export class Reminders {
       await this.checkPush();
       this.pushBusy.set(false);
     }
+  }
+  /** Plan today's reminders on this device again, at the chosen time or now. */
+  async reschedule() {
+    if (this.pushBusy() || this.pushState() !== "on") return;
+    this.pushBusy.set(true);
+    this.rescheduleFeedback.set("");
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      const sub = await reg?.pushManager.getSubscription();
+      if (!sub) throw Error("Erinnerungen bitte erneut aktivieren.");
+      const status = await this.app.api("push-reschedule", {
+        endpoint: sub.endpoint,
+      });
+      this.today.set(status.today ?? []);
+      this.checkedAt.set(this.clock(status.now));
+      const next = (status.today as TodayReminder[]).find(
+        (n) => n.status === "scheduled",
+      );
+      this.rescheduleFeedback.set(
+        status.planned && next
+          ? Date.parse(next.dueAt) > Date.parse(status.now) + 60000
+            ? "Neu geplant für " + this.clock(next.dueAt) + " Uhr."
+            : "Neu geplant. Die Erinnerung geht in der nächsten Minute raus."
+          : "Es gibt nichts neu zu planen. Offene Erinnerungen behalten ihre Uhrzeit.",
+      );
+    } catch (e) {
+      this.rescheduleFeedback.set(
+        (e as Error).message ||
+          "Neu planen hat nicht geklappt. Bitte Verbindung prüfen.",
+      );
+    } finally {
+      this.pushBusy.set(false);
+    }
+  }
+  canReschedule() {
+    return this.today().some((n) =>
+      ["delivered", "failed"].includes(n.status),
+    );
+  }
+  name(id: number) {
+    return this.app.state()?.people.find((p) => p.id === id)?.name ?? "";
+  }
+  clock(iso: string | null) {
+    return iso
+      ? new Date(iso).toLocaleTimeString("de-DE", {
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      : "";
+  }
+  /** What happened to one reminder. "Übergeben" never claims it was seen. */
+  statusText(n: TodayReminder) {
+    const at = this.clock;
+    switch (n.status) {
+      case "planned":
+        return "Geplant für " + at(n.dueAt) + " Uhr";
+      case "scheduled":
+        return "Neu geplant für " + at(n.dueAt) + " Uhr";
+      case "due":
+        return "Fällig, geht in der nächsten Minute raus";
+      case "sending":
+        return "Wird gerade versendet";
+      case "retry":
+        return "Neuer Versuch um " + at(n.retryAt) + " Uhr";
+      case "delivered":
+        return "Um " + at(n.deliveredAt) + " Uhr an den Push-Dienst übergeben";
+      case "failed":
+        return "Versand fehlgeschlagen";
+      case "expired":
+        return "Nicht mehr gesendet, die Karte ist abgelaufen";
+      case "skipped":
+        return "Zweite Erinnerung entfällt, ihre Stunde ist vorbei";
+    }
+  }
+  /** One plain sentence on why a reminder is late or failed, if it is. */
+  statusDetail(n: TodayReminder) {
+    const parts: string[] = [];
+    if (n.receivedAt)
+      parts.push("Das Gerät hat sie um " + this.clock(n.receivedAt) + " Uhr empfangen.");
+    if (n.status === "delivered" && n.attempts > 1)
+      parts.push("Erst beim " + n.attempts + ". Versuch angenommen.");
+    if (["retry", "failed"].includes(n.status) && n.error) {
+      const code = Number(n.error);
+      parts.push(
+        n.error === "network"
+          ? "Der Push-Dienst war nicht erreichbar."
+          : n.error === "config"
+            ? "Die Push-Einstellungen des Servers sind unvollständig."
+            : code === 429
+              ? "Der Push-Dienst hat um eine Pause gebeten."
+              : code >= 500
+                ? "Der Push-Dienst hatte eine Störung."
+                : code
+                  ? "Der Push-Dienst hat die Nachricht abgelehnt. Erinnerungen hier deaktivieren und wieder aktivieren."
+                  : "",
+      );
+    }
+    return parts.filter(Boolean).join(" ");
+  }
+  kindLabel(n: TodayReminder) {
+    return n.kind === "recipient" && this.r.savedMode === "smart"
+      ? " · Ortszeit der Person"
+      : "";
   }
   nextReminder() {
     // The first birthday whose reminder time (start day at the chosen

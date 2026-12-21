@@ -74,7 +74,7 @@ for path in ("/app.js", "/style.css", "/letter.svg", "/fraunces.woff2", "/dm-san
     assert guest.request(path)[0] == 200, path
 for path in ("/api/state", "/api/login", "/api/save", "/api/delete", "/api/revoke",
              "/api/device", "/api/sync", "/api/disable", "/api/logout", "/admin/",
-             "/api/push-status", "/api/push-test", "/api/admin/statistics", "/api/share-count", "/api/admin/users", "/api/admin/create", "/api/admin/status", "/api/admin/password",
+             "/api/push-status", "/api/push-test", "/api/push-reschedule", "/api/push-receipt", "/api/admin/statistics", "/api/share-count", "/api/admin/users", "/api/admin/create", "/api/admin/status", "/api/admin/password",
              "/sw.js", "/manifest.webmanifest", "/.env", "/api/card/", "/api/csrf/"):
     for method in ("GET", "POST"):
         assert guest.request(path, method=method)[0] == 404, (path, method)
@@ -117,7 +117,8 @@ assert state["people"][0]["name"] == "Gateway Test"
 
 # Even bypassing the public gateway does not expose a management route.
 public_api = Browser("http://public-api:8000")
-for path in ("/api/state", "/api/login", "/api/save", "/api/delete"):
+for path in ("/api/state", "/api/login", "/api/save", "/api/delete", "/api/push-status",
+             "/api/push-reschedule", "/api/push-receipt"):
     assert public_api.request(path)[0] == 404, path
 
 person.delete()

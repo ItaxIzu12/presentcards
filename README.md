@@ -10,7 +10,7 @@ Stand: private Testphase mit eingeladenen Testern. Konten gibt es nur über Einl
 
 - **Frontend** in `web/`: Angular 21 ohne Zone.js, Signals, eigener Build mit `ngc` und esbuild. `web/main.ts` ist die Wurzelkomponente mit Kontostand, API, Navigation und Meldungen. Jeder Bildschirm ist eine eigene Komponente in `web/app/` (Anmeldung, Übersicht und Kalender, Editor, Textvorlagen, Erinnerungen, Empfängerkarte, Karte, Meldung) und erreicht den gemeinsamen Zustand über das Token `APP`. Reine Hilfsfunktionen für Datum und Designs liegen in `web/app/dates.ts` und `web/app/designs.ts`. Die Styles liegen nach Bereichen getrennt in `web/styles/` und werden beim Build in Dateinamen-Reihenfolge zu einer `style.css` zusammengefügt. Schriften und Icons kommen lokal mit, nichts lädt von fremden Servern.
 - **API** in `api/`: Django 5.2 mit JSON-API, PostgreSQL 17.
-- **Worker**: prüft alle 30 Sekunden fällige Erinnerungen und verschickt Web Push.
+- **Worker**: prüft alle 30 Sekunden fällige Erinnerungen, reserviert jede atomar, verschickt Web Push mit Wiederholungen und holt nach Ausfällen nach. Planung und Status liegen in `api/cards/reminders.py`, Einzelheiten in [ERINNERUNGEN.md](ERINNERUNGEN.md).
 - **Caddy** liefert Frontend und API aus, mit strenger Content-Security-Policy.
 - **Öffentlicher Kartendienst** (optional, Profil `public-cards`): eigener Caddy und eigene API, die nur Karten ausliefern. Siehe [PUBLIC-CARDS.md](PUBLIC-CARDS.md).
 
@@ -62,5 +62,6 @@ sh test.sh
 - Persönliche Überschrift und Nachricht werden nach dem Geburtstag gelöscht. Leere Felder zeigen den Standardgruß.
 - Textvorlagen für 16 Anlässe in `web/wishes.ts`, je Stil drei Varianten. Vorlagen behaupten keine gemeinsamen Erlebnisse, weil mehrere Absender denselben Text verwenden können.
 - Erinnerungen kommen zur gewählten Stunde in der Gerätezone. Im kombinierten Modus folgt eine zweite um 8 Uhr am Ort der Person. Ob Mitteilungen den Namen zeigen, ist einstellbar.
-- Für die Testphase zählt Sealday zugestellte Erinnerungen sowie geteilte und geöffnete Karten, je Karte und Jahr einmal, ohne Empfängerdaten.
+- Der Push-Dienst bewahrt eine Erinnerung bis zum Kartenablauf auf, falls das Gerät aus oder offline ist. Fehlgeschlagene Versuche werden bis zu sechsmal wiederholt. Eine neue Uhrzeit gilt für noch nicht versendete Erinnerungen; schon übergebene lassen sich mit „Heute erneut erinnern“ neu planen. Der Bereich Erinnerungen zeigt für heute, wann Sealday übergeben hat und ob das Gerät den Empfang bestätigt hat. Eine Zustellgarantie gibt Web Push nicht, siehe [ERINNERUNGEN.md](ERINNERUNGEN.md).
+- Für die Testphase zählt Sealday an den Push-Dienst übergebene Erinnerungen sowie geteilte und geöffnete Karten, je Karte und Jahr einmal, ohne Empfängerdaten.
 - Datenschutzerklärung und Impressum: `web/public/datenschutz.html` und `web/public/impressum.html`. Vor einem öffentlichen Start die markierten Platzhalter ausfüllen.
