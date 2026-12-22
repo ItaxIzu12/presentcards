@@ -17,7 +17,7 @@ Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginn
 
 ## Stufe 0: Stabiler Stand
 
-1. **PR 1 abschließen:** Durchsicht und Merge sind erledigt. Offen sind die Installation nach `ERINNERUNGEN.md` und der Gerätetest nach `GERAETETEST.md` auf iPhone und Android (R9).
+1. **PR 1 abschließen:** Durchsicht, Merge und Installation auf dem GEEKOM (22.12.2026, Stand `f58e3aa`) sind erledigt. Offen ist der Gerätetest nach `GERAETETEST.md` auf iPhone und Android (R9).
 2. **F1 (erledigt, PR 3):** `/marble.svg` ist öffentlich freigegeben, der Gateway-Test prüft sie.
 3. **F2 (erledigt, PR 1):** Der Server liefert die nächste Erinnerung, die eigene Rechnung im Frontend ist entfallen.
 4. **F3 (erledigt, PR 1):** Der Worker nimmt für jede Erinnerung die aktuelle Zeit und erneuert den Heartbeat auch während langer Durchläufe.
