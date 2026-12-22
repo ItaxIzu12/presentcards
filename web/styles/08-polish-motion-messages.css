@@ -241,6 +241,10 @@
   background: var(--tint);
   font-size: 14px;
 }
+/* Live regions stay in the page for screen readers but take no room empty. */
+.save-note:empty {
+  display: none;
+}
 .save-note i {
   width: 18px;
   height: 18px;

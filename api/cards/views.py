@@ -1,5 +1,5 @@
 import hashlib, json, os, re, uuid, secrets
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from django.contrib import auth
 from django.contrib.auth.models import User
@@ -14,10 +14,11 @@ from django.utils.crypto import salted_hmac
 from django.middleware.csrf import get_token
 from django.utils.timezone import now
 from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_GET
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
-from .models import CardEvent, Invite, Person, Device
-from . import accounts, statistics
+from .models import CardEvent, Invite, Notice, Person, Device, WorkerState
+from . import accounts, reminders, statistics
 from .push import subscription_keys
 from pywebpush import webpush, WebPushException
 from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES_2
@@ -27,7 +28,22 @@ def error(status=400):
     return JsonResponse({"error": "Anfrage nicht möglich"}, status=status)
 
 
-def show(p, t, private=False):
+def summaries(user, t):
+    """Per person whose card is valid now: the best reminder outcome on any device.
+
+    "delivered" only means a push service accepted it, not that it was seen.
+    """
+    rank = {"delivered": 4, "sending": 3, "scheduled": 3, "retry": 2, "failed": 1, "expired": 1}
+    best = {}
+    for pid, year, status, delivered in Notice.objects.filter(
+            person__owner=user, year__gte=t.year - 1).values_list("person_id", "year", "status", "delivered"):
+        if rank.get(status, 0) > rank.get(best.get((pid, year), {}).get("status"), 0):
+            best[(pid, year)] = {"status": "pending" if status in ("sending", "scheduled") else status,
+                                 "at": delivered.isoformat() if delivered else None}
+    return best
+
+
+def show(p, t, private=False, summary=None):
     y, start, end = occurrence(p, t)
     data = dict(
         name=p.name,
@@ -47,6 +63,8 @@ def show(p, t, private=False):
             start=start.isoformat(),
             link=token(p, y),
         )
+        if summary is not None and start <= t < end and (p.pk, y) in summary:
+            data["reminder"] = summary[(p.pk, y)]
     return data
 
 
@@ -64,6 +82,13 @@ def state(r):
             FROM cards_person WHERE owner_id = %s
         """, [r.user.pk])
         versions = cursor.fetchone()[0]
+        # Reminder outcomes show in the overview, so they change the state too.
+        cursor.execute("""
+            SELECT string_agg(n.id::text || ':' || n.xmin::text, ',' ORDER BY n.id)
+            FROM cards_notice n JOIN cards_person p ON p.id = n.person_id
+            WHERE p.owner_id = %s
+        """, [r.user.pk])
+        versions = (versions, cursor.fetchone()[0])
     if not r.META.get("CSRF_COOKIE"):
         get_token(r)  # Bind the first response to the cookie it will set.
     identity = (r.user.pk, r.user.username, r.user.is_superuser,
@@ -79,7 +104,8 @@ def state(r):
         until = int(match[1])
         if t.timestamp() < until and secrets.compare_digest(supplied, tag(until)):
             return HttpResponseNotModified(headers={"ETag": supplied})
-    people = [show(p, t, True) for p in Person.objects.filter(owner=r.user).order_by("month", "day")]
+    summary = summaries(r.user, t)
+    people = [show(p, t, True, summary) for p in Person.objects.filter(owner=r.user).order_by("month", "day")]
     # The next occurrence, message and link can change without a database write.
     until = int(t.timestamp()) + 900
     for person in people:
@@ -89,7 +115,7 @@ def state(r):
     return response
 
 
-def state_data(r, people=None):
+def state_data(r, people=None, **extra):
     t = now()
     return JsonResponse(
         dict(
@@ -98,9 +124,11 @@ def state_data(r, people=None):
             canViewStats=statistics.allowed(r.user),
             isAdmin=bool(r.user.is_authenticated and r.user.is_active and r.user.is_superuser),
             key=os.getenv("VAPID_PUBLIC", ""),
+            **extra,
             publicCardOrigin=settings.PUBLIC_CARD_ORIGIN if r.user.is_authenticated else "",
             people=people if people is not None else [
-                show(p, t, True)
+                show(p, t, True, summary)
+                for summary in [summaries(r.user, t)]
                 for p in Person.objects.filter(owner=r.user).order_by("month", "day")
             ]
             if r.user.is_authenticated
@@ -226,10 +254,21 @@ def action(r, op):
                 date(2000, month, day)
                 zone = ZoneInfo(string(d, "zone", 64)).key
                 name = string(d, "name", 80).strip()
+                moved = bool(p.pk) and (p.day, p.month) != (day, month)
+                rezoned = bool(p.pk) and not moved and p.zone != zone
                 if (p.day, p.month, p.zone, p.name) != (day, month, zone, name):
                     p.salt = uuid.uuid4()
                 p.name, p.day, p.month, p.zone = name, day, month, zone
                 year, _, expiry = occurrence(p, now())
+                if moved:
+                    # A new date is a new birthday: reminders already sent or
+                    # failed for the old date must not block the new one.
+                    Notice.objects.filter(person=p, year__gte=year).delete()
+                elif rezoned:
+                    # Same birthday, corrected place: plan open and failed
+                    # reminders afresh, but never repeat one already sent.
+                    Notice.objects.filter(person=p, year__gte=year).exclude(
+                        status__in=("sending", "delivered")).delete()
                 mode = d.get("rotation", p.rotation)
                 if not isinstance(mode, str) or mode not in ("fixed", *CYCLES):
                     return error()
@@ -243,16 +282,19 @@ def action(r, op):
                 p.message = string(d, "message", 1200) if d.get("message") else ""
                 p.message_until = expiry if p.message or p.headline else None
                 p.save()
-        elif op in ("push-status", "push-test"):
+        elif op in ("push-status", "push-test", "push-reschedule"):
             if op == "push-test":
                 failure = accounts.denied(r)
                 if failure:
                     return failure
             device = Device.objects.filter(owner=r.user, endpoint=string(d, "endpoint", 2048)).first()
+            if op == "push-reschedule":
+                if not device:
+                    return JsonResponse({"error": "Erinnerungen auf diesem Gerät zuerst aktivieren."}, status=404)
+                planned = reminders.reschedule(device, list(Person.objects.filter(owner=r.user)), now())
+                return push_status(r.user, device, planned=planned)
             if op == "push-status":
-                return JsonResponse({"active": bool(device), "hour": device.hour if device else None,
-                                     "mode": device.mode if device else None,
-                                     "showName": bool(device and device.keys.get("showName") is True)})
+                return push_status(r.user, device)
             if not device:
                 return JsonResponse({"error": "Erinnerungen auf diesem Gerät zuerst aktivieren."}, status=404)
             try:
@@ -277,6 +319,11 @@ def action(r, op):
                 zone = ZoneInfo(string(d, "zone", 64)).key
                 if op == "sync":
                     devices.update(zone=zone)
+                    for device in devices:
+                        reminders.replan(device, now())
+                    # The push service may have ended the subscription; then the
+                    # app tells this device instead of leaving it silent.
+                    return state_data(r, pushActive=bool(devices))
                 else:
                     if not re.fullmatch(
                         r"https://(?:fcm\.googleapis\.com|web\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)/[A-Za-z0-9_:/=.?&%+-]+",
@@ -296,7 +343,7 @@ def action(r, op):
                         .exists()
                     ):
                         return error()
-                    devices.update_or_create(
+                    device, _ = devices.update_or_create(
                         owner=r.user,
                         endpoint=ep,
                         defaults=dict(
@@ -306,6 +353,9 @@ def action(r, op):
                             mode=d["mode"],
                         ),
                     )
+                    # Reminders not sent yet follow the new time on their own;
+                    # ones asked for again move with it. Sent ones stay sent.
+                    reminders.replan(device, now())
         else:
             return error(404)
         return state_data(r)
@@ -322,6 +372,47 @@ def action(r, op):
         return error()
 
 
+def push_status(user, device, **extra):
+    """This device's settings and today's reminders. Never includes keys or endpoints."""
+    t = now()
+    people = list(Person.objects.filter(owner=user)) if device else []
+    beat = WorkerState.objects.filter(pk=1).values_list("beat", flat=True).first()
+    return JsonResponse(dict(
+        active=bool(device), hour=device.hour if device else None,
+        mode=device.mode if device else None,
+        showName=bool(device and device.keys.get("showName") is True),
+        today=reminders.today(device, people, t) if device else [],
+        next=reminders.upcoming(device, people, t) if device else None,
+        missed=reminders.missed(device, t) if device else [],
+        # Without a recent heartbeat nothing is sent, so the app must not promise it.
+        senderDown=beat is None or t - beat > timedelta(minutes=5),
+        now=t.isoformat(), **extra,
+    ))
+
+
+@csrf_exempt
+@never_cache
+@require_POST
+def push_receipt(r):
+    """The service worker confirms that a reminder push reached the device.
+
+    Authorized only by the signed token inside the encrypted push, so it needs
+    no session or CSRF token. It stores a time, nothing about the device or
+    reader, and never claims that the notification was seen or read.
+    """
+    if r.content_type != "application/json" or len(r.body) > 256:
+        return error(415)
+    try:
+        d = json.loads(r.body)
+        n = reminders.check_receipt(d.get("r") if isinstance(d, dict) else None)
+    except (ValueError, RecursionError):
+        return error()
+    if not n:
+        return error(404)
+    reminders.confirm(n, now())
+    return JsonResponse({"ok": True})
+
+
 @never_cache
 @require_GET
 def csrf(r):
@@ -334,5 +425,6 @@ urlpatterns = [
     path("api/admin/<str:operation>", accounts.change),
     path("api/csrf", csrf),
     path("api/state", state),
+    path("api/push-receipt", push_receipt),
     path("api/<str:op>", action),
 ]

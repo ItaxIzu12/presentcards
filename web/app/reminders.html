@@ -56,6 +56,54 @@
     }
   </div>
 
+  @if (ps === "on") {
+    <div class="reminder-block today-reminders">
+      <h3 class="with-value">
+        Heute<span>{{ checkedAt() ? "Stand " + checkedAt() + " Uhr" : "" }}</span>
+      </h3>
+      @if (today().length) {
+        <ul>
+          @for (n of today(); track n.person + n.kind) {
+            <li [attr.data-status]="n.status">
+              <strong>{{ name(n.person) }}{{ kindLabel(n) }}</strong>
+              <span>{{ statusText(n) }}</span>
+              @if (statusDetail(n); as detail) {
+                <small>{{ detail }}</small>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="hint">Heute hat niemand aus deiner Liste Geburtstag.</p>
+      }
+      @if (missed().length) {
+        <p class="hint">
+          Nicht erinnert: {{ missedText() }}. Der Versand hat nicht geklappt,
+          und die Karte ist inzwischen abgelaufen.
+        </p>
+      }
+      <div class="actions">
+        <button class="light" (click)="checkPush()" [disabled]="pushBusy()">
+          Status aktualisieren
+        </button>
+        @if (canReschedule()) {
+          <button class="light" (click)="reschedule()" [disabled]="pushBusy()">
+            Heute erneut erinnern
+          </button>
+        }
+      </div>
+      <p class="save-note" role="status">{{ rescheduleFeedback() }}</p>
+      @if (today().length) {
+        <p class="hint">
+          „Übergeben“ heißt: Der Push-Dienst von Apple, Google oder Mozilla hat
+          die Nachricht angenommen. Wann das Gerät sie anzeigt, entscheidet es
+          selbst. Ist es aus oder offline, soll der Push-Dienst sie bis zum Ablauf
+          der Karte aufbewahren. Garantiert ist das nicht.
+        </p>
+      }
+    </div>
+  }
+
   @if (ps === "error" || s.isAdmin) {
   <div class="actions">
     @if (ps === "error") {
@@ -159,6 +207,17 @@
           Tagesbeginn gratulieren kannst.
         </li>
         <li>
+          Lebt die Person weit östlich von dir, kann ihre Karte schon
+          abgelaufen sein, bevor deine Uhrzeit erreicht ist. Dann kommt die
+          Erinnerung zur gleichen Uhrzeit am Tag davor. Bei der Person ist
+          dann schon Geburtstag.
+        </li>
+        <li>
+          Eine neue Uhrzeit gilt für Erinnerungen, die noch nicht verschickt
+          sind. Ist die heutige schon raus, plant „Heute erneut erinnern“ sie
+          zur neuen Uhrzeit noch einmal.
+        </li>
+        <li>
           Nach einer Änderung an Uhrzeit oder Zeitzone auf
           „Änderungen speichern“ tippen, sonst bleibt die alte
           Einstellung aktiv.
@@ -176,7 +235,7 @@
       </span>
     </label>
   </div>
-  @let next = nextReminder();
+  @let next = ps === "on" ? nextReminder() : null;
   @if (next) {
     <div class="reminder-block">
       <h3>Nächste Erinnerung</h3>

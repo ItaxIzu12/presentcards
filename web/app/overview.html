@@ -134,6 +134,13 @@
                 · {{ app.city(p) }} {{ app.time(p) }} Uhr
               }
             </p>
+            @if (app.active(p) && (p.reminder?.status === "failed" || p.reminder?.status === "retry")) {
+              <p class="reminder-missed">
+                <i class="bell-off"></i>
+                {{ p.reminder?.status === "retry" ? "Erinnerung wird erneut versucht" : "Erinnerung nicht zugestellt" }}
+                · <button type="button" class="text-link" (click)="app.switchTab(2)">Erinnerungen prüfen</button>
+              </p>
+            }
           </div>
           <div class="actions">
             @if (app.active(p)) {

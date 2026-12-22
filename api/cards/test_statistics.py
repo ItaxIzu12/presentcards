@@ -49,6 +49,10 @@ class StatisticsTests(TestCase):
         self.assertIn("no-store", result["Cache-Control"])
         body = result.json()
         self.assertEqual(body.pop("phase")["cardsShared"], 0)
+        delivery = body.pop("delivery")
+        # Diagnostics carry counts and delays only: no names, endpoints or keys.
+        self.assertEqual(delivery["handedOver"], 0)
+        self.assertFalse({"name", "endpoint", "keys", "message"} & set(delivery))
         self.assertEqual(body, dict(registered=2, active=1, birthdays=1, devices=1,
             shared=2, copied=1, themes=[dict(theme="jade", shared=2, copied=1, total=3)]))
 

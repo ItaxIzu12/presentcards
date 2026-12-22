@@ -10,7 +10,7 @@ from django.views.decorators.http import require_GET
 from .accounts import denied
 from .calendar import ALL_THEMES_2
 from .calendar import occurrence
-from .models import CardEvent, Device, Invite, Notice, Person, StatisticsOwner, ThemeTotal
+from .models import CardEvent, Device, Invite, Notice, Person, StatisticsOwner, ThemeTotal, WorkerState
 
 # Phase-one figures look at a rolling window, so a test period reads cleanly.
 WINDOW = timedelta(days=90)
@@ -52,6 +52,46 @@ def phase_one():
     )
 
 
+def median(values):
+    values = sorted(values)
+    return values[len(values) // 2] if values else None
+
+
+def delivery():
+    """Push reliability over 30 days: counts and delays only, no names or endpoints.
+
+    "handedOver" means a push service accepted the message. "received" counts
+    service worker confirmations; neither proves that anyone read it.
+    """
+    since = now() - timedelta(days=30)
+    notices = Notice.objects.filter(Q(due_at__gte=since) | Q(delivered__gte=since))
+    by_status = dict(notices.values("status").annotate(n=Count("pk")).values_list("status", "n"))
+    # A reminder asked for again keeps its old handover time until it is resent.
+    rows = list(notices.filter(status="delivered").exclude(delivered=None).values_list("due_at", "delivered", "received", "attempts"))
+    delays = [max(0, int((d - due).total_seconds())) for due, d, _, _ in rows if due]
+    receive = [max(0, int((r - d).total_seconds())) for _, d, r, _ in rows if r]
+    errors = dict(notices.exclude(error="").values("error").annotate(n=Count("pk")).values_list("error", "n"))
+    worker = WorkerState.objects.filter(pk=1).first()
+    return dict(
+        days=30,
+        handedOver=by_status.get("delivered", 0),
+        pending=sum(by_status.get(k, 0) for k in ("scheduled", "sending", "retry")),
+        failed=by_status.get("failed", 0),
+        expired=by_status.get("expired", 0),
+        retried=sum(1 for row in rows if row[3] > 1),
+        medianDelay=median(delays),
+        maxDelay=max(delays) if delays else None,
+        received=len(receive),
+        medianReceive=median(receive),
+        errors=errors,
+        invalidSubscriptions=worker.invalid_subscriptions if worker else 0,
+        workerBeat=worker.beat.isoformat() if worker and worker.beat else None,
+        workerStarted=worker.started.isoformat() if worker and worker.started else None,
+        workerOutages=worker.outages if worker else 0,
+        workerLongestGap=worker.longest_gap if worker else 0,
+    )
+
+
 @never_cache
 @require_GET
 def summary(request):
@@ -71,5 +111,5 @@ def summary(request):
         devices=Device.objects.filter(owner__is_active=True).count(),
         shared=sum(row["shared"] for row in themes),
         copied=sum(row["copied"] for row in themes), themes=themes,
-        phase=phase_one(),
+        phase=phase_one(), delivery=delivery(),
     ))

@@ -35,6 +35,8 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run build
+      - name: Service Worker prüfen
+        run: node --test ../scripts/test_service_worker.mjs
 
   stack:
     name: Backend-Tests und Gateway

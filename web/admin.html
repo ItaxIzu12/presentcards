@@ -24,7 +24,7 @@
         } @else if (totals(); as stats) {
           <h2>Testphase · letzte {{ stats.phase.days }} Tage</h2>
           <dl>
-            <div><dt>Erinnerungen zugestellt</dt><dd>{{ stats.phase.reminders }}</dd></div>
+            <div><dt>Erinnerungen übergeben</dt><dd>{{ stats.phase.reminders }}</dd></div>
             <div><dt>Karten geteilt</dt><dd>{{ stats.phase.cardsShared }}</dd></div>
             <div><dt>Karten geöffnet</dt><dd>{{ stats.phase.cardsOpened }}</dd></div>
             <div><dt>Interesse von Empfängern</dt><dd>{{ stats.phase.interest }}</dd></div>
@@ -39,6 +39,35 @@
             Jede Karte zählt pro Geburtstag einmal, egal wie oft sie geteilt
             oder aufgerufen wird. Erinnerungen zählen nur, wenn der Push-Dienst
             sie angenommen hat.
+          </p>
+          @let dv = stats.delivery;
+          <h2>Zustellung · letzte {{ dv.days }} Tage</h2>
+          <dl>
+            <div><dt>An Push-Dienst übergeben</dt><dd>{{ dv.handedOver }}</dd></div>
+            <div><dt>Verzögerung (Median)</dt><dd>{{ duration(dv.medianDelay) }}</dd></div>
+            <div><dt>Längste Verzögerung</dt><dd>{{ duration(dv.maxDelay) }}</dd></div>
+            <div><dt>Mit Wiederholung</dt><dd>{{ dv.retried }}</dd></div>
+            <div><dt>Offen</dt><dd>{{ dv.pending }}</dd></div>
+            <div><dt>Fehlgeschlagen</dt><dd>{{ dv.failed }}</dd></div>
+            <div><dt>Abgelaufen</dt><dd>{{ dv.expired }}</dd></div>
+            <div><dt>Vom Gerät bestätigt</dt><dd>{{ dv.received }}</dd></div>
+            <div><dt>Ungültige Anmeldungen</dt><dd>{{ dv.invalidSubscriptions }}</dd></div>
+            <div><dt>Worker-Ausfälle</dt><dd>{{ dv.workerOutages }}</dd></div>
+          </dl>
+          <p>
+            Worker zuletzt aktiv:
+            <strong>{{ workerAge(dv.workerBeat) ? "vor " + workerAge(dv.workerBeat) : "noch nie" }}</strong>.
+            @if (dv.workerOutages) {
+              Längste Pause: {{ duration(dv.workerLongestGap) }}.
+            }
+            @if (dv.medianReceive !== null) {
+              Vom Übergeben bis zur Bestätigung durch das Gerät vergehen im Median {{ duration(dv.medianReceive) }}.
+            }
+            @if (errorList(dv.errors)) {
+              Fehler: {{ errorList(dv.errors) }}.
+            }
+            Verzögerung heißt: geplante Zeit bis zur Übergabe an den Push-Dienst.
+            Ob jemand die Mitteilung gesehen hat, kann Sealday nicht wissen.
           </p>
           <h2>Gesamt</h2>
           <dl>

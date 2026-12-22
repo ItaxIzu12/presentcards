@@ -17,6 +17,25 @@ type Totals = {
     invitesOpen: number;
     invitesUsed: number;
   };
+  // Push reliability, counts and delays only.
+  delivery: {
+    days: number;
+    handedOver: number;
+    pending: number;
+    failed: number;
+    expired: number;
+    retried: number;
+    medianDelay: number | null;
+    maxDelay: number | null;
+    received: number;
+    medianReceive: number | null;
+    errors: Record<string, number>;
+    invalidSubscriptions: number;
+    workerBeat: string | null;
+    workerStarted: string | null;
+    workerOutages: number;
+    workerLongestGap: number;
+  };
 };
 type Action = "create" | "status" | "password" | "delete" | "invite";
 type Account = {
@@ -65,6 +84,21 @@ export class Admin implements OnInit {
   action: Action | null = null;
   // Shown once after creating an invite; only its digest is stored.
   inviteLink = signal("");
+  /** "12 s", "4 min", "2 h" for a delay in seconds. */
+  duration(seconds: number | null) {
+    if (seconds === null) return "–";
+    if (seconds < 120) return seconds + " s";
+    if (seconds < 7200) return Math.round(seconds / 60) + " min";
+    return Math.round(seconds / 3600) + " h";
+  }
+  workerAge(beat: string | null) {
+    return beat ? this.duration(Math.max(0, Math.round((Date.now() - Date.parse(beat)) / 1000))) : null;
+  }
+  errorList(errors: Record<string, number>) {
+    return Object.entries(errors)
+      .map(([code, n]) => (code === "network" ? "keine Verbindung" : code === "config" ? "Serverkonfiguration" : code === "outage" ? "Ausfall bis zum Kartenablauf" : code === "unknown" ? "unbekannt" : "HTTP " + code) + ": " + n)
+      .join(", ");
+  }
   percent(part: number, whole: number) {
     return whole ? Math.round((100 * part) / whole) + " %" : "–";
   }

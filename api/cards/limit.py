@@ -20,6 +20,10 @@ class Limit:
                 or (r.path.startswith("/api/admin/") and r.method == "POST")
                 else [("push-test", 3)]
                 if r.path == "/api/push-test"
+                else [("push-reschedule", 6)]
+                if r.path == "/api/push-reschedule"
+                else [("push-receipt", 30)]
+                if r.path == "/api/push-receipt"
                 else [("card", 30)]
                 if r.path in ("/api/card", "/api/card-interest")
                 else []
