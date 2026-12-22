@@ -241,6 +241,13 @@ button.combo-toggle[aria-expanded="true"] i {
     margin-bottom: 12px;
   }
 }
+/* The days are not aligned to weekdays, so narrow phones get fewer columns
+   instead of days below 44px. */
+@media (max-width: 440px) {
+  .picker-days {
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  }
+}
 
 /* Select boxes: the native arrow sits unevenly across browsers, so every
    select gets the same lucide chevron (static files: the CSP allows no data: images), 16px, 14px from the right edge. */
