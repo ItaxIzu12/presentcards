@@ -51,11 +51,27 @@ Bei jedem Push auf `main` und bei Pull Requests laufen auf GitHub:
 - Frontend-Build und `scripts/test_service_worker.mjs` für die Logik der `sw.js`
 - `test.sh`: Backend-Tests mit einer Wegwerf-Datenbank, Caddy-Konfiguration und der öffentliche Kartendienst samt Pfadsperren
 
-Lokal genügt:
+- `browser-tests/`: Anmelden, Personen, Karte, Erinnerungen, „Mein Konto“, Bedienung per Tastatur und Barrieren (axe, WCAG 2.2 AA) in Chromium und WebKit
+
+Lokal:
 
 ```bash
 sh test.sh
 ```
+
+Browsertests einmalig einrichten:
+
+```bash
+cd browser-tests && npm ci && npx playwright install chromium-headless-shell webkit
+```
+
+Danach im Projektordner:
+
+```bash
+sh browser-tests/run.sh
+```
+
+Das Skript startet eine Wegwerf-Installation mit erfundenen Personen auf den lokalen Ports 18443 und 18444 und entfernt sie wieder. Push ist simuliert. Playwright und axe liegen in einem eigenen Ordner und kommen in kein Image. WebKit ist die Technik hinter Safari, ersetzt aber keinen Test auf einem iPhone.
 
 ## Verhalten
 

@@ -108,12 +108,13 @@
 </div>
 
 @if (!s.isAdmin) {
+  <!-- Not "busy() && …": Angular cancels the event when a handler is false. -->
   <dialog
     id="delete-dialog"
     class="sheet account-dialog"
     aria-labelledby="delete-title"
     (close)="closeDelete()"
-    (cancel)="busy() && $event.preventDefault()"
+    (cancel)="busy() ? $event.preventDefault() : undefined"
     (click)="backdropClose($event)"
   >
     <form

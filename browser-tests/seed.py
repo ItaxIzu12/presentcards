@@ -1,0 +1,44 @@
+"""Creates one invented account inside the disposable API container.
+
+Reads a JSON description from the first argument and prints session and card
+links as JSON. Only ever run by the browser tests, never on a real database.
+"""
+import json
+import sys
+import uuid
+from datetime import timedelta
+from importlib import import_module
+from zoneinfo import ZoneInfo
+
+import wsgi  # noqa: F401  sets up Django
+from django.conf import settings
+from django.contrib.auth import BACKEND_SESSION_KEY, HASH_SESSION_KEY, SESSION_KEY
+from django.contrib.auth.models import User
+from django.utils.timezone import now
+from cards.calendar import occurrence, token
+from cards.models import Bucket, Person
+
+wanted = json.loads(sys.argv[1])
+# All tests share one IP address, so each one starts with fresh limits.
+Bucket.objects.all().delete()
+password = "Erfundenes-Testpasswort-" + uuid.uuid4().hex[:8]
+make = User.objects.create_superuser if wanted.get("admin") else User.objects.create_user
+user = make("test-" + uuid.uuid4().hex[:10], password=password)
+people = []
+for entry in wanted.get("people", []):
+    day = now().astimezone(ZoneInfo("Europe/Berlin")).date() + timedelta(days=entry.get("inDays", 0))
+    person = Person(owner=user, name=entry["name"], day=day.day, month=day.month,
+                    zone=entry.get("zone", "Europe/Berlin"), theme=entry.get("theme", "bordeaux"),
+                    headline=entry.get("headline", ""), message=entry.get("message", ""))
+    year, _, expiry = occurrence(person, now())
+    if person.headline or person.message:
+        person.message_until = expiry
+    person.save()
+    people.append({"name": person.name, "id": person.pk, "link": token(person, year)})
+session = import_module(settings.SESSION_ENGINE).SessionStore()
+session[SESSION_KEY] = str(user.pk)
+session[BACKEND_SESSION_KEY] = "django.contrib.auth.backends.ModelBackend"
+session[HASH_SESSION_KEY] = user.get_session_auth_hash()
+session.create()
+print(json.dumps({"username": user.username, "password": password,
+                  "session": session.session_key, "people": people}))

@@ -30,7 +30,7 @@ Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginn
 ## Stufe 1: Fundament
 
 1. **Eigenes Konto (R2, umgesetzt):** Passwort ändern, Daten als JSON herunterladen, Konto mit allen Daten löschen. Löschen verlangt Passwort und Bestätigung. Administratorkonten bleiben geschützt.
-2. **Browsertests (R6):** Anmelden, Person anlegen, Karte öffnen, Erinnerungsbereich, Tastaturbedienung und automatische Prüfung auf Barrieren. Ein neues Entwicklungspaket braucht deine Freigabe.
+2. **Browsertests (R6, umgesetzt):** Anmelden, Person anlegen, Karte öffnen, Erinnerungsbereich, eigenes Konto, Tastaturbedienung und automatische Prüfung auf Barrieren, mit Playwright und axe in `browser-tests/`.
 3. **Limits hinter Funnel (R1):** zusätzlich pro Konto zählen. Weitergereichten IP-Angaben nur vertrauen, wenn sie nachweislich vom eigenen Proxy kommen.
 4. **Eigener Einstieg für die Karte:** Empfänger laden keinen Verwaltungscode mehr.
 5. **Abgleich der Motivzyklen** zwischen Backend und Frontend in der CI.
@@ -69,7 +69,6 @@ Impressum und Datenschutzerklärung ausfüllen und rechtlich prüfen lassen, zwe
 | Frage | Nötig vor | Empfehlung |
 |---|---|---|
 | Darf für Jubiläen ein Jahr gespeichert werden? | Stufe 2 | nein, erst bei echtem Bedarf und dann freiwillig pro Anlass |
-| Welches Paket für Browsertests? | Stufe 1 | Playwright, nur für Entwicklung und CI |
 | Zweiter Faktor vor privaten Notizen? | Stufe 3 | ja, wenn die Anmeldung öffentlich erreichbar bleibt |
 | Karten für andere Anlässe? | Stufe 4 | nach den Erfahrungen aus Stufe 2 |
 

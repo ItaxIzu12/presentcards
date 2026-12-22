@@ -123,12 +123,13 @@
       }
     </div>
   }
+  <!-- Not "busy() && …": Angular cancels the event when a handler is false. -->
   <dialog
     id="account-dialog"
     class="sheet account-dialog"
     aria-labelledby="account-title"
     (close)="close()"
-    (cancel)="busy() && $event.preventDefault()"
+    (cancel)="busy() ? $event.preventDefault() : undefined"
     (click)="backdropClose($event)"
   >
   @if (action) {

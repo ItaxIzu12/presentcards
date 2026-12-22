@@ -75,7 +75,7 @@
           <button
             type="button"
             [attr.aria-pressed]="p.month === $index + 1"
-            [attr.aria-label]="monthNames[$index]"
+            [title]="monthNames[$index]"
             (click)="pickMonth(p, $index + 1)"
           >
             {{ name }}

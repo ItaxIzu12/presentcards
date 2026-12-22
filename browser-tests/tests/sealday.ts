@@ -1,0 +1,84 @@
+// Shared set-up: an invented account per test, and checks no page may fail.
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test as base, expect, type Page } from "@playwright/test";
+
+export { expect };
+export const CARDS = "https://localhost:18444";
+
+type Wanted = {
+  admin?: boolean;
+  people?: {
+    name: string;
+    inDays?: number;
+    zone?: string;
+    theme?: string;
+    headline?: string;
+    message?: string;
+  }[];
+};
+export type Account = {
+  username: string;
+  password: string;
+  session: string;
+  people: { name: string; id: number; link: string }[];
+};
+
+const script = readFileSync(join(__dirname, "..", "seed.py"), "utf8");
+export function seed(wanted: Wanted = {}): Account {
+  const container = process.env["SEALDAY_API_CONTAINER"];
+  if (!container) throw Error("Bitte mit sh browser-tests/run.sh starten.");
+  return JSON.parse(
+    execFileSync(
+      "docker",
+      ["exec", "-i", container, "python", "-c", script, JSON.stringify(wanted)],
+      { encoding: "utf8" },
+    ),
+  );
+}
+
+export async function signIn(page: Page, account: Account) {
+  await page.context().addCookies([
+    {
+      name: "sessionid",
+      value: account.session,
+      domain: "localhost",
+      path: "/",
+      secure: true,
+      httpOnly: true,
+      sameSite: "Strict",
+    },
+  ]);
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Abmelden" })).toBeVisible();
+}
+
+export const test = base.extend<{ problems: string[]; allowed: RegExp[] }>({
+  // Answers a test provokes on purpose, for example a refused password.
+  allowed: async ({}, use) => use([]),
+  problems: [
+    async ({ page, allowed }, use) => {
+      const problems: string[] = [];
+      page.on("pageerror", (e) => problems.push("Skriptfehler: " + e.message));
+      page.on("console", (m) => {
+        // Failed requests are reported below, with their address.
+        if (m.type() === "error" && !m.text().startsWith("Failed to load resource"))
+          problems.push("Konsole: " + m.text());
+      });
+      page.on("response", (r) => {
+        const line = r.status() + " " + new URL(r.url()).pathname;
+        if (r.status() >= 400 && !allowed.some((a) => a.test(line)))
+          problems.push("Antwort: " + line);
+      });
+      page.on("request", (r) => {
+        const url = new URL(r.url());
+        if (url.protocol.startsWith("http") && url.hostname !== "localhost")
+          problems.push("Fremder Server: " + url.hostname);
+      });
+      await use(problems);
+      expect(problems).toEqual([]);
+    },
+    { auto: true },
+  ],
+});

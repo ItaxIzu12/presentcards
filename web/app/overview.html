@@ -244,11 +244,14 @@
               [style.grid-column-start]="
                 $first ? grid.offset + 1 : null
               "
-              [attr.aria-label]="dayLabel(cell.day, cell.people)"
               (click)="jumpTo(cell.people[0])"
             >
               <span class="num">{{ cell.day }}</span>
+              <span class="sr-only">{{ monthNames[app.calMonth] }}</span>
               @for (person of cell.people; track person.id) {
+                @if (!$first) {
+                  <span class="sr-only">und</span>
+                }
                 <span class="cal-name">{{ person.name }}</span>
               }
             </button>

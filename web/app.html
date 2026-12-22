@@ -116,7 +116,8 @@
             <i class="x"></i>
           </button>
         </div>
-        <div class="sheet-body">
+        <!-- Focusable, so a long card also scrolls with the keyboard in Safari. -->
+        <div class="sheet-body" tabindex="0" role="region" aria-label="Karte">
           <article pcGreeting [p]="p"></article>
         </div>
         <pc-toast></pc-toast>
