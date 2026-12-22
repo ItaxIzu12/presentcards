@@ -21,7 +21,7 @@ Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginn
 2. **F1 (erledigt, PR 3):** `/marble.svg` ist öffentlich freigegeben, der Gateway-Test prüft sie.
 3. **F2 (erledigt, PR 1):** Der Server liefert die nächste Erinnerung, die eigene Rechnung im Frontend ist entfallen.
 4. **F3 (erledigt, PR 1):** Der Worker nimmt für jede Erinnerung die aktuelle Zeit und erneuert den Heartbeat auch während langer Durchläufe.
-5. **Doku angleichen:** `DESIGN.md`, `ADMINISTRATION.md`, `PUBLIC-LOGIN.md`, `SECURITY.md`. Private Serverdateien in `.gitignore` aufnehmen (R8).
+5. **Doku angleichen (erledigt):** `DESIGN.md`, `ADMINISTRATION.md`, `PUBLIC-LOGIN.md` und `SECURITY.md` entsprechen dem Code. Private Serverdateien stehen in `.gitignore` (R8).
 
 **Abnahme:** Regressionstest für F1, F2 und F3 (vorhanden). Eine Marmor-Karte sieht über die öffentliche Adresse aus wie in der Vorschau. Beide Handys bestehen den Gerätetest, auch nach dem Einschalten.
 

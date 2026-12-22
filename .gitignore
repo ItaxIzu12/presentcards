@@ -1,6 +1,9 @@
 .env
 .env.*
 !.env.example
+# Private server configuration, lives only on the server
+.private/
+compose.override.yaml
 *.pem
 __pycache__/
 *.sqlite3

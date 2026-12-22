@@ -99,7 +99,7 @@ Behoben heißt: im Code auf `main`. Auf dem GEEKOM ist dieser Stand noch nicht i
 | R5 | Der Push-Versand läuft nacheinander mit 10 s Zeitlimit | reicht für den aktuellen Umfang. Bei vielen gleichzeitigen Erinnerungen und langsamem Push-Dienst kommen die hinteren später |
 | R6 | Für die Oberfläche gibt es keine automatischen Tests, nur Typprüfung und Build. Die Logik der `sw.js` prüft `scripts/test_service_worker.mjs` | F1 und F2 blieben deshalb lange unbemerkt |
 | R7 | Basisimages und Angular sind nur auf Haupt- bzw. Nebenversion festgelegt | Images ändern sich zwischen zwei Builds; `package-lock.json` hält die npm-Pakete fest |
-| R8 | `compose.override.yaml` und `.private/` stehen nur in `.git/info/exclude` des Servers | ein neuer Klon schützt sie nicht vor einem Commit |
+| R8 | `compose.override.yaml` und `.private/` standen nur in `.git/info/exclude` des Servers | **Behoben:** beide stehen in `.gitignore` |
 | R9 | Echte Zustellung auf iPhone und Android ist nicht getestet | 18 Abläufe in `GERAETETEST.md`, noch keiner durchgeführt |
 
 ### Doppelte und überholte Teile
@@ -112,8 +112,7 @@ Behoben heißt: im Code auf `main`. Auf dem GEEKOM ist dieser Stand noch nicht i
 | Registrierung und Push-Test mit eigenem `fetch` | umgehen `app.api()` | beim nächsten Eingriff zusammenführen |
 | `app.js` mit rund 465 KB (unkomprimiert) auch für Empfänger | enthält Verwaltung, Adminbereich und Textbibliothek | eigener Einstieg für die Karte |
 | CSS-Klassen `sheet-note`, `stars` | ohne Treffer in Templates und Code | nach Sichtprüfung entfernen |
-| `DESIGN.md` | beschreibt das alte Logo (Grußkarte), neun statt zwölf Motive und unter 1100 Pixeln nur die untere Navigation | an Wachssiegel, zwölf Motive und die Kopfnavigation von 900 bis 1099 Pixeln anpassen |
-| `ADMINISTRATION.md`, `PUBLIC-LOGIN.md`, `SECURITY.md` | nennen „Presentcards“, keine Löschfunktion, alte Testzahlen und Routen | aktualisieren |
+| `PUBLIC-CARDS.md` | nennt zwei statt drei öffentliche API-Routen und alte Testzahlen | aktualisieren |
 
 ## Zielarchitektur
 
