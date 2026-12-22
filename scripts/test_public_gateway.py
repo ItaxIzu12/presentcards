@@ -69,12 +69,15 @@ link = token(person, year)
 status, body, _ = guest.request("/")
 assert status == 200 and b'data-public-card="true"' in body
 assert b'rel="manifest"' not in body
-for path in ("/app.js", "/style.css", "/letter.svg", "/fraunces.woff2", "/dm-sans.woff2",
+# Everything the public card page loads, including theme textures from style.css.
+for path in ("/app.js", "/style.css", "/logo.svg", "/192.png", "/letter.svg", "/marble.svg",
+             "/fraunces.woff2", "/dm-sans.woff2", "/great-vibes.woff2",
              "/legal.css", "/datenschutz.html", "/impressum.html"):
     assert guest.request(path)[0] == 200, path
 for path in ("/api/state", "/api/login", "/api/save", "/api/delete", "/api/revoke",
              "/api/device", "/api/sync", "/api/disable", "/api/logout", "/admin/",
              "/api/push-status", "/api/push-test", "/api/admin/statistics", "/api/share-count", "/api/admin/users", "/api/admin/create", "/api/admin/status", "/api/admin/password",
+             "/bell.svg", "/users-round.svg", "/trash-2.svg", "/theme.js",
              "/sw.js", "/manifest.webmanifest", "/.env", "/api/card/", "/api/csrf/"):
     for method in ("GET", "POST"):
         assert guest.request(path, method=method)[0] == 404, (path, method)
