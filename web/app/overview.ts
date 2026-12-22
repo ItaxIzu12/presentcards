@@ -139,15 +139,6 @@ export class Overview {
       d.getFullYear() === this.app.calYear && d.getMonth() === this.app.calMonth
     );
   }
-  dayLabel(day: number, people: Person[]) {
-    return (
-      day +
-      ". " +
-      monthNames[this.app.calMonth] +
-      ": " +
-      people.map((p) => p.name).join(", ")
-    );
-  }
 
   // Lists show 8 people at a time; "Weitere anzeigen" adds the next 8.
   showMore(rows: Person[]) {

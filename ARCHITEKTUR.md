@@ -98,7 +98,7 @@ Behoben heißt: im Code auf `main`. Auf dem GEEKOM läuft seit dem 22.12.2026 de
 | R3 | Kein zweiter Faktor, obwohl die Anmeldung öffentlich erreichbar sein kann | wird mit privaten Notizen wichtiger |
 | R4 | `public-api` nutzt dieselbe Datenbankrolle wie die Verwaltung | Trennung nur über Routen und Prozesse |
 | R5 | Der Push-Versand läuft nacheinander mit 10 s Zeitlimit | reicht für den aktuellen Umfang. Bei vielen gleichzeitigen Erinnerungen und langsamem Push-Dienst kommen die hinteren später |
-| R6 | Für die Oberfläche gibt es keine automatischen Tests, nur Typprüfung und Build. Die Logik der `sw.js` prüft `scripts/test_service_worker.mjs` | F1 und F2 blieben deshalb lange unbemerkt |
+| R6 | Für die Oberfläche gab es keine automatischen Tests, nur Typprüfung und Build | **Behoben** mit `browser-tests/` (Chromium und WebKit, echtes Backend, simulierter Push). Nicht abgedeckt: Installation als App, echter Push, Screenreader |
 | R7 | Basisimages und Angular sind nur auf Haupt- bzw. Nebenversion festgelegt | Images ändern sich zwischen zwei Builds; `package-lock.json` hält die npm-Pakete fest |
 | R8 | `compose.override.yaml` und `.private/` standen nur in `.git/info/exclude` des Servers | **Behoben:** beide stehen in `.gitignore` |
 | R9 | Echte Zustellung auf iPhone und Android ist nur von Hand prüfbar | Der Betreiber hat den Gerätetest am 22.12.2026 als bestanden gemeldet. Einzelergebnisse der 18 Abläufe in `GERAETETEST.md` fehlen |

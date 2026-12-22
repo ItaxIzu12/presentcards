@@ -1,0 +1,110 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+import { CARDS, expect, seed, signIn, test } from "./sealday";
+
+async function check(page: Page, screen: string) {
+  // Measure the settled page: colours are wrong halfway through a fade.
+  await page.evaluate(() => Promise.all(
+    document.getAnimations()
+      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+      .map((a) => a.finished.catch(() => {})),
+  ));
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  const found = violations.flatMap((v) =>
+    v.nodes.map((n) => v.id + ": " + n.target.join(" ") + " | " + (n.failureSummary ?? "").split("\n")[1]?.trim()),
+  );
+  expect.soft(found, screen).toEqual([]);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect.soft(overflow, screen + ": waagerechtes Scrollen").toBeLessThanOrEqual(0);
+}
+
+for (const colorScheme of ["light", "dark"] as const)
+  test.describe(colorScheme === "light" ? "hell" : "dunkel", () => {
+    test.use({ colorScheme, contextOptions: { reducedMotion: "reduce" } });
+
+    test("Verwaltung ohne Barrieren", async ({ page }) => {
+      const account = seed({
+        admin: true,
+        people: [
+          { name: "Lena Beispiel", message: "Bis heute Abend.", theme: "champagne" },
+          { name: "Tomasz Muster", inDays: 12, zone: "Asia/Tokyo", theme: "jade" },
+        ],
+      });
+      await page.goto("/");
+      await expect(page.getByLabel("Benutzername")).toBeVisible();
+      await check(page, "Anmeldung");
+      await signIn(page, account);
+      await check(page, "Übersicht");
+      await page.getByRole("button", { name: "Vorschau: Lena Beispiel" }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await check(page, "Vorschau");
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "Kalender" }).click();
+      await check(page, "Kalender");
+      await page.getByRole("button", { name: "Person hinzufügen" }).first().click();
+      await page.getByText("Textvorlagen nach Anlass").click();
+      await page.getByRole("button", { name: "Tag und Monat auswählen" }).click();
+      await check(page, "Editor");
+      await page.getByRole("button", { name: "Zurück" }).click();
+      await page.getByRole("button", { name: "Erinnerungen", exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: "Erinnerungen" })).toBeVisible();
+      await check(page, "Erinnerungen");
+      await page.getByRole("button", { name: "Konten" }).click();
+      await expect(page.getByRole("heading", { name: account.username })).toBeVisible();
+      await check(page, "Konten");
+      await page.getByRole("button", { name: "Konto anlegen" }).click();
+      await check(page, "Konto anlegen");
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await page.getByRole("button", { name: "Mein Konto" }).click();
+      await check(page, "Mein Konto");
+    });
+
+    test("Leere Übersicht und Löschdialog ohne Barrieren", async ({ page }) => {
+      await signIn(page, seed());
+      await check(page, "Leere Übersicht");
+      await page.getByRole("button", { name: "Mein Konto" }).click();
+      await page.getByRole("button", { name: "Konto löschen" }).click();
+      await check(page, "Konto löschen");
+    });
+
+    test("Karte ohne Barrieren", async ({ page }) => {
+      const account = seed({ people: [{ name: "Mira Beispiel", message: "Bis heute Abend." }] });
+      await page.goto(CARDS + "/#c/" + account.people[0].link);
+      const envelope = page.getByRole("button", { name: "Deine Karte öffnen" });
+      await expect(envelope).toBeVisible();
+      await check(page, "Umschlag");
+      await envelope.click();
+      await expect(page.getByText("Bis heute Abend.")).toBeVisible();
+      await check(page, "Geöffnete Karte");
+      for (const path of ["/datenschutz.html", "/impressum.html"]) {
+        await page.goto(CARDS + path);
+        await check(page, path);
+      }
+    });
+  });
+
+test("Alle Bereiche passen auf 320 Pixel", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await signIn(page, seed({
+    people: [{ name: "Friederike von Hohenstein-Rautenberg" }, { name: "Ben Beispiel", inDays: 9 }],
+  }));
+  const fits = async (screen: string) => {
+    const wide = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect.soft(wide, screen).toBeLessThanOrEqual(0);
+  };
+  await fits("Übersicht");
+  for (const name of ["Kalender", "Erinnerungen", "Mein Konto"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await fits(name);
+  }
+  await page.getByRole("button", { name: "Kalender" }).click();
+  await page.getByRole("button", { name: "Person hinzufügen" }).first().click();
+  await fits("Editor");
+});

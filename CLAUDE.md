@@ -9,8 +9,9 @@ Vor größeren Änderungen lesen: [ARCHITEKTUR.md](ARCHITEKTUR.md) (Bestand, Ver
 ```bash
 (cd web && npm ci && npm run build)   # Frontend mit strenger Template-Prüfung
 sh test.sh                            # Django, PostgreSQL, Caddy, öffentliches Gateway (braucht Docker)
+sh browser-tests/run.sh               # Oberfläche in Chromium und WebKit, Barrieren (braucht Docker)
 python3 scripts/check_wishes.py       # Kartentexte
-shellcheck -S warning scripts/*.sh setup.sh test.sh db-init.sh
+shellcheck -S warning scripts/*.sh setup.sh test.sh db-init.sh browser-tests/run.sh
 ```
 
 Die CI führt dieselben Prüfungen bei Pull Requests und auf `main` aus.

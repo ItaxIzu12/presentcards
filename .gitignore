@@ -8,6 +8,8 @@ compose.override.yaml
 __pycache__/
 *.sqlite3
 node_modules/
+test-results/
+playwright-report/
 dist/
 out/
 .venv/

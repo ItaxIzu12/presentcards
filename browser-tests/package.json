@@ -1,0 +1,12 @@
+{
+  "name": "sealday-browser-tests",
+  "private": true,
+  "description": "Browser tests against a disposable stack. Development and CI only, never part of an image.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1"
+  }
+}
