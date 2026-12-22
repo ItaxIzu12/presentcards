@@ -1,0 +1,134 @@
+"""No account can read or change anything of another account, on any route.
+
+The lists below must name every route and every operation. A new one makes the
+first two tests fail until someone decides here how it treats strangers.
+"""
+import ast
+import inspect
+import textwrap
+from datetime import timedelta
+
+from django.contrib.auth.models import User
+from django.contrib.sessions.models import Session
+from django.test import Client, TestCase
+from django.utils.timezone import now
+
+from . import public_urls, views
+from .models import CardEvent, Device, Invite, Notice, Person
+from .test_own_account import post, rows
+
+PASSWORD = "Victim-Unique-Long-Passphrase-61!"
+ROUTES = {
+    "api/admin/statistics", "api/admin/users", "api/admin/<str:operation>",
+    "api/account/export", "api/account/<str:operation>",
+    "api/csrf", "api/state", "api/push-receipt", "api/<str:op>",
+}
+# Work without a session: they need a password, an invite or a signed link.
+GUEST = {"login", "register", "card", "card-interest"}
+OWN = {"save", "delete", "revoke", "share-count", "logout", "device", "sync", "disable",
+       "push-status", "push-reschedule", "push-test"}
+ADMIN = ("create", "status", "password", "delete", "invite")
+
+
+def operations():
+    """Every operation name that action() compares with."""
+    names = set()
+    for node in ast.walk(ast.parse(textwrap.dedent(inspect.getsource(views.action)))):
+        if isinstance(node, ast.Compare) and isinstance(node.left, ast.Name) and node.left.id == "op":
+            names |= {c.value for c in ast.walk(node) if isinstance(c, ast.Constant)}
+    return names
+
+
+class IsolationTests(TestCase):
+    def setUp(self):
+        t = now()
+        self.victim = User.objects.create_user("victim", password=PASSWORD)
+        self.person = Person.objects.create(
+            owner=self.victim, name="Geheime Mira", day=t.day, month=t.month, zone="UTC", theme="onyx",
+            headline="Geheime Zeile", message="Geheimer Text", message_until=t + timedelta(days=1))
+        self.device = Device.objects.create(
+            owner=self.victim, endpoint="https://web.push.apple.com/geheim",
+            keys={"auth": "geheim-auth", "p256dh": "geheim-key"}, zone="UTC", hour=9, mode="local")
+        Notice.objects.create(device=self.device, person=self.person, year=t.year, kind="local",
+                              status="failed", due_at=t)
+        CardEvent.objects.create(person=self.person, year=t.year, kind="shared")
+        Invite.objects.create(digest="0" * 64, created_by=self.victim, expires=t + timedelta(days=1))
+        self.stranger = User.objects.create_user("stranger")
+        self.staff = User.objects.create_user("staff", is_staff=True)
+        self.year = t.year
+
+    def state(self):
+        data = rows()
+        data.pop(Session._meta.label)  # Signing in and out only touches the caller's own session.
+        return data
+
+    def browser(self, user=None):
+        client = Client()
+        if user:
+            client.force_login(user)
+            User.objects.filter(pk=user.pk).update(last_login=None)  # the only trace of signing in
+        return client
+
+    def attacks(self):
+        """Every operation, aimed at the victim's person and device: (data, status)."""
+        person = {"id": self.person.pk, "name": "X", "day": 1, "month": 1, "zone": "UTC", "theme": "onyx"}
+        endpoint = {"endpoint": self.device.endpoint}
+        forged = {"link": f"{self.person.pk}.{self.year}.{'0' * 64}"}
+        return {
+            "save": (person, 404), "delete": ({"id": self.person.pk}, 404), "revoke": ({"id": self.person.pk}, 404),
+            "share-count": ({"id": self.person.pk, "theme": "onyx", "kind": "shared"}, 200),
+            "device": ({**endpoint, "keys": {"auth": "a", "p256dh": "b"}, "zone": "UTC", "hour": 1, "mode": "local"}, 400),
+            "sync": ({**endpoint, "zone": "Asia/Tokyo"}, 200), "disable": (endpoint, 200),
+            "push-status": (endpoint, 200), "push-reschedule": (endpoint, 404), "push-test": (endpoint, 403),
+            "login": ({"username": "victim", "password": "wrong-password"}, 401),
+            "register": ({"invite": "A" * 43, "username": "victim", "password": PASSWORD}, 404),
+            "card": (forged, 404), "card-interest": (forged, 404), "logout": ({}, 200),
+        }
+
+    def check(self, response, status, what):
+        self.assertEqual(response.status_code, status, what)
+        for secret in ("Geheim", "geheim", "victim"):
+            self.assertNotContains(response, secret, status_code=status, msg_prefix=what)
+
+    def test_every_route_is_listed(self):
+        self.assertEqual({str(p.pattern) for p in views.urlpatterns}, ROUTES)
+        self.assertEqual({str(p.pattern) for p in public_urls.urlpatterns},
+                         {"api/csrf", "api/card", "api/card-interest"})
+
+    def test_every_operation_is_listed(self):
+        self.assertEqual(operations(), GUEST | OWN)
+        self.assertEqual(set(self.attacks()), GUEST | OWN)
+
+    def test_strangers_cannot_reach_another_account(self):
+        before = self.state()
+        for user in (self.stranger, self.staff):
+            for op, (data, status) in self.attacks().items():
+                response = post(self.browser(user), "/api/" + op, **data)
+                self.check(response, status, f"{user.username} {op}")
+                self.assertEqual(self.state(), before, op)
+            browser = self.browser(user)
+            self.assertFalse(post(browser, "/api/sync", **self.attacks()["sync"][0]).json()["pushActive"])
+            self.assertFalse(post(browser, "/api/push-status", endpoint=self.device.endpoint).json()["active"])
+            self.assertEqual(browser.get("/api/state", secure=True).json()["people"], [])
+            self.check(browser.get("/api/account/export", secure=True), 200, "export")
+
+    def test_guests_get_nothing(self):
+        before = self.state()
+        for op in OWN:
+            self.check(post(self.browser(), "/api/" + op, **self.attacks()[op][0]), 401, op)
+        for path in ("admin/users", "admin/statistics", "account/export"):
+            self.check(self.browser().get("/api/" + path, secure=True), 401, path)
+        for path in [f"admin/{op}" for op in ADMIN] + ["account/password", "account/delete"]:
+            self.check(post(self.browser(), "/api/" + path, id=self.victim.pk), 401, path)
+        self.assertEqual(self.state(), before)
+
+    def test_ordinary_and_staff_accounts_cannot_manage_accounts(self):
+        before = self.state()
+        for user in (self.stranger, self.staff):
+            browser = self.browser(user)
+            for op in ADMIN:
+                self.check(post(browser, "/api/admin/" + op, id=self.victim.pk, adminPassword=PASSWORD,
+                                active=False, confirm="victim"), 403, op)
+            for path in ("users", "statistics"):
+                self.check(browser.get("/api/admin/" + path, secure=True), 403, path)
+        self.assertEqual(self.state(), before)

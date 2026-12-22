@@ -10,6 +10,7 @@ Vor größeren Änderungen lesen: [ARCHITEKTUR.md](ARCHITEKTUR.md) (Bestand, Ver
 (cd web && npm ci && npm run build)   # Frontend mit strenger Template-Prüfung
 sh test.sh                            # Django, PostgreSQL, Caddy, öffentliches Gateway (braucht Docker)
 sh browser-tests/run.sh               # Oberfläche in Chromium und WebKit, Barrieren (braucht Docker)
+sh scripts/test_operations.sh         # Health-Checks, Überwachung, Sicherung, Wiederherstellung (braucht Docker)
 python3 scripts/check_wishes.py       # Kartentexte
 shellcheck -S warning scripts/*.sh setup.sh test.sh db-init.sh browser-tests/run.sh
 ```
@@ -38,6 +39,7 @@ Die CI führt dieselben Prüfungen bei Pull Requests und auf `main` aus.
 - Eingaben im Backend prüfen (Typ, Länge, Wertebereich), auch wenn das Formular es schon tut.
 - Fälligkeit und Gültigkeit nur in `calendar.py` und `reminders.py` berechnen. Keine zweite Rechnung im Frontend.
 - Neue Bereiche bekommen ein eigenes Modul und einen eigenen Pfad vor `api/<str:op>`. `action()` in `views.py` nicht weiter vergrößern.
+- Neue Routen und Aktionen in `test_isolation.py` eintragen.
 - Neue Routen sind privat. Öffentlich werden sie nur zusammen in `public_urls.py`, `Caddyfile.public` und `scripts/test_public_gateway.py`. Dateien, die eine Karte braucht, ebenfalls dort freigeben.
 - Neue private Felder in `show()` nur im Zweig `private`.
 - Keine Namen, Texte, Push-Adressen, Schlüssel oder Kartenlinks protokollieren.

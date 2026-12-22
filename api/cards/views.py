@@ -1,5 +1,5 @@
 import hashlib, json, os, re, uuid, secrets
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from django.contrib import auth
 from django.contrib.auth.models import User
@@ -385,7 +385,7 @@ def push_status(user, device, **extra):
         next=reminders.upcoming(device, people, t) if device else None,
         missed=reminders.missed(device, t) if device else [],
         # Without a recent heartbeat nothing is sent, so the app must not promise it.
-        senderDown=beat is None or t - beat > timedelta(minutes=5),
+        senderDown=beat is None or t - beat > reminders.SENDER_LIMIT,
         now=t.isoformat(), **extra,
     ))
 

@@ -24,6 +24,8 @@ Die laufende Installation steht auf einem Mini-PC im Tailscale-Netz. Anmeldung u
 - Öffentliche Kartenlinks: [PUBLIC-CARDS.md](PUBLIC-CARDS.md)
 - Konten, Einladungen und Statistik: [ADMINISTRATION.md](ADMINISTRATION.md)
 - Tägliche verschlüsselte Sicherung und Wiederherstellung: [BACKUP.md](BACKUP.md)
+- Überwachung, Updates und Notfälle: [BETRIEB.md](BETRIEB.md)
+- Stand der Betriebsreife und offene Risiken: [PRODUCTION-READINESS.md](PRODUCTION-READINESS.md)
 - Sicherheitsmodell und Grenzen: [SECURITY.md](SECURITY.md)
 
 Neuinstallation mit eigener Domain statt Tailscale:
@@ -50,13 +52,17 @@ Bei jedem Push auf `main` und bei Pull Requests laufen auf GitHub:
 - ShellCheck für alle Skripte
 - Frontend-Build und `scripts/test_service_worker.mjs` für die Logik der `sw.js`
 - `test.sh`: Backend-Tests mit einer Wegwerf-Datenbank, Caddy-Konfiguration und der öffentliche Kartendienst samt Pfadsperren
-
 - `browser-tests/`: Anmelden, Personen, Karte, Erinnerungen, „Mein Konto“, Bedienung per Tastatur und Barrieren (axe, WCAG 2.2 AA) in Chromium und WebKit
+- `scripts/test_operations.sh`: Health-Checks, Überwachung, Sicherung und Wiederherstellung mit der echten `compose.yaml`
 
 Lokal:
 
 ```bash
 sh test.sh
+```
+
+```bash
+sh scripts/test_operations.sh
 ```
 
 Browsertests einmalig einrichten:
