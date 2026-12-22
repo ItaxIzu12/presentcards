@@ -1,0 +1,45 @@
+/* Own account: three parts on one sheet, separated by hairlines. */
+.user-round {
+  --icon: url(/user-round.svg);
+}
+.download {
+  --icon: url(/download.svg);
+}
+.tools button[aria-current="page"] {
+  background: var(--tint);
+  color: var(--primary);
+}
+.account > small {
+  overflow-wrap: anywhere;
+}
+.account-part {
+  max-width: none;
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.account-part h2 {
+  font-size: 19px;
+}
+.account-part > p {
+  max-width: 62ch;
+  margin-top: 8px;
+  font-size: 15px;
+}
+.account-part > small {
+  margin: 8px 0 0;
+}
+.account-part .actions {
+  margin-top: 20px;
+}
+.account-part label {
+  max-width: 440px;
+}
+.account-part .form-error {
+  margin-top: 16px;
+  font-size: 14px;
+}
+/* Inputs are display: block everywhere, which would undo the attribute. */
+.account-part input[hidden] {
+  display: none;
+}

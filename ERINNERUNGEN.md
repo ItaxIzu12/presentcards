@@ -152,7 +152,7 @@ Quellen: [Apple, Sending web push notifications](https://developer.apple.com/doc
 
 **Ergebnis vom 22.12.2026**, Branch mit übernommenem `main` (`4400bd3`) nach dem Review: `sh test.sh` erfolgreich (7 Prüfungen der Bereitstellung, 133 Django-Tests mit PostgreSQL, öffentliches und privates Gateway), 5 Service-Worker-Tests, Frontend-Build, Kartentexte und ShellCheck erfolgreich. Der Bereich „Erinnerungen“ wurde mit simuliertem Push bei 320, 768 und 1280 Pixeln angesehen.
 
-Echte Geräte prüft nur der [Gerätetest](GERAETETEST.md). Er steht noch aus.
+Echte Geräte prüft nur der [Gerätetest](GERAETETEST.md). Der Betreiber hat ihn am 22.12.2026 als bestanden gemeldet, Einzelergebnisse sind nicht festgehalten.
 
 ## Deployment auf dem GEEKOM
 
@@ -244,4 +244,4 @@ Versionen vor `0007_phase_one` haben die Übergabe noch nicht festgehalten. Komm
 
 ### Was geprobt ist
 
-Am 22.12.2026 lokal mit erfundenen Daten: Update von den Ständen `4a2004f` und `47700ee` (beide 20.12.) mit der Zusatzkonfiguration aus [TAILSCALE-HOSTING-ANLEITUNG.md](TAILSCALE-HOSTING-ANLEITUNG.md), Sicherung mit Probe-Wiederherstellung, Rückweg und erneutes Update. Anmeldung, Geburtstage und Kartenlinks blieben erhalten. Am selben Tag auf dem GEEKOM von `47700ee` auf `f58e3aa` aktualisiert, mit eingerichteter Sicherung und erfolgreicher Probe-Wiederherstellung. Noch nicht bestätigt: der erste nächtliche Lauf der Sicherung und echter Push.
+Am 22.12.2026 lokal mit erfundenen Daten: Update von den Ständen `4a2004f` und `47700ee` (beide 20.12.) mit der Zusatzkonfiguration aus [TAILSCALE-HOSTING-ANLEITUNG.md](TAILSCALE-HOSTING-ANLEITUNG.md), Sicherung mit Probe-Wiederherstellung, Rückweg und erneutes Update. Anmeldung, Geburtstage und Kartenlinks blieben erhalten. Am selben Tag auf dem GEEKOM von `47700ee` auf `f58e3aa` aktualisiert, mit eingerichteter Sicherung und erfolgreicher Probe-Wiederherstellung. Der Betreiber hat danach den Gerätetest als bestanden gemeldet. Noch nicht bestätigt: der erste nächtliche Lauf der Sicherung.

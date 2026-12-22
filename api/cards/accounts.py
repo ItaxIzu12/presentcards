@@ -40,12 +40,30 @@ def users(request):
     return denied(request) or listing()
 
 
+def end_sessions(user, keep=None):
+    # Sessions have no foreign key to the account. Expired ones count as well:
+    # their rows stay in the table until someone clears them.
+    for session in Session.objects.iterator():
+        if (session.session_key != keep
+                and str(session.get_decoded().get('_auth_user_id')) == str(user.pk)):
+            session.delete()
+
+
 def invalidate_sessions(user):
     # Delete server-side sessions too, so unblocking never revives old sessions.
-    for session in Session.objects.filter(expire_date__gt=now()).iterator():
-        if str(session.get_decoded().get('_auth_user_id')) == str(user.pk):
-            session.delete()
+    end_sessions(user)
     Device.objects.filter(owner=user).delete()
+
+
+def erase(user):
+    """Delete an account and every row that belongs to it. Call in a transaction.
+
+    The used invite would survive with an empty reference and still show when
+    this person joined, so it goes too. Anonymous totals per theme stay.
+    """
+    end_sessions(user)
+    Invite.objects.filter(used_by=user).delete()
+    user.delete()
 
 
 @never_cache
@@ -105,9 +123,8 @@ def change(request, operation):
                 # links stop working. It cannot be undone.
                 if data.get('confirm') != user.username:
                     return JsonResponse({'error': 'Der eingegebene Benutzername stimmt nicht überein.'}, status=400)
-                invalidate_sessions(user)
                 target = user.pk
-                user.delete()
+                erase(user)
                 logging.warning('Account management: actor=%s operation=delete target=%s', request.user.pk, target)
                 return listing()
             if operation in ('create', 'password'):

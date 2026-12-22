@@ -1,0 +1,191 @@
+@let s = app.state()!;
+<div class="settings account">
+  <small>Angemeldet als {{ s.user }}</small>
+  <h1>Mein Konto</h1>
+
+  <form
+    class="account-part"
+    #change="ngForm"
+    aria-labelledby="password-title"
+    (ngSubmit)="change.valid && changePassword(change)"
+  >
+    <h2 id="password-title">Passwort ändern</h2>
+    <p>
+      Danach sind alle anderen Geräte abgemeldet, dieses bleibt angemeldet.
+    </p>
+    <!-- Tells password managers which account the new password belongs to. -->
+    <input type="text" autocomplete="username" [value]="s.user" readonly hidden />
+    <label
+      >Aktuelles Passwort<input
+        type="password"
+        autocomplete="current-password"
+        name="current"
+        required
+        maxlength="256"
+        [(ngModel)]="current"
+        [disabled]="!!busy()"
+    /></label>
+    <label
+      >Neues Passwort<input
+        type="password"
+        autocomplete="new-password"
+        name="password"
+        required
+        minlength="12"
+        maxlength="256"
+        aria-describedby="password-hint"
+        [(ngModel)]="password"
+        [disabled]="!!busy()"
+    /></label>
+    <small id="password-hint">Mindestens 12 Zeichen.</small>
+    <label
+      >Neues Passwort wiederholen<input
+        type="password"
+        autocomplete="new-password"
+        name="repeat"
+        required
+        maxlength="256"
+        [(ngModel)]="repeat"
+        [disabled]="!!busy()"
+    /></label>
+    @if (passwordError()) {
+      <p class="form-error" role="alert">
+        <i class="circle-alert"></i>{{ passwordError() }}
+      </p>
+    }
+    <div class="actions">
+      <button [disabled]="!change.valid || !!busy()">
+        {{ busy() === "password" ? "Wird gespeichert …" : "Passwort ändern" }}
+      </button>
+    </div>
+  </form>
+
+  <div class="account-part">
+    <h2>Deine Daten herunterladen</h2>
+    <p>
+      Du bekommst eine JSON-Datei mit deinen Geburtstagen, Kartentexten,
+      Geräten und dem Verlauf der Erinnerungen. Sie enthält Namen und
+      Nachrichten im Klartext, bewahre sie also sicher auf. Passwort,
+      Push-Schlüssel und Kartenlinks sind nicht dabei.
+    </p>
+    @if (exportError()) {
+      <p class="form-error" role="alert">
+        <i class="circle-alert"></i>{{ exportError() }}
+      </p>
+    }
+    <div class="actions">
+      <button type="button" class="light" [disabled]="!!busy()" (click)="download()">
+        <i class="download"></i
+        >{{ busy() === "export" ? "Wird erstellt …" : "Daten herunterladen" }}
+      </button>
+    </div>
+  </div>
+
+  <div class="account-part">
+    <h2>Konto löschen</h2>
+    @if (s.isAdmin) {
+      <p>
+        Administratorkonten sind vor dem Löschen geschützt, damit die
+        Verwaltung nicht verloren geht.
+      </p>
+    } @else {
+      <p>
+        Löscht dein Konto mit allen Geburtstagen, Karten und Erinnerungen. Lade
+        deine Daten vorher herunter, wenn du sie behalten möchtest.
+      </p>
+      <div class="actions">
+        <button
+          type="button"
+          class="light danger"
+          [disabled]="!!busy()"
+          (click)="openDelete()"
+        >
+          <i class="trash-2"></i>Konto löschen …
+        </button>
+      </div>
+    }
+  </div>
+</div>
+
+@if (!s.isAdmin) {
+  <dialog
+    id="delete-dialog"
+    class="sheet account-dialog"
+    aria-labelledby="delete-title"
+    (close)="closeDelete()"
+    (cancel)="busy() && $event.preventDefault()"
+    (click)="backdropClose($event)"
+  >
+    <form
+      class="admin-editor"
+      #erase="ngForm"
+      (ngSubmit)="erase.valid && confirm === s.user && remove()"
+    >
+      <div class="form-head">
+        <h2 id="delete-title">Konto löschen</h2>
+        <button
+          type="button"
+          class="icon close"
+          aria-label="Schließen"
+          title="Schließen"
+          [disabled]="!!busy()"
+          (click)="closeDelete()"
+        >
+          <i class="x"></i>
+        </button>
+      </div>
+      <p class="delete-warning">
+        <i class="circle-alert"></i>
+        <span
+          >Alle Geburtstage, Karten und Erinnerungen werden sofort gelöscht.
+          Geteilte Kartenlinks funktionieren danach nicht mehr. Das lässt sich
+          nicht rückgängig machen. In verschlüsselten Sicherungen bleiben die
+          Daten bis zu sechs Monate.</span
+        >
+      </p>
+      <label
+        >Zur Bestätigung deinen Benutzernamen <b>{{ s.user }}</b> eingeben<input
+          id="delete-name"
+          name="confirm"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          required
+          maxlength="150"
+          [(ngModel)]="confirm"
+          [disabled]="!!busy()"
+      /></label>
+      <label
+        >Dein Passwort<input
+          type="password"
+          name="deletePassword"
+          autocomplete="current-password"
+          required
+          maxlength="256"
+          [(ngModel)]="deletePassword"
+          [disabled]="!!busy()"
+      /></label>
+      @if (deleteError()) {
+        <p class="form-error" role="alert">
+          <i class="circle-alert"></i>{{ deleteError() }}
+        </p>
+      }
+      <div class="actions">
+        <button
+          class="danger-solid"
+          [disabled]="!!busy() || !erase.valid || confirm !== s.user"
+        >
+          {{ busy() === "delete" ? "Wird gelöscht …" : "Endgültig löschen" }}
+        </button>
+        <button
+          type="button"
+          class="light"
+          [disabled]="!!busy()"
+          (click)="closeDelete()"
+        >
+          Abbrechen
+        </button>
+      </div>
+    </form>
+  </dialog>
+}

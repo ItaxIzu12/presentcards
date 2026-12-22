@@ -17,7 +17,7 @@ class Limit:
             *(
                 [("login", 5)]
                 if r.path in ("/api/login", "/api/register")
-                or (r.path.startswith("/api/admin/") and r.method == "POST")
+                or (r.path.startswith(("/api/admin/", "/api/account/")) and r.method == "POST")
                 else [("push-test", 3)]
                 if r.path == "/api/push-test"
                 else [("push-reschedule", 6)]
