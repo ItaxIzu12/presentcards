@@ -18,7 +18,7 @@ Bestand, Befunde und Zielbild stehen in [ARCHITEKTUR.md](ARCHITEKTUR.md), die n�
 
 ## Betrieb auf dem Heimserver
 
-Die laufende Installation steht auf einem Mini-PC im Tailscale-Netz. Anmeldung und Verwaltung sind nur dort erreichbar, Kartenlinks über Tailscale Funnel.
+Die laufende Installation steht auf einem Mini-PC im Tailscale-Netz. Anmeldung und Verwaltung sind nur dort erreichbar, solange der öffentliche Login ([PUBLIC-LOGIN.md](PUBLIC-LOGIN.md)) nicht eingeschaltet ist. Kartenlinks laufen über Tailscale Funnel.
 
 - Einrichtung über Tailscale: [TAILSCALE-HOSTING-ANLEITUNG.md](TAILSCALE-HOSTING-ANLEITUNG.md)
 - Öffentliche Kartenlinks: [PUBLIC-CARDS.md](PUBLIC-CARDS.md)

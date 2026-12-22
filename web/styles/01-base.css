@@ -196,6 +196,7 @@ button,
   gap: 12px;
 }
 .brand {
+  min-height: 44px;
   text-decoration: none;
   color: var(--ink);
   white-space: nowrap;
@@ -853,7 +854,7 @@ pc-motif svg {
     gap: 4px;
   }
   .signed-in nav button {
-    min-height: 40px;
+    min-height: 44px;
     padding: 8px 12px;
   }
 }

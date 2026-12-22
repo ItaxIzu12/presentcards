@@ -18,7 +18,7 @@
   font-weight: 600;
 }
 .today-button {
-  min-height: 36px;
+  min-height: 44px;
   padding: 6px 12px;
   margin-right: 4px;
 }
@@ -126,7 +126,7 @@ button.cell.has:hover:not(:disabled) {
 /* Editor: optional day and month picker next to the typed fields. */
 .pick-date {
   margin-top: 12px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 12px;
 }
 .date-picker {
@@ -151,7 +151,7 @@ button.cell.has:hover:not(:disabled) {
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 .date-picker button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 4px;
   background: var(--paper);
   border-color: var(--line);

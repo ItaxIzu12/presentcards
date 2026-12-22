@@ -2,7 +2,7 @@
 
 Dieser Modus ist eine ausdrückliche Alternative zur rein privaten Verwaltung. Die Anmeldeseite wird öffentlich über HTTPS erreichbar. Geburtstagsdaten und Verwaltungsaktionen benötigen weiterhin ein bestehendes Benutzerkonto und dessen Passwort. Familienkarten bleiben ohne Anmeldung über ihre vollständigen, zeitlich begrenzten Links erreichbar.
 
-Die Datenschutzerklärung (`web/public/datenschutz.html`) sagt, dass Anmeldung und Verwaltung nur im privaten Tailscale-Netz erreichbar sind. In diesem Modus stimmt das nicht. Den Satz vor der Umstellung anpassen.
+Die Datenschutzerklärung (`web/public/datenschutz.html`) nennt beide Betriebsarten und muss für die Umstellung nicht geändert werden.
 
 | Zweck | Adresse | Schutz |
 |---|---|---|
