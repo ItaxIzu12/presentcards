@@ -157,7 +157,8 @@ pc-card-symbol svg {
    Opening sequence (1.9s, kept in step with App.openCard):
    seal breaks 0–0.3s, flap opens 0.2–0.75s, letter rises 0.7–1.4s,
    envelope falls away while the letter grows 1.35–1.9s. */
-.envelope {
+.envelope,
+.mini-mail {
   --paper: color-mix(in srgb, var(--card) 93%, var(--text));
   --fold: color-mix(in srgb, var(--card) 80%, var(--text));
   --inside: color-mix(in srgb, var(--card) 72%, var(--text));

@@ -188,11 +188,9 @@ nav,
 button,
 .tools,
 .heading,
-.row,
 .actions,
 .pair,
-.find,
-.overview-meta {
+.find {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -278,21 +276,6 @@ main {
 .heading button {
   flex-shrink: 0;
 }
-.overview-meta {
-  gap: 20px;
-  color: var(--muted);
-  font-size: 14px;
-  margin-bottom: 24px;
-}
-.overview-meta span {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.overview-meta i {
-  width: 16px;
-  height: 16px;
-}
 .people-feed {
   min-width: 0;
 }
@@ -317,144 +300,29 @@ main {
 .find input:focus-visible {
   outline: 0;
 }
-.people-feed > h3 {
-  margin: 32px 0 12px;
-  font-size: 16px;
-}
-.people-feed > h3.month {
-  margin-top: 28px;
-  color: var(--muted);
-  font-weight: 500;
-}
-.people-feed > .find + h3.month {
-  margin-top: 0;
-}
 section {
   border: 1px solid var(--line);
   background: var(--paper);
   margin: 0;
   overflow: hidden;
-  scroll-margin-top: 24px;
 }
-/* Upcoming people read as one list: rows share hairlines, the group gets the radius. */
-section:not(.hero) {
+/* Accounts read as one list: rows share hairlines, the group gets the radius. */
+section.account-row {
   border-top-width: 0;
 }
-h3 + section:not(.hero),
-.find + section:not(.hero) {
+.admin-list-tools + section.account-row {
   border-top-width: 1px;
   border-radius: 12px 12px 0 0;
 }
-section:not(.hero):last-child,
-section:not(.hero):has(+ h3) {
+section.account-row:last-child {
   border-radius: 0 0 12px 12px;
 }
-h3 + section:not(.hero):last-child,
-h3 + section:not(.hero):has(+ h3),
-.find + section:not(.hero):last-child,
-.find + section:not(.hero):has(+ h3) {
+.admin-list-tools + section.account-row:last-child {
   border-radius: 12px;
-}
-.row {
-  padding: 12px 12px 12px 16px;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.who {
-  flex: 1;
-  min-width: 120px;
-}
-.who h2 {
-  font-size: 16px;
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-.who p {
-  font-size: 13px;
-  margin-top: 2px;
-}
-.soon {
-  color: var(--ink);
-}
-.who small {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--primary);
-  margin-bottom: 8px;
-}
-.who small i {
-  width: 16px;
-  height: 16px;
-}
-/* Signature: each date is a small letter sheet, sealed with a dot in the
-   colour of the card design chosen for that person. */
-.date {
-  position: relative;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  color: var(--ink);
-  width: 48px;
-  height: 48px;
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  line-height: 1.2;
-  font-weight: 500;
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-}
-.date b {
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.1;
-}
-.date::after {
-  content: "";
-  position: absolute;
-  right: -4px;
-  bottom: -4px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--gold, var(--primary));
-  box-shadow: 0 0 0 2px var(--bg);
-}
-.hero .date::after {
-  box-shadow: 0 0 0 2px var(--paper);
 }
 .actions {
   flex-wrap: wrap;
   gap: 8px;
-}
-.row > .actions {
-  gap: 4px;
-  flex-wrap: nowrap;
-}
-.hero {
-  background: var(--paper);
-  border-color: var(--line);
-  border-radius: 16px;
-  margin-bottom: 8px;
-}
-.hero .row {
-  padding: 24px;
-}
-.hero .row > .actions {
-  width: 100%;
-  gap: 8px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  justify-content: flex-end;
-}
-.hero .row > .actions > button:first-child:not(.light) {
-  order: 3;
-}
-.hero h2 {
-  font-size: clamp(24px, 2.4vw, 32px);
 }
 section > .actions {
   padding: 0 16px 16px;
@@ -766,21 +634,6 @@ legend {
   border: 1px solid var(--gold);
   border-radius: 50%;
 }
-.empty {
-  text-align: center;
-  padding: 40px 20px;
-  background: var(--paper);
-  border: 1px dashed var(--line);
-  border-radius: 14px;
-}
-.empty img {
-  width: 130px;
-  margin-bottom: 24px;
-}
-.empty p {
-  margin-top: 12px;
-  font-size: 14px;
-}
 [role="alert"],
 [role="status"] {
   padding: 12px 16px;
@@ -1076,20 +929,6 @@ pc-motif svg {
   .heading small {
     font-size: 11px;
   }
-  .hero .row {
-    padding: 20px;
-    gap: 12px;
-  }
-  .hero h2 {
-    font-size: 25px;
-  }
-  .who p {
-    line-height: 1.6;
-  }
-  .overview-meta {
-    margin-bottom: 20px;
-    gap: 16px;
-  }
   .find {
     margin-bottom: 20px;
   }
@@ -1136,23 +975,5 @@ pc-motif svg {
     scroll-behavior: auto !important;
     transition: none !important;
     animation: none !important;
-  }
-}
-
-@media (max-width: 760px) {
-  .hero .row > .actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .hero .row > .actions > button:first-child:not(.icon) {
-    grid-column: 1 / -1;
-  }
-  .hero .row > .actions > button:first-child:not(.light) {
-    order: -1;
-  }
-  /* Without "Karte teilen" (no birthday today) Vorschau leads the row;
-     Bearbeiten then gets the full width too instead of half. */
-  .hero .row > .actions > button.light:first-child ~ button {
-    grid-column: 1 / -1;
   }
 }

@@ -15,6 +15,12 @@ Das neue Zeichen in `web/public/logo.svg` stellt eine aufgeklappte Grußkarte da
 
 Personenzahlen und heutige Geburtstage stammen aus den tatsächlichen Kontodaten. Die Verwaltung zeigt keine erfundenen Statistiken oder Altersangaben. Personen, Kartentexte, Motive, jährlicher Wechsel und Erinnerungen behalten ihre vorhandenen Funktionen.
 
+## Übersicht
+
+Der nächste Geburtstag liegt als versiegelter Umschlag auf der Seite, in den Farben der gewählten Karte. Es ist derselbe Umschlag, den der Empfänger öffnet (`.mail` in `02-stationery-envelope.css`). Er ist das einzige auffällige Element. Die Überschrift nennt Person und Zeitpunkt, darunter stehen der Stand des Grußes und die passende Aktion. Haben mehrere Personen am selben Tag Geburtstag, bekommt jede einen Umschlag.
+
+Alle weiteren Personen folgen als Liste nach Monaten, ohne Kästen. Der kleine Umschlag in jeder Zeile zeigt die Kartenfarbe und öffnet die Vorschau. Kalender und Suche verwenden dieselben Zeilen. Die Styles liegen in `web/styles/10-overview.css`.
+
 ## Öffentliche Karten
 
 Die getrennte öffentliche Oberfläche behält ihre eigene Zugriffsbeschränkung. Nur Logo und App-Icon ergänzen die bestehende Asset-Freigabe; Verwaltungsrouten werden nicht freigegeben. Das Redesign verändert keine Datenbankstruktur und keine Zugangsdaten.

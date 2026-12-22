@@ -1,0 +1,244 @@
+/* Overview: the next birthday lies on the page as the sealed envelope its
+   recipient will open. Everything below it stays a quiet list. */
+.next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 32px 72px;
+  padding: 8px 0 24px;
+}
+.next h1 {
+  max-width: 18ch;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font-size: clamp(32px, 4.4vw, 52px);
+  line-height: 1.08;
+}
+.next-facts {
+  display: grid;
+  gap: 4px;
+  margin-top: 20px;
+  max-width: 46ch;
+}
+.next-facts p:first-child:not(:only-child) {
+  color: var(--ink);
+}
+.next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+.next-mail {
+  margin: 0;
+  padding: 0;
+  cursor: pointer; /* repeats the "Vorschau" button next to it */
+}
+.next-mail.blank {
+  cursor: default;
+}
+.next-mail .mail {
+  width: clamp(280px, 32vw, 400px);
+  margin: 0;
+}
+@media (hover: hover) {
+  .next-mail:not(.blank):hover .mail {
+    transform: translateY(-4px);
+  }
+}
+.next-several {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 40px 32px;
+  margin: 28px 0 0;
+  padding: 0 0 24px;
+}
+.next-several li {
+  min-width: 0;
+}
+.next-several .mail {
+  width: 100%;
+  max-width: 340px;
+}
+.next-several h2 {
+  margin-top: 24px;
+  overflow-wrap: anywhere;
+}
+.next-several .next-facts {
+  margin-top: 8px;
+}
+.next-several .next-actions {
+  margin-top: 16px;
+  max-width: 340px;
+}
+.next-several .next-actions button {
+  flex: 1 1 auto;
+}
+.next-several .next-actions button:first-child {
+  flex-basis: 100%;
+}
+
+/* Search and add */
+.list-tools {
+  display: flex;
+  gap: 12px;
+  margin: 24px 0 8px;
+}
+.list-tools .find {
+  flex: 1;
+  margin: 0;
+}
+.list-tools button {
+  flex-shrink: 0;
+}
+
+.list-tools + .month-view {
+  margin-top: 24px;
+}
+
+/* Months in the margin, people beside them */
+.month-group {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  padding-top: 24px;
+}
+.month-group > h2,
+.list-title {
+  font-size: 16px;
+  letter-spacing: 0;
+}
+.month-group > h2 {
+  padding-top: 20px;
+}
+.list-title {
+  margin: 28px 0 4px;
+}
+.entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+  padding: 10px 0;
+  scroll-margin-top: 24px;
+}
+.entry + .entry {
+  border-top: 1px solid var(--line);
+}
+.entry-date {
+  width: 52px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.entry-date b {
+  min-width: 28px;
+  text-align: right;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--ink);
+}
+button.entry-card {
+  flex-shrink: 0;
+  min-width: 52px;
+  padding: 6px 4px;
+  background: transparent;
+}
+.mini-mail {
+  position: relative;
+  display: block;
+  width: 42px;
+  height: 28px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent);
+}
+.mini-mail::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 58%;
+  background: var(--fold);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.mini-mail::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 9px;
+  height: 9px;
+  margin: -5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.entry-who {
+  flex: 1;
+  min-width: 0;
+}
+.entry-who h3 {
+  font-size: 16px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.entry-who > p:first-of-type {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .next {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-top: 0;
+  }
+  .next-mail {
+    grid-row: 1;
+  }
+  .next-mail .mail {
+    width: min(100%, 300px);
+    margin-inline: auto;
+  }
+  .next-actions button {
+    flex: 1 1 auto;
+  }
+  .next-actions button:first-child {
+    flex-basis: 100%;
+  }
+  .list-tools {
+    flex-wrap: wrap;
+  }
+  .list-tools .find {
+    flex-basis: 100%;
+  }
+  .list-tools button {
+    width: 100%;
+  }
+  .month-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .month-group > h2 {
+    padding: 0 0 4px;
+  }
+  .entry {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  /* Below the row, so the name keeps its width. */
+  .entry-share {
+    order: 1;
+    flex-basis: 100%;
+  }
+}

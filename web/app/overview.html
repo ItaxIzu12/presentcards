@@ -1,226 +1,314 @@
 @let s = app.state()!;
-<div class="heading">
-  <div>
-    <small>{{ app.tab ? "Monatsansicht" : today() }}</small>
-    <h1>{{ app.tab ? "Kalender" : "Geburtstage" }}</h1>
+@let rows = list();
+@let first = heroes();
+
+<!-- The envelope recipients open later, sealed, in the colours of the card. -->
+<ng-template #mail let-initial>
+  <span class="mail" aria-hidden="true">
+    <span class="mail-back"></span>
+    <span class="mail-pocket"></span>
+    <span class="mail-flap"></span>
+    <span class="mail-seal">{{ initial }}</span>
+  </span>
+</ng-template>
+
+<ng-template #missed let-p>
+  @if (app.active(p) && (p.reminder?.status === "failed" || p.reminder?.status === "retry")) {
+    <p class="reminder-missed">
+      <i class="bell-off"></i>
+      {{ p.reminder?.status === "retry" ? "Erinnerung wird erneut versucht." : "Erinnerung nicht zugestellt." }}
+      <button type="button" class="text-link" (click)="app.switchTab(2)">Erinnerungen prüfen</button>
+    </p>
+  }
+</ng-template>
+
+<ng-template #facts let-p>
+  <div class="next-facts">
+    @if (app.active(p)) {
+      <p>Der Kartenlink gilt bis {{ openUntil(p) }}.</p>
+    } @else {
+      <p>{{ fullDate(p) }}</p>
+    }
+    @if (p.zone !== app.zone) {
+      <p>In {{ app.city(p) }} ist es {{ app.time(p) }} Uhr.</p>
+    }
+    <p>
+      {{
+        hasGreeting(p)
+          ? "Dein Gruß ist geschrieben."
+          : "Noch ohne eigenen Gruß. Auf der Karte steht der Standardtext."
+      }}
+    </p>
+    <ng-container *ngTemplateOutlet="missed; context: { $implicit: p }" />
   </div>
-  <button
-    title="Person hinzufügen"
-    (click)="app.create()"
-    aria-label="Person hinzufügen"
-  >
-    <i class="plus"></i><span>Person hinzufügen</span>
-  </button>
-</div>
-<div class="overview-meta">
-  <span
-    >{{ s.people.length }}
-    {{ s.people.length === 1 ? "Person" : "Personen" }}</span
-  ><span><i class="cake"></i>{{ birthdaysToday() }} heute</span>
-</div>
-<div class="dashboard">
-  <div class="people-feed">
-    @if (s.people.length) {
+  <div class="next-actions">
+    @if (app.active(p)) {
+      <button type="button" (click)="app.share(p)">
+        <i class="send"></i>Karte teilen
+      </button>
+    }
+    <button
+      type="button"
+      [class.light]="app.active(p) || hasGreeting(p)"
+      [attr.aria-label]="
+        (hasGreeting(p) ? 'Bearbeiten: ' : 'Gruß schreiben: ') + p.name
+      "
+      (click)="app.change(p)"
+    >
+      <i class="pencil"></i>{{ hasGreeting(p) ? "Bearbeiten" : "Gruß schreiben" }}
+    </button>
+    <button
+      type="button"
+      class="light"
+      aria-haspopup="dialog"
+      [attr.aria-label]="'Vorschau: ' + p.name"
+      (click)="app.preview(p)"
+    >
+      <i class="eye"></i>Vorschau
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #entry let-p>
+  <li class="entry" [id]="'p' + p.id">
+    <div class="entry-date">
+      <b>{{ dayOf(p) }}</b>
+      @if (!app.tab) {
+        <span>{{ weekdayOf(p) }}</span>
+      }
+    </div>
+    <button
+      type="button"
+      [class]="'entry-card ' + p.theme"
+      aria-haspopup="dialog"
+      [attr.aria-label]="'Vorschau: ' + p.name + ', Motiv ' + designName(p.theme)"
+      [title]="'Vorschau, Motiv ' + designName(p.theme)"
+      (click)="app.preview(p)"
+    >
+      <span class="mini-mail" aria-hidden="true"></span>
+    </button>
+    <div class="entry-who">
+      <h3>{{ p.name }}</h3>
+      <p>
+        <span>{{ app.when(p) }}</span>
+        @if (p.zone !== app.zone) {
+          <span>In {{ app.city(p) }} ist es {{ app.time(p) }} Uhr</span>
+        }
+      </p>
+      <ng-container *ngTemplateOutlet="missed; context: { $implicit: p }" />
+    </div>
+    @if (app.active(p)) {
+      <button type="button" class="entry-share" (click)="app.share(p)">
+        <i class="send"></i>Teilen
+      </button>
+    }
+    <button
+      type="button"
+      class="icon"
+      (click)="app.change(p)"
+      [attr.aria-label]="p.name + ' bearbeiten'"
+      title="Bearbeiten"
+    >
+      <i class="pencil"></i>
+    </button>
+  </li>
+</ng-template>
+
+@if (app.tab) {
+  <div class="heading">
+    <div>
+      <small>Monatsansicht</small>
+      <h1>Kalender</h1>
+    </div>
+    <button
+      title="Person hinzufügen"
+      (click)="app.create()"
+      aria-label="Person hinzufügen"
+    >
+      <i class="plus"></i><span>Person hinzufügen</span>
+    </button>
+  </div>
+} @else if (!s.people.length) {
+  <div class="next">
+    <div class="next-text">
+      <h1>Wem möchtest du als Erstes gratulieren?</h1>
+      <div class="next-facts">
+        <p>
+          Trag Name, Tag und Monat ein. Sealday erinnert dich und legt die
+          Karte bereit.
+        </p>
+      </div>
+      <div class="next-actions">
+        <button type="button" (click)="app.create()">
+          <i class="plus"></i>Person hinzufügen
+        </button>
+      </div>
+    </div>
+    <div class="next-mail envelope blank bordeaux">
+      <ng-container *ngTemplateOutlet="mail; context: { $implicit: 'S' }" />
+    </div>
+  </div>
+} @else if (first.length === 1 && !app.query) {
+  @let p = first[0];
+  <div class="next" [id]="'p' + p.id">
+    <div class="next-text">
+      <h1>{{ headline() }}</h1>
+      <ng-container *ngTemplateOutlet="facts; context: { $implicit: p }" />
+    </div>
+    <div [class]="'next-mail envelope ' + p.theme" (click)="app.preview(p)">
+      <ng-container
+        *ngTemplateOutlet="mail; context: { $implicit: initial(p) }"
+      />
+    </div>
+  </div>
+} @else if (!app.query) {
+  <h1>{{ headline() }}</h1>
+  <ul class="next-several">
+    @for (p of first; track p.id) {
+      <li [id]="'p' + p.id">
+        <div [class]="'next-mail envelope ' + p.theme" (click)="app.preview(p)">
+          <ng-container
+            *ngTemplateOutlet="mail; context: { $implicit: initial(p) }"
+          />
+        </div>
+        <h2>{{ p.name }}</h2>
+        <ng-container *ngTemplateOutlet="facts; context: { $implicit: p }" />
+      </li>
+    }
+  </ul>
+} @else {
+  <h1>Suche</h1>
+}
+
+<div class="people-feed" [class.by-month]="!app.tab">
+  @if (s.people.length) {
+    <div class="list-tools">
       <label class="find"
         ><i class="search"></i
         ><input
           aria-label="Person suchen"
           type="search"
-          placeholder="Person suchen"
+          [placeholder]="
+            s.people.length === 1
+              ? 'Person suchen'
+              : s.people.length + ' Personen durchsuchen'
+          "
           [(ngModel)]="app.query"
           (ngModelChange)="app.resetShown()"
       /></label>
-    }
-    @if (app.tab === 1 && !app.query) {
-      @let grid = calendarCells();
-      <div class="month-view" aria-labelledby="month-title">
-        <div class="month-bar">
-          <h3 id="month-title" aria-live="polite">
-            {{ calendarTitle() }}
-          </h3>
-          @if (!isThisMonth()) {
-            <button class="light today-button" (click)="thisMonth()">
-              Heute
-            </button>
-          }
-          <button
-            class="icon"
-            aria-label="Vorheriger Monat"
-            title="Vorheriger Monat"
-            (click)="shiftMonth(-1)"
-          >
-            <i class="chevron-left"></i>
+      @if (!app.tab) {
+        <button type="button" class="light" (click)="app.create()">
+          <i class="plus"></i>Person hinzufügen
+        </button>
+      }
+    </div>
+  }
+  @if (app.tab === 1 && !app.query) {
+    @let grid = calendarCells();
+    <div class="month-view" aria-labelledby="month-title">
+      <div class="month-bar">
+        <h3 id="month-title" aria-live="polite">
+          {{ calendarTitle() }}
+        </h3>
+        @if (!isThisMonth()) {
+          <button class="light today-button" (click)="thisMonth()">
+            Heute
           </button>
-          <button
-            class="icon"
-            aria-label="Nächster Monat"
-            title="Nächster Monat"
-            (click)="shiftMonth(1)"
-          >
-            <i class="chevron-right"></i>
-          </button>
-        </div>
-        <div class="month-grid">
-          @for (w of weekdays; track w) {
-            <span class="weekday" aria-hidden="true">{{ w }}</span>
-          }
-          @for (cell of grid.cells; track cell.day) {
-            @if (cell.people.length) {
-              <button
-                class="cell has"
-                [class.today]="cell.today"
-                [style.grid-column-start]="
-                  $first ? grid.offset + 1 : null
-                "
-                [attr.aria-label]="dayLabel(cell.day, cell.people)"
-                (click)="jumpTo(cell.people[0])"
-              >
-                <span class="num">{{ cell.day }}</span>
-                @for (person of cell.people; track person.id) {
-                  <span class="cal-name">{{ person.name }}</span>
-                }
-              </button>
-            } @else {
-              <span
-                class="cell"
-                [class.today]="cell.today"
-                [style.grid-column-start]="
-                  $first ? grid.offset + 1 : null
-                "
-                ><span class="num">{{ cell.day }}</span></span
-              >
-            }
-          }
-        </div>
+        }
+        <button
+          class="icon"
+          aria-label="Vorheriger Monat"
+          title="Vorheriger Monat"
+          (click)="shiftMonth(-1)"
+        >
+          <i class="chevron-left"></i>
+        </button>
+        <button
+          class="icon"
+          aria-label="Nächster Monat"
+          title="Nächster Monat"
+          (click)="shiftMonth(1)"
+        >
+          <i class="chevron-right"></i>
+        </button>
       </div>
-    }
-    @let rows = list();
-    @for (p of rows.slice(0, app.shown); track p.id) {
-      @let hero = !app.tab && !$index && !app.query;
-      @if ((!app.tab && $index === 1 && !app.query) || ($first && !!app.query)) {
-        <h3>{{ app.query ? "Suchergebnisse" : "Als Nächstes" }}</h3>
-      } @else if (app.tab === 1 && !app.query && $first) {
-        <h3>
+      <div class="month-grid">
+        @for (w of weekdays; track w) {
+          <span class="weekday" aria-hidden="true">{{ w }}</span>
+        }
+        @for (cell of grid.cells; track cell.day) {
+          @if (cell.people.length) {
+            <button
+              class="cell has"
+              [class.today]="cell.today"
+              [style.grid-column-start]="
+                $first ? grid.offset + 1 : null
+              "
+              [attr.aria-label]="dayLabel(cell.day, cell.people)"
+              (click)="jumpTo(cell.people[0])"
+            >
+              <span class="num">{{ cell.day }}</span>
+              @for (person of cell.people; track person.id) {
+                <span class="cal-name">{{ person.name }}</span>
+              }
+            </button>
+          } @else {
+            <span
+              class="cell"
+              [class.today]="cell.today"
+              [style.grid-column-start]="
+                $first ? grid.offset + 1 : null
+              "
+              ><span class="num">{{ cell.day }}</span></span
+            >
+          }
+        }
+      </div>
+    </div>
+  }
+  @if (app.tab || app.query) {
+    @if (rows.length) {
+      <h2 class="list-title">
+        @if (app.query) {
+          {{ rows.length }} Treffer
+        } @else {
           {{ rows.length }}
           {{ rows.length === 1 ? "Geburtstag" : "Geburtstage" }}
-        </h3>
-      }
-      <section [id]="'p' + p.id" [class.hero]="hero">
-        <div class="row">
-          <div [class]="'date ' + p.theme" [class.big]="hero">
-            <b>{{ p.day }}</b>{{ app.month(p) }}
-          </div>
-          <div class="who">
-            @if (hero) {
-              <small
-                ><i class="cake"></i
-                >{{
-                  app.active(p)
-                    ? "Heute Geburtstag"
-                    : app.when(p) + " · " + p.day + ". " + app.month(p)
-                }}</small
-              >
-            }
-            <h2>{{ p.name }}</h2>
-            <p [title]="hero ? null : app.when(p) + ' · ' + designName(p.theme)">
-              @if (!hero) {
-                <span class="soon">{{ app.when(p) }}</span> ·
-              }
-              {{ designName(p.theme) }}
-              @if (p.rotation && p.rotation !== "fixed") {
-                · jährlich wechselnd
-              }
-              @if (p.zone !== app.zone) {
-                · {{ app.city(p) }} {{ app.time(p) }} Uhr
-              }
-            </p>
-            @if (app.active(p) && (p.reminder?.status === "failed" || p.reminder?.status === "retry")) {
-              <p class="reminder-missed">
-                <i class="bell-off"></i>
-                {{ p.reminder?.status === "retry" ? "Erinnerung wird erneut versucht" : "Erinnerung nicht zugestellt" }}
-                · <button type="button" class="text-link" (click)="app.switchTab(2)">Erinnerungen prüfen</button>
-              </p>
-            }
-          </div>
-          <div class="actions">
-            @if (app.active(p)) {
-              <button (click)="app.share(p)">
-                <i class="send"></i
-                >{{ hero ? "Karte teilen" : "Teilen" }}
-              </button>
-            }
-            @if (hero) {
-              <button
-                class="light"
-                aria-haspopup="dialog"
-                (click)="app.preview(p)"
-              >
-                <i class="eye"></i>Vorschau
-              </button>
-            } @else {
-              <button
-                class="icon"
-                aria-haspopup="dialog"
-                [attr.aria-label]="'Vorschau: ' + p.name"
-                title="Vorschau"
-                (click)="app.preview(p)"
-              >
-                <i class="eye"></i>
-              </button>
-            }
-            @if (hero) {
-              <button class="light" (click)="app.change(p)">
-                <i class="pencil"></i>Bearbeiten
-              </button>
-            } @else {
-              <button
-                class="icon"
-                (click)="app.change(p)"
-                [attr.aria-label]="p.name + ' bearbeiten'"
-                title="Bearbeiten"
-              >
-                <i class="pencil"></i>
-              </button>
-            }
-          </div>
-        </div>
-      </section>
-    } @empty {
-      @if (app.tab === 1 && !app.query && s.people.length) {
-        <p class="month-empty">
-          Im {{ monthNames[app.calMonth] }} hat niemand Geburtstag.
-        </p>
-      } @else {
-      <div class="empty">
-        <img src="/letter.svg" alt="" />
-        <h2>
-          {{
-            app.query
-              ? "Keine Person gefunden"
-              : "Wem möchtest du gratulieren?"
-          }}
-        </h2>
-        <p>
-          {{
-            app.query
-              ? "Versuche einen anderen Namen."
-              : "Lege den ersten
-  Geburtstag mit Tag und Monat an."
-          }}
-        </p>
-      </div>
-      }
+        }
+      </h2>
+      <ul class="entries">
+        @for (p of rows.slice(0, app.shown); track p.id) {
+          <ng-container *ngTemplateOutlet="entry; context: { $implicit: p }" />
+        }
+      </ul>
+    } @else if (app.query) {
+      <p class="month-empty">
+        Niemand gefunden. Prüfe die Schreibweise oder such nach einem Teil des
+        Namens.
+      </p>
+    } @else {
+      <p class="month-empty">
+        Im {{ monthNames[app.calMonth] }} hat niemand Geburtstag.
+      </p>
     }
-    @if (rows.length > app.shown) {
-      <div class="more">
-        <button type="button" class="light" (click)="showMore(rows)">
-          <i class="chevron-down"></i>Weitere anzeigen
-        </button>
-        <small
-          >{{ app.shown }} von {{ rows.length }} ·
-          noch {{ rows.length - app.shown }}</small
-        >
+  } @else {
+    @for (g of months(); track g.key) {
+      <div class="month-group">
+        <h2 [id]="'m' + g.key">{{ g.title }}</h2>
+        <ul class="entries" [attr.aria-labelledby]="'m' + g.key">
+          @for (p of g.people; track p.id) {
+            <ng-container *ngTemplateOutlet="entry; context: { $implicit: p }" />
+          }
+        </ul>
       </div>
     }
-  </div>
+  }
+  @if (rows.length > app.shown) {
+    <div class="more">
+      <button type="button" class="light" (click)="showMore(rows)">
+        <i class="chevron-down"></i>Weitere anzeigen
+      </button>
+      <small>{{ app.shown }} von {{ rows.length }}</small>
+    </div>
+  }
 </div>

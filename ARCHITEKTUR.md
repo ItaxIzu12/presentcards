@@ -112,7 +112,7 @@ Behoben heißt: im Code auf `main`. Auf dem GEEKOM ist dieser Stand noch nicht i
 | Registrierung und Push-Test mit eigenem `fetch` | umgehen `app.api()` | beim nächsten Eingriff zusammenführen |
 | `app.js` mit rund 465 KB (unkomprimiert) auch für Empfänger | enthält Verwaltung, Adminbereich und Textbibliothek | eigener Einstieg für die Karte |
 | CSS-Klassen `sheet-note`, `stars` | ohne Treffer in Templates und Code | nach Sichtprüfung entfernen |
-| `DESIGN.md` | beschreibt altes Logo (Grußkarte) und Seitennavigation | an Wachssiegel und Kopfnavigation anpassen |
+| `DESIGN.md` | beschreibt das alte Logo (Grußkarte), neun statt zwölf Motive und unter 1100 Pixeln nur die untere Navigation | an Wachssiegel, zwölf Motive und die Kopfnavigation von 900 bis 1099 Pixeln anpassen |
 | `ADMINISTRATION.md`, `PUBLIC-LOGIN.md`, `SECURITY.md` | nennen „Presentcards“, keine Löschfunktion, alte Testzahlen und Routen | aktualisieren |
 
 ## Zielarchitektur
