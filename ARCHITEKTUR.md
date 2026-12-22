@@ -1,6 +1,6 @@
 # Architektur: Bestand und Ziel
 
-Stand: 22.12.2026, geprüft am Code von `feature/notification-reliability` (Commit `9fbd04a`, [PR 1](https://github.com/ItaxIzu12/presentcards/pull/1)). Teile, die erst mit diesem PR auf `main` kommen, sind mit **(PR 1)** markiert. Die Reihenfolge der Umsetzung steht in [ROADMAP.md](ROADMAP.md), die Entwicklungsregeln in [CLAUDE.md](CLAUDE.md).
+Stand: 22.12.2026, geprüft am Code von `feature/notification-reliability` (Commit `9fbd04a`, [PR 1](https://github.com/ItaxIzu12/presentcards/pull/1)). Teile, die erst mit diesem PR auf `main` kommen, sind mit markiert. Die Reihenfolge der Umsetzung steht in [ROADMAP.md](ROADMAP.md), die Entwicklungsregeln in [CLAUDE.md](CLAUDE.md).
 
 ## Produktrahmen
 
@@ -33,7 +33,7 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 | Modul | Inhalt |
 |---|---|
 | `cards/calendar.py` | Geburtstagsfenster, Schaltjahr, Kartenlink-Signatur, Motivzyklen |
-| `cards/reminders.py` **(PR 1)** | Fälligkeit und Lebenszyklus der Erinnerungen, genutzt von Worker und API |
+| `cards/reminders.py` | Fälligkeit und Lebenszyklus der Erinnerungen, genutzt von Worker und API |
 | `cards/views.py` | Zustand, Karten, Personen, Geräte, Push. `action()` verteilt fast alle POST-Aktionen |
 | `cards/accounts.py` | Kontenverwaltung für Superuser, Einladungen |
 | `cards/statistics.py` | Zähler, Zustelldiagnose |
@@ -50,7 +50,7 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 | `Notice` | eine Erinnerung je Gerät, Person, Jahr und Art | indirekt |
 | `CardEvent` | geteilt, geöffnet, Interesse: einmal je Karte und Jahr | nur Bezug zur Person des Absenders |
 | `Invite` | Einladung, nur als SHA-256-Digest | nein |
-| `ThemeTotal`, `StatisticsOwner`, `WorkerState` **(PR 1)**, `Bucket` | Zähler, Rechte, Heartbeat, Limits | nein bzw. pseudonym |
+| `ThemeTotal`, `StatisticsOwner`, `WorkerState`, `Bucket` | Zähler, Rechte, Heartbeat, Limits | nein bzw. pseudonym |
 
 ### Frontend (`web/`)
 
@@ -80,11 +80,13 @@ Diese Werte stecken in verschickten Links, installierten Apps oder gespeicherten
 
 ### Belegte Fehler
 
-| # | Befund | Beleg | Auswirkung |
+| # | Befund | Beleg | Stand |
 |---|---|---|---|
-| F1 | `/marble.svg` fehlt in der Freigabeliste von `Caddyfile.public` | Abruf über die öffentliche Konfiguration liefert 404 | Empfänger sehen die Karte „Marmor“ ohne Textur |
-| F2 | „Nächste Erinnerung“ wird im Frontend eigens berechnet (`nextReminder`) und weicht vom Worker ab | Person in Shanghai, Gerät in Berlin: Anzeige rechnet mit 13.02., der Worker sendet am 14.02. | falsche Reihenfolge, Person fällt einen Tag zu früh aus der Vorschau |
-| F3 | Der Worker nutzt für einen ganzen Durchlauf die Startzeit **(PR 1)** | Probe mit 20 Zeitüberschreitungen zu je 10 s: 8 Reservierungen waren beim Vergeben schon abgelaufen, zusätzlich ein falscher Worker-Ausfall gezählt | mit einem Worker nur falsche Zahlen und zu frühe Wiederholungen, mit zwei Workern doppelter Versand möglich |
+| F1 | `/marble.svg` fehlte in der Freigabeliste von `Caddyfile.public` | Abruf über die öffentliche Konfiguration lieferte 404 | **Behoben** in [PR 3](https://github.com/ItaxIzu12/presentcards/pull/3). Der Gateway-Test prüft die Datei |
+| F2 | „Nächste Erinnerung“ wurde im Frontend eigens berechnet und wich vom Worker ab | Person in Shanghai, Gerät in Berlin: Anzeige rechnete mit 13.02., der Worker sendete am 14.02. | **Behoben** in [PR 1](https://github.com/ItaxIzu12/presentcards/pull/1). Der Server liefert sie (`reminders.upcoming`), Test `test_next_reminder_uses_the_worker_rules` |
+| F3 | Der Worker nutzte für einen ganzen Durchlauf die Startzeit | Probe mit 20 Zeitüberschreitungen zu je 10 s: 8 Reservierungen waren beim Vergeben schon abgelaufen, dazu ein falscher Worker-Ausfall | **Behoben** in [PR 1](https://github.com/ItaxIzu12/presentcards/pull/1), Test `test_slow_push_service_does_not_age_leases_retries_or_heartbeat` |
+
+Behoben heißt: im Code auf `main`. Auf dem GEEKOM ist dieser Stand noch nicht installiert. Weitere behobene Fehler beim Versand stehen in `ERINNERUNGEN.md`.
 
 ### Risiken
 
