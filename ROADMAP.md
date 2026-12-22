@@ -1,0 +1,90 @@
+# Roadmap
+
+Stand: 22.12.2026. Grundlage sind die Befunde (F1 bis F3, R1 bis R9) und die Zielarchitektur in [ARCHITEKTUR.md](ARCHITEKTUR.md).
+
+Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginnt erst, wenn die vorige auf dem GEEKOM läuft und ihre Abnahme erfüllt ist. Innerhalb einer Stufe bekommt jede Funktion einen eigenen Branch und Pull Request.
+
+## Überblick
+
+| Stufe | Ergebnis | Migration | Status |
+|---|---|---|---|
+| 0 | Erinnerungen zuverlässig, belegte Fehler behoben | 0008 (PR 1) | in Arbeit |
+| 1 | Nutzer verwalten ihr Konto selbst, Tests schützen das Frontend | keine erwartet | offen |
+| 2 | Weitere Anlässe mit Erinnerung | `Occasion`, Spalte in `Notice` | offen |
+| 3 | Persönlicher Kontext: Notizen, Vorlauf, Rückblick | kleine Ergänzungen | offen |
+| 4 | Karten für weitere Anlässe | offen | nur nach Entscheidung |
+| 5 | Bereit für Nutzer außerhalb des Bekanntenkreises | offen | nur nach Entscheidung |
+
+## Stufe 0: Stabiler Stand
+
+1. **PR 1 abschließen:** Durchsicht und Merge sind erledigt. Offen sind die Installation nach `ERINNERUNGEN.md` und der Gerätetest nach `GERAETETEST.md` auf iPhone und Android (R9).
+2. **F1 (erledigt, PR 3):** `/marble.svg` ist öffentlich freigegeben, der Gateway-Test prüft sie.
+3. **F2 (erledigt, PR 1):** Der Server liefert die nächste Erinnerung, die eigene Rechnung im Frontend ist entfallen.
+4. **F3 (erledigt, PR 1):** Der Worker nimmt für jede Erinnerung die aktuelle Zeit und erneuert den Heartbeat auch während langer Durchläufe.
+5. **Doku angleichen:** `DESIGN.md`, `ADMINISTRATION.md`, `PUBLIC-LOGIN.md`, `SECURITY.md`. Private Serverdateien in `.gitignore` aufnehmen (R8).
+
+**Abnahme:** Regressionstest für F1, F2 und F3 (vorhanden). Eine Marmor-Karte sieht über die öffentliche Adresse aus wie in der Vorschau. Beide Handys bestehen den Gerätetest, auch nach dem Einschalten.
+
+**Rückweg:** voriger Commit, neue Images. Migration 0008 bleibt bestehen.
+
+## Stufe 1: Fundament
+
+1. **Eigenes Konto (R2):** Passwort ändern, Daten als JSON herunterladen, Konto mit allen Daten löschen. Löschen verlangt Passwort und Bestätigung. Administratorkonten bleiben geschützt.
+2. **Browsertests (R6):** Anmelden, Person anlegen, Karte öffnen, Erinnerungsbereich, Tastaturbedienung und automatische Prüfung auf Barrieren. Ein neues Entwicklungspaket braucht deine Freigabe.
+3. **Limits hinter Funnel (R1):** zusätzlich pro Konto zählen. Weitergereichten IP-Angaben nur vertrauen, wenn sie nachweislich vom eigenen Proxy kommen.
+4. **Eigener Einstieg für die Karte:** Empfänger laden keinen Verwaltungscode mehr.
+5. **Abgleich der Motivzyklen** zwischen Backend und Frontend in der CI.
+
+**Abnahme:** Ein Testkonto kann sich vollständig exportieren und löschen, danach ist in keiner Tabelle eine Zeile davon übrig, ausgenommen anonyme Summen. Vorhandene Kartenlinks und Push-Abos funktionieren weiter.
+
+## Stufe 2: Weitere Anlässe
+
+1. Datenmodell `Occasion` nach ARCHITEKTUR.md, zunächst Hochzeitstag, Namenstag und eigener Anlass.
+2. Eingabe im bestehenden Personeneditor, Anzeige in Übersicht und Kalender. Kein neuer Hauptbereich.
+3. Erinnerungen über `reminders.py` mit allen Regeln aus PR 1.
+4. Export, Löschung und Datenschutzhinweis um Anlässe erweitern.
+
+**Abnahme:** Die vorhandenen Tests für Geburtstage bestehen unverändert. Neue Tests decken Schaltjahr, Sommerzeit, Zeitzonenwechsel, zwei Anlässe am selben Tag und die Trennung der Konten ab. Die öffentliche API kennt keine Anlässe.
+
+**Rückweg:** Die neue Tabelle und die leere Spalte stören den vorigen Stand nicht. Dort werden Anlässe nicht angezeigt und nicht erinnert. Ob der alte Code neben Anlass-Zeilen in `Notice` korrekt arbeitet, muss vor dem Merge getestet werden.
+
+## Stufe 3: Persönlicher Kontext
+
+1. **Notiz zur Person:** ein freies Feld, zum Beispiel für Geschenkideen. Vorher Datenschutzhinweis ergänzen und R3 (zweiter Faktor) entscheiden.
+2. **Vorlauf:** optionale Erinnerung einige Tage vorher, etwa um ein Geschenk zu besorgen. Standard ist aus.
+3. **Rückblick:** ob in den Vorjahren eine Karte geteilt wurde, aus `CardEvent`.
+
+**Abnahme:** Notizen tauchen in keiner öffentlichen Antwort, keiner Mitteilung, keinem Protokoll und keiner Statistik auf. Die Tests prüfen das ausdrücklich.
+
+## Stufe 4: Karten für weitere Anlässe
+
+Erst sinnvoll, wenn Stufe 2 genutzt wird. Nötig sind eine eigene Link-Signatur, passende Texte und Motive sowie eine Regel zur Gültigkeit. Geburtstagskarten bleiben unverändert auf ihr Fenster begrenzt.
+
+## Stufe 5: Größerer Nutzerkreis
+
+Impressum und Datenschutzerklärung ausfüllen und rechtlich prüfen lassen, zweiter Faktor (R3), eigene Datenbankrolle für `public-api` (R4), festgelegte Imageversionen (R7), Überwachung von Worker und Backup. Vor diesem Schritt keine offene Registrierung.
+
+## Offene Entscheidungen
+
+| Frage | Nötig vor | Empfehlung |
+|---|---|---|
+| Darf für Jubiläen ein Jahr gespeichert werden? | Stufe 2 | nein, erst bei echtem Bedarf und dann freiwillig pro Anlass |
+| Welches Paket für Browsertests? | Stufe 1 | Playwright, nur für Entwicklung und CI |
+| Zweiter Faktor vor privaten Notizen? | Stufe 3 | ja, wenn die Anmeldung öffentlich erreichbar bleibt |
+| Karten für andere Anlässe? | Stufe 4 | nach den Erfahrungen aus Stufe 2 |
+
+## Pflichtteile jeder Erweiterung
+
+Diese Liste gehört ausgefüllt in die Beschreibung des Pull Requests:
+
+- [ ] Bestandsanalyse: Was gibt es schon, was wird erweitert statt neu gebaut?
+- [ ] Betroffene Verträge aus ARCHITEKTUR.md
+- [ ] Migration mit Rückweg, oder „keine“
+- [ ] Validierung im Backend und Eigentümerprüfung
+- [ ] Oberfläche bei 320, 390, 768 und 1440 Pixeln, hell und dunkel
+- [ ] Lade-, Fehler- und Leerzustand
+- [ ] Tastatur, Fokus, Beschriftungen, reduzierte Bewegung
+- [ ] Regressionstests, auch für die öffentliche API
+- [ ] Doku und, bei neuen Daten, `datenschutz.html`
+- [ ] Ausgeführte Befehle mit Ergebnis
+- [ ] Was nicht getestet wurde und bekannte Grenzen
