@@ -166,9 +166,19 @@ Ohne öffentliche Karten `public-api public-web` in den Befehlen weglassen.
 cd ~/presentcards && git status --short && git log --oneline -1 && df -h / && sudo docker compose ps
 ```
 
-Die Zeile mit dem Commit notieren. Zeigt `git status` geänderte Dateien, stoppen. `.env`, `.private/` und `compose.override.yaml` dürfen dort nicht auftauchen, sie sind vom Repository ausgeschlossen. Für die neuen Images sollten einige GB frei sein.
+Die Zeile mit dem Commit notieren. Zeigt `git status` geänderte Dateien (`M`), stoppen. `?? .private/` und `?? compose.override.yaml` sind in Ordnung: Das ist die private Serverkonfiguration, seit dem 22.12.2026 blendet `.gitignore` sie aus. Für die neuen Images sollten einige GB frei sein.
 
-### 2. Neuen Stand holen
+### 2. Alte Version für den Rückweg merken
+
+Vor dem Pull den aktuellen Stand noch einmal bauen und unter `vorher` ablegen. Die laufende App bleibt unberührt:
+
+```bash
+sudo docker compose build && for i in $(sudo docker compose config --images | grep -v postgres | sort -u); do sudo docker image tag "$i" "$i:vorher"; done
+```
+
+Das Bauen ist nötig, weil die Image-Namen nicht immer auf die laufende Version zeigen. Zu erkennen ist das an `sha256:…` in der Spalte IMAGE von `docker compose ps`. Den Befehl nach dem Pull nicht wiederholen, sonst zeigt `vorher` auf die neue Version.
+
+### 3. Neuen Stand holen
 
 ```bash
 git pull --ff-only origin main
@@ -176,7 +186,7 @@ git pull --ff-only origin main
 
 Das ändert nur Dateien, noch nicht die laufende App.
 
-### 3. Sichern
+### 4. Sichern
 
 Gibt es die automatische Sicherung noch nicht, jetzt einrichten. Das Skript macht sofort eine Sicherung und spielt sie zur Probe in eine Wegwerf-Datenbank ein:
 
@@ -193,14 +203,6 @@ sudo systemctl start sealday-backup.service && sudo bash scripts/restore-backup.
 ```
 
 Nur weitermachen, wenn „Probe erfolgreich“ erscheint und die Zahl der Konten und Geburtstage stimmt.
-
-### 4. Alte Version für den Rückweg merken
-
-Nur einmal und vor dem Bauen ausführen, sonst zeigt `vorher` auf die neue Version:
-
-```bash
-for i in $(sudo docker compose config --images | grep -v postgres | sort -u); do sudo docker image tag "$i" "$i:vorher"; done
-```
 
 ### 5. Bauen, migrieren, neu starten
 
@@ -242,4 +244,4 @@ Versionen vor `0007_phase_one` haben die Übergabe noch nicht festgehalten. Komm
 
 ### Was geprobt ist
 
-Am 22.12.2026 lokal mit erfundenen Daten: Update vom Stand `4a2004f` (20.12.) auf `272bba3` mit der Zusatzkonfiguration aus [TAILSCALE-HOSTING-ANLEITUNG.md](TAILSCALE-HOSTING-ANLEITUNG.md), Sicherung mit Probe-Wiederherstellung, Rückweg und erneutes Update. Anmeldung, Geburtstage und Kartenlinks blieben erhalten. Nicht geprobt: der systemd-Timer der Sicherung, Tailscale und echter Push.
+Am 22.12.2026 lokal mit erfundenen Daten: Update von den Ständen `4a2004f` und `47700ee` (beide 20.12.) mit der Zusatzkonfiguration aus [TAILSCALE-HOSTING-ANLEITUNG.md](TAILSCALE-HOSTING-ANLEITUNG.md), Sicherung mit Probe-Wiederherstellung, Rückweg und erneutes Update. Anmeldung, Geburtstage und Kartenlinks blieben erhalten. Am selben Tag auf dem GEEKOM von `47700ee` auf `f58e3aa` aktualisiert, mit eingerichteter Sicherung und erfolgreicher Probe-Wiederherstellung. Noch nicht bestätigt: der erste nächtliche Lauf der Sicherung und echter Push.
