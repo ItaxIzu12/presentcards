@@ -1,6 +1,6 @@
 # Architektur: Bestand und Ziel
 
-Stand: 22.12.2026, geprüft am Code von `feature/notification-reliability` (Commit `9fbd04a`, [PR 1](https://github.com/ItaxIzu12/presentcards/pull/1)). Teile, die erst mit diesem PR auf `main` kommen, sind mit markiert. Die Reihenfolge der Umsetzung steht in [ROADMAP.md](ROADMAP.md), die Entwicklungsregeln in [CLAUDE.md](CLAUDE.md).
+Stand: 22.12.2026, geprüft am Code von `9fbd04a`. Die Angaben zu Erinnerungen und zu F1 bis F3 sind nach dem Merge von [PR 1](https://github.com/ItaxIzu12/presentcards/pull/1) auf den Stand von `main` (`afaed19`) gebracht. Die Reihenfolge der Umsetzung steht in [ROADMAP.md](ROADMAP.md), die Entwicklungsregeln in [CLAUDE.md](CLAUDE.md).
 
 ## Produktrahmen
 
@@ -96,17 +96,16 @@ Behoben heißt: im Code auf `main`. Auf dem GEEKOM ist dieser Stand noch nicht i
 | R2 | Nutzer können ihr Passwort nicht selbst ändern, ihr Konto nicht löschen und ihre Daten nicht exportieren | Voraussetzung für jeden Betrieb über den Bekanntenkreis hinaus |
 | R3 | Kein zweiter Faktor, obwohl die Anmeldung öffentlich erreichbar sein kann | wird mit privaten Notizen wichtiger |
 | R4 | `public-api` nutzt dieselbe Datenbankrolle wie die Verwaltung | Trennung nur über Routen und Prozesse |
-| R5 | Der Push-Versand läuft nacheinander mit 10 s Zeitlimit | reicht für den aktuellen Umfang, siehe F3 |
-| R6 | Es gibt keine automatischen Frontend- oder Browsertests, nur Typprüfung und Build | F1 und F2 blieben deshalb unbemerkt |
+| R5 | Der Push-Versand läuft nacheinander mit 10 s Zeitlimit | reicht für den aktuellen Umfang. Bei vielen gleichzeitigen Erinnerungen und langsamem Push-Dienst kommen die hinteren später |
+| R6 | Für die Oberfläche gibt es keine automatischen Tests, nur Typprüfung und Build. Die Logik der `sw.js` prüft `scripts/test_service_worker.mjs` | F1 und F2 blieben deshalb lange unbemerkt |
 | R7 | Basisimages und Angular sind nur auf Haupt- bzw. Nebenversion festgelegt | Images ändern sich zwischen zwei Builds; `package-lock.json` hält die npm-Pakete fest |
 | R8 | `compose.override.yaml` und `.private/` stehen nur in `.git/info/exclude` des Servers | ein neuer Klon schützt sie nicht vor einem Commit |
-| R9 | Echte Zustellung auf iPhone und Samsung ist für PR 1 nicht getestet | Praxistest in `ERINNERUNGEN.md` |
+| R9 | Echte Zustellung auf iPhone und Android ist nicht getestet | 18 Abläufe in `GERAETETEST.md`, noch keiner durchgeführt |
 
 ### Doppelte und überholte Teile
 
 | Teil | Zustand | Umgang |
 |---|---|---|
-| Erinnerungszeiten in `reminders.py` und `reminders.ts` | doppelt, bereits auseinandergelaufen (F2) | Server liefert die nächste Erinnerung |
 | Motivzyklen in `calendar.py` und `designs.ts` | doppelt, derzeit gleich | Abgleich als CI-Prüfung, keine Zusammenlegung nötig |
 | `worker.due()` | nur noch von Tests benutzt | Tests auf `plan()` umstellen, Funktion entfernen |
 | `action()` in `views.py` | ein Verteiler für sehr verschiedene Aufgaben | nicht weiter wachsen lassen, neue Bereiche in eigene Module |
