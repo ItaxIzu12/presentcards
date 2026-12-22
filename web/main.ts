@@ -4,6 +4,7 @@
 import { Component, effect, forwardRef, signal } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { Admin } from "./admin";
+import { Account } from "./app/account";
 import { APP } from "./app/app-ref";
 import { isActive, whenLabel, zoneCity } from "./app/dates";
 import { designs, suggestion } from "./app/designs";
@@ -18,7 +19,7 @@ import type { Person, State } from "./app/types";
 
 @Component({
   selector: "pc-root",
-  imports: [Admin, Editor, Greeting, Overview, PublicCard, Reminders, SignIn, Toast],
+  imports: [Account, Admin, Editor, Greeting, Overview, PublicCard, Reminders, SignIn, Toast],
   templateUrl: "app.html",
   providers: [{ provide: APP, useExisting: forwardRef(() => App) }],
 })
@@ -108,6 +109,7 @@ export class App {
 
   // Navigation. View state lives here so it survives the editor and
   // switching between overview and calendar.
+  // Beyond these three, 3 is the account administration, 4 the own account.
   tabs = ["Übersicht", "Kalender", "Erinnerungen"];
   tab = 0;
   query = "";
@@ -276,11 +278,18 @@ export class App {
       },
       body: JSON.stringify(data),
       cache: "no-store",
+    }).catch(() => {
+      throw Error("Keine Verbindung zu Sealday. Bitte später erneut versuchen.");
     });
     if (op === "state" && res.status === 304 && tag) return null;
+    // The own account explains its refusals, everything else stays general.
+    const reason =
+      !res.ok && op.startsWith("account/") && [400, 403].includes(res.status)
+        ? (await res.json().catch(() => ({}))).error
+        : "";
     if (!res.ok)
       throw Error(
-        res.status === 409
+        reason ? reason : res.status === 409
           ? "Der Geburtstag ist inzwischen vorbei. Bitte zurückgehen und die Person erneut öffnen."
           : res.status === 429
             ? "Bitte " + res.headers.get("Retry-After") + " Sekunden warten."
@@ -322,6 +331,23 @@ export class App {
       this.error.set((e as Error).message);
       return false;
     }
+  }
+  /** The account is gone on the server: forget it on this device as well. */
+  async accountDeleted() {
+    for (const key of ["push", "hour", "mode"]) localStorage.removeItem(key);
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration();
+      await (await reg?.pushManager?.getSubscription())?.unsubscribe();
+    } catch {
+      // Without a server entry the subscription stays silent anyway.
+    }
+    this.reminders = new ReminderSettings();
+    this.tab = 0;
+    this.stateTag = "";
+    if (!(await this.request("state")) || this.state()?.user)
+      return location.replace("/");
+    this.infoTitle.set("Konto gelöscht");
+    this.info.set("Dein Konto und alle Daten darin sind gelöscht.");
   }
   private pushHint = false;
   async sync() {

@@ -42,6 +42,17 @@
           <i [class]="dark ? 'sun' : 'moon'"></i>
         </button>
         @if (state()?.user) {
+          @if (!edit) {
+            <button
+              class="icon"
+              aria-label="Mein Konto"
+              title="Mein Konto"
+              [attr.aria-current]="tab === 4 ? 'page' : null"
+              (click)="switchTab(4)"
+            >
+              <i class="user-round"></i>
+            </button>
+          }
           <button
             class="icon"
             aria-label="Abmelden"
@@ -67,6 +78,8 @@
         <pc-editor [p]="p"></pc-editor>
       } @else if (tab === 3 && s.isAdmin) {
         <pc-admin [csrf]="s.csrf" [canViewStats]="s.canViewStats" [designs]="designs"></pc-admin>
+      } @else if (tab === 4) {
+        <pc-account></pc-account>
       } @else if (tab === 2) {
         <pc-reminders></pc-reminders>
       } @else {

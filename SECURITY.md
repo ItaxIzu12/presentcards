@@ -1,6 +1,6 @@
 # Sicherheitsmodell und Grenzen
 
-Stand: 22.12.2026, abgeglichen mit dem Code auf `main`. Grundlage sind eigene Prüfungen von Code und Datenfluss und automatisierte Tests. Es gab keinen externen Penetrationstest und es gibt kein Sicherheitszertifikat. Offene Risiken stehen als R1 bis R9 in [ARCHITEKTUR.md](ARCHITEKTUR.md).
+Stand: 22.12.2026, abgeglichen mit dem Code. Grundlage sind eigene Prüfungen von Code und Datenfluss und automatisierte Tests. Es gab keinen externen Penetrationstest und es gibt kein Sicherheitszertifikat. Offene Risiken stehen als R1 bis R9 in [ARCHITEKTUR.md](ARCHITEKTUR.md).
 
 ## Öffentliche Karten
 
@@ -31,9 +31,11 @@ Nur gleiche Herkunft, kein CORS. `GET /api/state` liefert das CSRF-Token, angeme
 | push-reschedule | endpoint | heutige übergebene oder fehlgeschlagene Erinnerungen neu planen |
 | push-test | endpoint | Testmitteilung an das eigene Gerät, nur Superuser |
 | push-receipt | r (signiertes Token) | Empfangsbestätigung des Service Workers, ohne Sitzung und CSRF |
+| account/password | currentPassword, password | eigenes Passwort ändern, beendet alle anderen Sitzungen |
+| account/delete | currentPassword, confirm (Benutzername) | eigenes Konto mit allen Daten löschen, nicht für Superuser und Staff |
 | admin/create, status, password, delete, invite | adminPassword und Angaben zum Konto | Kontenverwaltung, nur Superuser |
 
-Dazu kommen für Superuser `GET /api/admin/users` und für den Statistik-Inhaber `GET /api/admin/statistics`. Die Kontenverwaltung beschreibt [ADMINISTRATION.md](ADMINISTRATION.md).
+`GET /api/account/export` liefert angemeldeten Benutzern ihre eigenen Daten als JSON. Dazu kommen für Superuser `GET /api/admin/users` und für den Statistik-Inhaber `GET /api/admin/statistics`. Die Kontenverwaltung beschreibt [ADMINISTRATION.md](ADMINISTRATION.md).
 
 ### Anfragelimits
 
@@ -42,7 +44,7 @@ Pro fester UTC-Minute und IP. Bei Überschreitung HTTP 429 mit Retry-After in Se
 | Anfragen | Höchstens |
 |---|---|
 | alle zusammen | 120 |
-| login, register und Änderungen unter `admin/` zusammen | 5 |
+| login, register und Änderungen unter `admin/` und `account/` zusammen | 5 |
 | card und card-interest zusammen | 30 |
 | push-receipt | 30 |
 | push-reschedule | 6 |
@@ -53,6 +55,7 @@ Datenbankzähler sind atomar und IP-Schlüssel per HMAC pseudonymisiert. Der Wor
 ## Schutzmaßnahmen
 
 - Konten: Passwörter mit 12 bis 256 Zeichen und den Passwortregeln von Django, gespeichert nur als Hash. Einladungen gelten 14 Tage und für ein Konto; gespeichert ist nur der SHA-256-Digest. Jede Änderung in der Kontenverwaltung verlangt erneut das Administratorpasswort. Sperren, Löschen und ein neues Passwort beenden alle Sitzungen und Push-Anmeldungen des Kontos.
+- Eigenes Konto: Passwortwechsel und Löschen verlangen das aktuelle Passwort, Löschen zusätzlich den exakten Benutzernamen. Der Passwortwechsel beendet alle anderen Sitzungen, Push-Anmeldungen bleiben. Wer ein fremdes Gerät mit Push-Anmeldung vermutet, muss die Erinnerungen dort abschalten oder das Passwort vom Administrator zurücksetzen lassen. Löschen entfernt auch abgelaufene Sitzungen und die benutzte Einladung; nur die anonymen Summen je Motiv bleiben. Der Export enthält Namen und Nachrichten im Klartext, aber weder Passwort-Hash noch Push-Adressen, Schlüssel oder Kartenlinks. Er verlangt eine Sitzung, kein erneutes Passwort, weil die Oberfläche fast alle diese Daten ohnehin zeigt.
 - Signierte Links im URL-Fragment, Abruf im POST-Body. Keine Body- oder Header-Protokollierung aktivieren. Antworten ohne Cache. Private Kontaktdaten sind nach Besitzer gefiltert. Django-Sitzungen mit Secure, HttpOnly und SameSite Strict, gültig 14 Tage. Keine Anzeigenamen oder Nachrichtentexte als HTML.
 - Nur freigegebene Push-Hosts. Pro Erinnerung höchstens sechs Zustellversuche mit Wartezeiten von 30 s, 2, 8, 30 und 60 Minuten, nie über den Kartenablauf hinaus. Retry-After in Sekunden oder als HTTP-Datum verlängert die Pause (höchstens 24 h). Abgelaufene Abos bei 404/410 entfernen. Jede Erinnerung wird atomar reserviert; eine Reservierung läuft nach 2 Minuten ab, damit ein Worker-Abbruch keine Erinnerung verschluckt. Bei Timeouts nach Annahme durch den Push-Dienst sind doppelte Zustellungen möglich; Topic-Header und Mitteilungs-Tag fassen sie meist zu einer Anzeige zusammen. TTL bis 20 Sekunden vor Kartenablauf, Urgency high. Der Service Worker verwirft abgelaufene Nachrichten zusätzlich.
 - Empfangsbestätigung: Der Service Worker sendet nach dem Anzeigen ein HMAC-Token aus der verschlüsselten Push-Nachricht an `/api/push-receipt`, ohne Cookie. Das Token gilt nur für die Planung, zu der es gehört. Gespeichert werden nur der Zeitpunkt und, falls die Antwort des Push-Dienstes fehlte, die Übergabe. Der Endpunkt ist CSRF-befreit, weil er keine Sitzung nutzt; ein gefälschtes Token wird mit 404 abgelehnt. Er existiert nur auf dem privaten Gateway, nicht in `cards.public_urls` und nicht im öffentlichen Caddyfile. „Übergeben“ und „bestätigt“ heißen nie „gesehen“ oder „gelesen“.
@@ -68,6 +71,5 @@ Nicht automatisch geprüft werden bekannte Schwachstellen in den Abhängigkeiten
 ## Offene Punkte
 
 - Kein zweiter Faktor (R3) und kein Schutz gegen verteilte Loginversuche. Für die Verwaltung möglichst den Zugang auf Netzwerkebene beschränken.
-- Benutzer können ihr Passwort nicht selbst ändern, ihr Konto nicht löschen und ihre Daten nicht exportieren (R2).
 - Texte und Namen liegen unverschlüsselt in der Datenbank. Wer den Server verwaltet, kann sie lesen.
-- Echte Zustellung auf iPhone und Android ist nicht geprüft ([GERAETETEST.md](GERAETETEST.md)). Web Push gibt keine Zustellgarantie.
+- Die Zustellung auf echten Geräten hat der Betreiber als bestanden gemeldet, ohne Einzelergebnisse ([GERAETETEST.md](GERAETETEST.md)). Web Push gibt keine Zustellgarantie.

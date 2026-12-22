@@ -8,8 +8,8 @@ Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginn
 
 | Stufe | Ergebnis | Migration | Status |
 |---|---|---|---|
-| 0 | Erinnerungen zuverlässig, belegte Fehler behoben | 0008 (PR 1) | in Arbeit |
-| 1 | Nutzer verwalten ihr Konto selbst, Tests schützen das Frontend | keine erwartet | offen |
+| 0 | Erinnerungen zuverlässig, belegte Fehler behoben | 0008 (PR 1) | erledigt |
+| 1 | Nutzer verwalten ihr Konto selbst, Tests schützen das Frontend | keine erwartet | in Arbeit |
 | 2 | Weitere Anlässe mit Erinnerung | `Occasion`, Spalte in `Notice` | offen |
 | 3 | Persönlicher Kontext: Notizen, Vorlauf, Rückblick | kleine Ergänzungen | offen |
 | 4 | Karten für weitere Anlässe | offen | nur nach Entscheidung |
@@ -17,7 +17,7 @@ Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginn
 
 ## Stufe 0: Stabiler Stand
 
-1. **PR 1 abschließen:** Durchsicht, Merge und Installation auf dem GEEKOM (22.12.2026, Stand `f58e3aa`) sind erledigt. Offen ist der Gerätetest nach `GERAETETEST.md` auf iPhone und Android (R9).
+1. **PR 1 abschließen:** Durchsicht, Merge und Installation auf dem GEEKOM (22.12.2026, Stand `f58e3aa`) sind erledigt. Den Gerätetest nach `GERAETETEST.md` (R9) hat der Betreiber am 22.12.2026 als bestanden gemeldet und Stufe 1 freigegeben.
 2. **F1 (erledigt, PR 3):** `/marble.svg` ist öffentlich freigegeben, der Gateway-Test prüft sie.
 3. **F2 (erledigt, PR 1):** Der Server liefert die nächste Erinnerung, die eigene Rechnung im Frontend ist entfallen.
 4. **F3 (erledigt, PR 1):** Der Worker nimmt für jede Erinnerung die aktuelle Zeit und erneuert den Heartbeat auch während langer Durchläufe.
@@ -29,7 +29,7 @@ Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginn
 
 ## Stufe 1: Fundament
 
-1. **Eigenes Konto (R2):** Passwort ändern, Daten als JSON herunterladen, Konto mit allen Daten löschen. Löschen verlangt Passwort und Bestätigung. Administratorkonten bleiben geschützt.
+1. **Eigenes Konto (R2, umgesetzt):** Passwort ändern, Daten als JSON herunterladen, Konto mit allen Daten löschen. Löschen verlangt Passwort und Bestätigung. Administratorkonten bleiben geschützt.
 2. **Browsertests (R6):** Anmelden, Person anlegen, Karte öffnen, Erinnerungsbereich, Tastaturbedienung und automatische Prüfung auf Barrieren. Ein neues Entwicklungspaket braucht deine Freigabe.
 3. **Limits hinter Funnel (R1):** zusätzlich pro Konto zählen. Weitergereichten IP-Angaben nur vertrauen, wenn sie nachweislich vom eigenen Proxy kommen.
 4. **Eigener Einstieg für die Karte:** Empfänger laden keinen Verwaltungscode mehr.

@@ -36,6 +36,7 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 | `cards/reminders.py` | Fälligkeit und Lebenszyklus der Erinnerungen, genutzt von Worker und API |
 | `cards/views.py` | Zustand, Karten, Personen, Geräte, Push. `action()` verteilt fast alle POST-Aktionen |
 | `cards/accounts.py` | Kontenverwaltung für Superuser, Einladungen |
+| `cards/own_account.py` | eigenes Passwort ändern, eigene Daten exportieren, eigenes Konto löschen |
 | `cards/statistics.py` | Zähler, Zustelldiagnose |
 | `cards/limit.py` | Anfragelimits pro IP und Minute in PostgreSQL |
 | `cards/public_urls.py` | die drei öffentlichen Routen: `csrf`, `card`, `card-interest` |
@@ -93,14 +94,14 @@ Behoben heißt: im Code auf `main`. Auf dem GEEKOM läuft seit dem 22.12.2026 de
 | # | Risiko | Einordnung |
 |---|---|---|
 | R1 | Hinter Tailscale Funnel teilen sich Besucher eine IP. 120 Anfragen und 5 Anmeldungen pro Minute gelten dann für alle zusammen | Jede offene App fragt einmal pro Minute ab. Vor mehr Testern lösen |
-| R2 | Nutzer können ihr Passwort nicht selbst ändern, ihr Konto nicht löschen und ihre Daten nicht exportieren | Voraussetzung für jeden Betrieb über den Bekanntenkreis hinaus |
+| R2 | Nutzer konnten ihr Passwort nicht selbst ändern, ihr Konto nicht löschen und ihre Daten nicht exportieren | **Behoben** mit `cards/own_account.py` und dem Bereich „Mein Konto“. `test_deleting_leaves_no_row_in_any_table` vergleicht alle Tabellen |
 | R3 | Kein zweiter Faktor, obwohl die Anmeldung öffentlich erreichbar sein kann | wird mit privaten Notizen wichtiger |
 | R4 | `public-api` nutzt dieselbe Datenbankrolle wie die Verwaltung | Trennung nur über Routen und Prozesse |
 | R5 | Der Push-Versand läuft nacheinander mit 10 s Zeitlimit | reicht für den aktuellen Umfang. Bei vielen gleichzeitigen Erinnerungen und langsamem Push-Dienst kommen die hinteren später |
 | R6 | Für die Oberfläche gibt es keine automatischen Tests, nur Typprüfung und Build. Die Logik der `sw.js` prüft `scripts/test_service_worker.mjs` | F1 und F2 blieben deshalb lange unbemerkt |
 | R7 | Basisimages und Angular sind nur auf Haupt- bzw. Nebenversion festgelegt | Images ändern sich zwischen zwei Builds; `package-lock.json` hält die npm-Pakete fest |
 | R8 | `compose.override.yaml` und `.private/` standen nur in `.git/info/exclude` des Servers | **Behoben:** beide stehen in `.gitignore` |
-| R9 | Echte Zustellung auf iPhone und Android ist nicht getestet | 18 Abläufe in `GERAETETEST.md`, noch keiner durchgeführt |
+| R9 | Echte Zustellung auf iPhone und Android ist nur von Hand prüfbar | Der Betreiber hat den Gerätetest am 22.12.2026 als bestanden gemeldet. Einzelergebnisse der 18 Abläufe in `GERAETETEST.md` fehlen |
 
 ### Doppelte und überholte Teile
 
