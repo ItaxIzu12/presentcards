@@ -663,39 +663,17 @@ Die Prüfung mit `pg_restore --list` bestätigt, dass die Archivstruktur gelesen
 
 Ein Restore kann bestehende Daten überschreiben. Deshalb enthält diese Anleitung keinen pauschalen Lösch- oder Restore-Befehl für deine laufende Datenbank.
 
-Gelöschte Kartentexte können in älteren Backups enthalten bleiben. Auch Backups nach einer passenden Aufbewahrungsfrist entfernen. Es ist bisher kein automatischer Backupdienst eingerichtet.
+Gelöschte Kartentexte können in älteren Backups enthalten bleiben. Auch Backups nach einer passenden Aufbewahrungsfrist entfernen. Die automatische, verschlüsselte Sicherung beschreibt [BACKUP.md](BACKUP.md).
 
 ## 12. Updates durchführen
 
-Zuerst ein Backup aus Abschnitt 11 erstellen. Danach **auf dem GEEKOM**:
+Sicherung, Update, Prüfung und Rückweg stehen in [ERINNERUNGEN.md](ERINNERUNGEN.md) unter „Deployment auf dem GEEKOM“. Danach prüfen, ob die App über Tailscale antwortet:
 
 ```bash
-cd ~/presentcards
-git status --short
-git pull --ff-only
+curl -s -o /dev/null -w 'HTTP-Status: %{http_code}\n' https://ubuntuserver.tail27ed7c.ts.net/api/state
 ```
 
-Bei lokalen Änderungen oder Konflikten stoppen. Kein `git reset --hard` verwenden. Serverkonfiguration und `.env` behalten.
-
-Nach erfolgreichem Abruf:
-
-```bash
-sudo docker compose config -q &&
-sudo docker compose build --pull &&
-sudo docker compose pull db &&
-sudo docker compose up -d
-```
-
-Anschließend:
-
-```bash
-sudo docker compose ps -a
-sudo docker compose logs --tail 40 migrate api worker web
-curl -s -o /dev/null -w 'HTTP-Status: %{http_code}\n' \
-  https://ubuntuserver.tail27ed7c.ts.net/api/state
-```
-
-Zum Schluss im Browser anmelden und eine Testaktion durchführen. Bei Updates die Projekt-Änderungshinweise lesen, insbesondere bei Datenbankmigrationen. Ein Wechsel der PostgreSQL-Hauptversion braucht eine eigene Migrationsplanung; nicht einfach `postgres:17-alpine` auf eine neue Hauptversion ändern.
+Ein Wechsel der PostgreSQL-Hauptversion braucht eine eigene Migrationsplanung; nicht einfach `postgres:17-alpine` auf eine neue Hauptversion ändern.
 
 ## 13. Fehler finden und beheben
 
