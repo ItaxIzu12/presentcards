@@ -1,5 +1,5 @@
 import hashlib, json, os, re, uuid, secrets
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from django.contrib import auth
 from django.contrib.auth.models import User
@@ -17,7 +17,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_GET
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
-from .models import CardEvent, Invite, Notice, Person, Device
+from .models import CardEvent, Invite, Notice, Person, Device, WorkerState
 from . import accounts, reminders, statistics
 from .push import subscription_keys
 from pywebpush import webpush, WebPushException
@@ -115,7 +115,7 @@ def state(r):
     return response
 
 
-def state_data(r, people=None):
+def state_data(r, people=None, **extra):
     t = now()
     return JsonResponse(
         dict(
@@ -124,6 +124,7 @@ def state_data(r, people=None):
             canViewStats=statistics.allowed(r.user),
             isAdmin=bool(r.user.is_authenticated and r.user.is_active and r.user.is_superuser),
             key=os.getenv("VAPID_PUBLIC", ""),
+            **extra,
             publicCardOrigin=settings.PUBLIC_CARD_ORIGIN if r.user.is_authenticated else "",
             people=people if people is not None else [
                 show(p, t, True, summary)
@@ -253,7 +254,8 @@ def action(r, op):
                 date(2000, month, day)
                 zone = ZoneInfo(string(d, "zone", 64)).key
                 name = string(d, "name", 80).strip()
-                moved = bool(p.pk) and (p.day, p.month, p.zone) != (day, month, zone)
+                moved = bool(p.pk) and (p.day, p.month) != (day, month)
+                rezoned = bool(p.pk) and not moved and p.zone != zone
                 if (p.day, p.month, p.zone, p.name) != (day, month, zone, name):
                     p.salt = uuid.uuid4()
                 p.name, p.day, p.month, p.zone = name, day, month, zone
@@ -262,6 +264,11 @@ def action(r, op):
                     # A new date is a new birthday: reminders already sent or
                     # failed for the old date must not block the new one.
                     Notice.objects.filter(person=p, year__gte=year).delete()
+                elif rezoned:
+                    # Same birthday, corrected place: plan open and failed
+                    # reminders afresh, but never repeat one already sent.
+                    Notice.objects.filter(person=p, year__gte=year).exclude(
+                        status__in=("sending", "delivered")).delete()
                 mode = d.get("rotation", p.rotation)
                 if not isinstance(mode, str) or mode not in ("fixed", *CYCLES):
                     return error()
@@ -314,6 +321,9 @@ def action(r, op):
                     devices.update(zone=zone)
                     for device in devices:
                         reminders.replan(device, now())
+                    # The push service may have ended the subscription; then the
+                    # app tells this device instead of leaving it silent.
+                    return state_data(r, pushActive=bool(devices))
                 else:
                     if not re.fullmatch(
                         r"https://(?:fcm\.googleapis\.com|web\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)/[A-Za-z0-9_:/=.?&%+-]+",
@@ -365,11 +375,17 @@ def action(r, op):
 def push_status(user, device, **extra):
     """This device's settings and today's reminders. Never includes keys or endpoints."""
     t = now()
+    people = list(Person.objects.filter(owner=user)) if device else []
+    beat = WorkerState.objects.filter(pk=1).values_list("beat", flat=True).first()
     return JsonResponse(dict(
         active=bool(device), hour=device.hour if device else None,
         mode=device.mode if device else None,
         showName=bool(device and device.keys.get("showName") is True),
-        today=reminders.today(device, list(Person.objects.filter(owner=user)), t) if device else [],
+        today=reminders.today(device, people, t) if device else [],
+        next=reminders.upcoming(device, people, t) if device else None,
+        missed=reminders.missed(device, t) if device else [],
+        # Without a recent heartbeat nothing is sent, so the app must not promise it.
+        senderDown=beat is None or t - beat > timedelta(minutes=5),
         now=t.isoformat(), **extra,
     ))
 
@@ -388,12 +404,12 @@ def push_receipt(r):
         return error(415)
     try:
         d = json.loads(r.body)
-        pk = reminders.check_receipt(d.get("r") if isinstance(d, dict) else None)
+        n = reminders.check_receipt(d.get("r") if isinstance(d, dict) else None)
     except (ValueError, RecursionError):
         return error()
-    if not pk:
+    if not n:
         return error(404)
-    Notice.objects.filter(pk=pk, received__isnull=True).exclude(delivered=None).update(received=now())
+    reminders.confirm(n, now())
     return JsonResponse({"ok": True})
 
 

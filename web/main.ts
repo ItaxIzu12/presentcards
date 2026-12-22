@@ -329,9 +329,21 @@ export class App {
     const reg = await navigator.serviceWorker
       .register("/sw.js")
       .catch(() => undefined);
-    const sub = await reg?.pushManager?.getSubscription();
-    if (sub)
-      await this.request("sync", { endpoint: sub.endpoint, zone: this.zone });
+    if (!reg?.pushManager) return;
+    const sub = await reg.pushManager.getSubscription();
+    const synced =
+      !sub ||
+      (await this.request("sync", { endpoint: sub.endpoint, zone: this.zone }));
+    // The browser or the push service can end a subscription on its own.
+    // Without this hint the device would just stay silent.
+    if (
+      synced &&
+      localStorage.getItem("push") === this.state()?.user &&
+      !(sub && this.state()?.pushActive)
+    )
+      this.error.set(
+        "Erinnerungen sind auf diesem Gerät nicht mehr aktiv. Schalte sie unter „Erinnerungen“ wieder ein.",
+      );
   }
 }
 bootstrapApplication(App);

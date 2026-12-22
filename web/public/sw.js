@@ -2,7 +2,8 @@ self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(clients.claim()));
 self.addEventListener("push", (e) => {
   // Payloads: "test", a bare person id (older servers) or JSON
-  // {id, y: year, k: kind, r: receipt, name?, a?: asked again}.
+  // {id, y: year, k: kind, r: receipt, x?: expiry in seconds, name?,
+  // a?: asked again}.
   const text = e.data?.text() || "";
   let id = "";
   let body = "Heute hat jemand Geburtstag. Die Karte ist bereit.";
@@ -16,6 +17,10 @@ self.addEventListener("push", (e) => {
   } else if (text.startsWith("{")) {
     try {
       const p = JSON.parse(text);
+      // The card is over: say nothing, "heute" would be wrong. The TTL already
+      // stops nearly all of these. This is the second check, because browsers
+      // expect a visible notification and may withdraw push after silent ones.
+      if (Number.isFinite(p.x) && Date.now() >= p.x * 1000) return;
       if (/^\d+$/.test(p.id)) {
         id = String(p.id);
         if (typeof p.name === "string")

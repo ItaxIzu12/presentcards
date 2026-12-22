@@ -3,7 +3,7 @@
 pywebpush is replaced by a mock in every test: these tests prove what Sealday
 hands to the push service and when. They cannot prove that Apple, Google or
 Mozilla deliver it, or that a phone shows it; that needs the device checklist
-in README.md ("Praxistest").
+in GERAETETEST.md.
 """
 import json
 from datetime import datetime, timedelta, timezone
@@ -15,7 +15,7 @@ from django.test import Client, TestCase, override_settings
 from pywebpush import WebPushException
 
 import worker
-from worker import tick
+from worker import TRANSIT, tick
 from .calendar import window
 from .models import Device, Notice, Person, WorkerState
 from .reminders import LEASE, claim, receipt
@@ -79,7 +79,7 @@ class ReliabilityTests(TestCase):
         sent = self.run_at(berlin(2027, 3, 15, 7))
         kwargs = sent.call_args.kwargs
         end = window(self.person, 2027)[1]
-        self.assertEqual(kwargs["ttl"], int((end - berlin(2027, 3, 15, 7)).total_seconds()))
+        self.assertEqual(kwargs["ttl"], int((end - berlin(2027, 3, 15, 7)).total_seconds()) - TRANSIT)
         self.assertGreater(kwargs["ttl"], 3600)
         self.assertEqual(kwargs["headers"]["Urgency"], "high")
         self.assertEqual(kwargs["headers"]["Topic"], f"sealday{self.notice().pk}")
@@ -237,7 +237,7 @@ class ReliabilityTests(TestCase):
             sent.assert_called_once()
             end = window(self.person, 2027)[1]
             self.assertEqual(sent.call_args.kwargs["ttl"],
-                             int((end - datetime(2027, month, day, utc_hour, tzinfo=timezone.utc)).total_seconds()))
+                             int((end - datetime(2027, month, day, utc_hour, tzinfo=timezone.utc)).total_seconds()) - TRANSIT)
 
     def test_new_birthday_date_gets_its_own_reminder(self):
         self.run_at(berlin(2027, 3, 15, 7))
@@ -263,7 +263,7 @@ class ReliabilityTests(TestCase):
         self.run_at(end - timedelta(minutes=10), Mock(side_effect=failure(503, "3600")))
         self.assertEqual(self.notice().status, "expired")  # The retry would come too late.
         Notice.objects.all().delete()
-        self.run_at(end - timedelta(seconds=1)).assert_called_once()
+        self.run_at(end - timedelta(seconds=TRANSIT + 1)).assert_called_once()
         self.assertFalse(self.run_at(end).called)
         self.assertEqual(self.api("push-reschedule", end).json()["planned"], 0)
         self.assertEqual(self.api("push-status", end).json()["today"], [])
@@ -318,8 +318,11 @@ class ReliabilityTests(TestCase):
         self.api("push-reschedule", berlin(2027, 3, 15, 9, 30))
         self.assertIsNone(self.notice().received)
         self.run_at(berlin(2027, 3, 15, 9, 30))
+        # A late confirmation of the first push does not count for the second.
+        self.assertEqual(post(receipt(n)).status_code, 404)
+        self.assertIsNone(self.notice().received)
         with patch("cards.views.now", return_value=berlin(2027, 3, 15, 9, 31)):
-            post(receipt(n))
+            post(receipt(self.notice()))
         row = self.api("push-status", berlin(2027, 3, 15, 10)).json()["today"][0]
         self.assertEqual(row["receivedAt"], berlin(2027, 3, 15, 9, 31).isoformat())
         self.assertFalse({"endpoint", "keys"} & set(row))

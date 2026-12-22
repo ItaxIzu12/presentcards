@@ -76,6 +76,12 @@
       } @else {
         <p class="hint">Heute hat niemand aus deiner Liste Geburtstag.</p>
       }
+      @if (missed().length) {
+        <p class="hint">
+          Nicht gesendet: {{ missedText() }}. Die Karte war abgelaufen, bevor
+          die Erinnerung rausgehen konnte.
+        </p>
+      }
       <div class="actions">
         <button class="light" (click)="checkPush()" [disabled]="pushBusy()">
           Status aktualisieren
@@ -91,8 +97,8 @@
         <p class="hint">
           „Übergeben“ heißt: Der Push-Dienst von Apple, Google oder Mozilla hat
           die Nachricht angenommen. Wann das Gerät sie anzeigt, entscheidet es
-          selbst. Ist es aus oder offline, bleibt sie bis zum Ablauf der Karte
-          gespeichert.
+          selbst. Ist es aus oder offline, soll der Push-Dienst sie bis zum Ablauf
+          der Karte aufbewahren. Garantiert ist das nicht.
         </p>
       }
     </div>
@@ -201,6 +207,12 @@
           Tagesbeginn gratulieren kannst.
         </li>
         <li>
+          Lebt die Person weit östlich von dir, kann ihre Karte schon
+          abgelaufen sein, bevor deine Uhrzeit erreicht ist. Dann kommt die
+          Erinnerung zur gleichen Uhrzeit am Tag davor. Bei der Person ist
+          dann schon Geburtstag.
+        </li>
+        <li>
           Eine neue Uhrzeit gilt für Erinnerungen, die noch nicht verschickt
           sind. Ist die heutige schon raus, plant „Heute erneut erinnern“ sie
           zur neuen Uhrzeit noch einmal.
@@ -223,7 +235,7 @@
       </span>
     </label>
   </div>
-  @let next = nextReminder();
+  @let next = ps === "on" ? nextReminder() : null;
   @if (next) {
     <div class="reminder-block">
       <h3>Nächste Erinnerung</h3>

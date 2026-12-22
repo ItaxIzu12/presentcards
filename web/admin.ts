@@ -96,7 +96,7 @@ export class Admin implements OnInit {
   }
   errorList(errors: Record<string, number>) {
     return Object.entries(errors)
-      .map(([code, n]) => (code === "network" ? "keine Verbindung" : code === "config" ? "Serverkonfiguration" : "HTTP " + code) + ": " + n)
+      .map(([code, n]) => (code === "network" ? "keine Verbindung" : code === "config" ? "Serverkonfiguration" : code === "outage" ? "Ausfall bis zum Kartenablauf" : code === "unknown" ? "unbekannt" : "HTTP " + code) + ": " + n)
       .join(", ");
   }
   percent(part: number, whole: number) {
