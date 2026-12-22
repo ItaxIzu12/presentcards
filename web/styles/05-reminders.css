@@ -276,7 +276,7 @@
 }
 .text-link {
   padding: 0;
-  min-height: 0;
+  min-height: 44px;
   border: 0;
   background: none;
   color: inherit;
