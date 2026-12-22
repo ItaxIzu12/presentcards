@@ -12,7 +12,7 @@ Das Zeichen in `web/public/logo.svg` ist ein Wachssiegel in Burgunder mit einem 
 - Von 900 bis 1099 Pixeln: Hauptnavigation in der Kopfzeile.
 - Unter 900 Pixeln: untere Navigation mit Platz für den sicheren Bildschirmbereich.
 - Bis 760 Pixel: engere Seitenränder und kompaktere Anordnung. Textvorlagen stehen im Editor.
-- Suchfeld, Statusmeldungen, beschriftete Schaltflächen und sichtbare Tastaturfokusse bleiben in allen Größen zugänglich. Bedienelemente sollen mindestens 44 Pixel hoch sein. Noch darunter liegen „Heute“ im Kalender (36 Pixel) sowie mit 40 Pixeln die Navigation in der Kopfzeile, die Datumsauswahl, die Schließen-Schaltflächen und die Zeitzonenliste.
+- Suchfeld, Statusmeldungen, beschriftete Schaltflächen und sichtbare Tastaturfokusse bleiben in allen Größen zugänglich. Bedienelemente sind mindestens 44 Pixel hoch.
 
 Personenzahlen und heutige Geburtstage stammen aus den tatsächlichen Kontodaten. Die Verwaltung zeigt keine erfundenen Statistiken oder Altersangaben. Personen, Kartentexte, Motive, jährlicher Wechsel und Erinnerungen behalten ihre vorhandenen Funktionen.
 

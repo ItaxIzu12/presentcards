@@ -112,7 +112,6 @@ Behoben heißt: im Code auf `main`. Auf dem GEEKOM ist dieser Stand noch nicht i
 | Registrierung und Push-Test mit eigenem `fetch` | umgehen `app.api()` | beim nächsten Eingriff zusammenführen |
 | `app.js` mit rund 465 KB (unkomprimiert) auch für Empfänger | enthält Verwaltung, Adminbereich und Textbibliothek | eigener Einstieg für die Karte |
 | CSS-Klassen `sheet-note`, `stars` | ohne Treffer in Templates und Code | nach Sichtprüfung entfernen |
-| `PUBLIC-CARDS.md` | nennt zwei statt drei öffentliche API-Routen und alte Testzahlen | aktualisieren |
 
 ## Zielarchitektur
 

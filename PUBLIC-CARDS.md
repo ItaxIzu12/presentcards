@@ -79,8 +79,8 @@ Ein Browser kann zuvor geladene Seiten anzeigen. Für die Zugriffsprüfung eine 
 
 ## Technische Trennung
 
-- `public-web` hat eine ausdrückliche Freigabeliste für Karten-HTML, benötigte statische Dateien, `GET /api/csrf` und `POST /api/card`. Alles andere wird mit 404 abgewiesen.
-- `public-api` startet mit `public_settings` und besitzt ausschließlich diese beiden API-Routen. Session- und Authentifizierungs-Middleware sind dort nicht geladen; vorhandene private Sitzungs-Cookies erlauben keinen Zugriff.
+- `public-web` hat eine ausdrückliche Freigabeliste für Karten-HTML, benötigte statische Dateien, `GET /api/csrf`, `POST /api/card` und `POST /api/card-interest`. Alles andere wird mit 404 abgewiesen.
+- `public-api` startet mit `public_settings` und besitzt ausschließlich diese drei API-Routen. Session- und Authentifizierungs-Middleware sind dort nicht geladen; vorhandene private Sitzungs-Cookies erlauben keinen Zugriff.
 - Signierte Kartenlinks, Ablaufzeit und Linkwiderruf werden weiterhin serverseitig geprüft. Es gibt keinen öffentlichen Personenindex.
 - Private Verwaltung bleibt im bestehenden `api`-Dienst; es gibt keine Weiterleitung vom öffentlichen Webserver dorthin.
 - Öffentliche CSRF-Cookies haben einen eigenen Namen. Private und öffentliche Ratenlimits nutzen getrennte Zählerbereiche.
@@ -111,6 +111,6 @@ Zusätzlich `public-cards` aus `COMPOSE_PROFILES` in `.env` entfernen, falls die
 
 ## Prüfstand
 
-Die lokale Docker-Prüfung umfasst 30 Django-Tests, den Web-Build, beide Caddy-Konfigurationen und einen HTTP-Integrationstest mit isolierter PostgreSQL-Datenbank. Geprüft werden gültige Karten, fehlende/ungültige CSRF-Nachweise, manipulierte und widerrufene Links, abgelaufene beziehungsweise zukünftige Karten sowie gesperrte Verwaltungsrouten, auch bei vorhandener privater Sitzung. Zusätzlich prüfen fünf Deployment-Tests unter anderem, dass eine öffentliche Verwaltungsfreigabe und falsche Portziele abgewiesen werden. Die öffentliche Startseite ohne Login wurde im Browser geprüft.
+`sh test.sh` prüft lokal und in der CI die Django-Tests, den Web-Build, beide Caddy-Konfigurationen und einen HTTP-Integrationstest mit isolierter PostgreSQL-Datenbank. Geprüft werden gültige Karten, fehlende/ungültige CSRF-Nachweise, manipulierte und widerrufene Links, abgelaufene beziehungsweise zukünftige Karten sowie gesperrte Verwaltungsrouten, auch bei vorhandener privater Sitzung. Zusätzlich prüft `scripts/test_deployment_checks.py` unter anderem, dass eine öffentliche Verwaltungsfreigabe und falsche Portziele abgewiesen werden. Die öffentliche Startseite ohne Login wurde im Browser geprüft.
 
 Diese lokalen Tests ersetzen nicht die abschließende Prüfung ohne Tailscale nach dem Aktivieren auf dem GEEKOM. Eine echte öffentliche Freigabe und der Test über Mobilfunk müssen auf der Zielinstallation erfolgen.
