@@ -1,0 +1,188 @@
+# Architektur: Bestand und Ziel
+
+Stand: 22.12.2026, geprüft am Code von `feature/notification-reliability` (Commit `9fbd04a`, [PR 1](https://github.com/ItaxIzu12/presentcards/pull/1)). Teile, die erst mit diesem PR auf `main` kommen, sind mit **(PR 1)** markiert. Die Reihenfolge der Umsetzung steht in [ROADMAP.md](ROADMAP.md), die Entwicklungsregeln in [CLAUDE.md](CLAUDE.md).
+
+## Produktrahmen
+
+Sealday hilft Menschen, persönliche Beziehungen zu pflegen: an besondere Anlässe denken und Wertschätzung persönlich ausdrücken. Heute deckt es Geburtstage ab.
+
+Sealday ist kein soziales Netzwerk, kein Messenger, kein CRM und kein allgemeiner Kalender. Daraus folgt für jede Erweiterung:
+
+- Es gibt keine Profile, Kontaktanfragen oder Feeds zwischen Konten.
+- Sealday verschickt keine Nachrichten an Empfänger. Der Absender teilt den Link selbst.
+- Es gibt keine Bewertung von Beziehungen, keine Pipelines und keine Serien.
+- Es gibt keine beliebigen Termine und keine Aufgabenlisten.
+
+## Bestand
+
+### Dienste
+
+| Dienst | Aufgabe | Erreichbar |
+|---|---|---|
+| `web` | Caddy mit statischem Frontend, leitet `/api/*` an `api` | privat, optional öffentlich per Funnel mit Anmeldung |
+| `api` | Django 5.2 mit gunicorn (2 Prozesse), `settings.py` | nur über `web` |
+| `worker` | Endlosschleife alle 30 s: Erinnerungen, Bereinigung | gar nicht |
+| `public-web`, `public-api` | Empfängerkarten, Profil `public-cards`, `public_settings.py` ohne Sitzung und Anmeldung | öffentlich, Port 8443 |
+| `migrate` | Migrationen beim Start | gar nicht |
+| `db` | PostgreSQL 17 | nur intern |
+
+Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur auf dem GEEKOM und ist nicht im Repository.
+
+### Backend (`api/`)
+
+| Modul | Inhalt |
+|---|---|
+| `cards/calendar.py` | Geburtstagsfenster, Schaltjahr, Kartenlink-Signatur, Motivzyklen |
+| `cards/reminders.py` **(PR 1)** | Fälligkeit und Lebenszyklus der Erinnerungen, genutzt von Worker und API |
+| `cards/views.py` | Zustand, Karten, Personen, Geräte, Push. `action()` verteilt fast alle POST-Aktionen |
+| `cards/accounts.py` | Kontenverwaltung für Superuser, Einladungen |
+| `cards/statistics.py` | Zähler, Zustelldiagnose |
+| `cards/limit.py` | Anfragelimits pro IP und Minute in PostgreSQL |
+| `cards/public_urls.py` | die drei öffentlichen Routen: `csrf`, `card`, `card-interest` |
+| `db_tuning` | PostgreSQL-Indizes, getrennt von den Modellmigrationen |
+
+### Datenmodell
+
+| Tabelle | Zweck | Personenbezug |
+|---|---|---|
+| `Person` | Name, Tag, Monat, Zeitzone, Motiv, Gruß, `salt` | ja, gehört genau einem Konto |
+| `Device` | Push-Abo mit Uhrzeit, Zeitzone, Modus | ja |
+| `Notice` | eine Erinnerung je Gerät, Person, Jahr und Art | indirekt |
+| `CardEvent` | geteilt, geöffnet, Interesse: einmal je Karte und Jahr | nur Bezug zur Person des Absenders |
+| `Invite` | Einladung, nur als SHA-256-Digest | nein |
+| `ThemeTotal`, `StatisticsOwner`, `WorkerState` **(PR 1)**, `Bucket` | Zähler, Rechte, Heartbeat, Limits | nein bzw. pseudonym |
+
+### Frontend (`web/`)
+
+- Angular 21 ohne Zone.js, eigener Build mit `ngc` und esbuild. Eine Seite, kein Router.
+- `main.ts` hält den gemeinsamen Zustand, `app/` je Bildschirm eine Komponente. Sie erreichen die Wurzel über das Token `APP`.
+- `index.html` und `card.html` laden dasselbe `app.js`. `card.html` schaltet auf die Empfängeransicht.
+- Der Service Worker behandelt nur Push. Es gibt keinen Offline-Modus und keinen Cache.
+
+## Verträge, die nicht brechen dürfen
+
+Diese Werte stecken in verschickten Links, installierten Apps oder gespeicherten Daten. Eine Änderung ist erst sichtbar, wenn sie bei Nutzern schon Schaden angerichtet hat.
+
+| Vertrag | Wo | Was bei Änderung passiert |
+|---|---|---|
+| `SECRET_KEY` | `.env` | alle Kartenlinks und Sitzungen ungültig |
+| Signatur `birthday` über `pk:salt:jahr`, Format `pk.jahr.hmac` | `calendar.token` | alle Kartenlinks ungültig |
+| URL `/#c/<token>` und `/#person/<id>` | `main.ts`, `sw.js` | geteilte Links und Mitteilungen führen ins Leere |
+| VAPID-Schlüsselpaar | `.env` | alle Push-Abos ungültig |
+| Reihenfolge in `CYCLES` | `calendar.py`, gespiegelt in `designs.ts` | Karten wechseln rückwirkend ihr Motiv. Neue Editionen als neuer Zyklus |
+| Motiv-IDs | beide Seiten, CSS | gespeicherte Karten ohne Gestaltung |
+| Push-Nutzlast mit `id` | `worker.py`, `sw.js` | alte Service Worker zeigen falsche Mitteilungen. Nur Felder ergänzen |
+| App-Label `cards`, Volume `database`, Compose-Projektname | Django, Compose | Tabellen oder Datenbestand werden nicht mehr gefunden |
+
+`salt` wird bewusst neu gesetzt, wenn Name, Datum oder Zeitzone sich ändern oder jemand den Link erneuert.
+
+## Befunde
+
+### Belegte Fehler
+
+| # | Befund | Beleg | Auswirkung |
+|---|---|---|---|
+| F1 | `/marble.svg` fehlt in der Freigabeliste von `Caddyfile.public` | Abruf über die öffentliche Konfiguration liefert 404 | Empfänger sehen die Karte „Marmor“ ohne Textur |
+| F2 | „Nächste Erinnerung“ wird im Frontend eigens berechnet (`nextReminder`) und weicht vom Worker ab | Person in Shanghai, Gerät in Berlin: Anzeige rechnet mit 13.02., der Worker sendet am 14.02. | falsche Reihenfolge, Person fällt einen Tag zu früh aus der Vorschau |
+| F3 | Der Worker nutzt für einen ganzen Durchlauf die Startzeit **(PR 1)** | Probe mit 20 Zeitüberschreitungen zu je 10 s: 8 Reservierungen waren beim Vergeben schon abgelaufen, zusätzlich ein falscher Worker-Ausfall gezählt | mit einem Worker nur falsche Zahlen und zu frühe Wiederholungen, mit zwei Workern doppelter Versand möglich |
+
+### Risiken
+
+| # | Risiko | Einordnung |
+|---|---|---|
+| R1 | Hinter Tailscale Funnel teilen sich Besucher eine IP. 120 Anfragen und 5 Anmeldungen pro Minute gelten dann für alle zusammen | Jede offene App fragt einmal pro Minute ab. Vor mehr Testern lösen |
+| R2 | Nutzer können ihr Passwort nicht selbst ändern, ihr Konto nicht löschen und ihre Daten nicht exportieren | Voraussetzung für jeden Betrieb über den Bekanntenkreis hinaus |
+| R3 | Kein zweiter Faktor, obwohl die Anmeldung öffentlich erreichbar sein kann | wird mit privaten Notizen wichtiger |
+| R4 | `public-api` nutzt dieselbe Datenbankrolle wie die Verwaltung | Trennung nur über Routen und Prozesse |
+| R5 | Der Push-Versand läuft nacheinander mit 10 s Zeitlimit | reicht für den aktuellen Umfang, siehe F3 |
+| R6 | Es gibt keine automatischen Frontend- oder Browsertests, nur Typprüfung und Build | F1 und F2 blieben deshalb unbemerkt |
+| R7 | Basisimages und Angular sind nur auf Haupt- bzw. Nebenversion festgelegt | Images ändern sich zwischen zwei Builds; `package-lock.json` hält die npm-Pakete fest |
+| R8 | `compose.override.yaml` und `.private/` stehen nur in `.git/info/exclude` des Servers | ein neuer Klon schützt sie nicht vor einem Commit |
+| R9 | Echte Zustellung auf iPhone und Samsung ist für PR 1 nicht getestet | Praxistest in `ERINNERUNGEN.md` |
+
+### Doppelte und überholte Teile
+
+| Teil | Zustand | Umgang |
+|---|---|---|
+| Erinnerungszeiten in `reminders.py` und `reminders.ts` | doppelt, bereits auseinandergelaufen (F2) | Server liefert die nächste Erinnerung |
+| Motivzyklen in `calendar.py` und `designs.ts` | doppelt, derzeit gleich | Abgleich als CI-Prüfung, keine Zusammenlegung nötig |
+| `worker.due()` | nur noch von Tests benutzt | Tests auf `plan()` umstellen, Funktion entfernen |
+| `action()` in `views.py` | ein Verteiler für sehr verschiedene Aufgaben | nicht weiter wachsen lassen, neue Bereiche in eigene Module |
+| Registrierung und Push-Test mit eigenem `fetch` | umgehen `app.api()` | beim nächsten Eingriff zusammenführen |
+| `app.js` mit rund 465 KB (unkomprimiert) auch für Empfänger | enthält Verwaltung, Adminbereich und Textbibliothek | eigener Einstieg für die Karte |
+| CSS-Klassen `sheet-note`, `stars` | ohne Treffer in Templates und Code | nach Sichtprüfung entfernen |
+| `DESIGN.md` | beschreibt altes Logo (Grußkarte) und Seitennavigation | an Wachssiegel und Kopfnavigation anpassen |
+| `ADMINISTRATION.md`, `PUBLIC-LOGIN.md`, `SECURITY.md` | nennen „Presentcards“, keine Löschfunktion, alte Testzahlen und Routen | aktualisieren |
+
+## Zielarchitektur
+
+Der modulare Monolith bleibt: eine Django-Anwendung, eine Datenbank, ein Worker, ein Angular-Frontend. Die Last und die Teamgröße rechtfertigen keine weiteren Dienste, keine Warteschlange und kein anderes Framework.
+
+```text
+Absender ──► web ──► api ──┐
+                           ├──► Fachmodule in cards/ ──► PostgreSQL
+Worker ────────────────────┤
+                           │
+Empfänger ─► public-web ─► public-api   (nur gültige Karten, eigene Freigabeliste)
+```
+
+### 1. Person bleibt der Anker
+
+`Person` steht schon heute für die Beziehung. Es kommt keine zweite Kontakt- oder Beziehungstabelle dazu. Der Geburtstag bleibt in `Person`, damit Links, Erinnerungen und Backups unverändert funktionieren.
+
+### 2. Weitere Anlässe als eigene Tabelle
+
+Vorschlag für Stufe 2, noch nicht umgesetzt:
+
+```text
+Occasion
+  person   → Person (löscht mit)
+  kind     feste Liste, z. B. wedding, nameday, custom
+  label    nur bei custom, höchstens 60 Zeichen
+  day, month
+```
+
+- **Kein Jahr:** Für „10. Hochzeitstag“ wäre ein Jahr nötig. Es wird nicht gespeichert, solange das nicht ausdrücklich entschieden ist.
+- **Zeitfenster:** `calendar.window()` arbeitet nur mit Tag, Monat und Zeitzone und lässt sich wiederverwenden. Schaltjahr und Sommerzeit bleiben an einer Stelle.
+- **Erinnerungen:** `Notice` bekommt eine optionale Spalte `occasion`. Leer bedeutet Geburtstag. PostgreSQL behandelt leere Werte in eindeutigen Schlüsseln standardmäßig als verschieden. Die Eindeutigkeit braucht deshalb zwei bedingte Regeln (mit und ohne Anlass) oder `nulls_distinct=False`.
+- **Karten:** Weitere Anlässe beginnen ohne öffentlichen Link. Karten dafür bräuchten eine eigene Signatur mit eigenem Zweck, damit die Geburtstagslinks unberührt bleiben.
+
+### 3. Privates bleibt privat
+
+Notizen, Geschenkideen und Anlässe gehören nur dem Absender. `show()` baut die öffentliche Antwort als feste Feldliste auf (`name`, `theme`, `headline`, `message`, `expires`). Neue Felder kommen ausschließlich in den privaten Teil, und der Gateway-Test vergleicht die öffentlichen Felder exakt.
+
+Texte liegen unverschlüsselt in der Datenbank. Wer den Server verwaltet, kann sie lesen. Das muss in der Datenschutzerklärung stehen, bevor es Notizen gibt.
+
+### 4. Vorhandene Historie nutzen
+
+`CardEvent` weiß je Person und Jahr, ob eine Karte geteilt wurde. Eine Ansicht wie „2026 hast du Lena eine Karte geschickt“ braucht keine neue Tabelle.
+
+### 5. Regeln rechnet der Server
+
+Fälligkeit, Gültigkeit und Jahreszyklus werden im Backend berechnet und fertig ausgeliefert. Das Frontend formatiert nur. So entsteht kein weiterer Fall wie F2.
+
+### 6. API nach Bereichen
+
+Bestehende Pfade bleiben, weil installierte Apps sie nutzen. Neue Bereiche bekommen eigene Module und ausdrückliche Pfade vor dem Auffangmuster `api/<str:op>`. Neue Routen sind privat, außer sie werden in `public_urls.py`, `Caddyfile.public` und im Gateway-Test bewusst freigegeben.
+
+### 7. Frontend
+
+- Je Bildschirm eine Komponente, kein Router-Umbau. Die Bereiche haben heute Nummern (`tab === 2`). Vor einem fünften Bereich bekommen sie Namen.
+- Die Empfängerkarte bekommt einen eigenen Einstieg ohne Verwaltungscode.
+- Das Designsystem bleibt: Farbvariablen aus `01-base.css`, DM Sans für die Oberfläche, Fraunces und Great Vibes für Karten, höchstens fünf Einträge in der Navigation.
+
+### 8. Bewusst nicht vorgesehen
+
+- KI-Texte, Tracker, externe Schriften oder Analysedienste
+- Kontaktimport vom Telefon oder aus sozialen Netzwerken
+- Offline-Cache für private Daten, weil gemeinsam genutzte Geräte sie sonst behalten
+- native Apps
+- öffentliche Registrierung ohne Einladung, bis R1 bis R3 gelöst sind
+
+## Migrationen und Rückweg
+
+1. **Erweitern:** neue Tabellen oder Spalten, leer erlaubt oder mit `db_default`. Der vorige Stand muss mit dem neuen Schema weiter schreiben können.
+2. **Umstellen:** Code nutzt die neuen Spalten. Datenübernahme in eigener, wiederholbarer Migration.
+3. **Aufräumen:** Entfernen erst in einem späteren Release und nur mit ausdrücklicher Freigabe.
+
+Zurück geht es über den vorigen Commit und neu gebaute Images, ohne die Migration zurückzudrehen. Für den Notfall gibt es `scripts/restore-backup.sh --live` ([BACKUP.md](BACKUP.md)). Dabei gehen alle Änderungen seit der Sicherung verloren.

@@ -14,6 +14,8 @@ Stand: private Testphase mit eingeladenen Testern. Konten gibt es nur über Einl
 - **Caddy** liefert Frontend und API aus, mit strenger Content-Security-Policy.
 - **Öffentlicher Kartendienst** (optional, Profil `public-cards`): eigener Caddy und eigene API, die nur Karten ausliefern. Siehe [PUBLIC-CARDS.md](PUBLIC-CARDS.md).
 
+Bestand, Befunde und Zielbild stehen in [ARCHITEKTUR.md](ARCHITEKTUR.md), die nächsten Schritte in [ROADMAP.md](ROADMAP.md), die Entwicklungsregeln in [CLAUDE.md](CLAUDE.md).
+
 ## Betrieb auf dem Heimserver
 
 Die laufende Installation steht auf einem Mini-PC im Tailscale-Netz. Anmeldung und Verwaltung sind nur dort erreichbar, Kartenlinks über Tailscale Funnel.
