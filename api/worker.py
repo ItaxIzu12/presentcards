@@ -212,14 +212,16 @@ def expire(t):
 def record_missed(since, t):
     """Leave a trace of reminders whose card came and went during an outage.
 
-    Nothing is sent for them. Without a row they would vanish unnoticed.
+    Nothing is sent for them. Without a row they would vanish unnoticed. That
+    includes reminders already due at the last heartbeat: it is written before
+    sending, so a crash right after it leaves them unsent.
     """
     since = max(since, t - LOOKBACK)
     count = 0
     for p in nearby(t, since):
         for d in Device.objects.filter(owner_id=p.owner_id, owner__is_active=True):
             for year, kind, at, end, until in planned(d, p, since):
-                if until is not None or not since < at <= t or end > t:
+                if until is not None or end > t:
                     continue
                 sent = Notice.objects.filter(device=d, person=p, year=year, kind=other(kind)).first()
                 if sent and covered(until, sent.status, sent.lease_until, t):
@@ -241,7 +243,11 @@ def heartbeat(t, starting=False):
         fields["outages"] = F("outages") + 1
         fields["longest_gap"] = max(state.longest_gap, gap)
         log.warning("worker resumed after %ss without a heartbeat; catching up", gap)
-        record_missed(state.beat, t)
+        try:
+            record_missed(state.beat, t)
+        except Exception as e:
+            # Tracing the past must never keep today's reminders from going out.
+            log.error("outage not traced: %s", type(e).__name__)
     WorkerState.objects.filter(pk=1).update(**fields)
 
 

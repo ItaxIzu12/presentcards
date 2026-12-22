@@ -1,14 +1,20 @@
 """Edge cases of reminder delivery: duplicates, losses, clocks and time zones.
 
-As in test_reliability.py the push service is simulated. These tests prove
+As in test_reliability.py the push service is simulated; TransportTests uses
+the real library against a local server. These tests prove
 what Sealday hands over and when, not that a phone shows it.
 """
+import base64
 import json
 import threading
 from datetime import datetime, timedelta, timezone
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from unittest.mock import Mock, patch
 from zoneinfo import ZoneInfo, available_timezones
 
+import http_ece
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec
 from django.contrib.auth.models import User
 from django.db import connection
 from django.test import Client, TestCase, TransactionTestCase
@@ -17,6 +23,7 @@ import worker
 from .calendar import window
 from .models import Device, Notice, Person, WorkerState
 from .reminders import LEASE, plan, receipt
+from .statistics import delivery
 from .test_reliability import ENV, berlin, failure
 
 
@@ -226,6 +233,39 @@ class DeliveryTests(TestCase):
         self.assertEqual(set(Notice.objects.values_list("person__name", "year", "status")),
                          {("Silvester", 2027, "expired"), ("Neujahr", 2028, "expired")})
 
+    def test_crash_right_after_the_heartbeat_leaves_a_trace(self):
+        # The tick at 7:00 wrote its heartbeat, then the server went down.
+        with patch("worker.candidates", side_effect=SystemExit), self.assertRaises(SystemExit):
+            self.run_at(berlin(2027, 3, 15, 7))
+        self.assertFalse(self.run_at(berlin(2027, 3, 16, 12)).called)
+        self.assertEqual((self.notice().status, self.notice().error), ("expired", "outage"))
+
+    def test_tracing_an_outage_never_blocks_sending(self):
+        self.run_at(berlin(2027, 3, 14, 12))
+        with patch("worker.nearby", side_effect=[RuntimeError, Person.objects.all()]):
+            self.assertEqual(self.run_at(berlin(2027, 3, 15, 7)).call_count, 1)
+
+    def test_missed_never_lists_someone_already_reminded(self):
+        after = berlin(2027, 3, 16, 12)
+        # The repeat that was asked for failed, the first one had gone out.
+        self.run_at(berlin(2027, 3, 15, 7))
+        self.api("push-reschedule", berlin(2027, 3, 15, 9))
+        self.run_at(berlin(2027, 3, 15, 9), Mock(side_effect=failure(400)))
+        self.assertEqual(self.notice().status, "failed")
+        self.assertEqual(self.api("push-status", after)["missed"], [])
+        # Failed under one rule, sent under the other.
+        Notice.objects.all().delete()
+        self.run_at(berlin(2027, 3, 15, 7), Mock(side_effect=failure(400)))
+        self.save_device(berlin(2027, 3, 15, 8), mode="recipient")
+        self.assertEqual(self.run_at(berlin(2027, 3, 15, 8)).call_count, 1)
+        self.assertEqual(self.api("push-status", after)["missed"], [])
+
+    def test_missed_lists_a_person_once(self):
+        for kind in ("local", "recipient"):
+            Notice.objects.create(device=self.device, person=self.person, year=2027, kind=kind,
+                                  status="failed", due_at=berlin(2027, 3, 15, 7))
+        self.assertEqual(len(self.api("push-status", berlin(2027, 3, 16, 12))["missed"]), 1)
+
     def test_one_unreadable_record_does_not_stop_the_others(self):
         self.add_person("Kaputt", zone="Old/Gone")
         self.add_person("Max")
@@ -294,6 +334,16 @@ class DeliveryTests(TestCase):
             times = self.run_between(berlin(2027, 3, 13, 12), berlin(2027, 3, 16, 12))
             self.assertEqual(times, expected, mode)
 
+    def test_farthest_zones_are_found_by_the_worker(self):
+        for theirs, mine in (("Pacific/Kiritimati", "Etc/GMT+12"), ("Etc/GMT+12", "Pacific/Kiritimati")):
+            for hour in (0, 12, 23):
+                Notice.objects.all().delete()
+                Person.objects.update(zone=theirs, day=1, month=1)
+                Device.objects.update(zone=mine, hour=hour)
+                times = self.run_between(datetime(2027, 12, 29, tzinfo=timezone.utc),
+                                         datetime(2028, 1, 4, tzinfo=timezone.utc), 60)
+                self.assertEqual(len(times), 1, (theirs, mine, hour))
+
     def test_every_zone_and_hour_gets_exactly_one_main_reminder(self):
         zones = ["Pacific/Kiritimati", "Pacific/Auckland", "Asia/Tokyo", "Asia/Kathmandu", "Europe/Berlin",
                  "UTC", "America/St_Johns", "America/New_York", "Pacific/Honolulu", "Etc/GMT+12"]
@@ -332,6 +382,24 @@ class DeliveryTests(TestCase):
         status = self.api("push-status", berlin(2027, 3, 15, 8))
         self.assertEqual(status["next"]["at"], berlin(2027, 3, 20, 0).isoformat())
 
+    def test_new_fields_and_actions_stay_within_the_account(self):
+        self.run_at(berlin(2027, 3, 15, 7), Mock(side_effect=failure(400)))
+        self.user = User.objects.create_user("stranger")
+        t = berlin(2027, 3, 16, 12)
+        status = self.api("push-status", t)
+        self.assertEqual((status["active"], status["next"], status["missed"]), (False, None, []))
+        self.assertFalse(self.api("sync", t, zone="Asia/Tokyo")["pushActive"])
+        self.device.refresh_from_db()
+        self.assertEqual(self.device.zone, "Europe/Berlin")
+
+    def test_reminder_planned_again_does_not_distort_the_delay(self):
+        with patch("cards.statistics.now", return_value=berlin(2027, 3, 15, 10)):
+            self.run_at(berlin(2027, 3, 15, 7, 10))
+            self.assertEqual(delivery()["maxDelay"], 600)
+            self.save_device(berlin(2027, 3, 15, 9), hour=11)
+            self.api("push-reschedule", berlin(2027, 3, 15, 9))
+            self.assertEqual((delivery()["medianDelay"], delivery()["pending"]), (None, 1))
+
     # Privacy
 
     def test_logs_hold_no_personal_data(self):
@@ -352,6 +420,84 @@ class DeliveryTests(TestCase):
         self.assertIn("reminder failed", text)
         for secret in ("Lena", "Kaputt", "googleapis", "secret", "Old/Gone"):
             self.assertNotIn(secret, text)
+
+
+class TransportTests(TestCase):
+    """The real pywebpush against a local HTTP server standing in for the push service."""
+
+    def setUp(self):
+        self.answers, self.requests = [], []
+        test = self
+
+        class PushService(BaseHTTPRequestHandler):
+            def do_POST(self):
+                body = self.rfile.read(int(self.headers["Content-Length"]))
+                test.requests.append((dict(self.headers), body))
+                code, headers = test.answers.pop(0)
+                self.send_response(code)
+                for name, value in headers.items():
+                    self.send_header(name, value)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+
+            def log_message(self, *args):
+                pass
+
+        self.server = HTTPServer(("127.0.0.1", 0), PushService)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        self.key = ec.generate_private_key(ec.SECP256R1())
+        self.auth = b"0123456789abcdef"
+        point = self.key.public_key().public_bytes(
+            serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
+        vapid = ec.generate_private_key(ec.SECP256R1()).private_numbers().private_value.to_bytes(32, "big")
+        self.env = dict(VAPID_PRIVATE=self.b64(vapid), CONTACT="test@example.com")
+        user = User.objects.create_user("owner")
+        self.person = Person.objects.create(owner=user, name="Lena", day=15, month=3,
+                                            zone="Europe/Berlin", theme="jade")
+        self.device = Device.objects.create(
+            owner=user, endpoint=f"http://127.0.0.1:{self.server.server_port}/device",
+            keys={"auth": self.b64(self.auth), "p256dh": self.b64(point), "showName": True},
+            zone="Europe/Berlin", hour=7, mode="local")
+
+    @staticmethod
+    def b64(value):
+        return base64.urlsafe_b64encode(value).rstrip(b"=").decode()
+
+    def tick(self, t):
+        with patch.dict("os.environ", self.env), patch("worker.now", return_value=t):
+            worker.tick()
+
+    def test_encrypted_message_headers_and_answers(self):
+        t = berlin(2027, 3, 15, 7)
+        self.answers = [(503, {"Retry-After": "60"}), (201, {})]
+        self.tick(t)
+        self.assertEqual(Notice.objects.get().retry_at, t + timedelta(seconds=60))
+        self.tick(t + timedelta(seconds=60))
+        n = Notice.objects.get()
+        self.assertEqual((n.status, n.attempts), ("delivered", 2))
+        headers, body = self.requests[1]
+        headers = {k.lower(): v for k, v in headers.items()}
+        end = window(self.person, 2027)[1]
+        self.assertEqual(int(headers["ttl"]), int((end - t).total_seconds()) - 60 - worker.TRANSIT)
+        self.assertEqual((headers["urgency"], headers["topic"]), ("high", f"sealday{n.pk}"))
+        self.assertLessEqual(len(headers["topic"]), 32)
+        self.assertTrue(headers["authorization"].startswith("vapid "))
+        self.assertNotIn(b"Lena", body)
+        text = http_ece.decrypt(body, private_key=self.key, auth_secret=self.auth, version="aes128gcm")
+        self.assertEqual(json.loads(text), {"id": str(self.person.pk), "y": 2027, "k": "local",
+                                            "r": receipt(n), "x": int(end.timestamp()), "name": "Lena"})
+
+    def test_gone_subscription_and_unreachable_service(self):
+        self.answers = [(410, {})]
+        self.tick(berlin(2027, 3, 15, 7))
+        self.assertFalse(Device.objects.exists())
+        self.device.pk = None
+        self.device.endpoint = "http://127.0.0.1:1/closed"
+        self.device.save()
+        self.tick(berlin(2027, 3, 15, 7, 1))
+        self.assertEqual((Notice.objects.get().status, Notice.objects.get().error), ("retry", "network"))
 
 
 @patch.dict("os.environ", ENV)

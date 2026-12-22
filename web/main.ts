@@ -323,6 +323,7 @@ export class App {
       return false;
     }
   }
+  private pushHint = false;
   async sync() {
     this.zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (!this.state()?.user || !("serviceWorker" in navigator)) return;
@@ -335,15 +336,19 @@ export class App {
       !sub ||
       (await this.request("sync", { endpoint: sub.endpoint, zone: this.zone }));
     // The browser or the push service can end a subscription on its own.
-    // Without this hint the device would just stay silent.
+    // Without this hint the device would just stay silent. Once per start:
+    // sync also runs whenever the app comes back to the foreground.
     if (
       synced &&
+      !this.pushHint &&
       localStorage.getItem("push") === this.state()?.user &&
       !(sub && this.state()?.pushActive)
-    )
+    ) {
+      this.pushHint = true;
       this.error.set(
         "Erinnerungen sind auf diesem Gerät nicht mehr aktiv. Schalte sie unter „Erinnerungen“ wieder ein.",
       );
+    }
   }
 }
 bootstrapApplication(App);

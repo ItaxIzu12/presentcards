@@ -66,7 +66,8 @@ def delivery():
     since = now() - timedelta(days=30)
     notices = Notice.objects.filter(Q(due_at__gte=since) | Q(delivered__gte=since))
     by_status = dict(notices.values("status").annotate(n=Count("pk")).values_list("status", "n"))
-    rows = list(notices.exclude(delivered=None).values_list("due_at", "delivered", "received", "attempts"))
+    # A reminder asked for again keeps its old handover time until it is resent.
+    rows = list(notices.filter(status="delivered").exclude(delivered=None).values_list("due_at", "delivered", "received", "attempts"))
     delays = [max(0, int((d - due).total_seconds())) for due, d, _, _ in rows if due]
     receive = [max(0, int((r - d).total_seconds())) for _, d, r, _ in rows if r]
     errors = dict(notices.exclude(error="").values("error").annotate(n=Count("pk")).values_list("error", "n"))

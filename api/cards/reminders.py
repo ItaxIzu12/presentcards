@@ -310,12 +310,16 @@ def upcoming(d, people, t):
 
 
 def missed(d, t):
-    """Reminders of the last week that never went out before their card expired."""
-    rows = []
-    for n in Notice.objects.filter(
-            device=d, status__in=("failed", "expired"), due_at__gte=t - timedelta(days=7)
-    ).select_related("person").order_by("due_at"):
-        start, end = window(n.person, n.year)
-        if t >= end:
-            rows.append(dict(person=n.person_id, date=start.date().isoformat()))
-    return rows
+    """People this device was never reminded of last week; their card is over."""
+    rows, sent = {}, set()
+    for n in Notice.objects.filter(device=d, due_at__gte=t - timedelta(days=7)
+                                   ).select_related("person").order_by("due_at"):
+        key = n.person_id, n.year
+        if n.delivered:
+            # Handed over at least once, even if a repeat failed later.
+            sent.add(key)
+        elif n.status in ("failed", "expired"):
+            start, end = window(n.person, n.year)
+            if t >= end:
+                rows[key] = dict(person=n.person_id, date=start.date().isoformat())
+    return [row for key, row in rows.items() if key not in sent]

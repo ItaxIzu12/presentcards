@@ -64,7 +64,7 @@ Zusätzlich kann `received` gesetzt sein: Der Service Worker des Geräts hat bes
 
 - **Erinnerungen → Heute:** Status jeder heutigen Erinnerung auf diesem Gerät, geplante Zeit, Übergabezeit, Empfangsbestätigung, nächster Versuch und Fehlergrund.
 - **Erinnerungen → Nächste Erinnerung:** vom Server nach denselben Regeln berechnet, die der Worker nutzt.
-- **Erinnerungen → Nicht gesendet:** Erinnerungen der letzten 7 Tage, deren Karte ablief, bevor sie rausgingen. Steht der Worker länger als 5 Minuten, sagt der Status das ebenfalls.
+- **Erinnerungen → Nicht erinnert:** Personen der letzten 7 Tage, deren Karte ablief, ohne dass auch nur eine Erinnerung übergeben wurde. Wer während eines Ausfalls mit einem schon vergangenen Geburtstag neu eingetragen wird, kann hier ebenfalls stehen, weil Sealday kein Anlagedatum speichert. Steht der Worker länger als 5 Minuten, sagt der Status das ebenfalls.
 - **Übersicht:** Ist die heutige Erinnerung fehlgeschlagen oder wird wiederholt, steht das unter dem Namen, mit Link zu den Erinnerungen.
 - **Admin → Statistik → Zustellung:** übergeben, offen, fehlgeschlagen, abgelaufen, mit Wiederholung, Median und Maximum der Verzögerung (geplant bis übergeben), Empfangsbestätigungen, Fehlercodes, ungültige Abos, letzter Heartbeat und Ausfälle des Workers. Nur Zahlen, keine Namen, Push-Adressen oder Schlüssel.
 - **Worker-Protokoll:** `sudo docker compose logs --tail 100 worker`. Einträge enthalten Notice-ID, Versuch, Fehlercode und Verzögerung. Keine Namen, Grußtexte, Push-Adressen oder Schlüssel.
@@ -108,7 +108,7 @@ Quellen: [Apple, Sending web push notifications](https://developer.apple.com/doc
 
 ## Tests
 
-`api/cards/test_reliability.py` deckt die 16 zuerst geforderten Fälle ab, `api/cards/test_delivery.py` die weiteren Randfälle, `scripts/test_service_worker.mjs` die Logik der `sw.js`. Der Push-Dienst ist überall simuliert. Die Tests prüfen, was Sealday wann übergibt, nicht die echte Zustellung.
+`api/cards/test_reliability.py` deckt die 16 zuerst geforderten Fälle ab, `api/cards/test_delivery.py` die weiteren Randfälle, `scripts/test_service_worker.mjs` die Logik der `sw.js`, `api/cards/test_migrations.py` die Migration mit bestehenden Zeilen. Der Push-Dienst ist überall simuliert. `TransportTests` nutzt dabei die echte Push-Bibliothek gegen einen lokalen HTTP-Server. Die Tests prüfen, was Sealday wann übergibt, nicht die echte Zustellung.
 
 | Fall | Test |
 |---|---|
@@ -143,9 +143,14 @@ Quellen: [Apple, Sending web push notifications](https://developer.apple.com/doc
 | Neue Uhrzeit bei offener Wiederholung | `test_new_hour_moves_a_waiting_retry`, `test_earlier_hour_keeps_a_waiting_retry`, `test_mode_change_replaces_an_open_reminder` |
 | 10 × 10 Zeitzonen, alle Stunden und Modi | `test_every_zone_and_hour_gets_exactly_one_main_reminder`, `test_card_that_ends_before_the_chosen_hour` |
 | Fehlende und doppelte Stunde | `test_missing_and_repeated_hours` |
+| Absturz direkt nach dem Heartbeat, Fehler beim Nachtragen | `test_crash_right_after_the_heartbeat_leaves_a_trace`, `test_tracing_an_outage_never_blocks_sending` |
+| „Nicht erinnert“ nennt nur wirklich Vergessene | `test_missed_never_lists_someone_already_reminded`, `test_missed_lists_a_person_once` |
+| Konten getrennt, neue Felder | `test_new_fields_and_actions_stay_within_the_account` |
+| Verschlüsselung, Header, Antworten des Push-Dienstes | `TransportTests` |
+| Migration 0008 und Rückweg zur vorigen Version | `NoticeLifecycleMigrationTests` |
 | Keine Personendaten im Protokoll | `test_logs_hold_no_personal_data` |
 
-**Ergebnis vom 22.12.2026**, Branch zusammen mit `main` (`4400bd3`) in einer Kopie: `sh test.sh` erfolgreich (7 Prüfungen der Bereitstellung, 123 Django-Tests mit PostgreSQL, öffentliches und privates Gateway), 5 Service-Worker-Tests, Frontend-Build, Kartentexte und ShellCheck erfolgreich. Gegen den Stand vor diesen Korrekturen schlagen 18 der 26 Tests aus `test_delivery.py` fehl.
+**Ergebnis vom 22.12.2026**, Branch mit übernommenem `main` (`4400bd3`) nach dem Review: `sh test.sh` erfolgreich (7 Prüfungen der Bereitstellung, 133 Django-Tests mit PostgreSQL, öffentliches und privates Gateway), 5 Service-Worker-Tests, Frontend-Build, Kartentexte und ShellCheck erfolgreich. Der Bereich „Erinnerungen“ wurde mit simuliertem Push bei 320, 768 und 1280 Pixeln angesehen.
 
 Echte Geräte prüft nur der [Gerätetest](GERAETETEST.md). Er steht noch aus.
 

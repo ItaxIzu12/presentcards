@@ -282,7 +282,7 @@ export class Reminders {
       when: app.when(person),
     };
   }
-  /** Reminders of the last week that never went out, e.g. after an outage. */
+  /** People this device was never reminded of last week, e.g. after an outage. */
   missedText() {
     return this.missed()
       .map((n) => {
