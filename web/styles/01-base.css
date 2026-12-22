@@ -772,6 +772,10 @@ pc-motif svg {
   margin-top: 32px;
   font-size: 20px;
 }
+/* The hearts fly past the screen edge while the envelope opens. */
+.guest {
+  overflow-x: clip;
+}
 .guest header {
   justify-content: center;
   border: 0;
