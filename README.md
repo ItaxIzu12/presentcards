@@ -48,7 +48,7 @@ Bei jedem Push auf `main` und bei Pull Requests laufen auf GitHub:
 
 - `scripts/check_wishes.py` prüft die Kartentexte: Länge, keine Ausrufezeichen, keine Floskeln, wenige Anfänge mit „Ich wünsche“
 - ShellCheck für alle Skripte
-- Frontend-Build
+- Frontend-Build und `scripts/test_service_worker.mjs` für die Logik der `sw.js`
 - `test.sh`: Backend-Tests mit einer Wegwerf-Datenbank, Caddy-Konfiguration und der öffentliche Kartendienst samt Pfadsperren
 
 Lokal genügt:
@@ -64,6 +64,6 @@ sh test.sh
 - Persönliche Überschrift und Nachricht werden nach dem Geburtstag gelöscht. Leere Felder zeigen den Standardgruß.
 - Textvorlagen für 16 Anlässe in `web/wishes.ts`, je Stil drei Varianten. Vorlagen behaupten keine gemeinsamen Erlebnisse, weil mehrere Absender denselben Text verwenden können.
 - Erinnerungen kommen zur gewählten Stunde in der Gerätezone. Im kombinierten Modus folgt eine zweite um 8 Uhr am Ort der Person. Ob Mitteilungen den Namen zeigen, ist einstellbar.
-- Der Push-Dienst bewahrt eine Erinnerung bis zum Kartenablauf auf, falls das Gerät aus oder offline ist. Fehlgeschlagene Versuche werden bis zu sechsmal wiederholt. Eine neue Uhrzeit gilt für noch nicht versendete Erinnerungen; schon übergebene lassen sich mit „Heute erneut erinnern“ neu planen. Der Bereich Erinnerungen zeigt für heute, wann Sealday übergeben hat und ob das Gerät den Empfang bestätigt hat. Eine Zustellgarantie gibt Web Push nicht, siehe [ERINNERUNGEN.md](ERINNERUNGEN.md).
+- Ist das Gerät aus oder offline, soll der Push-Dienst eine Erinnerung bis zum Kartenablauf aufbewahren. Fehlgeschlagene Versuche werden bis zu sechsmal wiederholt. Eine neue Uhrzeit gilt für noch nicht versendete Erinnerungen; schon übergebene lassen sich mit „Heute erneut erinnern“ neu planen. Der Bereich Erinnerungen zeigt für heute, wann Sealday übergeben hat und ob das Gerät den Empfang bestätigt hat. Eine Zustellgarantie gibt Web Push nicht, siehe [ERINNERUNGEN.md](ERINNERUNGEN.md). Die Prüfliste für echte Geräte steht in [GERAETETEST.md](GERAETETEST.md).
 - Für die Testphase zählt Sealday an den Push-Dienst übergebene Erinnerungen sowie geteilte und geöffnete Karten, je Karte und Jahr einmal, ohne Empfängerdaten.
 - Datenschutzerklärung und Impressum: `web/public/datenschutz.html` und `web/public/impressum.html`. Vor einem öffentlichen Start die markierten Platzhalter ausfüllen.

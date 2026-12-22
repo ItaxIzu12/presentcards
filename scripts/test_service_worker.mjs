@@ -1,0 +1,89 @@
+// Runs web/public/sw.js in plain Node with simulated browser objects.
+// This checks Sealday's own logic, not how a real browser or phone behaves.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import vm from "node:vm";
+
+const source = readFileSync(
+  new URL("../web/public/sw.js", import.meta.url),
+  "utf8",
+);
+const NOW = Date.UTC(2027, 2, 15, 6);
+const receipt = "7." + "a".repeat(32);
+
+async function push(text, { showFails = false, offline = false } = {}) {
+  const handlers = {};
+  const shown = [];
+  const sent = [];
+  class FakeDate extends Date {
+    static now() {
+      return NOW;
+    }
+  }
+  vm.runInNewContext(source, {
+    Date: FakeDate,
+    clients: { claim() {}, openWindow() {} },
+    fetch: async (url, options) => {
+      sent.push({ url, ...options });
+      if (offline) throw new TypeError("offline");
+    },
+    self: {
+      addEventListener: (name, handler) => (handlers[name] = handler),
+      skipWaiting() {},
+      registration: {
+        showNotification: async (title, options) => {
+          if (showFails) throw new TypeError("not allowed");
+          shown.push({ title, ...options });
+        },
+      },
+    },
+  });
+  let waiting;
+  handlers.push({
+    data: text === null ? null : { text: () => text },
+    waitUntil: (promise) => (waiting = promise),
+  });
+  await Promise.resolve(waiting).catch(() => {});
+  return { shown, sent };
+}
+const payload = (extra) =>
+  JSON.stringify({ id: "3", y: 2027, k: "local", r: receipt, ...extra });
+
+test("valid reminder is shown and then confirmed", async () => {
+  const { shown, sent } = await push(payload({ x: NOW / 1000 + 60, name: "Lena" }));
+  assert.equal(shown.length, 1);
+  assert.match(shown[0].body, /^Lena hat heute Geburtstag/);
+  assert.equal(shown[0].tag, "sealday-3-2027-local");
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].url, "/api/push-receipt");
+  assert.equal(sent[0].credentials, "omit");
+  assert.deepEqual(JSON.parse(sent[0].body), { r: receipt });
+});
+
+test("reminder after the card expired is neither shown nor confirmed", async () => {
+  for (const x of [NOW / 1000, NOW / 1000 - 1, 1]) {
+    const { shown, sent } = await push(payload({ x }));
+    assert.deepEqual([shown.length, sent.length], [0, 0]);
+  }
+});
+
+test("payloads of older servers still work", async () => {
+  assert.equal((await push(payload({}))).shown.length, 1);
+  assert.equal((await push("3")).shown[0].data, "3");
+  assert.match((await push("test")).shown[0].body, /^Test erfolgreich/);
+  for (const odd of [null, "", "{broken", payload({ x: "soon" })])
+    assert.equal((await push(odd)).shown.length, 1);
+});
+
+test("a repeated reminder replaces the first one", async () => {
+  const first = (await push(payload({}))).shown[0];
+  const again = (await push(payload({ a: 1 }))).shown[0];
+  assert.equal(first.tag, again.tag);
+  assert.deepEqual([first.renotify, again.renotify], [false, true]);
+});
+
+test("no confirmation if showing fails, no error if it cannot be sent", async () => {
+  assert.equal((await push(payload({}), { showFails: true })).sent.length, 0);
+  assert.equal((await push(payload({}), { offline: true })).shown.length, 1);
+});

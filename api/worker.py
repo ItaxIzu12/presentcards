@@ -22,12 +22,18 @@ from pywebpush import WebPushException, webpush
 from cards.calendar import window
 from cards.models import Bucket, Device, Notice, Person, WorkerState
 from cards.push import subscription_keys
-from cards.reminders import OPEN, claim, claimable, next_try, plan, receipt
+from cards.reminders import OPEN, claim, claimable, covered, next_try, other, plan, receipt
 
 log = logging.getLogger("sealday.worker")
 TICK = 30
 # A heartbeat older than this means the worker or the server was down.
 GAP = timedelta(minutes=2)
+# Taken off the TTL: the push service counts from the moment it accepts the
+# message, which can be a connect and a read timeout after Sealday sent it.
+# With less than this left nothing is sent; Apple rejects a TTL of zero.
+TRANSIT = 20
+# How far back a long outage is checked for reminders that never went out.
+LOOKBACK = timedelta(days=60)
 
 
 def due(d, p, t):
@@ -37,12 +43,23 @@ def due(d, p, t):
             yield year, kind, end
 
 
-def nearby(t):
+def planned(d, p, t):
+    """plan(), but one unreadable record never stops everyone else's reminders."""
+    try:
+        return list(plan(d, p, t))
+    except Exception as e:
+        log.error("reminder skipped person=%s device=%s: %s", p.pk, d.pk, type(e).__name__)
+        return []
+
+
+def nearby(t, since=None):
     # Local or recipient time can trigger a push. Across UTC-12 to UTC+14
     # only yesterday, today and tomorrow can match, including the grace minute.
     days = Q()
-    for offset in (-1, 0, 1):
-        day = t.astimezone(timezone.utc).date() + timedelta(days=offset)
+    first = (since or t).astimezone(timezone.utc).date() - timedelta(days=1)
+    last = t.astimezone(timezone.utc).date() + timedelta(days=1)
+    for offset in range((last - first).days + 1):
+        day = first + timedelta(days=offset)
         days |= Q(month=day.month, day=day.day)
         if day.month == 2 and day.day == 28:
             days |= Q(month=2, day=29)
@@ -71,26 +88,27 @@ def candidates(t):
                                   "status", "retry_at", "lease_until", "due_at")}
         for p in people:
             for d in devices[p.owner_id]:
-                if not d.pk:
-                    continue
-                for year, kind, at, end, until in plan(d, p, t):
+                for year, kind, at, end, until in planned(d, p, t):
                     if not at <= t < end:
                         continue
                     known = previous.get((p.pk, d.pk, year, kind))
                     if known is not None:
                         if claimable(*known, t):
                             yield d, p, year, kind, at, end
-                    elif until is None or t < until:
+                        continue
+                    if until is not None and t >= until:
+                        continue
+                    sent = previous.get((p.pk, d.pk, year, other(kind)))
+                    if sent is None or not covered(until, sent[0], sent[2], t):
                         yield d, p, year, kind, at, end
-                    if not d.pk:
-                        break
         if len(people) < 512:
             return
         last = people[-1].pk
 
 
-def payload(n, p, d, again):
-    data = {"id": str(p.pk), "y": n.year, "k": n.kind, "r": receipt(n)}
+def payload(n, p, d, again, end):
+    # "x" lets the service worker drop a push that arrives after the card expired.
+    data = {"id": str(p.pk), "y": n.year, "k": n.kind, "r": receipt(n), "x": int(end.timestamp())}
     if d.keys.get("showName") is True:
         data["name"] = p.name
     if again:
@@ -104,19 +122,39 @@ def finish(n, **fields):
         lease_until=None, **fields)
 
 
-def send(d, p, year, kind, at, end, t):
+def current(d, p, year, kind, t):
+    """Device, person, due time and expiry as saved right now, or None.
+
+    A long tick works on rows read minutes ago. Settings changed, a device
+    switched off or a person deleted in the meantime must still count.
+    """
+    d = Device.objects.filter(pk=d.pk, owner__is_active=True).first()
+    p = Person.objects.filter(pk=p.pk).first()
+    if d and p:
+        for y, k, at, end, until in planned(d, p, t):
+            if (y, k) == (year, kind) and at <= t < end:
+                return d, p, at, end
+    return None
+
+
+def send(d, p, year, kind):
+    t = now()
+    fresh = current(d, p, year, kind, t)
+    if not fresh:
+        return
+    d, p, at, end = fresh
     claimed = claim(d, p, year, kind, at, t)
     if not claimed:
         return
     n, previous = claimed
-    ttl = int((end - now()).total_seconds())
+    ttl = int((end - now()).total_seconds()) - TRANSIT
     if ttl < 1:
         finish(n, status="expired")
         return
     try:
         webpush(
             subscription_info=dict(endpoint=d.endpoint, keys=subscription_keys(d)),
-            data=payload(n, p, d, previous == "scheduled"),
+            data=payload(n, p, d, previous == "scheduled", end),
             vapid_private_key=os.environ["VAPID_PRIVATE"],
             vapid_claims={"sub": "mailto:" + os.environ["CONTACT"]},
             # Keep the message at the push service until the card expires, so a
@@ -132,15 +170,14 @@ def send(d, p, year, kind, at, end, t):
         code = e.response.status_code if e.response is not None else None
         if code in (404, 410):
             Device.objects.filter(pk=d.pk).delete()
-            d.pk = None
             WorkerState.objects.filter(pk=1).update(invalid_subscriptions=F("invalid_subscriptions") + 1)
             log.info("push subscription expired (HTTP %s), device removed", code)
             return
-        failed(n, t, end, str(code) if code else "network", code,
+        failed(n, now(), end, str(code) if code else "network", code,
                e.response.headers if e.response is not None else None)
         return
     except Exception as e:  # Network errors, timeouts, bad keys.
-        failed(n, t, end, "network" if isinstance(e, (OSError, TimeoutError)) else "config")
+        failed(n, now(), end, "network" if isinstance(e, (OSError, TimeoutError)) else "config")
         return
     handed = now()
     finish(n, status="delivered", delivered=handed, error="")
@@ -163,8 +200,37 @@ def expire(t):
     """Open reminders whose card has expired are never sent."""
     for n in Notice.objects.filter(status__in=OPEN).select_related("person").only(
             "pk", "status", "year", "person__day", "person__month", "person__zone"):
-        if t >= window(n.person, n.year)[1]:
+        try:
+            over = t >= window(n.person, n.year)[1]
+        except Exception as e:
+            log.error("expiry not readable notice=%s: %s", n.pk, type(e).__name__)
+            continue
+        if over:
             Notice.objects.filter(pk=n.pk, status=n.status).update(status="expired", lease_until=None)
+
+
+def record_missed(since, t):
+    """Leave a trace of reminders whose card came and went during an outage.
+
+    Nothing is sent for them. Without a row they would vanish unnoticed. That
+    includes reminders already due at the last heartbeat: it is written before
+    sending, so a crash right after it leaves them unsent.
+    """
+    since = max(since, t - LOOKBACK)
+    count = 0
+    for p in nearby(t, since):
+        for d in Device.objects.filter(owner_id=p.owner_id, owner__is_active=True):
+            for year, kind, at, end, until in planned(d, p, since):
+                if until is not None or end > t:
+                    continue
+                sent = Notice.objects.filter(device=d, person=p, year=year, kind=other(kind)).first()
+                if sent and covered(until, sent.status, sent.lease_until, t):
+                    continue
+                count += Notice.objects.get_or_create(
+                    device=d, person=p, year=year, kind=kind,
+                    defaults=dict(status="expired", due_at=at, attempts=0, error="outage"))[1]
+    if count:
+        log.error("%s reminders expired during the outage and were not sent", count)
 
 
 def heartbeat(t, starting=False):
@@ -177,6 +243,11 @@ def heartbeat(t, starting=False):
         fields["outages"] = F("outages") + 1
         fields["longest_gap"] = max(state.longest_gap, gap)
         log.warning("worker resumed after %ss without a heartbeat; catching up", gap)
+        try:
+            record_missed(state.beat, t)
+        except Exception as e:
+            # Tracing the past must never keep today's reminders from going out.
+            log.error("outage not traced: %s", type(e).__name__)
     WorkerState.objects.filter(pk=1).update(**fields)
 
 
@@ -188,10 +259,19 @@ def tick(starting=False):
     Session.objects.filter(expire_date__lt=t).delete()
     Notice.objects.filter(year__lt=t.year - 1).delete()
     # Rows written by a previous release after a rollback: sent, but without status.
-    Notice.objects.filter(status="sending").exclude(delivered=None).update(status="delivered", lease_until=None)
+    # Current rows in "sending" always hold a lease.
+    Notice.objects.filter(status="sending", lease_until=None).exclude(delivered=None).update(status="delivered", lease_until=None)
     expire(t)
+    beat = t
     for d, p, year, kind, at, end in candidates(t):
-        send(d, p, year, kind, at, end, t)
+        try:
+            send(d, p, year, kind)
+        except Exception as e:
+            log.error("reminder failed person=%s device=%s: %s", p.pk, d.pk, type(e).__name__)
+        # Many slow push services in a row are not an outage.
+        if (now() - beat).total_seconds() >= TICK:
+            beat = now()
+            heartbeat(beat)
 
 
 if __name__ == "__main__":

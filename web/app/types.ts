@@ -30,7 +30,11 @@ export type TodayReminder = {
   attempts: number;
   error: string;
 };
+/** The next reminder this device will get, as the server plans it. */
+export type NextReminder = { person: number; kind: "local" | "recipient"; at: string };
 export type State = {
+  // Only after "sync": whether the server still knows this device's push subscription.
+  pushActive?: boolean;
   csrf: string;
   user: string;
   isAdmin: boolean;
