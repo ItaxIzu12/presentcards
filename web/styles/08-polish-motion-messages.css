@@ -11,40 +11,6 @@
   color: var(--ink);
 }
 
-/* unslop polish pass */
-/* Today's card carries the date sheet, the screen's signature, at full size. */
-.date.big {
-  width: 68px;
-  height: 68px;
-  border-radius: 12px;
-  font-size: 13px;
-}
-.date.big::after {
-  width: 18px;
-  height: 18px;
-  right: -6px;
-  bottom: -6px;
-}
-.date.big b {
-  font-size: 28px;
-  font-weight: 500;
-}
-@media (max-width: 760px) {
-  .date.big {
-    width: 56px;
-    height: 56px;
-    font-size: 12px;
-  }
-  .date.big b {
-    font-size: 24px;
-  }
-  /* One line per row on phones; the full line sits in the title. */
-  section:not(.hero) .who p {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
 /* Calendar: weekday labels line up with the day numbers. */
 .weekday {
   text-align: left;
