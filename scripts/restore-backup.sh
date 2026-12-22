@@ -68,7 +68,9 @@ if [ "$mode" = --test ]; then
   docker run -d --rm --name sealday-restore-test -e POSTGRES_PASSWORD=restore-test \
     -e POSTGRES_DB=cards postgres:17-alpine >/dev/null
   for _ in $(seq 30); do
-    docker exec sealday-restore-test pg_isready -U postgres -d cards -q 2>/dev/null && break
+    # Over TCP: during first start a temporary server answers on the socket only
+    # and shuts down again.
+    docker exec sealday-restore-test pg_isready -h 127.0.0.1 -U postgres -d cards -q 2>/dev/null && break
     sleep 1
   done
   docker exec -i sealday-restore-test pg_restore -U postgres -d cards --no-owner --no-privileges \

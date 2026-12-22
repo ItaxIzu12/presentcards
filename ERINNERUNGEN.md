@@ -156,32 +156,59 @@ Echte Geräte prüft nur der [Gerätetest](GERAETETEST.md). Er steht noch aus.
 
 ## Deployment auf dem GEEKOM
 
-Erst nach Freigabe des Branches und Merge nach `main`. Die Migration `0008_notice_lifecycle` ergänzt Spalten in `cards_notice` und die Tabelle `cards_workerstate`. Alte Zeilen werden eingeordnet: übergeben bleibt übergeben, wartende Wiederholungen bleiben wartend, hängengebliebene gelten als fehlgeschlagen. Nichts wird nachträglich gesendet.
+Alle Befehle laufen auf dem GEEKOM in bash, der Reihe nach. Bei einer Fehlermeldung stoppen. Bis zum Neustart in Schritt 5 läuft die alte Version weiter. Am besten an einem Tag ohne Geburtstag aktualisieren (Grund unter „Was das Update an den Daten ändert“).
+
+Ohne öffentliche Karten `public-api public-web` in den Befehlen weglassen.
+
+### 1. Ausgangslage prüfen
 
 ```bash
-cd ~/presentcards
-git status --short
+cd ~/presentcards && git status --short && git log --oneline -1 && df -h / && sudo docker compose ps
 ```
 
-Bei lokalen Änderungen stoppen. Dann sichern und aktualisieren:
+Die Zeile mit dem Commit notieren. Zeigt `git status` geänderte Dateien, stoppen. `.env`, `.private/` und `compose.override.yaml` dürfen dort nicht auftauchen, sie sind vom Repository ausgeschlossen. Für die neuen Images sollten einige GB frei sein.
 
-```bash
-sudo systemctl start sealday-backup.service
-```
-
-```bash
-sudo systemctl status sealday-backup.service --no-pager
-```
+### 2. Neuen Stand holen
 
 ```bash
 git pull --ff-only origin main
 ```
 
+Das ändert nur Dateien, noch nicht die laufende App.
+
+### 3. Sichern
+
+Gibt es die automatische Sicherung noch nicht, jetzt einrichten. Das Skript macht sofort eine Sicherung und spielt sie zur Probe in eine Wegwerf-Datenbank ein:
+
+```bash
+sudo bash scripts/install-backup.sh
+```
+
+Danach die Passphrase in den Passwortmanager übernehmen, siehe [BACKUP.md](BACKUP.md).
+
+Ist sie schon eingerichtet, stattdessen von Hand sichern und zur Probe einspielen:
+
+```bash
+sudo systemctl start sealday-backup.service && sudo bash scripts/restore-backup.sh --test
+```
+
+Nur weitermachen, wenn „Probe erfolgreich“ erscheint und die Zahl der Konten und Geburtstage stimmt.
+
+### 4. Alte Version für den Rückweg merken
+
+Nur einmal und vor dem Bauen ausführen, sonst zeigt `vorher` auf die neue Version:
+
+```bash
+for i in $(sudo docker compose config --images | grep -v postgres | sort -u); do sudo docker image tag "$i" "$i:vorher"; done
+```
+
+### 5. Bauen, migrieren, neu starten
+
 ```bash
 sudo docker compose build migrate api worker web public-api public-web && sudo docker compose run --rm --no-deps migrate && sudo docker compose up -d --no-deps api worker web public-api public-web
 ```
 
-Ohne öffentliche Karten `public-api public-web` weglassen. Danach prüfen:
+### 6. Prüfen
 
 ```bash
 sudo docker compose ps
@@ -191,6 +218,28 @@ sudo docker compose ps
 sudo docker compose logs --tail 40 worker
 ```
 
-In der App: Admin → Statistik → Zustellung zeigt „Worker zuletzt aktiv: vor … s“. Auf jedem Handy die App einmal öffnen, damit die neue `sw.js` geladen wird.
+- Alle Dienste stehen auf „Up“, der Worker meldet keine Fehler.
+- In den Logs von `api` steht beim Start „Control server error … Read-only file system“. Das ist harmlos: Der Container darf absichtlich nicht auf seine Festplatte schreiben.
+- Anmelden: Alle Geburtstage sind da.
+- Admin → Statistik → Zustellung zeigt „Worker zuletzt aktiv: vor … s“.
+- Auf jedem Handy die App einmal öffnen, damit die neue `sw.js` geladen wird. Danach folgt der [Gerätetest](GERAETETEST.md).
 
-Zurück zur vorigen Version, falls nötig: vorigen Commit auschecken, Images neu bauen, Dienste starten. Die neuen Spalten stören den alten Code nicht. Ein Zurückrollen der Migration ist nicht nötig.
+### Rückweg
+
+Die gemerkten Images wieder verwenden. Datenbank und Migrationen bleiben, wie sie sind:
+
+```bash
+for i in $(sudo docker compose config --images | grep -v postgres | sort -u); do sudo docker image tag "$i:vorher" "$i:latest"; done && sudo docker compose up -d --no-deps --no-build api worker web public-api public-web
+```
+
+Der alte Code kann mit den neuen Spalten weiter lesen und schreiben. Eine Sicherung zurückzuspielen ist dafür nicht nötig. Nach einem Rückweg auf eine Version vor `0007_phase_one` das nächste Update nicht an einem Geburtstag machen: Die alte Version hält die Übergabe nicht fest, die neue würde die Erinnerung dieses Tages deshalb noch einmal senden.
+
+### Was das Update an den Daten ändert
+
+Die Migrationen ergänzen nur Spalten, Tabellen und Indizes. `0008_notice_lifecycle` ordnet vorhandene Erinnerungen ein: übergeben bleibt übergeben, wartende Wiederholungen bleiben wartend, alle anderen gelten als fehlgeschlagen. Nichts davon wird nachträglich gesendet.
+
+Versionen vor `0007_phase_one` haben die Übergabe noch nicht festgehalten. Kommt der Server von einem solchen Stand, zeigt die App eine heute schon gesendete Erinnerung bis zum Ende des Tages als fehlgeschlagen an. An einem Tag ohne Geburtstag fällt das nicht auf.
+
+### Was geprobt ist
+
+Am 22.12.2026 lokal mit erfundenen Daten: Update vom Stand `4a2004f` (20.12.) auf `272bba3` mit der Zusatzkonfiguration aus [TAILSCALE-HOSTING-ANLEITUNG.md](TAILSCALE-HOSTING-ANLEITUNG.md), Sicherung mit Probe-Wiederherstellung, Rückweg und erneutes Update. Anmeldung, Geburtstage und Kartenlinks blieben erhalten. Nicht geprobt: der systemd-Timer der Sicherung, Tailscale und echter Push.
