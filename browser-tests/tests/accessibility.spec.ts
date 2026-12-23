@@ -26,9 +26,10 @@ for (const colorScheme of ["light", "dark"] as const)
   test.describe(colorScheme === "light" ? "hell" : "dunkel", () => {
     test.use({ colorScheme, contextOptions: { reducedMotion: "reduce" } });
 
-    test("Verwaltung ohne Barrieren", async ({ page }) => {
+    // Two tests, because one walk through every screen came close to the time
+    // limit on slow machines.
+    test("Übersicht, Kalender und Anlässe ohne Barrieren", async ({ page }) => {
       const account = seed({
-        admin: true,
         people: [
           { name: "Lena Beispiel", message: "Bis heute Abend.", theme: "champagne",
             occasions: [{ kind: "wedding" }, { kind: "custom", label: "Umzug nach Wien", inDays: 20 }] },
@@ -58,8 +59,11 @@ for (const colorScheme of ["light", "dark"] as const)
       await page.getByRole("button", { name: /^Vorschau: Lena Beispiel, Hochzeitstag/ }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await check(page, "Vorschau eines Anlasses");
-      await page.keyboard.press("Escape");
-      await page.getByRole("button", { name: "Übersicht" }).click();
+    });
+
+    test("Editor, Erinnerungen und Konten ohne Barrieren", async ({ page }) => {
+      const account = seed({ admin: true, people: [{ name: "Lena Beispiel", theme: "champagne" }] });
+      await signIn(page, account);
       await page.getByRole("button", { name: "Person hinzufügen" }).first().click();
       await page.getByText("Textvorlagen", { exact: true }).click();
       await page.getByRole("button", { name: "Tag und Monat auswählen" }).click();
