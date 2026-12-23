@@ -33,7 +33,7 @@ Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginn
 2. **Browsertests (R6, umgesetzt):** Anmelden, Person anlegen, Karte öffnen, Erinnerungsbereich, eigenes Konto, Tastaturbedienung und automatische Prüfung auf Barrieren, mit Playwright und axe in `browser-tests/`.
 3. **Limits hinter Funnel (R1, umgesetzt):** zählen je Besucher und bei Passwörtern zusätzlich je Konto. Der weitergereichten Adresse vertraut Caddy nur an Ports, die allein Tailscale auf demselben Rechner erreicht.
 4. **Eigener Einstieg für die Karte (umgesetzt):** Empfänger laden `card.js` statt `app.js` und damit keinen Verwaltungscode mehr. Der Kartendienst liefert `app.js` nicht mehr aus.
-5. **Abgleich der Motivzyklen** zwischen Backend und Frontend in der CI.
+5. **Abgleich der Motivzyklen (umgesetzt):** `scripts/check_designs.py` vergleicht in der CI Backend, Frontend und den ausgelieferten Stand.
 
 **Abnahme:** Ein Testkonto kann sich vollständig exportieren und löschen, danach ist in keiner Tabelle eine Zeile davon übrig, ausgenommen anonyme Summen. Vorhandene Kartenlinks und Push-Abos funktionieren weiter.
 
