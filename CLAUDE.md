@@ -48,6 +48,7 @@ Die CI führt dieselben Prüfungen bei Pull Requests und auf `main` aus.
 ## Frontend
 
 - Je Bildschirm eine Komponente in `web/app/` mit eigenem Template. Gemeinsamer Zustand über das Token `APP`, `main.ts` dort nur als Typ importieren. Neue Elemente ohne eigene Box in `01-base.css` bei `display: contents` eintragen.
+- Die Empfängerseite startet über `card.ts` und hängt nicht an `APP`. Was sie mitbenutzt (`greeting`, `symbols`, `designs`, `dates`), darf nichts aus der Verwaltung importieren. `build.mjs` prüft das.
 - Zoneless: Asynchron geänderter Zustand gehört in ein Signal, sonst aktualisiert sich die Ansicht nicht.
 - CSP ist `default-src 'self'`: keine Inline-Skripte, keine Inline-Styles in HTML-Dateien.
 - Styles in `web/styles/`, Reihenfolge nach Dateinamen. Farben über die vorhandenen Variablen, hell und dunkel prüfen.

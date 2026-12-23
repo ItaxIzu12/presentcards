@@ -1,18 +1,22 @@
-import { Component, inject, signal } from "@angular/core";
-import { APP } from "./app-ref";
+import { Component, signal } from "@angular/core";
 import { celebration } from "./designs";
 import { initials } from "./dates";
 import { Greeting } from "./greeting";
 import { CardSymbol } from "./symbols";
+import type { Person } from "./types";
 
-/** What a recipient sees: the envelope, then the opened card. */
+/**
+ * The recipients' page, started by card.ts: the envelope, then the opened
+ * card. Independent of main.ts, which recipients never load.
+ */
 @Component({
-  selector: "pc-public-card",
+  selector: "pc-root",
   imports: [Greeting, CardSymbol],
   templateUrl: "public-card.html",
 })
 export class PublicCard {
-  app = inject(APP);
+  card = signal<Person | null>(null);
+  error = signal("");
   celebration = celebration;
   initials = initials;
   phase = signal<"closed" | "opening" | "open">("closed");
@@ -26,6 +30,50 @@ export class PublicCard {
     sway: ((i * 29) % 40) - 20 + "vw",
     kind: ["strip", "dot", "square"][i % 3] + " tone" + (i % 4),
   }));
+  constructor() {
+    addEventListener("hashchange", () => location.reload());
+    addEventListener("pageshow", (e) => {
+      if (e.persisted) location.reload();
+    });
+    if (location.hash.startsWith("#c/")) void this.loadCard();
+    else
+      this.error.set(
+        "Öffne bitte den vollständigen Grußkartenlink, den du erhalten hast.",
+      );
+  }
+  focusContent() {
+    document.getElementById("content")?.focus();
+  }
+
+  private csrf = "";
+  private async api(op: string, data?: unknown) {
+    const res = await fetch("/api/" + op, {
+      method: data ? "POST" : "GET",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": this.csrf },
+      body: JSON.stringify(data),
+      cache: "no-store",
+    });
+    if (!res.ok) throw Error("HTTP " + res.status);
+    return res.json();
+  }
+  private async loadCard() {
+    try {
+      this.csrf = (await this.api("csrf")).csrf;
+      const p = await this.api("card", { link: location.hash.slice(3) });
+      this.card.set(p);
+      const expire = () => {
+        if (Date.now() >= Date.parse(p.expires)) {
+          this.card.set(null);
+          this.error.set("Diese Karte ist abgelaufen.");
+        }
+      };
+      setTimeout(expire, Math.max(0, Date.parse(p.expires) - Date.now() + 100));
+      document.addEventListener("visibilitychange", expire);
+    } catch {
+      this.error.set("Diese Karte ist gerade nicht verfügbar.");
+    }
+  }
+
   openCard() {
     if (this.phase() !== "closed") return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -47,8 +95,8 @@ export class PublicCard {
   interested = signal(false);
   showInterest() {
     this.interested.set(true);
-    void this.app
-      .api("card-interest", { link: location.hash.slice(3) })
-      .catch(() => {});
+    void this.api("card-interest", { link: location.hash.slice(3) }).catch(
+      () => {},
+    );
   }
 }

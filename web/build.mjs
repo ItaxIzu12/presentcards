@@ -1,11 +1,13 @@
 import { build } from "esbuild";
 import { transformFileAsync } from "@babel/core";
 import linker from "@angular/compiler-cli/linker/babel";
-await build({
-  entryPoints: ["out/main.js"],
+const { metafile } = await build({
+  // Two pages, two bundles: the app and the card recipients open.
+  entryPoints: { app: "out/main.js", card: "out/card.js" },
   bundle: true,
   minify: true,
-  outfile: "dist/app.js",
+  outdir: "dist",
+  metafile: true,
   define: { ngDevMode: "false" },
   plugins: [
     {
@@ -24,6 +26,16 @@ await build({
     },
   ],
 });
+// Recipients must not load anything of the account side. A new module for the
+// card page is added here on purpose or not at all.
+const cardModules = ["card", "app/public-card", "app/greeting", "app/symbols", "app/designs", "app/dates"];
+const extra = Object.keys(metafile.outputs["dist/card.js"].inputs).filter(
+  (path) =>
+    path.startsWith("out/")
+      ? !cardModules.includes(path.slice(4, -3))
+      : path.includes("@angular/forms"),
+);
+if (extra.length) throw Error("Nicht für die Kartenseite vorgesehen: " + extra.join(", "));
 import { copyFileSync as copy } from "node:fs";
 for (const [pkg, font] of [
   ["@fontsource-variable", "fraunces"],

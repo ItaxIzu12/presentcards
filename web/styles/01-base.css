@@ -91,7 +91,6 @@ small {
 }
 /* Section components add no box of their own, so the layout and the
    sibling selectors behave as if their content sat directly in place. */
-pc-public-card,
 pc-sign-in,
 pc-editor,
 pc-reminders,

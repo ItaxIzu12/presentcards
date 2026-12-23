@@ -9,5 +9,5 @@
     "outDir": "out"
   },
   "angularCompilerOptions": { "strictTemplates": true },
-  "files": ["main.ts"]
+  "files": ["main.ts", "card.ts"]
 }

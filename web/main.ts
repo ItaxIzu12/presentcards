@@ -11,7 +11,6 @@ import { designs, suggestion } from "./app/designs";
 import { Editor } from "./app/editor";
 import { Greeting } from "./app/greeting";
 import { Overview } from "./app/overview";
-import { PublicCard } from "./app/public-card";
 import { ReminderSettings, Reminders } from "./app/reminders";
 import { SignIn } from "./app/sign-in";
 import { Toast } from "./app/toast";
@@ -19,13 +18,12 @@ import type { Person, State } from "./app/types";
 
 @Component({
   selector: "pc-root",
-  imports: [Account, Admin, Editor, Greeting, Overview, PublicCard, Reminders, SignIn, Toast],
+  imports: [Account, Admin, Editor, Greeting, Overview, Reminders, SignIn, Toast],
   templateUrl: "app.html",
   providers: [{ provide: APP, useExisting: forwardRef(() => App) }],
 })
 export class App {
   state = signal<State | null>(null);
-  card = signal<Person | null>(null);
   error = signal("");
   info = signal("");
   // Confirmations ("Erinnerungen aktiviert", "Änderungen gespeichert", …)
@@ -33,9 +31,6 @@ export class App {
   // title leads the pop-up.
   infoTitle = signal("");
   private infoTimer?: ReturnType<typeof setTimeout>;
-  publicView =
-    document.documentElement.dataset["publicCard"] === "true" ||
-    location.hash.startsWith("#c/");
   zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   zones = Intl.supportedValuesOf("timeZone");
   now = signal(Date.now());
@@ -58,14 +53,6 @@ export class App {
     addEventListener("pageshow", (e) => {
       if (e.persisted) location.reload();
     });
-    if (this.publicView) {
-      if (location.hash.startsWith("#c/")) this.loadCard();
-      else
-        this.error.set(
-          "Öffne bitte den vollständigen Grußkartenlink, den du erhalten hast.",
-        );
-      return;
-    }
     this.loadState().then(() => this.sync());
     setInterval(() => {
       this.now.set(Date.now());
@@ -248,24 +235,6 @@ export class App {
       () => (this.stateLoad = undefined),
     ));
   }
-  csrf = "";
-  async loadCard() {
-    try {
-      this.csrf = (await this.api("csrf")).csrf;
-      const p = await this.api("card", { link: location.hash.slice(3) });
-      this.card.set(p);
-      const expire = () => {
-        if (Date.now() >= Date.parse(p.expires)) {
-          this.card.set(null);
-          this.error.set("Diese Karte ist abgelaufen.");
-        }
-      };
-      setTimeout(expire, Math.max(0, Date.parse(p.expires) - Date.now() + 100));
-      document.addEventListener("visibilitychange", expire);
-    } catch {
-      this.error.set("Diese Karte ist gerade nicht verfügbar.");
-    }
-  }
   private stateTag = "";
   async api(op: string, data?: unknown) {
     const tag = op === "state" ? this.stateTag : "";
@@ -273,7 +242,7 @@ export class App {
       method: data ? "POST" : "GET",
       headers: {
         "Content-Type": "application/json",
-        "X-CSRFToken": this.state()?.csrf || this.csrf,
+        "X-CSRFToken": this.state()?.csrf || "",
         ...(tag ? { "If-None-Match": tag } : {}),
       },
       body: JSON.stringify(data),
@@ -377,4 +346,5 @@ export class App {
     }
   }
 }
-bootstrapApplication(App);
+// theme.js is already on its way to card.html with a card link.
+if (!location.hash.startsWith("#c/")) bootstrapApplication(App);
