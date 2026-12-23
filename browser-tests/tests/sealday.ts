@@ -16,6 +16,7 @@ type Wanted = {
     theme?: string;
     headline?: string;
     message?: string;
+    early?: 3 | 7 | 14;
     occasions?: { kind: "wedding" | "nameday" | "custom"; label?: string; inDays?: number }[];
   }[];
 };

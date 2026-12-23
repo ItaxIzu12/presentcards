@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: 22.12.2026. Grundlage sind die Befunde (F1 bis F7, R1 bis R10) und die Zielarchitektur in [ARCHITEKTUR.md](ARCHITEKTUR.md).
+Stand: 23.12.2026. Grundlage sind die Befunde (F1 bis F7, R1 bis R10) und die Zielarchitektur in [ARCHITEKTUR.md](ARCHITEKTUR.md).
 
 Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginnt erst, wenn die vorige auf dem GEEKOM läuft und ihre Abnahme erfüllt ist. Innerhalb einer Stufe bekommt jede Funktion einen eigenen Branch und Pull Request.
 
@@ -10,8 +10,8 @@ Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginn
 |---|---|---|---|
 | 0 | Erinnerungen zuverlässig, belegte Fehler behoben | 0008 (PR 1) | erledigt |
 | 1 | Nutzer verwalten ihr Konto selbst, Tests schützen das Frontend | keine erwartet | in Arbeit |
-| 2 | Weitere Anlässe mit Erinnerung | 0009 und 0010, nur neue Tabellen | umgesetzt, Installation und Gerätetest offen |
-| 3 | Persönlicher Kontext: Notizen, Vorlauf, Rückblick | kleine Ergänzungen | offen |
+| 2 | Weitere Anlässe mit Erinnerung | 0009 und 0010, nur neue Tabellen | erledigt, abgenommen am 23.12.2026 |
+| 3 | Persönlicher Kontext: Notizen, Vorlauf, Rückblick | 0011 und 0012 für den Vorlauf, nur neue Tabellen | in Arbeit |
 | 4 | Karten für weitere Anlässe | offen | nur nach Entscheidung |
 | 5 | Bereit für Nutzer außerhalb des Bekanntenkreises | offen | nur nach Entscheidung |
 
@@ -46,14 +46,16 @@ Entwurf und Entscheidungen: [ANLAESSE.md](ANLAESSE.md).
 3. **Erinnerungen (umgesetzt)** über `reminders.py` mit allen Regeln aus PR 1, nur an Geräte mit aktuellem Service Worker.
 4. **Export, Löschung und Datenschutzhinweis (umgesetzt).**
 
-**Abnahme:** Die vorhandenen Tests für Geburtstage bestehen unverändert. Neue Tests decken Schaltjahr, Sommerzeit, Zeitzonenwechsel, zwei Anlässe am selben Tag und die Trennung der Konten ab. Die öffentliche API kennt keine Anlässe.
+**Abnahme:** Die vorhandenen Tests für Geburtstage bestehen unverändert. Neue Tests decken Schaltjahr, Sommerzeit, Zeitzonenwechsel, zwei Anlässe am selben Tag und die Trennung der Konten ab. Die öffentliche API kennt keine Anlässe. Der Betreiber hat am 23.12.2026 die Installation auf dem GEEKOM und den Gerätetest für Anlässe (Zeilen 19 bis 21 in `GERAETETEST.md`) als bestanden gemeldet.
 
 **Rückweg:** Voriger Commit, neue Images. Die Tabellen aus 0009 und 0010 bleiben bestehen. Der vorige Stand kennt sie nicht, sendet Geburtstage wie bisher und kann Personen, Geräte und Konten löschen (geprobt mit `3394119`). Anlässe werden dort nicht angezeigt und nicht erinnert.
 
 ## Stufe 3: Persönlicher Kontext
 
+Entwurf, Reihenfolge und Entscheidungen: [PERSOENLICHER-KONTEXT.md](PERSOENLICHER-KONTEXT.md).
+
 1. **Notiz zur Person:** ein freies Feld, zum Beispiel für Geschenkideen. Vorher Datenschutzhinweis ergänzen und R3 (zweiter Faktor) entscheiden.
-2. **Vorlauf:** optionale Erinnerung einige Tage vorher, etwa um ein Geschenk zu besorgen. Standard ist aus.
+2. **Vorlauf (umgesetzt):** optionale Erinnerung einige Tage vorher, etwa um ein Geschenk zu besorgen. Standard ist aus.
 3. **Rückblick:** ob in den Vorjahren eine Karte geteilt wurde, aus `CardEvent`.
 
 **Abnahme:** Notizen tauchen in keiner öffentlichen Antwort, keiner Mitteilung, keinem Protokoll und keiner Statistik auf. Die Tests prüfen das ausdrücklich.
@@ -71,7 +73,7 @@ Impressum und Datenschutzerklärung ausfüllen und rechtlich prüfen lassen, zwe
 | Frage | Nötig vor | Empfehlung |
 |---|---|---|
 | Darf für Jubiläen ein Jahr gespeichert werden? | Stufe 2 | nein, erst bei echtem Bedarf und dann freiwillig pro Anlass |
-| Zweiter Faktor vor privaten Notizen? | Stufe 3 | ja, wenn die Anmeldung öffentlich erreichbar bleibt |
+| Zweiter Faktor vor privaten Notizen? | Stufe 3 | entschieden am 23.12.2026: ja, freiwillig je Konto |
 | Karten für andere Anlässe? | Stufe 4 | nach den Erfahrungen aus Stufe 2 |
 
 ## Pflichtteile jeder Erweiterung

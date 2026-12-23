@@ -89,3 +89,53 @@ test("Ein älterer Service Worker bekommt keine Anlässe, und das steht da", asy
   await expect(page.getByText("An Anlässe erinnert dieses Gerät noch nicht.")).toBeVisible();
   await expect(page.getByText("Nora Beispiel, Hochzeitstag")).toHaveCount(0);
 });
+
+test("Vorher erinnern: je Person einschalten, Vorschau nennt das Datum", async ({ page }) => {
+  await simulatePush(page, 3);
+  await signIn(page, seed({ people: [{ name: "Nora Beispiel", inDays: 30 }] }));
+  await page.getByRole("button", { name: "Gruß schreiben: Nora Beispiel" }).click();
+  const early = page.getByRole("combobox", { name: "Vorher erinnern" });
+  await expect(early).toHaveValue(/0/);
+  await expect(early).toHaveAccessibleDescription(/Am Geburtstag erinnert Sealday dich trotzdem/);
+  await early.selectOption({ label: "14 Tage vorher" });
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Änderungen gespeichert");
+
+  await page.getByRole("button", { name: "Erinnerungen" }).click();
+  await page.getByRole("button", { name: "Aktivieren", exact: true }).click();
+  const preview = page.getByLabel("Beispiel der nächsten Benachrichtigung");
+  await expect(preview).toContainText(/Am \d+\. \S+ hat jemand aus deiner Liste Geburtstag\./);
+  await page.getByLabel("Namen in Benachrichtigungen anzeigen").check();
+  await expect(preview).toContainText(/Nora Beispiel hat am \d+\. \S+ Geburtstag\./);
+  await expect(page.getByText("Vor einem Geburtstag erinnert dieses Gerät noch nicht")).toHaveCount(0);
+
+  // The choice is still there, and switching it off works.
+  await page.getByRole("button", { name: "Übersicht" }).click();
+  await page.getByRole("button", { name: "Gruß schreiben: Nora Beispiel" }).click();
+  await expect(early.locator("option:checked")).toHaveText("14 Tage vorher");
+  await early.selectOption({ label: "Nein" });
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Erinnerungen" }).click();
+  await expect(preview).toContainText("Nora Beispiel hat heute Geburtstag");
+});
+
+test("Eine neue Person bekommt den Vorlauf gleich beim Anlegen", async ({ page }) => {
+  await signIn(page, seed({ people: [{ name: "Ben Beispiel", inDays: 9 }] }));
+  await page.getByRole("button", { name: "Person hinzufügen" }).first().click();
+  await page.getByLabel("Name", { exact: true }).fill("Nora Beispiel");
+  await page.getByRole("combobox", { name: "Vorher erinnern" }).selectOption({ label: "3 Tage vorher" });
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Änderungen gespeichert");
+  await page.getByRole("button", { name: /Nora Beispiel bearbeiten|Gruß schreiben: Nora Beispiel/ }).first().click();
+  await expect(page.getByRole("combobox", { name: "Vorher erinnern" }).locator("option:checked"))
+    .toHaveText("3 Tage vorher");
+});
+
+test("Ein älterer Service Worker bekommt keinen Vorlauf, und das steht da", async ({ page }) => {
+  await simulatePush(page, 2);
+  await signIn(page, seed({ people: [{ name: "Nora Beispiel", inDays: 30, early: 7 }] }));
+  await page.getByRole("button", { name: "Erinnerungen" }).click();
+  await page.getByRole("button", { name: "Aktivieren", exact: true }).click();
+  await expect(page.getByText("Vor einem Geburtstag erinnert dieses Gerät noch nicht.")).toBeVisible();
+  await expect(page.getByLabel("Beispiel der nächsten Benachrichtigung")).toContainText("Heute hat jemand Geburtstag");
+});

@@ -48,6 +48,31 @@ class Occasion(m.Model):
         return self.person.owner_id
 
 
+class EarlyReminder(m.Model):
+    """An extra reminder some days before the birthday. No row means none.
+
+    Private like an occasion: it has the owner, date and zone of its person.
+    """
+    person = m.OneToOneField(Person, on_delete=m.CASCADE, related_name="early")
+    days = m.PositiveSmallIntegerField()
+
+    @property
+    def zone(self):
+        return self.person.zone
+
+    @property
+    def owner_id(self):
+        return self.person.owner_id
+
+    @property
+    def day(self):
+        return self.person.day
+
+    @property
+    def month(self):
+        return self.person.month
+
+
 class Reminder(m.Model):
     """One reminder for one device, yearly date and kind.
 
@@ -91,6 +116,15 @@ class OccasionNotice(Reminder):
     class Meta:
         unique_together = ("device", "occasion", "year", "kind")
         indexes = [m.Index(fields=["status"], name="cards_occasionnotice_status")]
+
+
+class EarlyNotice(Reminder):
+    """A reminder ahead of a birthday. In Notice it would pass for the birthday's own."""
+    early = m.ForeignKey(EarlyReminder, on_delete=m.CASCADE)
+
+    class Meta:
+        unique_together = ("device", "early", "year", "kind")
+        indexes = [m.Index(fields=["status"], name="cards_earlynotice_status")]
 
 
 class WorkerState(m.Model):

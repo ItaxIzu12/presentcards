@@ -16,6 +16,12 @@ def window(p, y):
     return start, start + timedelta(days=1, minutes=1)
 
 
+def ahead(p, y, days):
+    """The day that many days before the birthday, and the moment the birthday begins."""
+    start = window(p, y)[0]
+    return start.date() - timedelta(days=days), start
+
+
 def occurrence(p, now):
     year = now.astimezone(ZoneInfo(p.zone)).year
     for y in range(year - 1, year + 2):

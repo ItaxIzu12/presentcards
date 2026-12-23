@@ -11,7 +11,7 @@ from django.test import Client, TestCase
 from django.utils.timezone import now
 
 from .calendar import occurrence, token
-from .models import Bucket, CardEvent, Device, Invite, Notice, Occasion, OccasionNotice, Person, ThemeTotal
+from .models import Bucket, CardEvent, Device, EarlyNotice, EarlyReminder, Invite, Notice, Occasion, OccasionNotice, Person, ThemeTotal
 
 ADMIN_PASSWORD = "Owner-Only-Long-Passphrase-37!"
 PASSWORD = "Friend-Unique-Long-Passphrase-92!"
@@ -55,6 +55,9 @@ class OwnAccountTests(TestCase):
                                            day=today.day, month=today.month)
         OccasionNotice.objects.create(device=device, occasion=occasion, year=today.year, kind="local",
                                       status="delivered", delivered=today)
+        early = EarlyReminder.objects.create(person=person, days=7)
+        EarlyNotice.objects.create(device=device, early=early, year=today.year, kind="early",
+                                   status="delivered", delivered=today)
         CardEvent.objects.create(person=person, year=today.year, kind="shared")
         return person, device
 
@@ -133,6 +136,8 @@ class OwnAccountTests(TestCase):
             (Person, exported, {"owner", "salt"}),
             (Device, device, {"owner", "endpoint", "keys"}),
             (Notice, exported["reminders"][0], {"id", "person", "lease_until"}),
+            (EarlyReminder, exported["early"], {"id", "person"}),
+            (EarlyNotice, exported["early"]["reminders"][0], {"id", "early", "lease_until"}),
             (CardEvent, exported["cardEvents"][0], {"id", "person"}),
         ):
             names = {"due_at": "dueAt", "retry_at": "retryAt", "delivered": "deliveredAt",

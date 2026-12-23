@@ -14,7 +14,7 @@ test("Die App meldet, welche Mitteilungen der Service Worker versteht", async ({
       ({ endpoint: "https://web.push.apple.com/unknown" }) as PushSubscription;
   });
   const reported = page.waitForRequest(
-    (r) => r.url().endsWith("/api/sync") && r.postDataJSON().sw === 2,
+    (r) => r.url().endsWith("/api/sync") && r.postDataJSON().sw === 3,
   );
   await signIn(page, seed());
   expect((await reported).postDataJSON().endpoint).toBe("https://web.push.apple.com/unknown");

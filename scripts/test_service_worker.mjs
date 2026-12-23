@@ -79,6 +79,14 @@ test("occasions have neutral texts and their own tag", async () => {
   assert.deepEqual([tag, data], ["sealday-o9-2027-local", "3"]);
 });
 
+test("a reminder ahead of the birthday names the date, never today", async () => {
+  const early = async (extra) => (await push(payload({ k: "early", e: "2027-03-22", ...extra }))).shown[0];
+  assert.equal((await early({ name: "Lena" })).body, "Lena hat am 22. März Geburtstag.");
+  const { body, tag, data } = await early({});
+  assert.equal(body, "Am 22. März hat jemand aus deiner Liste Geburtstag.");
+  assert.deepEqual([tag, data], ["sealday-3-2027-early", "3"]);
+});
+
 test("the app learns which payloads this version understands", () => {
   const handlers = {};
   vm.runInNewContext(source, { self: { addEventListener: (n, h) => (handlers[n] = h) } });
@@ -87,7 +95,7 @@ test("the app learns which payloads this version understands", () => {
   handlers.message({ data: "version", ports });
   handlers.message({ data: "other", ports });
   handlers.message({ data: "version", ports: [] });
-  assert.deepEqual(answers, [2]);
+  assert.deepEqual(answers, [3]);
 });
 
 test("payloads of older servers still work", async () => {

@@ -88,6 +88,12 @@
           öffne es noch einmal.
         </p>
       }
+      @if (!earlyReady() && hasEarly()) {
+        <p class="hint">
+          Vor einem Geburtstag erinnert dieses Gerät noch nicht. Schließe
+          Sealday ganz und öffne es noch einmal.
+        </p>
+      }
       <div class="actions">
         <button class="light" (click)="checkPush()" [disabled]="pushBusy()">
           Status aktualisieren
@@ -204,6 +210,11 @@
         <li>
           An weitere Anlässe wie einen Hochzeitstag erinnert Sealday zur
           gleichen Uhrzeit. Eine Karte gibt es dafür nicht.
+        </li>
+        <li>
+          Bei jeder Person kannst du unter „Vorher erinnern“ eine zusätzliche
+          Erinnerung 3, 7 oder 14 Tage vor dem Geburtstag einschalten. Sie
+          kommt immer zu deiner Uhrzeit.
         </li>
         <li>
           Die Uhrzeit gilt für jede Person in deiner Liste. Die

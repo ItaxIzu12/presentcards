@@ -149,6 +149,22 @@
       </ul>
     }
   </div>
+  <label
+    >Vorher erinnern<select
+      name="early"
+      aria-describedby="early-hint"
+      [(ngModel)]="p.early"
+    >
+      <option [ngValue]="0">Nein</option>
+      @for (days of earlyDays; track days) {
+        <option [ngValue]="days">{{ days }} Tage vorher</option>
+      }
+    </select></label
+  >
+  <p class="field-hint" id="early-hint">
+    Zum Beispiel, um ein Geschenk zu besorgen. Am Geburtstag erinnert Sealday
+    dich trotzdem.
+  </p>
   @if (p.id) {
     <pc-occasions [person]="p.id"></pc-occasions>
   } @else {

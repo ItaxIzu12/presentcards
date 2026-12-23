@@ -2,7 +2,7 @@ import { Component, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
 import { zoneCity } from "./dates";
-import type { NextReminder, TodayReminder } from "./types";
+import type { NextReminder, Occasion, Person, TodayReminder } from "./types";
 import { occasionNotice, occasionTitle } from "./occasion-names";
 import { workerVersion } from "./worker-version";
 
@@ -68,6 +68,8 @@ export class Reminders {
   missed = signal<{ person: number; occasion?: number; date: string }[]>([]);
   // False while this device's service worker would call occasions birthdays.
   occasionsReady = signal(true);
+  // The same for reminders ahead of a birthday.
+  earlyReady = signal(true);
   senderDown = signal(false);
   checkedAt = signal("");
   rescheduleFeedback = signal("");
@@ -207,6 +209,30 @@ export class Reminders {
   hasOccasions() {
     return !!this.app.state()?.people.some((p) => p.occasions?.length);
   }
+  hasEarly() {
+    return !!this.app.state()?.people.some((p) => p.early);
+  }
+  /** "15. März" */
+  private longDay(date: string) {
+    return new Date(date + "T12:00:00Z").toLocaleDateString("de-DE", {
+      day: "numeric",
+      month: "long",
+      timeZone: "UTC",
+    });
+  }
+  /** The notification text for the preview, as in sw.js. */
+  private noticeText(next: NextReminder, person: Person, occasion?: Occasion) {
+    const named = this.r.showName;
+    if (next.date)
+      return named
+        ? person.name + " hat am " + this.longDay(next.date) + " Geburtstag."
+        : "Am " + this.longDay(next.date) + " hat jemand aus deiner Liste Geburtstag.";
+    if (occasion)
+      return named
+        ? occasionNotice(person.name, occasion)
+        : "Heute ist ein Anlass aus deiner Liste.";
+    return (named ? person.name + " hat heute" : "Heute hat jemand") + " Geburtstag. Die Karte ist bereit.";
+  }
   clock(iso: string | null) {
     return iso
       ? new Date(iso).toLocaleTimeString("de-DE", {
@@ -298,12 +324,7 @@ export class Reminders {
     });
     return {
       name: this.name(next),
-      notice: occasion
-        ? this.r.showName
-          ? occasionNotice(person.name, occasion)
-          : "Heute ist ein Anlass aus deiner Liste."
-        : (this.r.showName ? person.name + " hat heute" : "Heute hat jemand") +
-          " Geburtstag. Die Karte ist bereit.",
+      notice: this.noticeText(next, person, occasion),
       text: date + " um " + time + " Uhr" + (there ? " in " + app.city(person) : ""),
       when: app.when({ ...person, ...occasion }),
     };
@@ -311,14 +332,7 @@ export class Reminders {
   /** What this device was never reminded of last week, e.g. after an outage. */
   missedText() {
     return this.missed()
-      .map((n) => {
-        const day = new Date(n.date + "T12:00:00Z").toLocaleDateString("de-DE", {
-          day: "numeric",
-          month: "long",
-          timeZone: "UTC",
-        });
-        return this.name(n) + " (" + day + ")";
-      })
+      .map((n) => this.name(n) + " (" + this.longDay(n.date) + ")")
       .join(", ");
   }
   private apply(status: any) {
@@ -326,6 +340,7 @@ export class Reminders {
     this.next.set(status.next ?? null);
     this.missed.set(status.missed ?? []);
     this.occasionsReady.set(status.occasionsReady !== false);
+    this.earlyReady.set(status.earlyReady !== false);
     this.senderDown.set(status.senderDown === true);
     this.checkedAt.set(this.clock(status.now));
   }
