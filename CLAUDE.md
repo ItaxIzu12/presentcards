@@ -12,6 +12,7 @@ sh test.sh                            # Django, PostgreSQL, Caddy, öffentliches
 sh browser-tests/run.sh               # Oberfläche in Chromium und WebKit, Barrieren (braucht Docker)
 sh scripts/test_operations.sh         # Health-Checks, Überwachung, Sicherung, Wiederherstellung (braucht Docker)
 python3 scripts/check_wishes.py       # Kartentexte
+python3 scripts/check_designs.py      # Motive und Zyklen in Backend und Frontend
 shellcheck -S warning scripts/*.sh setup.sh test.sh db-init.sh browser-tests/run.sh
 ```
 

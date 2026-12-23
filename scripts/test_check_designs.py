@@ -1,0 +1,55 @@
+"""Does check_designs.py notice each kind of drift? Changes only copies in memory."""
+import unittest
+
+import check_designs as c
+
+
+class DesignCheckTests(unittest.TestCase):
+    def problems(self, *changes):
+        def read(path):
+            text = c.read_file(path)
+            for where, old, new in changes:
+                if where == path:
+                    self.assertIn(old, text)
+                    text = text.replace(old, new, 1)
+            return text
+        return "\n".join(c.check(read))
+
+    def test_current_state_is_fine(self):
+        self.assertEqual(self.problems(), "")
+
+    def test_order_in_the_frontend(self):
+        self.assertIn("„luxury“ ist verschieden",
+                      self.problems((c.DESIGNS, '["onyx", "pearl", "jade", "deco"]', '["pearl", "onyx", "jade", "deco"]')))
+
+    def test_design_missing_in_the_backend(self):
+        self.assertIn("„all2“ ist verschieden",
+                      self.problems((c.BACKEND, '("bordeaux", "champagne", "marble")', '("bordeaux", "champagne")')))
+
+    def test_released_cycle_changed_on_both_sides(self):
+        text = self.problems((c.BACKEND, '"onyx", "pearl", "jade", "deco"', '"onyx", "jade", "pearl", "deco"'),
+                             (c.DESIGNS, '"onyx", "pearl", "jade", "deco"', '"onyx", "jade", "pearl", "deco"'))
+        self.assertIn("darf sich nicht ändern", text)
+        self.assertNotIn("verschieden", text)
+
+    def test_new_cycle_must_be_recorded(self):
+        self.assertIn("„mini“ ist neu", self.problems(
+            (c.BACKEND, '{"luxury": LUXURY,', '{"mini": NEW_THEMES, "luxury": LUXURY,'),
+            (c.DESIGNS, "  luxury: [", '  mini: ["bordeaux", "champagne", "marble"],\n  luxury: [')))
+
+    def test_unreadable_frontend_is_not_ignored(self):
+        with self.assertRaises(ValueError):
+            self.problems((c.DESIGNS, "  luxury: [", "  ...older,\n  luxury: ["))
+
+    def test_missing_parts_of_a_design(self):
+        self.assertIn("Motivliste", self.problems((c.DESIGNS, '  { id: "marble", title: "Marmor" },\n', "")))
+        self.assertIn("keine Farben", self.problems((c.STYLES, "\n.marble {", "\n.marmor {")))
+        self.assertIn("keine Zeichnung", self.problems((c.MOTIF, '@case ("marble")', '@case ("marmor")')))
+
+    def test_editor_and_type(self):
+        self.assertIn("Der Editor nennt 8", self.problems((c.EDITOR, "· 7 Motive", "· 8 Motive")))
+        self.assertIn("Rotation", self.problems((c.TYPES, ' | "all2"', "")))
+
+
+if __name__ == "__main__":
+    unittest.main()

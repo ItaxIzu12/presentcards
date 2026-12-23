@@ -71,7 +71,7 @@ Diese Werte stecken in verschickten Links, installierten Apps oder gespeicherten
 | Signatur `birthday` über `pk:salt:jahr`, Format `pk.jahr.hmac` | `calendar.token` | alle Kartenlinks ungültig |
 | URL `/#c/<token>` und `/#person/<id>` | `theme.js`, `public-card.ts`, `main.ts`, `sw.js` | geteilte Links und Mitteilungen führen ins Leere |
 | VAPID-Schlüsselpaar | `.env` | alle Push-Abos ungültig |
-| Reihenfolge in `CYCLES` | `calendar.py`, gespiegelt in `designs.ts` | Karten wechseln rückwirkend ihr Motiv. Neue Editionen als neuer Zyklus |
+| Reihenfolge in `CYCLES` | `calendar.py`, gespiegelt in `designs.ts` | Karten wechseln rückwirkend ihr Motiv. Neue Editionen als neuer Zyklus. `scripts/check_designs.py` hält den ausgelieferten Stand fest |
 | Motiv-IDs | beide Seiten, CSS | gespeicherte Karten ohne Gestaltung |
 | Push-Nutzlast mit `id` | `worker.py`, `sw.js` | alte Service Worker zeigen falsche Mitteilungen. Nur Felder ergänzen |
 | App-Label `cards`, Volume `database`, Compose-Projektname | Django, Compose | Tabellen oder Datenbestand werden nicht mehr gefunden |
@@ -113,7 +113,7 @@ Behoben heißt: im Code auf `main`. Auf dem GEEKOM läuft seit dem 22.12.2026 de
 
 | Teil | Zustand | Umgang |
 |---|---|---|
-| Motivzyklen in `calendar.py` und `designs.ts` | doppelt, derzeit gleich | Abgleich als CI-Prüfung, keine Zusammenlegung nötig |
+| Motivzyklen in `calendar.py` und `designs.ts` | doppelt | `scripts/check_designs.py` vergleicht sie in der CI, keine Zusammenlegung nötig |
 | `worker.due()` | nur noch von Tests benutzt | Tests auf `plan()` umstellen, Funktion entfernen |
 | `action()` in `views.py` | ein Verteiler für sehr verschiedene Aufgaben | nicht weiter wachsen lassen, neue Bereiche in eigene Module |
 | Registrierung und Push-Test mit eigenem `fetch` | umgehen `app.api()` | beim nächsten Eingriff zusammenführen |
