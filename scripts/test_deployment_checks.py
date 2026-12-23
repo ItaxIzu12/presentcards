@@ -85,6 +85,67 @@ class DeploymentChecks(unittest.TestCase):
             mutate(bad)
             self.assertNotEqual(self.run_check("check_private_config.py", {"services": bad}).returncode, 0)
 
+    def staging(self):
+        app = {"environment": {"DJANGO_SETTINGS_MODULE": "staging_settings"}}
+        services = {name: copy.deepcopy(app) for name in ("migrate", "api", "worker")}
+        services.update({
+            "db": {},
+            "public-api": {"environment": {"DJANGO_SETTINGS_MODULE": "public_settings"}},
+            "web": {"ports": [{"host_ip": "127.0.0.1", "published": "8090", "target": 80}]},
+            "public-web": {"ports": [{"host_ip": "127.0.0.1", "published": "8091", "target": 80}]},
+        })
+        return {"name": "sealday-staging", "services": services,
+                "volumes": {"database": {"name": "sealday-staging_database"}}}
+
+    def test_staging_never_shares_anything_with_the_live_installation(self):
+        self.assertEqual(self.run_check("check_staging_config.py", self.staging()).returncode, 0)
+        for mutate in (
+            lambda c: c.update(name="presentcards"),
+            lambda c: c["volumes"]["database"].update(name="presentcards_database"),
+            lambda c: c["volumes"]["database"].update(external=True),
+            lambda c: c["services"]["web"]["ports"][0].update(published="8080"),
+            lambda c: c["services"]["web"]["ports"][0].update(host_ip="0.0.0.0"),
+            lambda c: c["services"]["db"].update(ports=[{"published": "5432", "target": 5432}]),
+            lambda c: c["services"]["api"]["environment"].update(DJANGO_SETTINGS_MODULE="settings"),
+        ):
+            bad = self.staging()
+            mutate(bad)
+            self.assertNotEqual(self.run_check("check_staging_config.py", bad).returncode, 0)
+
+    def test_staging_is_public_only_on_request_and_only_on_its_port(self):
+        def check(config, mode):
+            return self.run_check("check_staging_serve.py", config, HOST, mode).returncode
+
+        def add(config, port, target, funnel=False):
+            config["Web"][f"{HOST}:{port}"] = {"Handlers": {"/": {"Proxy": f"http://127.0.0.1:{target}"}}}
+            if funnel:
+                config["AllowFunnel"][f"{HOST}:{port}"] = True
+        config = self.serve()
+        self.assertEqual(check(config, "before"), 0)
+        self.assertNotEqual(check(config, "private"), 0)
+        add(config, 9443, 8090)
+        add(config, 9444, 8091)
+        self.assertEqual(check(config, "private"), 0)
+        self.assertNotEqual(check(config, "public"), 0)
+        # Another service on port 10000 is left alone, but never replaced.
+        other = copy.deepcopy(config)
+        add(other, 10000, 3000, funnel=True)
+        self.assertEqual(check(other, "private"), 0)
+        self.assertNotEqual(check(other, "before"), 0)
+        public = copy.deepcopy(config)
+        add(public, 10000, 8090, funnel=True)
+        self.assertEqual(check(public, "public"), 0)
+        self.assertEqual(check(public, "before"), 0)
+        self.assertNotEqual(check(public, "private"), 0)
+        # The checks of the live installation accept the extra addresses.
+        self.assertEqual(self.run_check("check_tailscale_split.py", public, HOST).returncode, 0)
+        live = copy.deepcopy(config)
+        add(live, 9443, 8080)
+        self.assertNotEqual(check(live, "before"), 0)
+        config["AllowFunnel"][HOST + ":9443"] = True
+        for mode in ("before", "private", "public"):
+            self.assertNotEqual(check(config, mode), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

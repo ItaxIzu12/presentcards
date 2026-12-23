@@ -20,7 +20,7 @@ jobs:
       - name: Motive und Zyklen in Backend und Frontend abgleichen
         run: python3 scripts/check_designs.py && python3 scripts/test_check_designs.py
       - name: Shell-Skripte prüfen
-        run: shellcheck -S warning scripts/*.sh setup.sh test.sh db-init.sh browser-tests/run.sh
+        run: shellcheck -S warning scripts/*.sh setup.sh test.sh db-init.sh browser-tests/run.sh staging/web.sh
 
   frontend:
     name: Frontend-Build
@@ -56,6 +56,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Health-Checks, Überwachung, Sicherung und Wiederherstellung
         run: sh scripts/test_operations.sh
+      - name: Testumgebung getrennt von der echten Installation
+        run: sh scripts/test_staging.sh
 
   browser:
     name: Browsertests

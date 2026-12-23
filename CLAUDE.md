@@ -11,9 +11,10 @@ Vor größeren Änderungen lesen: [ARCHITEKTUR.md](ARCHITEKTUR.md) (Bestand, Ver
 sh test.sh                            # Django, PostgreSQL, Caddy, öffentliches Gateway (braucht Docker)
 sh browser-tests/run.sh               # Oberfläche in Chromium und WebKit, Barrieren (braucht Docker)
 sh scripts/test_operations.sh         # Health-Checks, Überwachung, Sicherung, Wiederherstellung (braucht Docker)
+sh scripts/test_staging.sh            # Testumgebung, getrennt von der echten App (braucht Docker)
 python3 scripts/check_wishes.py       # Kartentexte
 python3 scripts/check_designs.py      # Motive und Zyklen in Backend und Frontend
-shellcheck -S warning scripts/*.sh setup.sh test.sh db-init.sh browser-tests/run.sh
+shellcheck -S warning scripts/*.sh setup.sh test.sh db-init.sh browser-tests/run.sh staging/web.sh
 ```
 
 Die CI führt dieselben Prüfungen bei Pull Requests und auf `main` aus.

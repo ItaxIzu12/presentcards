@@ -1,0 +1,34 @@
+# Test installation next to the live one, started by scripts/staging.sh only.
+# Its own project name gives it its own database, network and images.
+name: sealday-staging
+x-staging: &staging
+  environment:
+    DJANGO_SETTINGS_MODULE: staging_settings
+  volumes:
+    - ./staging/settings.py:/app/staging_settings.py:ro
+# Marks every page as a test, without a trace of it in the app itself.
+# Ready within seconds after a start, not only after the first full minute.
+x-quick: &quick
+  healthcheck: {start_interval: 2s}
+x-marked: &marked
+  command: ["sh", "/staging/web.sh"]
+services:
+  migrate:
+    <<: *staging
+  api:
+    <<: [*staging, *quick]
+  worker:
+    <<: [*staging, *quick]
+  public-api:
+    <<: *quick
+  web:
+    <<: [*marked, *quick]
+    ports: !override ["127.0.0.1:8090:80"]
+    volumes:
+      - ./staging/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./staging:/staging:ro
+  public-web:
+    <<: [*marked, *quick]
+    ports: !override ["127.0.0.1:8091:80"]
+    volumes:
+      - ./staging:/staging:ro

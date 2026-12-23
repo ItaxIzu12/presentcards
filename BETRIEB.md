@@ -81,6 +81,8 @@ Protokolle enthalten Zeitpunkt, Funktion, Statuscode und bei Fehlern die Stelle 
 
 ## Update
 
+Neue Branches vorher in der [Testumgebung](TESTUMGEBUNG.md) ausprobieren.
+
 Der Ablauf steht in [ERINNERUNGEN.md](ERINNERUNGEN.md) unter „Deployment auf dem GEEKOM“. Danach nach etwa zwei Minuten `sudo python3 scripts/check_health.py` ausführen.
 
 Nach einem Rückweg auf eine Version ohne `healthcheck.py` zeigt Docker `api`, `worker` und `public-api` als „unhealthy“, obwohl sie laufen. Das ist nur die Anzeige.
