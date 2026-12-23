@@ -47,11 +47,21 @@ for (const colorScheme of ["light", "dark"] as const)
       await page.getByRole("button", { name: "Kalender" }).click();
       await check(page, "Kalender");
       await page.getByRole("button", { name: "Lena Beispiel, Hochzeitstag bearbeiten" }).click();
-      await page.getByRole("combobox", { name: "Art", exact: true }).selectOption({ label: "Eigener Anlass" });
+      await page.getByLabel("Nachricht", { exact: true }).fill("Eigene Worte.");
+      await page.getByRole("combobox", { name: "Anlass", exact: true }).selectOption({ label: "Eigener Anlass" });
+      await page.getByText("Textvorlagen", { exact: true }).click();
       await check(page, "Anlass im Editor");
+      page.once("dialog", (d) => d.accept());
       await page.getByRole("button", { name: "Zurück" }).click();
+      await page.getByRole("button", { name: "Anlässe", exact: true }).click();
+      await check(page, "Anlässe");
+      await page.getByRole("button", { name: /^Vorschau: Lena Beispiel, Hochzeitstag/ }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await check(page, "Vorschau eines Anlasses");
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "Übersicht" }).click();
       await page.getByRole("button", { name: "Person hinzufügen" }).first().click();
-      await page.getByText("Textvorlagen nach Anlass").click();
+      await page.getByText("Textvorlagen", { exact: true }).click();
       await page.getByRole("button", { name: "Tag und Monat auswählen" }).click();
       await check(page, "Editor");
       await page.getByRole("button", { name: "Zurück" }).click();
@@ -72,6 +82,8 @@ for (const colorScheme of ["light", "dark"] as const)
     test("Leere Übersicht und Löschdialog ohne Barrieren", async ({ page }) => {
       await signIn(page, seed());
       await check(page, "Leere Übersicht");
+      await page.getByRole("button", { name: "Anlässe", exact: true }).click();
+      await check(page, "Anlässe ohne Personen");
       await page.getByRole("button", { name: "Mein Konto" }).click();
       await page.getByRole("button", { name: "Konto löschen" }).click();
       await check(page, "Konto löschen");
@@ -93,6 +105,33 @@ for (const colorScheme of ["light", "dark"] as const)
     });
   });
 
+// Every occasion design: contrast, headline and envelope on the card page.
+const themes = {
+  christmas: ["fir", "starlight"], newyear: ["midnight", "firstlight"], marriage: ["wreath", "rings"],
+  wedding: ["rosewood", "lantern"], mothersday: ["peony", "oak"], custom: ["horizon", "paperboat"],
+};
+for (const [kind, designs] of Object.entries(themes))
+  test("Anlasskarte ohne Barrieren: " + kind, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const [i, theme] of designs.entries()) {
+      const language = i ? "en" : "de";
+      // Holidays are not open today, so the answer of the server is invented.
+      await page.route("**/api/card", (r) => r.fulfill({
+        json: { name: "Mira", kind, theme, language, headline: "", message: "", closing: "" },
+      }));
+      await page.goto("about:blank");
+      await page.goto(CARDS + "/#c/o1.2026." + "a".repeat(64));
+      const envelope = page.locator("button.envelope");
+      await expect(envelope).toBeVisible();
+      await check(page, "Umschlag " + theme);
+      await envelope.click();
+      await expect(page.locator("article." + theme)).toBeVisible();
+      await expect(page.locator("body")).not.toContainText(/Geburtstag|birthday/i);
+      await check(page, "Karte " + theme);
+      await page.unroute("**/api/card");
+    }
+  });
+
 test("Alle Bereiche passen auf 320 Pixel", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await signIn(page, seed({
@@ -106,7 +145,7 @@ test("Alle Bereiche passen auf 320 Pixel", async ({ page }) => {
     expect.soft(wide, screen).toBeLessThanOrEqual(0);
   };
   await fits("Übersicht");
-  for (const name of ["Kalender", "Erinnerungen", "Mein Konto"]) {
+  for (const name of ["Kalender", "Anlässe", "Erinnerungen", "Mein Konto"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await fits(name);
   }

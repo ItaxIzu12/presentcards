@@ -1,15 +1,20 @@
+@let standard = wording();
 <div class="card-sparkles" aria-hidden="true">
   @for (particle of [0, 1, 2, 3, 4, 5]; track particle) {
     <span class="card-particle"
-      ><pc-card-symbol [kind]="celebration(p.theme)"></pc-card-symbol
+      ><pc-card-symbol [kind]="symbol()"></pc-card-symbol
     ></span>
   }
 </div>
-<div class="card-edition" aria-hidden="true">
-  {{ designName(p.theme) }} <span>·</span> Für dich
-</div>
-<pc-motif [theme]="p.theme"></pc-motif>
-<small>{{ p.headline?.trim() || "Alles Liebe zum Geburtstag" }}</small>
+@if (p.kind) {
+  <pc-motif occasion [theme]="p.theme"></pc-motif>
+} @else {
+  <div class="card-edition" aria-hidden="true">
+    {{ designName(p.theme) }} <span>·</span> Für dich
+  </div>
+  <pc-motif [theme]="p.theme"></pc-motif>
+}
+<small>{{ p.headline?.trim() || standard.headline }}</small>
 <h2
   [class.long]="p.name.trim().length > 10"
   [class.foreign]="otherScript(p.name)"
@@ -17,16 +22,13 @@
   {{ p.name.trim() || "Deine Karte" }}
 </h2>
 <div aria-hidden="true" class="heart">
-  <pc-card-symbol [kind]="celebration(p.theme)"></pc-card-symbol>
+  <pc-card-symbol [kind]="symbol()"></pc-card-symbol>
 </div>
-<p>
-  {{
-    p.message.trim() ||
-      "Ich denke heute an dich und wünsche dir einen
-  Geburtstag ganz nach deinem Geschmack. Für das neue Lebensjahr wünsche ich
-  dir Menschen, bei denen du einfach du selbst sein kannst."
-  }}
-</p>
-<div aria-hidden="true" class="card-signoff">
-  <span></span>Von Herzen<span></span>
-</div>
+<p>{{ p.message.trim() || standard.message }}</p>
+@if (p.kind) {
+  <div class="card-signoff">{{ p.closing?.trim() || standard.closing }}</div>
+} @else {
+  <div aria-hidden="true" class="card-signoff">
+    <span></span>{{ standard.closing }}<span></span>
+  </div>
+}

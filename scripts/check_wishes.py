@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Check the card text library in web/wishes.ts for measurable rules.
+"""Check the card texts in web/wishes.ts and web/occasion-texts.ts for measurable rules.
 
 Runs in CI. Fails on texts that are too long, exclamation marks, stock
 phrases flagged by the humanizer review, duplicates, and too many messages
-that open with "Ich wünsche".
+that open with "Ich wünsche". Birthday wording has no place in the texts
+of other occasions.
 """
 import re
 import sys
 from collections import Counter
 from pathlib import Path
 
-SOURCE = Path(__file__).resolve().parent.parent / "web" / "wishes.ts"
+WEB = Path(__file__).resolve().parent.parent / "web"
+SOURCES = ("wishes.ts", "occasion-texts.ts")
 STRING = r'"((?:[^"\\]|\\.)*)"'
 PAIR = re.compile(r"\[\s*" + STRING + r"\s*,\s*" + STRING + r"\s*,?\s*\]")
 GROUP = re.compile(r"group\(\s*" + STRING)
@@ -29,7 +31,7 @@ STOCK_PHRASES = [
 
 
 def main() -> int:
-    text = SOURCE.read_text(encoding="utf-8")
+    text = "\n".join((WEB / name).read_text(encoding="utf-8") for name in SOURCES)
     pairs = [(h, m.replace("\\n", "\n")) for h, m in PAIR.findall(text)]
     groups = GROUP.findall(text)
     errors = []
@@ -55,7 +57,14 @@ def main() -> int:
         if count > 1:
             errors.append(f"Text kommt {count}-mal vor: {message[:60]}…")
 
-    openings = sum(1 for _, m in pairs if m.startswith("Ich wünsche"))
+    birthdays = (WEB / "wishes.ts").read_text(encoding="utf-8").split("export const occasions")[0]
+    others = text.replace(birthdays, "")
+    for word in ("Geburtstag", "Lebensjahr", "birthday"):
+        for headline, message in PAIR.findall(others):
+            if word.lower() in (headline + message).lower():
+                errors.append(f"„{headline}“: Geburtstagstext bei einem anderen Anlass")
+
+    openings = sum(1 for _, m in pairs if m.startswith(("Ich wünsche", "I wish")))
     limit = int(len(pairs) * MAX_ICH_WUENSCHE_SHARE)
     if openings > limit:
         errors.append(f"{openings} Texte beginnen mit „Ich wünsche“, erlaubt sind {limit}")

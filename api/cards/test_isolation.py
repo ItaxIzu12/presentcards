@@ -122,6 +122,7 @@ class IsolationTests(TestCase):
         """Occasions aimed at the victim, also mixed with an own person."""
         fields = dict(kind="wedding", day=1, month=1)
         yield "delete", {"id": self.occasion.pk}
+        yield "renew", {"id": self.occasion.pk}
         for person in filter(None, (self.person, own)):
             yield "save", {**fields, "person": person.pk, "id": self.occasion.pk}
         yield "save", {**fields, "person": self.person.pk}

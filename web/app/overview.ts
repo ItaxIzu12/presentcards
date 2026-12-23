@@ -3,8 +3,10 @@ import { NgTemplateOutlet } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
 import { designName } from "./designs";
-import { calendarCells, initials, monthNames, weekdays, type Dated } from "./dates";
-import { occasionTitle } from "./occasion-names";
+import { calendarCells, initials, inline, monthNames, weekdays, type Dated } from "./dates";
+import { kindOf } from "./occasion-cards";
+import { draftOf } from "./occasion-editor";
+import { events, occasionTitle, type Event } from "./occasion-names";
 import type { Occasion, Person } from "./types";
 
 /** One row or calendar mark: a birthday, or an occasion if one is given. */
@@ -15,7 +17,10 @@ type Entry = Required<Pick<Person, "start" | "expires" | "zone" | "day" | "month
   occasion?: Occasion;
 };
 
-/** Overview and calendar tabs: birthdays and occasions, and the month grid above it. */
+/**
+ * Overview and calendar tabs. The overview lists birthdays and only points to
+ * the next occasions; calendar and search show both.
+ */
 @Component({
   selector: "pc-overview",
   imports: [FormsModule, NgTemplateOutlet],
@@ -54,18 +59,34 @@ export class Overview {
       " Geburtstag"
     );
   }
-  /** The envelope belongs to birthdays, so today's occasions get their own list. */
-  todayOccasions() {
+  /** The next occasions for the block that leads to their own area. */
+  nextOccasions() {
     const app = this.app;
     if (app.tab || app.query) return [];
-    return this.list().filter((e) => e.occasion && app.active(e));
+    return events(app.state()!.people).filter((e) => !e.cards[0].occasion.past);
+  }
+  names(e: Event) {
+    const names = e.cards.map((c) => c.person.name);
+    return names.length > 3
+      ? names.length + " Karten"
+      : new Intl.ListFormat("de-DE").format(names);
+  }
+  whenOf(e: Event) {
+    const { person, occasion } = e.cards[0];
+    return inline(this.app.when({ ...occasion, zone: person.zone }));
+  }
+  openOccasion(e: Event) {
+    if (e.cards.length === 1) this.app.showOccasion(e.cards[0].occasion.id);
+    else this.app.switchTab(5);
+  }
+  edit(e: Entry) {
+    if (!e.occasion) return this.app.change(e.person);
+    this.app.occasionDraft.set(draftOf(e.person, e.occasion));
+    window.scrollTo(0, 0);
   }
   /** What the list below shows: everything that is not already above it. */
   rows() {
-    const above = new Set([
-      ...this.heroes().map((p) => "p" + p.id),
-      ...this.todayOccasions().map((e) => e.key),
-    ]);
+    const above = new Set(this.heroes().map((p) => "p" + p.id));
     return this.list().filter((e) => !above.has(e.key));
   }
   /** The rows grouped by month. */
@@ -131,7 +152,7 @@ export class Overview {
         start: p.start!,
         expires: p.expires!,
       },
-      ...(p.occasions ?? []).map((o) => ({
+      ...(p.occasions ?? []).filter((o) => this.listed(o)).map((o) => ({
         key: "o" + o.id,
         person: p,
         occasion: o,
@@ -143,6 +164,12 @@ export class Overview {
         expires: o.expires,
       })),
     ]);
+  }
+  private listed(o: Occasion) {
+    const { tab, query, calYear } = this.app;
+    if (o.past || (!tab && !query)) return false;
+    // A date that holds for one year only belongs in that year's calendar.
+    return !!query || o.year === calYear || !(o.once || kindOf(o.kind).dates === "movable");
   }
   /** Birthdays and occasions, filtered and sorted for the current view. */
   list() {

@@ -46,7 +46,9 @@ def export(request):
         reminders.setdefault(n.person_id, []).append(reminder(n))
     for o in Occasion.objects.filter(person__owner=user).order_by("month", "day", "pk"):
         occasions.setdefault(o.person_id, []).append(dict(
-            id=o.pk, kind=o.kind, label=o.label, day=o.day, month=o.month,
+            id=o.pk, kind=o.kind, label=o.label, day=o.day, month=o.month, year=o.year, region=o.region,
+            recipient=o.recipient, theme=o.theme, language=o.language, headline=o.headline,
+            message=o.message, closing=o.closing, messageUntil=o.message_until,
             reminders=[reminder(n) for n in OccasionNotice.objects.filter(occasion=o).order_by("year", "pk")]))
     for e in EarlyReminder.objects.filter(person__owner=user):
         ahead[e.person_id] = dict(

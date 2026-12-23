@@ -50,6 +50,15 @@ class DesignCheckTests(unittest.TestCase):
         self.assertIn("Der Editor nennt 8", self.problems((c.EDITOR, "· 7 Motive", "· 8 Motive")))
         self.assertIn("Rotation", self.problems((c.TYPES, ' | "all2"', "")))
 
+    def test_occasions(self):
+        self.assertIn("Anlass „christmas“ ist verschieden",
+                      self.problems((c.OCCASION_CARDS, 'designs: ["fir", "starlight"]', 'designs: ["fir", "onyx"]')))
+        self.assertIn("Anlass „marriage“ ist verschieden",
+                      self.problems((c.OCCASIONS, '"marriage": ("once"', '"marriage": ("yearly"')))
+        self.assertIn("müssen getrennt sein", self.problems((c.OCCASIONS, '"starlight"', '"onyx"')))
+        self.assertIn("„fir“ hat keine Farben", self.problems((c.STYLES, "\n.fir {", "\n.tanne {")))
+        self.assertIn("„fir“ hat keine Zeichnung", self.problems((c.OCCASION_MOTIF, '@case ("fir")', '@case ("tanne")')))
+
 
 if __name__ == "__main__":
     unittest.main()

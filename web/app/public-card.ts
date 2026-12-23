@@ -2,8 +2,9 @@ import { Component, signal } from "@angular/core";
 import { celebration } from "./designs";
 import { initials } from "./dates";
 import { Greeting } from "./greeting";
+import { kindOf, occasionDesign } from "./occasion-cards";
 import { CardSymbol } from "./symbols";
-import type { Person } from "./types";
+import type { Card } from "./types";
 
 /**
  * The recipients' page, started by card.ts: the envelope, then the opened
@@ -15,9 +16,34 @@ import type { Person } from "./types";
   templateUrl: "public-card.html",
 })
 export class PublicCard {
-  card = signal<Person | null>(null);
+  card = signal<Card | null>(null);
   error = signal("");
-  celebration = celebration;
+  symbol(p: Card) {
+    return p.kind ? occasionDesign(p.theme).symbol : celebration(p.theme);
+  }
+  trim(p: Card) {
+    return p.kind ? "trim-" + occasionDesign(p.theme).trim : "";
+  }
+  /** What drifts across the page. Nothing for a day that may be a sad one. */
+  fall(p: Card) {
+    return !p.kind ? "confetti" : p.kind === "custom" ? "" : "confetti fall-" + occasionDesign(p.theme).fall;
+  }
+  /** The words around the card, in the language of the card. */
+  words(p: Card) {
+    const english = p.language === "en";
+    return {
+      envelope: p.kind ? kindOf(p.kind).wording[p.language ?? "de"].envelope : "Eine Geburtstagskarte für",
+      open: english ? "Open your card" : "Deine Karte öffnen",
+      sent: english ? "Sent with Sealday." : "Mit Sealday verschickt.",
+      about: !p.kind
+        ? "Sealday erinnert an die Geburtstage der Menschen, die dir wichtig sind, und macht daraus eine Karte wie diese."
+        : english
+          ? "Sealday reminds people of the days that matter to someone they care about, and turns them into a card like this one."
+          : "Sealday erinnert an die Tage, die Menschen wichtig sind, und macht daraus eine Karte wie diese.",
+      privacy: english ? "Privacy (German)" : "Datenschutz",
+      imprint: english ? "Legal notice (German)" : "Impressum",
+    };
+  }
   initials = initials;
   phase = signal<"closed" | "opening" | "open">("closed");
   // Confetti for the opened card: fixed pseudo-random spread so every
@@ -61,6 +87,7 @@ export class PublicCard {
       this.csrf = (await this.api("csrf")).csrf;
       const p = await this.api("card", { link: location.hash.slice(3) });
       this.card.set(p);
+      document.documentElement.lang = p.language ?? "de";
       const expire = () => {
         if (Date.now() >= Date.parse(p.expires)) {
           this.card.set(null);

@@ -1,14 +1,30 @@
+import type { Language, OccasionKind } from "./occasion-cards";
+
 export type Rotation = "fixed" | "luxury" | "all" | "luxury2" | "all2";
-/** A yearly occasion besides the birthday. Private: no card, no link. */
-export type Occasion = {
+/** What is printed on a card. A card without a kind is a birthday card. */
+export type Card = {
+  name: string;
+  theme: string;
+  headline?: string;
+  message: string;
+  closing?: string;
+  kind?: OccasionKind;
+  language?: Language;
+  expires?: string;
+};
+/** An occasion besides the birthday, with a card of its own. */
+export type Occasion = Required<Omit<Card, "name">> & {
   id: number;
-  kind: "wedding" | "nameday" | "custom";
-  label: string; // only for custom
+  label: string; // custom and milestone; private, never on the card
+  recipient: string; // name on the card, empty for the person's name
+  region: "" | "de" | "at" | "ch"; // only for Father's Day
   day: number;
   month: number;
-  year: number;
+  year: number; // of the current or next card
+  once: boolean; // happens in that year only
+  past: boolean; // happened once and its card has closed
   start: string;
-  expires: string;
+  link: string;
 };
 export type Person = {
   occasions?: Occasion[];

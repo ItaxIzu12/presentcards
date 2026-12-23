@@ -1,33 +1,36 @@
-import { Component, Input, inject, output } from "@angular/core";
+import { Component, Input, OnChanges, SimpleChanges, inject, output } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
-import type { Person } from "./types";
-import { occasions } from "../wishes";
+import type { Card } from "./types";
+import { wishes, type Group } from "../wishes";
 
 type Text = { headline: string; message: string };
 
-/** Text templates by occasion and tone, three variants each. */
+/** Text templates by tone, three variants each. Birthday texts unless told otherwise. */
 @Component({
   selector: "pc-library",
   imports: [FormsModule],
   templateUrl: "library.html",
 })
-export class Library {
+export class Library implements OnChanges {
   app = inject(APP);
-  @Input() p: Person | null = null;
+  @Input({ required: true }) p!: Pick<Card, "headline" | "message">;
+  @Input() topics: { name: string; groups: Group[] }[] = [{ name: "Geburtstag", groups: wishes }];
   apply = output<Text>();
-  occasions = occasions;
-  occasion = 0;
+  topic = 0;
   tone = 0;
   choice = 0;
   get wishes() {
-    return occasions[this.occasion].groups;
+    return this.topics[this.topic].groups;
   }
   get example() {
     return this.wishes[this.tone].texts[this.choice];
   }
-  selectOccasion(i: number) {
-    this.occasion = i;
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes["topics"]) this.selectTopic(0);
+  }
+  selectTopic(i: number) {
+    this.topic = i;
     this.tone = 0;
     this.choice = 0;
   }

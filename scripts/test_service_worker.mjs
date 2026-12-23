@@ -70,13 +70,36 @@ test("reminder after the card expired is neither shown nor confirmed", async () 
 
 test("occasions have neutral texts and their own tag", async () => {
   const text = async (extra) => (await push(payload({ o: "9", ...extra }))).shown[0];
-  assert.equal((await text({ name: "Lena", w: "wedding" })).body, "Heute ist der Hochzeitstag von Lena.");
-  assert.equal((await text({ name: "Lena", w: "nameday" })).body, "Heute ist der Namenstag von Lena.");
+  assert.equal((await text({ name: "Lena", w: "wedding" })).body, "Heute ist der Hochzeitstag von Lena. Die Karte ist bereit.");
+  assert.equal((await text({ name: "Lena", w: "nameday" })).body, "Heute ist der Namenstag von Lena. Die Karte ist bereit.");
   assert.equal((await text({ name: "Lena", w: "custom", l: "Todestag von Opa" })).body, "Heute bei Lena: Todestag von Opa");
   for (const hidden of [{}, { w: "wedding" }, { l: "Todestag von Opa" }, { name: "Lena", w: "later" }])
     assert.equal((await text(hidden)).body, "Heute ist ein Anlass aus deiner Liste.");
   const { tag, data } = await text({});
-  assert.deepEqual([tag, data], ["sealday-o9-2027-local", "3"]);
+  assert.deepEqual([tag, data], ["sealday-o9-2027-local", "o9"]);
+});
+
+test("each occasion has its own title, holidays share one notification", async () => {
+  const show = async (extra) => (await push(payload({ o: "9", ...extra }))).shown[0];
+  assert.equal((await show({ w: "wedding", name: "Lena" })).title, "Hochzeitstag");
+  assert.equal((await show({ w: "mothersday" })).title, "Muttertag");
+  assert.doesNotMatch((await show({ w: "marriage", name: "Lena" })).body, /Geburtstag/);
+  const [first, second] = [await show({ w: "christmas", g: 1 }), await show({ o: "10", w: "christmas", g: 1 })];
+  assert.deepEqual([first.title, first.tag, first.data], ["Weihnachten", "sealday-christmas-2027-local", "occasions"]);
+  assert.equal(first.tag, second.tag);
+  assert.equal((await show({ w: "constructor", g: 1 })).title, "Sealday");
+});
+
+test("a tap opens the person, the occasion or the area", async () => {
+  const opened = [];
+  const handlers = {};
+  vm.runInNewContext(source, {
+    clients: { openWindow: (url) => opened.push(url) },
+    self: { addEventListener: (n, h) => (handlers[n] = h) },
+  });
+  for (const data of ["3", "o9", "occasions", "//evil", ""])
+    handlers.notificationclick({ notification: { data, close() {} }, waitUntil() {} });
+  assert.deepEqual(opened, ["/#person/3", "/#occasion/9", "/#occasions", "/", "/"]);
 });
 
 test("a reminder ahead of the birthday names the date, never today", async () => {

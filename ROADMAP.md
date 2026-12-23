@@ -12,7 +12,7 @@ Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginn
 | 1 | Nutzer verwalten ihr Konto selbst, Tests schützen das Frontend | keine erwartet | in Arbeit |
 | 2 | Weitere Anlässe mit Erinnerung | 0009 und 0010, nur neue Tabellen | erledigt, abgenommen am 23.12.2026 |
 | 3 | Persönlicher Kontext: Notizen, Vorlauf, Rückblick | 0011 und 0012 für den Vorlauf, nur neue Tabellen | in Arbeit |
-| 4 | Karten für weitere Anlässe | offen | nur nach Entscheidung |
+| 4 | Eigener Bereich „Anlässe“ mit Karten | 0013, nur neue Spalten | umgesetzt, noch nicht installiert |
 | 5 | Bereit für Nutzer außerhalb des Bekanntenkreises | offen | nur nach Entscheidung |
 
 ## Stufe 0: Stabiler Stand
@@ -62,7 +62,9 @@ Entwurf, Reihenfolge und Entscheidungen: [PERSOENLICHER-KONTEXT.md](PERSOENLICHE
 
 ## Stufe 4: Karten für weitere Anlässe
 
-Erst sinnvoll, wenn Stufe 2 genutzt wird. Nötig sind eine eigene Link-Signatur, passende Texte und Motive sowie eine Regel zur Gültigkeit. Geburtstagskarten bleiben unverändert auf ihr Fenster begrenzt.
+Umgesetzt am 23.12.2026 auf Wunsch des Betreibers. Regeln, Aufbau und Rückweg: [ANLAESSE.md](ANLAESSE.md). Geburtstagskarten bleiben unverändert auf ihr Fenster begrenzt.
+
+**Rückweg:** Voriger Commit, neue Images, die Spalten aus 0013 bleiben (geprobt mit `0e5d55f`). Der vorige Stand kennt keine Anlasskarten: Deren Links öffnen sich dort nicht. Er erinnert auch an einmalige Termine jedes Jahr und nimmt für Muttertag und Vatertag das zuletzt gespeicherte Datum.
 
 ## Stufe 5: Größerer Nutzerkreis
 
@@ -72,9 +74,9 @@ Impressum und Datenschutzerklärung ausfüllen und rechtlich prüfen lassen, zwe
 
 | Frage | Nötig vor | Empfehlung |
 |---|---|---|
-| Darf für Jubiläen ein Jahr gespeichert werden? | Stufe 2 | nein, erst bei echtem Bedarf und dann freiwillig pro Anlass |
+| Darf für Jubiläen ein Jahr gespeichert werden? | Stufe 2 | entschieden am 23.12.2026: nur bei einmaligen Anlässen, für jährliche weiterhin nicht |
 | Zweiter Faktor vor privaten Notizen? | Stufe 3 | entschieden am 23.12.2026: ja, freiwillig je Konto |
-| Karten für andere Anlässe? | Stufe 4 | nach den Erfahrungen aus Stufe 2 |
+| Karten für andere Anlässe? | Stufe 4 | entschieden am 23.12.2026: ja, umgesetzt |
 
 ## Pflichtteile jeder Erweiterung
 

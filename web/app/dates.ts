@@ -59,12 +59,31 @@ export function isActive(p: Dated, now: number) {
   return Date.parse(p.start!) <= now && now < Date.parse(p.expires!);
 }
 
+/** "Heute" as it reads inside a sentence: "heute". */
+export function inline(label: string) {
+  return label[0].toLowerCase() + label.slice(1);
+}
+
+/** The last whole day a card is open: "26. Dezember". */
+export function lastDay(p: Dated) {
+  // The link ends one minute after midnight.
+  return new Date(Date.parse(p.expires!) - 120000).toLocaleDateString("de-DE", {
+    day: "numeric",
+    month: "long",
+    timeZone: p.zone,
+  });
+}
+
 /** "Heute", "Morgen" or "In n Tagen", counted in the person's time zone. */
 export function whenLabel(p: Dated, now: number) {
-  if (isActive(p, now)) return "Heute";
   const day = (t: number) =>
     Date.parse(new Date(t).toLocaleDateString("sv-SE", { timeZone: p.zone }));
   const n = Math.round((day(Date.parse(p.start!)) - day(now)) / 86400000);
+  // Some cards stay open for days, such as those for Christmas.
+  if (isActive(p, now))
+    return n < 0 && Date.parse(p.expires!) - Date.parse(p.start!) > 90000000
+      ? "Noch bis " + lastDay(p)
+      : "Heute";
   return n === 1 ? "Morgen" : "In " + n + " Tagen";
 }
 

@@ -1,6 +1,6 @@
 @let s = app.state()!;
 @let rows = this.rows();
-@let today = todayOccasions();
+@let ahead = nextOccasions();
 @let first = heroes();
 
 <!-- The envelope recipients open later, sealed, in the colours of the card. -->
@@ -81,7 +81,15 @@
       }
     </div>
     @if (o) {
-      <span class="entry-mark" aria-hidden="true"><i class="calendar"></i></span>
+      <button
+        type="button"
+        [class]="'entry-card ' + o.theme"
+        [attr.aria-label]="'Unter Anlässe ansehen: ' + p.name + ', ' + occasionTitle(o)"
+        title="Unter Anlässe ansehen"
+        (click)="app.showOccasion(o.id)"
+      >
+        <span class="mini-mail" aria-hidden="true"></span>
+      </button>
     } @else {
     <button
       type="button"
@@ -100,10 +108,7 @@
         @if (o) {
           <span>{{ occasionTitle(o) }}</span>
         }
-        <!-- Today's occasions already stand under "Heute" in the overview. -->
-        @if (!o || app.tab || app.query || !app.active(e)) {
-          <span>{{ app.when(e) }}</span>
-        }
+        <span>{{ app.when(e) }}</span>
         @if (p.zone !== app.zone) {
           <span>In {{ app.city(p) }} ist es {{ app.time(p) }} Uhr</span>
         }
@@ -120,7 +125,7 @@
     <button
       type="button"
       class="icon"
-      (click)="app.change(p, o?.id)"
+      (click)="edit(e)"
       [attr.aria-label]="p.name + (o ? ', ' + occasionTitle(o) : '') + ' bearbeiten'"
       title="Bearbeiten"
     >
@@ -195,12 +200,23 @@
   <h1>Suche</h1>
 }
 
-@if (today.length) {
-  <div class="today-occasions">
-    <h2 id="today-occasions">Heute</h2>
-    <ul class="entries" aria-labelledby="today-occasions">
-      @for (e of today; track e.key) {
-        <ng-container *ngTemplateOutlet="entry; context: { $implicit: e }" />
+@if (ahead.length) {
+  <div class="occasion-brief" role="group" aria-labelledby="occasion-brief">
+    <h2 id="occasion-brief">Anlässe</h2>
+    <ul class="entries">
+      @for (e of ahead.slice(0, 3); track e.key) {
+        <li>
+          <button type="button" class="brief-row" (click)="openOccasion(e)">
+            <span [class]="'mini-mail ' + e.cards[0].occasion.theme" aria-hidden="true"></span>
+            <span>{{ e.title }}<small>{{ names(e) }}, {{ whenOf(e) }}</small></span>
+            <i class="chevron-right"></i>
+          </button>
+        </li>
+      }
+      @if (ahead.length > 3) {
+        <li>
+          <button type="button" class="text-link" (click)="app.switchTab(5)">Alle Anlässe</button>
+        </li>
       }
     </ul>
   </div>

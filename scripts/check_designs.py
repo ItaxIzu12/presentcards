@@ -3,7 +3,8 @@
 
 Runs in CI. The backend picks the yearly design (api/cards/calendar.py), the
 editor previews it (web/app/designs.ts). Both must agree, released cycles must
-never change, and every design needs its colours and its drawing.
+never change, and every design needs its colours and its drawing. The same
+holds for the occasions and the designs that belong to them.
 """
 import ast
 import re
@@ -17,6 +18,9 @@ TYPES = "web/app/types.ts"
 EDITOR = "web/app/editor.html"
 MOTIF = "web/app/motif.html"
 STYLES = "web/styles"
+OCCASIONS = "api/cards/occasions.py"
+OCCASION_CARDS = "web/app/occasion-cards.ts"
+OCCASION_MOTIF = "web/app/occasion-motif.html"
 
 # Stored people refer to positions in these cycles: changing one changes cards
 # that already exist. A new edition is a new cycle, added here on release.
@@ -28,8 +32,8 @@ RELEASED = {
 }
 
 
-def backend_cycles(source):
-    """CYCLES from calendar.py, read without importing Django."""
+def constants(source):
+    """Simple module constants, read without importing Django."""
     names = {}
 
     def value(node):
@@ -39,12 +43,48 @@ def backend_cycles(source):
             return value(node.left) + value(node.right)
         if isinstance(node, ast.Dict):
             return {value(k): value(v) for k, v in zip(node.keys, node.values)}
+        if isinstance(node, ast.Tuple):
+            return tuple(value(n) for n in node.elts)
+        if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "tuple":
+            return tuple(value(node.args[0]))
+        if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "reversed":
+            return tuple(reversed(value(node.args[0])))
         return ast.literal_eval(node)
 
     for node in ast.parse(source).body:
         if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name):
-            names[node.targets[0].id] = value(node.value)
-    return {name: list(cycle) for name, cycle in names["CYCLES"].items()}
+            try:
+                names[node.targets[0].id] = value(node.value)
+            except (ValueError, KeyError):
+                pass  # not a simple constant, and not needed here
+    return names
+
+
+def backend_cycles(source):
+    return {name: list(cycle) for name, cycle in constants(source)["CYCLES"].items()}
+
+
+def check_occasions(read, birthday_designs):
+    """Kinds with their dates and designs, the same on both sides."""
+    source, errors = read(OCCASION_CARDS), []
+    backend = {kind: (dates, list(designs)) for kind, (dates, designs) in constants(read(OCCASIONS))["KINDS"].items()}
+    frontend = {kind: (dates, re.findall(r'"(\w+)"', designs)) for kind, dates, designs in re.findall(
+        r'\n    id: "(\w+)",.*?\n    dates: "(\w+)",\n    designs: \[(.*?)\]', source, re.S)}
+    for kind in sorted({*backend, *frontend}):
+        if backend.get(kind) != frontend.get(kind):
+            errors.append(f"Anlass „{kind}“ ist verschieden: Backend {backend.get(kind)}, Frontend {frontend.get(kind)}")
+    used = {design for _, designs in backend.values() for design in designs}
+    listed = re.findall(r'\{ id: "(\w+)", title: "[^"]+", symbol:', source)
+    if len(listed) != len(set(listed)) or set(listed) != used:
+        errors.append(f"Motivliste in {OCCASION_CARDS} passt nicht zu den Anlässen: {sorted(set(listed) ^ used) or 'doppelter Eintrag'}")
+    if shared := used & set(birthday_designs):
+        errors.append(f"Motive für Geburtstage und Anlässe müssen getrennt sein: {sorted(shared)}")
+    for theme in sorted(used):
+        if not re.search(rf"^\.{theme} \{{[^}}]*--card:", read(STYLES), re.M):
+            errors.append(f"Anlassmotiv „{theme}“ hat keine Farben in {STYLES}")
+        if f'@case ("{theme}")' not in read(OCCASION_MOTIF):
+            errors.append(f"Anlassmotiv „{theme}“ hat keine Zeichnung in {OCCASION_MOTIF}")
+    return errors
 
 
 def frontend_cycles(source):
@@ -87,7 +127,7 @@ def check(read):
     for name, count in re.findall(r'<option value="(\w+)">[^<]*· (\d+) Motive', read(EDITOR)):
         if int(count) != len(backend.get(name, [])):
             errors.append(f"Der Editor nennt {count} Motive für „{name}“, es sind {len(backend.get(name, []))}")
-    return errors
+    return errors + check_occasions(read, used)
 
 
 def read_file(path):

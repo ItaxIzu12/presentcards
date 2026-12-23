@@ -129,7 +129,7 @@ def state(r):
     # The next occurrence, message and link can change without a database write.
     until = int(t.timestamp()) + 900
     for person in people:
-        for item in (person, *person["occasions"]):
+        for item in (person, *(o for o in person["occasions"] if not o["past"])):
             until = min(until, int(datetime.fromisoformat(item["expires"]).timestamp()))
     response = state_data(r, people)
     response["ETag"] = tag(until)
@@ -232,6 +232,10 @@ def action(r, op):
         if not isinstance(d, dict):
             return error()
         if op in ("card", "card-interest"):
+            if isinstance(d.get("link"), str) and d["link"].startswith("o"):
+                # Occasion cards are not part of the statistics.
+                shown = occasions.public_card(string(d, "link", 100)) if op == "card" else None
+                return JsonResponse(shown) if shown else error(404)
             found = valid_card(d)
             if not found:
                 return error(404)

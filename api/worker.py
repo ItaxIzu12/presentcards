@@ -20,10 +20,11 @@ from django.db.models import F, Q
 from django.utils.timezone import now
 from pywebpush import WebPushException, webpush
 
-from cards.calendar import birthday
+from cards.calendar import MOVABLE, birthday
 from cards.early import DAYS
 from cards.models import (Bucket, Device, EarlyNotice, EarlyReminder, Notice, Occasion, OccasionNotice, Person,
                           WorkerState)
+from cards.occasions import PUBLIC, SHARED
 from cards.push import subscription_keys
 from cards.reminders import (OPEN, TABLES, claim, claimable, closes, covered, next_try, other, plan, receipt,
                              reminders_of, subject)
@@ -78,7 +79,8 @@ def nearby(t, since=None):
 
 
 def nearby_occasions(t, since=None):
-    return Occasion.objects.filter(around(t, since)).select_related("person")
+    # The date of a movable holiday is not in the database; plan() works it out.
+    return Occasion.objects.filter(around(t, since) | Q(kind__in=MOVABLE)).select_related("person")
 
 
 def candidates(t):
@@ -142,12 +144,25 @@ def pending(t, rows, kind_of):
         last = people[-1].pk
 
 
+def topic(n, p):
+    """Lets the push service replace a stored copy instead of queuing two."""
+    if isinstance(p, Occasion) and p.kind in SHARED:
+        return f"sealdayg{p.kind}{n.year}{n.kind}"[:32]
+    return f"sealday{TOPIC[type(n)]}{n.pk}"
+
+
 def payload(n, p, d, again, end):
     # "x" lets the service worker drop a push that arrives after the card expired.
     person = p if isinstance(p, Person) else p.person
     data = {"id": str(person.pk), "y": n.year, "k": n.kind, "r": receipt(n), "x": int(end.timestamp())}
     if isinstance(p, Occasion):
         data["o"] = str(p.pk)
+        if p.kind in PUBLIC:
+            data["w"] = p.kind
+        if p.kind in SHARED:
+            # One notification for all cards of that day, so no single name.
+            data["g"] = 1
+            return finished(data, again)
     if isinstance(p, EarlyReminder):
         # The date, not "in 7 days": the push may arrive later than planned.
         data["e"] = birthday(p, n.year).isoformat()
@@ -158,6 +173,10 @@ def payload(n, p, d, again, end):
             data["w"] = p.kind
             if p.label:
                 data["l"] = p.label
+    return finished(data, again)
+
+
+def finished(data, again):
     if again:
         data["a"] = 1
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
@@ -211,7 +230,7 @@ def send(d, p, year, kind):
             # High urgency asks Android and iOS to wake the device instead of
             # waiting for a maintenance window. The topic lets the push service
             # replace a stored copy of the same reminder instead of queuing two.
-            headers={"Urgency": "high", "Topic": f"sealday{TOPIC[type(n)]}{n.pk}"},
+            headers={"Urgency": "high", "Topic": topic(n, p)},
             timeout=10,
         )
     except WebPushException as e:
@@ -308,6 +327,7 @@ def tick(starting=False):
     t = now()
     heartbeat(t, starting)
     Person.objects.filter(message_until__lte=t).update(headline="", message="", message_until=None)
+    Occasion.objects.filter(message_until__lte=t).update(headline="", message="", closing="", message_until=None)
     Bucket.objects.filter(minute__lt=int(t.timestamp()) // 60 - 2).delete()
     Session.objects.filter(expire_date__lt=t).delete()
     for model, _ in TABLES.values():

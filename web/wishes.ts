@@ -10,7 +10,7 @@ type Pair = [string, string];
 export type Group = { tone: string; texts: Text[] };
 export type Occasion = { name: string; groups: Group[] };
 
-function group(tone: string, ...variants: [Pair, Pair, Pair]): Group {
+export function group(tone: string, ...variants: [Pair, Pair, Pair]): Group {
   return {
     tone,
     texts: variants.map(([headline, message]) => ({ headline, message })),

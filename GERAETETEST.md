@@ -40,9 +40,11 @@ Ergebnis eintragen: ok, Fehler oder nicht geprüft (bisher „keine Angabe“), 
 | 18 | Testperson in Shanghai, Uhrzeit 20:00, Gerät in Deutschland | Mitteilung um 20:00 am Tag davor | keine Angabe | keine Angabe | keine Angabe |
 | 19 | Person mit Geburtstag und zwei Anlässen heute, Namen aus | drei getrennte Mitteilungen, bei den Anlässen „Heute ist ein Anlass aus deiner Liste.“ | keine Angabe | keine Angabe | keine Angabe |
 | 20 | Wie 19, Namen an, „Heute erneut erinnern“ | die Mitteilungen nennen Name und Anlass, keine nennt einen Anlass Geburtstag | keine Angabe | keine Angabe | keine Angabe |
-| 21 | Mitteilung zu einem Anlass antippen | die Person öffnet sich | keine Angabe | keine Angabe | keine Angabe |
+| 21 | Mitteilung zu einem Anlass antippen | die Karte im Bereich „Anlässe“ öffnet sich | keine Angabe | keine Angabe | keine Angabe |
 | 22 | Bei einer Person mit Geburtstag in 3 Tagen vor der eingestellten Uhrzeit „3 Tage vorher“ wählen, auf einem Gerät Namen aus, auf dem anderen an | Mitteilung zur Uhrzeit mit dem Datum des Geburtstags, Name nur auf dem zweiten Gerät, nie „heute“ | keine Angabe | keine Angabe | keine Angabe |
 | 23 | „7 Tage vorher“ bei einer Person mit Geburtstag in 3 Tagen wählen | heute keine Mitteilung, am Geburtstag wie gewohnt | keine Angabe | keine Angabe | keine Angabe |
+| 24 | Drei Personen mit Weihnachten, am 24. Dezember | eine Mitteilung „Heute ist Heiligabend.“, ein Tipp öffnet den Bereich „Anlässe“ | keine Angabe | keine Angabe | keine Angabe |
+| 25 | Karte eines Anlasses teilen und auf einem anderen Handy über mobile Daten öffnen | Umschlag und Karte des Anlasses, in der gewählten Sprache, ohne Geburtstagstext | keine Angabe | keine Angabe | keine Angabe |
 
 Zu jedem Durchlauf notieren: Datum, Gerät, Systemversion, Browserversion, Commit.
 

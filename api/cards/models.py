@@ -28,16 +28,29 @@ class Device(m.Model):
 
 
 class Occasion(m.Model):
-    """A yearly occasion besides the birthday, such as a wedding anniversary.
+    """An occasion besides the birthday, with a card of its own.
 
-    It has the day, month and zone that calendar.window() needs, no year, and
-    no card: nothing about it is ever public.
+    calendar.py knows when it takes place. Day and month are always filled;
+    for a movable holiday they hold the date it had when it was saved, which
+    only a previous release still reads. The label never leaves the account.
     """
     person = m.ForeignKey(Person, on_delete=m.CASCADE)
-    kind = m.CharField(max_length=12)  # wedding, nameday or custom
-    label = m.CharField(max_length=60, blank=True, default="")  # only for custom
+    kind = m.CharField(max_length=12)  # see KINDS in occasions.py
+    label = m.CharField(max_length=60, blank=True, default="")  # custom and milestone
     day = m.PositiveSmallIntegerField()
     month = m.PositiveSmallIntegerField()
+    # Everything below came later: database defaults keep the previous release working.
+    year = m.PositiveSmallIntegerField(null=True)  # only for an event that happens once
+    region = m.CharField(max_length=2, blank=True, default="", db_default="")  # only for Father's Day
+    # The card. Empty means: the person's name, the first design, the standard text.
+    recipient = m.CharField(max_length=80, blank=True, default="", db_default="")
+    theme = m.CharField(max_length=20, blank=True, default="", db_default="")
+    language = m.CharField(max_length=2, default="de", db_default="de")
+    headline = m.CharField(max_length=90, blank=True, default="", db_default="")
+    message = m.CharField(max_length=1200, blank=True, default="", db_default="")
+    closing = m.CharField(max_length=60, blank=True, default="", db_default="")
+    message_until = m.DateTimeField(null=True)
+    salt = m.UUIDField(null=True, default=uuid.uuid4)
 
     @property
     def zone(self):

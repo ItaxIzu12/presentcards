@@ -1,0 +1,228 @@
+/* Occasion cards: two designs per collection. They share the renderer, the
+   envelope and its opening with the birthday cards; colours, drawing, trim,
+   falling pieces and the setting of the text are their own. */
+.fir {
+  --card: #1f3a2e;
+  --text: #f3ead7;
+  --gold: #d9a86a;
+}
+.starlight {
+  --card: #8c2f24;
+  --text: #fbeee0;
+  --gold: #e8bd7a;
+}
+.midnight {
+  --card: #1b1f3b;
+  --text: #eef1fa;
+  --gold: #e6c77f;
+}
+.firstlight {
+  --card: #f7dfcf;
+  --text: #4a2b3a;
+  --gold: #b8683f;
+}
+.wreath {
+  --card: #fbfaf5;
+  --text: #2f3b33;
+  --gold: #7d9270;
+}
+.rings {
+  --card: #dfe5ea;
+  --text: #27333f;
+  --gold: #9a7b4f;
+}
+.rosewood {
+  --card: #4b2c26;
+  --text: #fae9df;
+  --gold: #e0a58f;
+}
+.lantern {
+  --card: #3b2a45;
+  --text: #f7e9dc;
+  --gold: #f0b56a;
+}
+.peony {
+  --card: #f9e3e6;
+  --text: #5a2238;
+  --gold: #b8506f;
+}
+.oak {
+  --card: #2f4552;
+  --text: #eef3f2;
+  --gold: #d8a45f;
+}
+.horizon {
+  --card: #cfe3e2;
+  --text: #1f3f46;
+  --gold: #c2673f;
+}
+.paperboat {
+  --card: #f3d27a;
+  --text: #3a3320;
+  --gold: #8a5a16;
+}
+
+/* The occasion is the headline here, set in the serif above the name. */
+.greeting[data-occasion] > pc-motif {
+  width: 260px;
+  max-width: 88%;
+  margin-bottom: 20px;
+}
+.greeting[data-occasion] > small {
+  max-width: 24ch;
+  font: 500 clamp(20px, 3.4vw, 25px) / 1.3 F, serif;
+  letter-spacing: 0;
+  text-transform: none;
+  text-wrap: balance;
+}
+.greeting[data-occasion] h2 {
+  font-size: clamp(40px, 7vw, 66px);
+}
+.greeting[data-occasion] h2.long {
+  font-size: clamp(34px, 5.4vw, 52px);
+}
+.greeting[data-occasion] .card-signoff {
+  margin-top: 28px;
+  font: 500 17px / 1.5 F, serif;
+  letter-spacing: 0;
+}
+.greeting[data-occasion] > p {
+  text-wrap: pretty;
+}
+/* Fewer pieces around the text than on a birthday card. */
+.greeting[data-occasion] .card-particle:nth-child(3),
+.greeting[data-occasion] .card-particle:nth-child(4) {
+  display: none;
+}
+.guest .greeting[data-occasion] > small {
+  animation: part-rise 1000ms cubic-bezier(0.22, 1, 0.36, 1) 2s both;
+}
+@media (min-width: 1100px) {
+  .editor-preview .greeting[data-occasion] > pc-motif {
+    width: 220px;
+  }
+  .editor-preview .greeting[data-occasion] > small {
+    font-size: 21px;
+  }
+  .editor-preview .greeting[data-occasion] h2 {
+    font-size: 42px;
+  }
+}
+
+/* Envelope trims. They lie on the pocket and leave with it; whatever is
+   tied around the envelope comes off together with the seal. */
+.mail-trim {
+  z-index: 4;
+  inset: 0;
+  border-radius: 10px;
+  pointer-events: none;
+}
+.trim-twine .mail-trim {
+  background:
+    linear-gradient(var(--gold), var(--gold)) 50% 0 / 2px 100% no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 0 58% / 100% 2px no-repeat;
+}
+.trim-band .mail-trim {
+  inset: 47% 0 auto;
+  height: 22%;
+  border-radius: 0;
+  border-block: 1px solid var(--gold);
+  background: color-mix(in srgb, var(--gold) 26%, var(--card));
+}
+.trim-gilt .mail-trim,
+.trim-border .mail-trim,
+.trim-stitch .mail-trim,
+.trim-airmail .mail-trim {
+  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+}
+.trim-gilt .mail-trim {
+  background:
+    radial-gradient(circle, var(--gold) 1.1px, transparent 1.5px) 0 0 / 37px 23px,
+    radial-gradient(circle, var(--gold) 0.8px, transparent 1.2px) 6px 5px / 29px 19px,
+    radial-gradient(circle, var(--gold) 0.6px, transparent 1px) 11px 9px / 23px 31px;
+  mask-image: linear-gradient(to top, #000, transparent 46%);
+}
+.trim-border .mail-trim::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 3px double var(--gold);
+  border-radius: 5px;
+}
+.trim-stitch .mail-trim::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1.5px dashed var(--gold);
+  border-radius: 6px;
+}
+.trim-airmail .mail-trim {
+  padding: 7px;
+  background: repeating-linear-gradient(
+    120deg,
+    var(--gold) 0 11px,
+    var(--card) 11px 18px,
+    var(--accent, var(--text)) 18px 29px,
+    var(--card) 29px 36px
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+/* The upper edge belongs to the flap and turns with it. */
+.trim-airmail .mail-flap::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7px;
+  background: repeating-linear-gradient(
+    120deg,
+    var(--gold) 0 11px,
+    var(--card) 11px 18px,
+    var(--accent, var(--text)) 18px 29px,
+    var(--card) 29px 36px
+  );
+}
+.paperboat {
+  --accent: #fff6dc;
+}
+.invite.opening .mail-trim {
+  animation: mail-fall 700ms cubic-bezier(0.55, 0, 0.75, 0.2) 3.2s both;
+}
+.invite.opening:is(.trim-twine, .trim-band) .mail-trim {
+  animation: mail-fade 500ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+}
+
+/* What falls once the card is open. Birthdays keep their confetti. */
+.fall-snow .bit {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--card) 28%, #fff);
+}
+.fall-snow .dot {
+  width: 5px;
+  height: 5px;
+}
+.fall-glint .bit {
+  width: 13px;
+  height: 13px;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+.fall-petal .bit {
+  width: 12px;
+  height: 15px;
+  border-radius: 80% 10% 80% 20%;
+}
+.fall-leaf .bit {
+  width: 9px;
+  height: 18px;
+  border-radius: 0 100%;
+}
+.fall-paper .bit {
+  width: 12px;
+  height: 9px;
+  border-radius: 0;
+  clip-path: polygon(0 0, 100% 30%, 72% 100%);
+}

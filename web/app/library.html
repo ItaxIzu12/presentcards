@@ -1,23 +1,17 @@
 <details>
-  <summary>{{ p ? "Textvorlagen nach Anlass" : "Vorlagen ansehen" }}</summary>
-  <label
-    >Anlass<select
-      [ngModel]="occasion"
-      [ngModelOptions]="{ standalone: true }"
-      (ngModelChange)="selectOccasion($event)"
+  <summary>Textvorlagen</summary>
+  @if (topics.length > 1) {
+    <label
+      >Thema<select
+        [ngModel]="topic"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="selectTopic($event)"
+      >
+        @for (item of topics; track item.name) {
+          <option [ngValue]="$index">{{ item.name }}</option>
+        }
+      </select></label
     >
-      @for (item of occasions; track item.name) {
-        <option [ngValue]="$index">
-          {{ item.name }} · {{ item.groups.length * 3 }} Texte
-        </option>
-      }
-    </select></label
-  >
-  @if (p && occasion !== 0) {
-    <p class="library-note">
-      Der Kartenlink bleibt an den Geburtstag gebunden. Für andere Termine
-      kannst du den Text direkt kopieren.
-    </p>
   }
   <div class="tones" aria-label="Stil" role="group">
     @for (group of wishes; track group.tone) {
@@ -42,7 +36,7 @@
         />
         <span class="variant-head"
           ><span class="variant-no">Variante {{ $index + 1 }}</span>
-          @if (p && p.headline === t.headline && p.message === t.message) {
+          @if (p.headline === t.headline && p.message === t.message) {
             <span class="variant-used"
               ><i class="check" aria-hidden="true"></i>Auf der Karte</span
             >
@@ -54,18 +48,16 @@
     }
   </fieldset>
   <div class="actions">
-    @if (p) {
-      <button
-        type="button"
-        (click)="apply.emit(example)"
-        [disabled]="
-          p.headline === example.headline && p.message === example.message
-        "
-      >
-        Variante {{ choice + 1 }} übernehmen
-      </button>
-    }
-    <button type="button" [class.light]="!!p" (click)="copyWish()">
+    <button
+      type="button"
+      (click)="apply.emit(example)"
+      [disabled]="
+        p.headline === example.headline && p.message === example.message
+      "
+    >
+      Variante {{ choice + 1 }} übernehmen
+    </button>
+    <button type="button" class="light" (click)="copyWish()">
       Text kopieren
     </button>
   </div>

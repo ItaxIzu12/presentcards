@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 from django.db import IntegrityError, transaction
 from django.utils.crypto import salted_hmac
 
-from .calendar import ahead, birthday, window
+from .calendar import ahead, birthday, happens, window
 from .models import EarlyNotice, EarlyReminder, Notice, Occasion, OccasionNotice, Person
 
 # A claimed reminder is resent if its worker has not finished after this long.
@@ -108,6 +108,8 @@ def plan(d, p, t):
                 due = (datetime.combine(day, datetime.min.time(), ZoneInfo(d.zone))
                        .replace(hour=d.hour).astimezone(timezone.utc))
                 yield year, "early", due, end, due + EARLY_LIMIT
+            continue
+        if not happens(p, year):
             continue
         start, end = window(p, year)
         if t >= end:
@@ -260,7 +262,7 @@ def confirm(n, t):
 
 
 def active(p, t):
-    """The occurrence year whose card is valid right now, or None.
+    """The year of the birthday or occasion that is today, or None.
 
     An early reminder is never about today.
     """
@@ -268,7 +270,7 @@ def active(p, t):
         return None
     for year in (t.year - 1, t.year, t.year + 1):
         start, end = window(p, year)
-        if start <= t < end:
+        if happens(p, year) and start <= t < end:
             return year
     return None
 
