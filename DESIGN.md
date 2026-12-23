@@ -56,4 +56,15 @@ Für Geburtstage gibt es zwölf Motive. Jedes bestimmt die zusätzliche Dekorati
 | Herzen | Perlmutt, Mondnacht, Meeresbrise, Bordeaux |
 | Geburtstagslichter | Onyx, Alpenglühen, Art déco, Champagner |
 
+Die meisten Karten sind mittig gesetzt. Einige Motive weichen ab, damit nicht jede Karte gleich aufgebaut ist (`layoutOf()` in `web/app/designs.ts`, Styles in `14-card-details.css`):
+
+- **Brief:** Text von links, Zeichnung oben rechts. Perlmutt, Meeresbrise, Erster Morgen, Zwei Ringe, Eichenlaub, Papierschiff.
+- **Bild am Schluss:** erst die Worte, dann die Zeichnung. Jade, Mondnacht, Winterabend, Lichterkette.
+
+Die Anordnung gehört zum Motiv, deshalb zeigt die Vorschau genau, was der Empfänger sieht. Bei den Anlässen ist je Sammlung ein Motiv mittig gesetzt und eines anders.
+
+Der Umschlag trägt feine Rippen wie Büttenpapier, gezeichnet aus der Textfarbe des Motivs. Eine Unterschrift steht in der Schreibschrift unter dem Abschluss, andere Schriftsysteme in Fraunces.
+
+Sealday erscheint auf der Kartenseite nur als kleiner grauer Schriftzug über der Karte und in der Zeile darunter, nie auf der Karte selbst und ohne Logo.
+
 SVG-Symbole sind im Code eingebettet und brauchen keine öffentlichen Routen. Das Öffnen des Umschlags dauert 3,9 Sekunden. Danach baut sich die Karte auf, die letzte Bewegung endet je nach Motiv nach knapp acht bis gut neun Sekunden. Nichts läuft in einer Schleife. Bei reduzierter Bewegung erscheint die Karte sofort und ohne Animation. Kartenansicht und Vorschau verwenden dieselbe Komponente.

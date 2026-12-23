@@ -19,6 +19,31 @@ for (const theme of ["bordeaux", "marble"])
     await expect(page.getByLabel("Benutzername")).toHaveCount(0);
   });
 
+test("Unterschrift aus dem Editor steht auf der Karte", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const account = seed({ people: [{ name: "Mira Beispiel", theme: "pearl" }, { name: "Ben Beispiel", theme: "onyx" }] });
+  await signIn(page, account);
+  await page.goto("/#person/" + account.people[0].id);
+  await page.getByRole("button", { name: "Bearbeiten", exact: true }).click();
+  await page.getByText("Textvorlagen", { exact: true }).click();
+  await page.getByRole("combobox", { name: "Für wen" }).selectOption({ label: "Familie" });
+  await page.getByRole("button", { name: "Geschwister" }).click();
+  await page.getByRole("button", { name: "Variante 1 übernehmen" }).click();
+  await page.getByLabel("Unterschrift").fill("Deine Anna");
+  await expect(page.locator(".editor-preview .card-signature")).toHaveText("Deine Anna");
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await expect(page.getByRole("status")).toBeVisible();
+  for (const [person, signature, layout] of [[0, 1, "letter"], [1, 0, null]] as const) {
+    await page.goto("about:blank");
+    await page.goto(CARDS + "/#c/" + account.people[person].link);
+    await page.getByRole("button", { name: "Deine Karte öffnen" }).click();
+    await expect(page.locator("article .card-signature")).toHaveCount(signature);
+    const card = page.locator("article.greeting");
+    if (layout) await expect(card).toHaveAttribute("data-layout", layout);
+    else await expect(card).not.toHaveAttribute("data-layout");
+  }
+});
+
 test("Reduzierte Bewegung öffnet die Karte sofort", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const account = seed({ people: [{ name: "Ben Beispiel", message: "Kurz und gut." }] });

@@ -89,7 +89,7 @@ class CardTests(Base):
         return response
 
     TEXT = dict(theme="starlight", language="en", recipient="Lena & Tom", headline="Merry Christmas",
-                message="Hello\nyou two", closing="Yours")
+                message="Hello\nyou two", closing="Yours", signature="Anna")
 
     def test_card_opens_only_in_its_window(self):
         o = self.only(self.save(berlin(2026, 12, 1), kind="christmas", **self.TEXT))
@@ -106,7 +106,7 @@ class CardTests(Base):
         o = self.only(self.save(berlin(2027, 1, 2), kind="custom", label="Todestag von Opa", day=3, month=1))
         card = self.open(berlin(2027, 1, 3), o["link"])
         self.assertEqual(set(card.json()), {"kind", "theme", "language", "headline", "message", "closing",
-                                            "name", "expires"})
+                                            "signature", "name", "expires"})
         self.assertNotIn("Opa", card.content.decode())
         self.assertEqual((card.json()["name"], card.json()["theme"]), ("Lena", "horizon"))
 
@@ -142,7 +142,8 @@ class CardTests(Base):
         self.assertEqual(Occasion.objects.get(pk=o["id"]).message, "Hello\nyou two")
         self.run_at(berlin(2026, 12, 27, 0, 1))
         row = Occasion.objects.get(pk=o["id"])
-        self.assertEqual((row.headline, row.message, row.closing, row.message_until), ("", "", "", None))
+        self.assertEqual((row.headline, row.message, row.closing, row.signature, row.message_until),
+                         ("", "", "", "", None))
         self.assertEqual((row.theme, row.language, row.recipient), ("starlight", "en", "Lena & Tom"))
 
     def test_event_that_happens_once(self):

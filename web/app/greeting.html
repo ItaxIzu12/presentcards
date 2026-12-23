@@ -32,3 +32,6 @@
     <span></span>{{ standard.closing }}<span></span>
   </div>
 }
+@if (p.signature?.trim(); as signature) {
+  <div class="card-signature" [class.foreign]="otherScript(signature)">{{ signature }}</div>
+}

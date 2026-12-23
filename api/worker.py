@@ -326,8 +326,12 @@ def heartbeat(t, starting=False):
 def tick(starting=False):
     t = now()
     heartbeat(t, starting)
-    Person.objects.filter(message_until__lte=t).update(headline="", message="", message_until=None)
-    Occasion.objects.filter(message_until__lte=t).update(headline="", message="", closing="", message_until=None)
+    Person.objects.filter(message_until__lte=t).update(headline="", message="", signature="", message_until=None)
+    Occasion.objects.filter(message_until__lte=t).update(
+        headline="", message="", closing="", signature="", message_until=None)
+    # A previous release, after a rollback, clears the text but does not know the signature.
+    for model in (Person, Occasion):
+        model.objects.filter(message_until=None).exclude(signature="").update(signature="")
     Bucket.objects.filter(minute__lt=int(t.timestamp()) // 60 - 2).delete()
     Session.objects.filter(expire_date__lt=t).delete()
     for model, _ in TABLES.values():

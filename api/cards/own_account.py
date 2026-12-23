@@ -48,7 +48,7 @@ def export(request):
         occasions.setdefault(o.person_id, []).append(dict(
             id=o.pk, kind=o.kind, label=o.label, day=o.day, month=o.month, year=o.year, region=o.region,
             recipient=o.recipient, theme=o.theme, language=o.language, headline=o.headline,
-            message=o.message, closing=o.closing, messageUntil=o.message_until,
+            message=o.message, closing=o.closing, signature=o.signature, messageUntil=o.message_until,
             reminders=[reminder(n) for n in OccasionNotice.objects.filter(occasion=o).order_by("year", "pk")]))
     for e in EarlyReminder.objects.filter(person__owner=user):
         ahead[e.person_id] = dict(
@@ -61,7 +61,7 @@ def export(request):
         people=[dict(
             id=p.pk, name=p.name, day=p.day, month=p.month, zone=p.zone, theme=p.theme,
             rotation=p.rotation, rotationStart=p.rotation_start, headline=p.headline,
-            message=p.message, messageUntil=p.message_until,
+            message=p.message, signature=p.signature, messageUntil=p.message_until,
             reminders=reminders.get(p.pk, []), cardEvents=events.get(p.pk, []),
             occasions=occasions.get(p.pk, []), early=ahead.get(p.pk),
         ) for p in Person.objects.filter(owner=user).order_by("month", "day", "name", "pk")],

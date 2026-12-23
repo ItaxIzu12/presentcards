@@ -1,5 +1,5 @@
 import { Component, Input } from "@angular/core";
-import { celebration, designName } from "./designs";
+import { celebration, designName, layoutOf } from "./designs";
 import { otherScript } from "./dates";
 import { kindOf, occasionDesign } from "./occasion-cards";
 import { CardSymbol, Motif, OccasionMotif } from "./symbols";
@@ -18,12 +18,14 @@ import type { Card } from "./types";
     "[class]": "'greeting ' + p.theme",
     "[attr.data-celebration]": "symbol()",
     "[attr.data-occasion]": "p.kind ?? null",
+    "[attr.data-layout]": "layoutOf(p.theme)",
     "[attr.lang]": "p.language ?? null",
   },
 })
 export class Greeting {
   @Input({ required: true }) p!: Card;
   designName = designName;
+  layoutOf = layoutOf;
   otherScript = otherScript;
   symbol() {
     return this.p.kind

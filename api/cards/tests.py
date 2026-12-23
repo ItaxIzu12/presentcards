@@ -266,8 +266,34 @@ class Tests(TestCase):
         self.p.refresh_from_db()
         self.assertEqual((self.p.headline, self.p.message), ("",""))
 
+    def test_signature_ends_with_the_card(self):
+        t = datetime(2027, 3, 15, 8, tzinfo=timezone.utc)
+        data = dict(self.data, id=self.p.pk)
+        with patch("cards.views.now", return_value=t):
+            self.assertEqual(self.post("card", link=token(self.p, 2027)).json()["signature"], "")
+            self.assertEqual(self.post("save", **data, signature="  Deine   Anna ").status_code, 200)
+            self.assertEqual(self.post("card", link=token(self.p, 2027)).json()["signature"], "Deine Anna")
+        with patch("worker.now", return_value=t):
+            tick()
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.signature, "Deine Anna")
+        # A previous release clears the text and leaves what it does not know.
+        type(self.p).objects.filter(pk=self.p.pk).update(message_until=None)
+        with patch("cards.views.now", return_value=t):
+            self.assertEqual(self.post("card", link=token(self.p, 2027)).json()["signature"], "")
+        with patch("worker.now", return_value=t):
+            tick()
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.signature, "")
+        with patch("cards.views.now", return_value=t):
+            self.post("save", **data, signature="Anna")
+        with patch("worker.now", return_value=t + timedelta(days=1)):
+            tick()
+        self.p.refresh_from_db()
+        self.assertEqual((self.p.signature, self.p.message_until), ("", None))
+
     def test_greeting_limits(self):
-        for key, length in (("message",1200), ("headline",90)):
+        for key, length in (("message",1200), ("headline",90), ("signature",60)):
             self.assertEqual(self.post("save",**self.data,**{key:"a"*length}).status_code,200)
             self.assertEqual(self.post("save",**self.data,**{key:"a"*(length+1)}).status_code,400)
 
@@ -322,7 +348,7 @@ class PublicCardsTests(TestCase):
         with patch("cards.views.now", return_value=datetime(2027, 3, 15, 12, tzinfo=timezone.utc)):
             result = self.post("/api/card", {"link": token(self.person, 2027)})
         self.assertEqual(result.status_code, 200)
-        self.assertEqual(set(result.json()), {"name", "theme", "headline", "message", "expires"})
+        self.assertEqual(set(result.json()), {"name", "theme", "headline", "message", "signature", "expires"})
         self.assertNotIn("sessionid", result.cookies)
         self.assertEqual(result.json()["message"], "Just for you")
 

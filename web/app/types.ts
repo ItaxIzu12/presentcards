@@ -8,6 +8,7 @@ export type Card = {
   headline?: string;
   message: string;
   closing?: string;
+  signature?: string; // the sender's own name, only if they write one
   kind?: OccasionKind;
   language?: Language;
   expires?: string;
@@ -39,6 +40,7 @@ export type Person = {
   theme: string;
   headline?: string;
   message: string;
+  signature?: string;
   start?: string;
   expires?: string;
   link?: string;

@@ -14,6 +14,7 @@ class Person(m.Model):
     rotation_start = m.PositiveSmallIntegerField(null=True)
     headline = m.CharField(max_length=90, blank=True, default="")
     message = m.CharField(max_length=1200, blank=True)
+    signature = m.CharField(max_length=60, blank=True, default="", db_default="")
     message_until = m.DateTimeField(null=True)
     salt = m.UUIDField(default=uuid.uuid4)
 
@@ -49,6 +50,7 @@ class Occasion(m.Model):
     headline = m.CharField(max_length=90, blank=True, default="", db_default="")
     message = m.CharField(max_length=1200, blank=True, default="", db_default="")
     closing = m.CharField(max_length=60, blank=True, default="", db_default="")
+    signature = m.CharField(max_length=60, blank=True, default="", db_default="")
     message_until = m.DateTimeField(null=True)
     salt = m.UUIDField(null=True, default=uuid.uuid4)
 

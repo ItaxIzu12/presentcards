@@ -30,9 +30,10 @@ for entry in wanted.get("people", []):
     day = now().astimezone(ZoneInfo("Europe/Berlin")).date() + timedelta(days=entry.get("inDays", 0))
     person = Person(owner=user, name=entry["name"], day=day.day, month=day.month,
                     zone=entry.get("zone", "Europe/Berlin"), theme=entry.get("theme", "bordeaux"),
-                    headline=entry.get("headline", ""), message=entry.get("message", ""))
+                    headline=entry.get("headline", ""), message=entry.get("message", ""),
+                    signature=entry.get("signature", ""))
     year, _, expiry = occurrence(person, now())
-    if person.headline or person.message:
+    if person.headline or person.message or person.signature:
         person.message_until = expiry
     person.save()
     if entry.get("early"):
@@ -43,7 +44,7 @@ for entry in wanted.get("people", []):
         kind = item["kind"]
         # Holidays have their own date, one-time events a year.
         day, month = FIXED.get(kind, (when.day, when.month))
-        text = {k: item.get(k, "") for k in ("recipient", "headline", "message", "closing")}
+        text = {k: item.get(k, "") for k in ("recipient", "headline", "message", "closing", "signature")}
         occasion = Occasion(person=person, kind=kind, label=item.get("label", ""), day=day, month=month,
                             year=when.year if KINDS[kind][0] == "once" or item.get("once") else None,
                             region="de" if kind == "fathersday" else "", language=item.get("language", "de"),

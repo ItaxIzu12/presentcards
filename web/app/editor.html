@@ -263,9 +263,20 @@
       ></textarea>
     </label>
     <div class="counter">{{ p.message.length }} / 1.200 Zeichen</div>
+    <label
+      >Unterschrift<input
+        name="signature"
+        maxlength="60"
+        placeholder="Deine Anna"
+        aria-describedby="signature-hint"
+        [(ngModel)]="p.signature"
+    /></label>
+    <p class="field-hint" id="signature-hint">
+      Freiwillig. Steht als letzte Zeile auf der Karte.
+    </p>
     <p>
-      Leere Felder verwenden den Standardgruß. Deine Texte werden nach
-      dem Geburtstag gelöscht.
+      Leere Felder verwenden den Standardgruß, ohne Unterschrift. Deine Texte
+      werden nach dem Geburtstag gelöscht.
     </p>
   </div>
   </div>

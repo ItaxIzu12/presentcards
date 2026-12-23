@@ -163,27 +163,20 @@ details p.library-note + .tones {
 
 /* Quiet note under a received card: who sent it, and a way in */
 .sealday-note {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  max-width: 560px;
+  max-width: 46ch;
   margin: 32px auto 0;
-  padding: 16px 20px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--paper);
-  font-size: 14px;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--muted);
   position: relative;
   z-index: 1;
 }
-.sealday-note img {
-  flex-shrink: 0;
-  margin-top: 2px;
+.sealday-note button {
+  margin-inline: auto;
 }
 .sealday-note strong {
-  color: var(--ink);
   font-weight: 600;
 }
 .sealday-note p + p,

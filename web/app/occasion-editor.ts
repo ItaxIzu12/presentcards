@@ -13,7 +13,7 @@ import { occasionTexts } from "../occasion-texts";
 type Text = { headline: string; message: string; closing: string };
 export type OccasionDraft = Pick<
   Occasion,
-  "kind" | "label" | "day" | "month" | "region" | "recipient" | "theme" | "language" | "headline" | "message" | "closing"
+  "kind" | "label" | "day" | "month" | "region" | "recipient" | "theme" | "language" | "headline" | "message" | "closing" | "signature"
 > & {
   id?: number;
   person: number;
@@ -34,7 +34,7 @@ export function newOccasion(kind: OccasionKind, person: number): OccasionDraft {
     person, kind, label: "", day: today.getDate(), month: today.getMonth() + 1,
     year: kindOf(kind).dates === "once" ? today.getFullYear() : null,
     region: kind === "fathersday" ? "de" : "", recipient: "", language: "de",
-    theme: kindOf(kind).designs[0], headline: "", message: "", closing: "",
+    theme: kindOf(kind).designs[0], headline: "", message: "", closing: "", signature: "",
   };
   return Object.assign(d, suggestion(kind, "de"));
 }
@@ -43,6 +43,7 @@ export function draftOf(person: Person, o: Occasion): OccasionDraft {
     id: o.id, person: person.id!, kind: o.kind, label: o.label, day: o.day, month: o.month,
     year: o.once ? o.year : null, region: o.region, recipient: o.recipient, theme: o.theme,
     language: o.language, headline: o.headline, message: o.message, closing: o.closing,
+    signature: o.signature,
     // After an event that is over, a new date makes it a new card.
     ...(o.past ? {} : { occurrence: o.year }),
   };

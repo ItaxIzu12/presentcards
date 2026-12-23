@@ -56,6 +56,7 @@ def show(p, t, private=False, summary=None):
         theme=theme_for(p, y),
         headline=p.headline if p.message_until and p.message_until > t else "",
         message=p.message if p.message_until and p.message_until > t else "",
+        signature=p.signature if p.message_until and p.message_until > t else "",
         expires=end.isoformat(),
     )
     if private:
@@ -307,7 +308,8 @@ def action(r, op):
                 p.rotation_start = None if mode == "fixed" else year
                 p.headline = string(d, "headline", 90).strip() if d.get("headline") else ""
                 p.message = string(d, "message", 1200) if d.get("message") else ""
-                p.message_until = expiry if p.message or p.headline else None
+                p.signature = " ".join(string(d, "signature", 60).split()) if d.get("signature") else ""
+                p.message_until = expiry if p.message or p.headline or p.signature else None
                 p.save()
                 if new_zone:
                     occasions.rezoned(p, now())

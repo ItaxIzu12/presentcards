@@ -186,6 +186,7 @@ export class App {
       occasions: undefined, // saved on their own
       headline: p.headline?.trim() || "",
       message: p.message.trim(),
+      signature: p.signature?.trim() || "",
     });
   }
   remove(p: Person) {

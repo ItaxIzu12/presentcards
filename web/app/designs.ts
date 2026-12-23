@@ -38,6 +38,27 @@ export const designs = [
   { id: "deco", title: "Art déco" },
 ];
 
+/**
+ * How a card is set. Most are centred; "letter" is written from the left like
+ * a letter, "foot" opens with the words and ends with the drawing. Occasions
+ * have one centred design each and one that is set differently.
+ */
+const layouts: Record<string, "letter" | "foot"> = {
+  pearl: "letter",
+  sea: "letter",
+  jade: "foot",
+  night: "foot",
+  firstlight: "letter",
+  rings: "letter",
+  oak: "letter",
+  paperboat: "letter",
+  starlight: "foot",
+  lantern: "foot",
+};
+export function layoutOf(theme: string) {
+  return layouts[theme] ?? null;
+}
+
 export function celebration(theme: string) {
   if (["rose", "sage", "jade", "marble"].includes(theme)) return "flowers";
   if (["pearl", "night", "sea", "bordeaux"].includes(theme)) return "hearts";

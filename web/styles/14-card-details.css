@@ -1,0 +1,79 @@
+/* The sender's own name, written by hand under the closing. */
+.card-signature {
+  margin-top: 4px;
+  padding: 0.1em 0.2em 0;
+  font: 400 clamp(30px, 5vw, 38px) / 1.35 Script, cursive;
+  color: var(--text);
+}
+.card-signature.foreign {
+  font: 500 clamp(19px, 3vw, 23px) / 1.5 F, serif;
+}
+.guest .card-signature {
+  animation: part-rise 1000ms cubic-bezier(0.22, 1, 0.36, 1) 6.3s both;
+}
+
+/* Most cards are centred. "letter" is written from the left, "foot" starts
+   with the words and ends with the drawing (layoutOf in designs.ts). */
+.greeting[data-layout="letter"] {
+  padding-inline: clamp(36px, 8vw, 60px);
+  text-align: left;
+}
+.greeting[data-layout="letter"] :is(.card-edition, .heart, .card-signoff) {
+  justify-content: flex-start;
+}
+.greeting[data-layout="letter"] > pc-motif {
+  max-width: 62%;
+  margin-inline: auto 0;
+}
+.greeting[data-layout="letter"] > :is(small, p) {
+  margin-inline: 0;
+}
+.greeting[data-layout="letter"] > p {
+  max-width: 40ch;
+}
+/* Nothing drifts behind the edge the lines start from. */
+.greeting[data-layout="letter"] .card-particle:nth-child(odd),
+.greeting[data-layout="letter"] .heart::before,
+.greeting[data-layout="letter"] .card-signoff > span:first-child {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .editor-preview .greeting[data-layout="letter"] {
+    padding-inline: 36px;
+  }
+}
+.greeting[data-layout="letter"] .card-signature {
+  padding-left: 0;
+}
+.guest .greeting[data-layout="letter"] h2 {
+  margin-inline: -0.4em;
+}
+.greeting[data-layout="foot"] {
+  display: flex;
+  flex-direction: column;
+}
+.greeting[data-layout="foot"][data-occasion] > small {
+  margin-top: 12px;
+}
+.greeting[data-layout="foot"] > pc-motif {
+  order: 1;
+  align-self: center;
+  margin: 36px 0 0;
+}
+
+/* The only mark of Sealday on the card page: its name, small, off the card. */
+.wordmark {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  font: 500 15px / 1 F, serif;
+  color: var(--muted);
+  text-decoration: none;
+}
+.wordmark:hover {
+  color: var(--ink);
+}
+.guest header {
+  min-height: 60px;
+}
