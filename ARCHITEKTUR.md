@@ -4,7 +4,7 @@ Stand: 22.12.2026, geprüft am Code von `9fbd04a`. Die Angaben zu Erinnerungen u
 
 ## Produktrahmen
 
-Sealday hilft Menschen, persönliche Beziehungen zu pflegen: an besondere Anlässe denken und Wertschätzung persönlich ausdrücken. Heute deckt es Geburtstage und weitere jährliche Anlässe ab, Karten gibt es nur zum Geburtstag.
+Sealday hilft Menschen, persönliche Beziehungen zu pflegen: an besondere Anlässe denken und Wertschätzung persönlich ausdrücken. Heute deckt es Geburtstage und andere Anlässe ab, beide mit eigenen Karten.
 
 Sealday ist kein soziales Netzwerk, kein Messenger, kein CRM und kein allgemeiner Kalender. Daraus folgt für jede Erweiterung:
 
@@ -38,7 +38,7 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 | `cards/accounts.py` | Kontenverwaltung für Superuser, Einladungen |
 | `cards/own_account.py` | eigenes Passwort ändern, eigene Daten exportieren, eigenes Konto löschen |
 | `cards/statistics.py` | Zähler, Zustelldiagnose |
-| `cards/occasions.py` | weitere Anlässe anlegen, ändern, löschen |
+| `cards/occasions.py` | Arten von Anlässen, ihre Karten, anlegen, ändern, löschen, Link erneuern |
 | `cards/early.py` | zusätzliche Erinnerung einige Tage vor dem Geburtstag, je Person |
 | `cards/limit.py` | Anfragelimits pro IP und Minute in PostgreSQL |
 | `cards/public_urls.py` | die drei öffentlichen Routen: `csrf`, `card`, `card-interest` |
@@ -51,7 +51,7 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 | `Person` | Name, Tag, Monat, Zeitzone, Motiv, Gruß, `salt` | ja, gehört genau einem Konto |
 | `Device` | Push-Abo mit Uhrzeit, Zeitzone, Modus | ja |
 | `Notice` | eine Erinnerung je Gerät, Person, Jahr und Art | indirekt |
-| `Occasion` | weiterer jährlicher Anlass einer Person: Art, Bezeichnung, Tag, Monat | ja, gehört zur Person |
+| `Occasion` | Anlass einer Person mit seiner Karte: Art, Bezeichnung, Datum, Motiv, Sprache, Texte | ja, gehört zur Person |
 | `OccasionNotice` | wie `Notice`, für einen Anlass | indirekt |
 | `EarlyReminder` | wie viele Tage vor dem Geburtstag zusätzlich erinnert wird. Keine Zeile heißt: gar nicht | ja, gehört zur Person |
 | `EarlyNotice` | wie `Notice`, für diese zusätzliche Erinnerung | indirekt |
@@ -150,20 +150,24 @@ Umgesetzt. Einzelheiten stehen in [ANLAESSE.md](ANLAESSE.md).
 ```text
 Occasion
   person   → Person (löscht mit)
-  kind     wedding, nameday oder custom
-  label    nur bei custom, höchstens 60 Zeichen
+  kind     siehe KINDS in occasions.py
+  label    nur bei custom und milestone, höchstens 60 Zeichen, nie öffentlich
   day, month
+  year     nur bei einmaligen Anlässen
+  region   nur beim Vatertag
+  recipient, theme, language, headline, message, closing, message_until, salt
 ```
 
-- **Kein Jahr:** Für „10. Hochzeitstag“ wäre ein Jahr nötig. Es wird nicht gespeichert, solange das nicht ausdrücklich entschieden ist.
+- **Jahr:** steht nur bei Anlässen, die einmal stattfinden. Für „10. Hochzeitstag“ wäre eines nötig, das wird weiterhin nicht gespeichert.
+- **Datum:** Muttertag und Vatertag rechnet `calendar.day_in()` für jedes Jahr aus.
 - **Zeitfenster:** `calendar.window()` arbeitet nur mit Tag, Monat und Zeitzone und lässt sich wiederverwenden. Schaltjahr und Sommerzeit bleiben an einer Stelle.
 - **Erinnerungen:** eigene Tabelle `OccasionNotice`. In `Notice` hielte die vorige Version nach einem Rückweg eine Anlass-Zeile für die Geburtstagserinnerung und würde diese nicht senden. `reminders.py` und `worker.py` arbeiten mit Person oder Anlass, die Regeln stehen nur einmal da.
 - **Löschen:** Die Fremdschlüssel beider Tabellen löschen in der Datenbank mit (`ON DELETE CASCADE`, Migration `0010`). Sonst könnte die vorige Version Personen und Geräte nicht mehr löschen. Neue Tabellen, die auf vorhandene verweisen, brauchen dasselbe.
-- **Karten:** Weitere Anlässe beginnen ohne öffentlichen Link. Karten dafür bräuchten eine eigene Signatur mit eigenem Zweck, damit die Geburtstagslinks unberührt bleiben.
+- **Karten:** Links beginnen mit `o` und haben eine Signatur mit eigenem Zweck. Geburtstagslinks bleiben unberührt. Renderer, Umschlag und Öffnen sind dieselben, Texte, Motive und Verzierung nicht.
 
 ### 3. Privates bleibt privat
 
-Notizen, Geschenkideen und Anlässe gehören nur dem Absender. `show()` baut die öffentliche Antwort als feste Feldliste auf (`name`, `theme`, `headline`, `message`, `expires`). Neue Felder kommen ausschließlich in den privaten Teil, und der Gateway-Test vergleicht die öffentlichen Felder exakt.
+Notizen, Geschenkideen und Anlässe gehören nur dem Absender. `show()` baut die öffentliche Antwort als feste Feldliste auf (`name`, `theme`, `headline`, `message`, `expires`; bei Anlässen dazu `kind`, `language`, `closing`). Neue Felder kommen ausschließlich in den privaten Teil, und der Gateway-Test vergleicht die öffentlichen Felder exakt.
 
 Texte liegen unverschlüsselt in der Datenbank. Wer den Server verwaltet, kann sie lesen. Das muss in der Datenschutzerklärung stehen, bevor es Notizen gibt. Der Entwurf dafür steht in [PERSOENLICHER-KONTEXT.md](PERSOENLICHER-KONTEXT.md).
 

@@ -22,13 +22,33 @@ Der nächste Geburtstag liegt als versiegelter Umschlag auf der Seite, in den Fa
 
 Alle weiteren Personen folgen als Liste nach Monaten, ohne Kästen. Der kleine Umschlag in jeder Zeile zeigt die Kartenfarbe und öffnet die Vorschau. Kalender und Suche verwenden dieselben Zeilen. Die Styles liegen in `web/styles/10-overview.css`.
 
+Anlässe stehen in der Übersicht nur als kurzer Block mit höchstens drei Zeilen, der in den Bereich „Anlässe“ führt.
+
+## Anlässe
+
+Der Bereich ordnet nach Ereignis statt nach Person: Weihnachten steht einmal da, darunter alle, die eine Karte bekommen. Das nächste Ereignis zeigt seine Umschläge, ab fünf Karten eine Liste. Die übrigen folgen als ruhige Zeilen, das Datum am Rand.
+
+Je Sammlung gibt es zwei Motive, die nur dort erscheinen. Umschlag, Öffnen und Karte sind dieselben wie beim Geburtstag. Eigen sind Farben, Zeichnung (`occasion-motif.html`), Verzierung des Umschlags und das, was nach dem Öffnen fällt (`13-occasion-cards.css`). Auf Anlasskarten ist die Überschrift in Fraunces gesetzt, denn sie nennt den Anlass.
+
+| Sammlung | Motive | Umschlag | Fällt |
+|---|---|---|---|
+| Weihnachten | Tannenzweig, Winterabend | Schnur | Schnee |
+| Neujahr | Mitternacht, Erster Morgen | Goldstaub | Funken |
+| Hochzeit | Blütenkranz, Zwei Ringe | doppelter Rand | Blütenblätter |
+| Hochzeitstag, Jahrestag | Rosenholz, Lichterkette | Naht | Blütenblätter, Funken |
+| Muttertag, Vatertag | Pfingstrose, Eichenlaub | Banderole | Blütenblätter, Blätter |
+| Meilenstein, Namenstag | Horizont, Papierschiff | Luftpostrand | Papier |
+| Eigener Anlass | Horizont, Papierschiff | Luftpostrand | nichts, der Tag kann ein trauriger sein |
+
+Ein neues Motiv braucht einen Eintrag in `occasions.py` und `occasion-cards.ts`, Farben und eine Zeichnung. `scripts/check_designs.py` prüft das.
+
 ## Öffentliche Karten
 
 Die öffentliche Kartenansicht hat eine eigene Freigabeliste in `web/Caddyfile.public`. Jede neue Datei, die eine Karte braucht, etwa eine Textur, muss dort eingetragen und in `scripts/test_public_gateway.py` geprüft werden. Verwaltungsrouten sind dort nicht freigegeben.
 
 ## Animierte Grußkarten
 
-Es gibt zwölf Motive. Jedes bestimmt die zusätzliche Dekoration (`celebration()` in `web/app/designs.ts`):
+Für Geburtstage gibt es zwölf Motive. Jedes bestimmt die zusätzliche Dekoration (`celebration()` in `web/app/designs.ts`):
 
 | Dekoration | Motive |
 |---|---|

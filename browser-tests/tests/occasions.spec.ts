@@ -1,71 +1,192 @@
-import { expect, seed, signIn, test } from "./sealday";
+import type { Page } from "@playwright/test";
+import { CARDS, expect, seed, signIn, test } from "./sealday";
 
-test("Anlass anlegen, ändern und löschen, ohne die Karte zu verlieren", async ({ page }) => {
+const kind = (page: Page) => page.getByRole("combobox", { name: "Anlass", exact: true });
+const card = (page: Page) => page.locator(".editor-preview article");
+const area = (page: Page) => page.locator("nav").getByRole("button", { name: "Anlässe" }).click();
+
+test("Anlass anlegen: Karte und Text passen und wechseln mit dem Anlass", async ({ page }) => {
   await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5 }] }));
-  await page.getByRole("button", { name: "Gruß schreiben: Lena Beispiel" }).click();
-  await page.getByLabel("Persönliche Nachricht").fill("Noch nicht gespeichert.");
-  const add = page.getByRole("button", { name: "Anlass hinzufügen" });
-  await add.click();
-  await expect(page.getByRole("combobox", { name: "Art", exact: true })).toBeFocused();
-  await page.getByRole("combobox", { name: "Art", exact: true }).selectOption({ label: "Eigener Anlass" });
-  const store = page.getByRole("button", { name: "Anlass speichern" });
-  await expect(store).toBeDisabled();
-  await page.getByLabel("Monat des Anlasses").selectOption({ label: "Januar" });
-  await page.getByLabel("Tag des Anlasses").selectOption("31");
-  await page.getByLabel("Monat des Anlasses").selectOption({ label: "Februar" });
-  await expect(page.getByLabel("Tag des Anlasses")).toHaveValue(/29/);
-  const label = page.getByLabel("Bezeichnung");
-  await label.fill("Umzug nach Wien");
+  await area(page);
+  await expect(page).toHaveURL(/#occasions$/);
+  await expect(page.getByRole("heading", { name: "Wofür möchtest du eine Karte schreiben?" })).toBeVisible();
+  await page.getByRole("button", { name: "Weihnachten" }).click();
+  await expect(card(page)).toHaveClass(/\bfir\b/);
+  await expect(card(page)).toContainText("Frohe Weihnachten");
+  await expect(page.getByLabel("Tag", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Der Link gilt vom 24. bis 26. Dezember.")).toBeVisible();
 
-  // Saving the person now would drop the open occasion.
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText("Speichere den offenen Anlass");
-  await label.press("Enter"); // saves the occasion, not the person around it
+  await kind(page).selectOption({ label: "Muttertag" });
+  await expect(card(page)).toHaveClass(/\bpeony\b/);
+  await expect(card(page)).toContainText("Muttertag");
+  await expect(card(page)).not.toContainText("Weihnacht");
+  await expect(page.getByRole("radio")).toHaveCount(2);
+  await expect(page.getByText("Das Datum wechselt jedes Jahr.")).toBeVisible();
+
+  await page.getByRole("combobox", { name: "Sprache der Karte" }).selectOption({ label: "Englisch" });
+  await expect(card(page)).toContainText("Mother's Day");
+  await expect(card(page)).toHaveAttribute("lang", "en");
+  await expect(page.getByText("Passt er noch?")).toHaveCount(0);
+
+  await kind(page).selectOption({ label: "Vatertag" });
+  await page.getByRole("combobox", { name: "Vatertag in" }).selectOption("ch");
+  await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByRole("status")).toContainText("Anlass gespeichert");
-  await expect(add).toBeFocused();
-  await expect(page.getByText("29. Februar")).toBeVisible();
-  await expect(page.getByLabel("Persönliche Nachricht")).toHaveValue("Noch nicht gespeichert.");
-
-  await page.getByRole("button", { name: "Umzug nach Wien ändern" }).click();
-  await page.getByRole("combobox", { name: "Art", exact: true }).selectOption({ label: "Hochzeitstag" });
-  await store.click();
-  await expect(page.getByRole("button", { name: "Hochzeitstag ändern" })).toBeVisible();
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Änderungen gespeichert");
-
-  // From the list straight to this occasion.
-  await page.getByRole("button", { name: "Lena Beispiel, Hochzeitstag bearbeiten" }).click();
-  await expect(page.getByLabel("Persönliche Nachricht")).toHaveValue("Noch nicht gespeichert.");
-  await expect(page.getByRole("group", { name: "Anlass ändern" })).toBeVisible();
-  await page.getByRole("button", { name: "Abbrechen" }).click();
-  page.once("dialog", (d) => d.accept());
-  await page.getByRole("button", { name: "Hochzeitstag löschen" }).click();
-  await expect(page.getByRole("status")).toContainText("Anlass gelöscht");
-  await expect(page.getByRole("button", { name: "Hochzeitstag ändern" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /ist Vatertag$/ })).toBeVisible();
+  // First Sunday in June.
+  await expect(page.getByText(/^Sonntag, [1-7]\. Juni\.$/)).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: /^Vorschau: Lena Beispiel/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("Father's Day");
 });
 
-test("Übersicht, Suche und Kalender zeigen Anlässe neben Geburtstagen", async ({ page }) => {
+test("Eigener Text bleibt, bis man sich entscheidet", async ({ page }) => {
+  await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5, occasions: [{ kind: "wedding", inDays: 20 }] }] }));
+  await area(page);
+  await page.getByRole("button", { name: "Lena Beispiel, Hochzeitstag bearbeiten" }).click();
+  const message = page.getByLabel("Nachricht", { exact: true });
+  await message.fill("Das habe ich selbst geschrieben.");
+  await kind(page).selectOption({ label: "Hochzeit" });
+  const question = page.getByRole("alert");
+  await expect(question).toContainText("als „Hochzeitstag“ ausgewählt war");
+  await expect(message).toHaveValue("Das habe ich selbst geschrieben.");
+  // The design follows, it is not the person's own work.
+  await expect(card(page)).toHaveClass(/\bwreath\b/);
+  await page.getByRole("button", { name: "Eigenen Text behalten" }).click();
+  await expect(question).toHaveCount(0);
+  await expect(message).toHaveValue("Das habe ich selbst geschrieben.");
+
+  await kind(page).selectOption({ label: "Namenstag" });
+  await page.getByRole("button", { name: "Passende Vorlage einsetzen" }).click();
+  await expect(card(page)).toContainText("Namenstag");
+  await page.getByRole("button", { name: "Vorigen Text wiederherstellen" }).click();
+  await expect(message).toHaveValue("Das habe ich selbst geschrieben.");
+
+  // Leaving with unsaved changes asks first.
+  page.once("dialog", (d) => d.dismiss());
+  await page.getByRole("button", { name: "Zurück" }).click();
+  await expect(message).toBeVisible();
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Zurück" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Anlässe" })).toBeVisible();
+});
+
+test("Eigener Anlass: Bezeichnung, einmaliges Datum, Textvorlage, Löschen", async ({ page }) => {
+  await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5 }] }));
+  await area(page);
+  await page.getByRole("button", { name: "Eigener Anlass" }).click();
+  const save = page.getByRole("button", { name: "Speichern" });
+  await expect(save).toBeDisabled();
+  await page.getByLabel("Bezeichnung").fill("Umzug nach Wien");
+  await page.getByRole("combobox", { name: "Wie oft" }).selectOption({ label: "Einmal" });
+  await page.getByRole("combobox", { name: "Jahr" }).selectOption(String(new Date().getFullYear() + 1));
+  await page.getByRole("combobox", { name: "Tag" }).selectOption("31");
+  await page.getByRole("combobox", { name: "Monat" }).selectOption({ label: "Februar" });
+  await expect(page.getByRole("combobox", { name: "Tag" })).toHaveValue(/2[89]/);
+  await page.getByText("Textvorlagen", { exact: true }).click();
+  await page.getByRole("combobox", { name: "Thema" }).selectOption({ label: "Beileid" });
+  await page.getByRole("button", { name: "Variante 1 übernehmen" }).click();
+  await save.click();
+  await expect(page.getByRole("status")).toContainText("Anlass gespeichert");
+  await expect(page.getByRole("heading", { name: /Umzug nach Wien/ })).toBeVisible();
+
+  await page.getByRole("button", { name: /^Vorschau: Lena/ }).click();
+  await expect(page.getByRole("dialog").locator("article")).not.toContainText("Umzug nach Wien");
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("dialog").getByRole("button", { name: "Löschen" }).click();
+  await expect(page.getByRole("status")).toContainText("Anlass gelöscht");
+  await expect(page.getByRole("heading", { name: /Wofür/ })).toBeVisible();
+});
+
+test("Der Bereich ordnet nach Ereignis, filtert und trennt Vergangenes ab", async ({ page }) => {
+  const account = seed({ people: [
+    { name: "Mira Beispiel", inDays: 40, occasions: [{ kind: "nameday" }, { kind: "milestone", label: "Meisterprüfung", inDays: -9 }] },
+    { name: "Tomasz Muster", inDays: 50, occasions: [{ kind: "nameday" }, { kind: "wedding", inDays: 3 }] },
+  ] });
+  await signIn(page, account);
+  await area(page);
+  const lead = page.getByRole("group", { name: "Heute ist Namenstag" });
+  await expect(lead.getByRole("button", { name: /^Karte teilen/ })).toHaveCount(2);
+  await expect(page.getByRole("group", { name: "Hochzeitstag" })).toContainText("in 3 Tagen");
+  await expect(page.getByText("Meisterprüfung")).toBeHidden();
+  await page.getByText("Vergangen").click();
+  await expect(page.getByText("Meisterprüfung")).toBeVisible();
+  await page.getByRole("button", { name: "Hochzeit und Liebe" }).click();
+  await expect(lead).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "In 3 Tagen ist Hochzeitstag" })).toBeVisible();
+});
+
+test("Übersicht fasst Anlässe zusammen, Suche und Kalender finden sie", async ({ page }) => {
   await signIn(page, seed({ people: [
     { name: "Mira Beispiel", occasions: [{ kind: "wedding" }] },
     { name: "Tomasz Muster", inDays: 40, occasions: [{ kind: "custom", label: "Umzug nach Wien", inDays: 60 }] },
   ] }));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Heute hat Mira Beispiel Geburtstag");
-  const today = page.getByRole("list", { name: "Heute" });
-  await expect(today.getByText("Hochzeitstag")).toBeVisible();
-  await expect(today.getByRole("button", { name: /Teilen|Vorschau/ })).toHaveCount(0);
-  await expect(page.getByText("Umzug nach Wien")).toBeVisible();
+  const brief = page.getByRole("group", { name: "Anlässe" });
+  await expect(brief.getByRole("button")).toHaveCount(2);
+  // The list below is for birthdays only.
+  await expect(page.locator(".people-feed")).not.toContainText("Umzug nach Wien");
   await page.getByLabel("Person suchen").fill("umzug");
   await expect(page.getByRole("heading", { name: "1 Treffer" })).toBeVisible();
+  await page.getByLabel("Person suchen").fill("");
   await page.getByRole("button", { name: "Kalender" }).click();
-  await expect(page.getByRole("heading", { name: /1 Geburtstag, 1 Anlass/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /Mira Beispiel und Mira Beispiel, Hochzeitstag/ })).toBeVisible();
+  await page.getByRole("button", { name: "Mira Beispiel, Hochzeitstag bearbeiten" }).click();
+  await expect(kind(page)).toHaveValue("wedding");
+  await page.getByRole("button", { name: "Zurück" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Kalender" })).toBeVisible();
+  await page.getByRole("button", { name: "Übersicht" }).click();
+  await brief.getByRole("button", { name: /Hochzeitstag/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("Mira Beispiel");
+  await expect(page).toHaveURL(/#occasions$/);
 });
 
-test("An einem Tag ohne Geburtstag bleibt der Umschlag beim nächsten Geburtstag", async ({ page }) => {
-  await signIn(page, seed({ people: [
-    { name: "Ben Beispiel", inDays: 9, occasions: [{ kind: "nameday" }, { kind: "wedding", inDays: 3 }] },
-  ] }));
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("In 9 Tagen hat Ben Beispiel Geburtstag");
-  await expect(page.getByRole("list", { name: "Heute" })).toContainText("Namenstag");
-  await expect(page.getByText("In 3 Tagen")).toBeVisible();
+test("Eine Benachrichtigung öffnet die Karte des Anlasses", async ({ page }) => {
+  const account = seed({ people: [{ name: "Mira Beispiel", occasions: [{ kind: "nameday" }] }] });
+  const id = account.people[0].occasions[0].slice(1).split(".")[0];
+  await signIn(page, account);
+  await page.goto("about:blank");
+  await page.goto("/#occasion/" + id);
+  await expect(page.getByRole("dialog")).toContainText("Namenstag");
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Anlässe" })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("Der Geburtstagseditor kennt nur Geburtstage", async ({ page }) => {
+  await signIn(page, seed({ people: [{ name: "Lena Beispiel", occasions: [{ kind: "wedding" }] }] }));
+  await page.getByRole("button", { name: "Gruß schreiben: Lena Beispiel" }).click();
+  await page.getByText("Textvorlagen", { exact: true }).click();
+  await expect(page.getByRole("combobox", { name: "Thema" })).toHaveCount(0);
+  await expect(page.locator("form.editor")).not.toContainText(/Hochzeit|Weihnacht|Neujahr/);
+});
+
+test("Empfänger öffnet eine englische Hochzeitskarte ohne Geburtstagstexte", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const account = seed({ people: [{ name: "Lena Beispiel", inDays: 90, occasions: [
+    { kind: "marriage", inDays: -3, language: "en", recipient: "Lena & Tom", message: "So glad I could be there." },
+  ] }] });
+  await page.goto(CARDS + "/#c/" + account.people[0].occasions[0]);
+  await expect(page.getByText("A wedding card for")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.getByRole("button", { name: "Open your card" }).click();
+  await expect(page.getByRole("heading", { name: "Lena & Tom" })).toBeVisible();
+  await expect(page.getByText("So glad I could be there.")).toBeVisible();
+  await expect(page.getByText("On your wedding day")).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(/Geburtstag|birthday|Lena Beispiel/i);
+  await expect(page.getByRole("button", { name: /Sealday auch nutzen/ })).toHaveCount(0);
+});
+
+test("Ein erneuerter Link macht den alten ungültig", async ({ page, allowed }) => {
+  allowed.push(/^404 \/api\/card$/);
+  const account = seed({ people: [{ name: "Mira Beispiel", occasions: [{ kind: "nameday" }] }] });
+  await signIn(page, account);
+  await area(page);
+  await page.getByRole("button", { name: /^Vorschau: Mira/ }).click();
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Link erneuern" }).click();
+  await expect(page.getByRole("status")).toContainText("Der alte Link ist ungültig");
+  await page.goto(CARDS + "/#c/" + account.people[0].occasions[0]);
+  await expect(page.getByRole("alert")).toContainText("gerade nicht verfügbar");
 });

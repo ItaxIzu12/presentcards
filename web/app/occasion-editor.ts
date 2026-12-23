@@ -1,0 +1,196 @@
+import { Component, Input, OnInit, inject, signal } from "@angular/core";
+import { FormsModule } from "@angular/forms";
+import { APP } from "./app-ref";
+import { daysIn, monthNames } from "./dates";
+import { Greeting } from "./greeting";
+import { Library } from "./library";
+import { categories, kindOf, kinds, occasionDesigns, type Language, type OccasionKind } from "./occasion-cards";
+import { occasionTitle, openingText } from "./occasion-names";
+import { OccasionMotif } from "./symbols";
+import type { Card, Occasion, Person } from "./types";
+import { occasionTexts } from "../occasion-texts";
+
+type Text = { headline: string; message: string; closing: string };
+export type OccasionDraft = Pick<
+  Occasion,
+  "kind" | "label" | "day" | "month" | "region" | "recipient" | "theme" | "language" | "headline" | "message" | "closing"
+> & {
+  id?: number;
+  person: number;
+  year: number | null; // only for something that happens once
+  occurrence?: number; // the card this was opened for
+};
+
+const pair = (t: { headline: string; message: string }) => t.headline.trim() + "\n" + t.message.trim();
+const everyText = Object.values(occasionTexts).flatMap((languages) => Object.values(languages));
+/** Every template there is, to tell them from words someone wrote. */
+const templates = new Set(everyText.flatMap((set) => set.topics.flatMap((t) => t.groups.flatMap((g) => g.texts.map(pair)))));
+const closings = new Set(everyText.flatMap((set) => set.closings));
+
+/** A new occasion with a matching design and text already in place. */
+export function newOccasion(kind: OccasionKind, person: number): OccasionDraft {
+  const today = new Date();
+  const d: OccasionDraft = {
+    person, kind, label: "", day: today.getDate(), month: today.getMonth() + 1,
+    year: kindOf(kind).dates === "once" ? today.getFullYear() : null,
+    region: kind === "fathersday" ? "de" : "", recipient: "", language: "de",
+    theme: kindOf(kind).designs[0], headline: "", message: "", closing: "",
+  };
+  return Object.assign(d, suggestion(kind, "de"));
+}
+export function draftOf(person: Person, o: Occasion): OccasionDraft {
+  return {
+    id: o.id, person: person.id!, kind: o.kind, label: o.label, day: o.day, month: o.month,
+    year: o.once ? o.year : null, region: o.region, recipient: o.recipient, theme: o.theme,
+    language: o.language, headline: o.headline, message: o.message, closing: o.closing,
+    // After an event that is over, a new date makes it a new card.
+    ...(o.past ? {} : { occurrence: o.year }),
+  };
+}
+function suggestion(kind: OccasionKind, language: Language): Text {
+  const set = occasionTexts[kind][language];
+  return { ...set.topics[0].groups[0].texts[0], closing: set.closings[0] };
+}
+
+/** Adding or editing an occasion: who, what, when, and the card for it. */
+@Component({
+  selector: "pc-occasion-editor",
+  imports: [FormsModule, Greeting, Library, OccasionMotif],
+  templateUrl: "occasion-editor.html",
+})
+export class OccasionEditor implements OnInit {
+  app = inject(APP);
+  @Input({ required: true }) d!: OccasionDraft;
+  categories = categories;
+  monthNames = monthNames;
+  openingText = openingText;
+  busy = signal(false);
+  years = Array.from({ length: 6 }, (_, i) => new Date().getFullYear() + i);
+  private opened = "";
+
+  ngOnInit() {
+    this.opened = JSON.stringify(this.d);
+  }
+  people() {
+    return this.app.state()?.people ?? [];
+  }
+  person() {
+    return this.people().find((p) => p.id === this.d.person);
+  }
+  kindsIn(category: string) {
+    return kinds.filter((k) => k.category === category);
+  }
+  kind() {
+    return kindOf(this.d.kind);
+  }
+  designs() {
+    return occasionDesigns.filter((x) => this.kind().designs.includes(x.id));
+  }
+  texts() {
+    return occasionTexts[this.d.kind][this.d.language];
+  }
+  card(): Card {
+    return { ...this.d, name: this.d.recipient.trim() || this.person()?.name || "" };
+  }
+
+  // The date. Holidays have none to choose; the server knows theirs.
+  chosenDate() {
+    return ["yearly", "once", "either"].includes(this.kind().dates);
+  }
+  days() {
+    const { year, month } = this.d;
+    return year ? daysIn(month).slice(0, new Date(year, month, 0).getDate()) : daysIn(month);
+  }
+  fitDay() {
+    this.d.day = Math.min(this.d.day, this.days().length);
+  }
+  repeat(once: boolean) {
+    this.d.year = once ? new Date().getFullYear() : null;
+    this.fitDay();
+  }
+  /** "Donnerstag, 24. Dezember 2026", for a holiday that is already saved. */
+  savedDate() {
+    const person = this.person();
+    const o = person?.occasions?.find((x) => x.id === this.d.id);
+    if (!person || !o || o.kind !== this.d.kind || o.region !== this.d.region) return "";
+    return new Date(o.start).toLocaleDateString("de-DE", { dateStyle: "full", timeZone: person.zone });
+  }
+
+  // Changing the occasion or the language. Templates follow on their own,
+  // words someone wrote stay until they decide.
+  question = signal<string | null>(null);
+  private follow(before: string) {
+    const d = this.d;
+    if (!this.kind().designs.includes(d.theme)) d.theme = this.kind().designs[0];
+    if (!this.ownText()) this.useSuggestion();
+    else this.question.set(before);
+  }
+  pickKind(kind: OccasionKind) {
+    const d = this.d;
+    const before = occasionTitle(d);
+    d.kind = kind;
+    const dates = this.kind().dates;
+    if (dates === "once") d.year ??= new Date().getFullYear();
+    else if (dates !== "either") d.year = null;
+    if (!this.labelled()) d.label = "";
+    d.region = kind === "fathersday" ? "de" : "";
+    this.follow(before);
+  }
+  pickLanguage(language: Language) {
+    this.d.language = language;
+    this.follow(language === "en" ? "Deutsch" : "Englisch");
+  }
+  labelled() {
+    return this.d.kind === "custom" || this.d.kind === "milestone";
+  }
+  ownText() {
+    const { headline, message, closing } = this.d;
+    return (
+      (!!(headline.trim() || message.trim()) && !templates.has(pair(this.d))) ||
+      (!!closing.trim() && !closings.has(closing.trim()))
+    );
+  }
+  keepText() {
+    this.question.set(null);
+  }
+
+  // A template replaces the text; the last draft can come back.
+  previous: Text | null = null;
+  useSuggestion() {
+    const { headline, message, closing } = this.d;
+    const own = this.ownText();
+    Object.assign(this.d, suggestion(this.d.kind, this.d.language));
+    this.previous = own ? { headline, message, closing } : null;
+    this.question.set(null);
+  }
+  apply(text: { headline: string; message: string }) {
+    const { headline, message, closing } = this.d;
+    if (this.ownText()) this.previous = { headline, message, closing };
+    Object.assign(this.d, text);
+  }
+  undo() {
+    Object.assign(this.d, this.previous);
+    this.previous = null;
+  }
+
+  ready() {
+    return !!this.person() && (!this.labelled() || !!this.d.label.trim());
+  }
+  async save() {
+    if (this.busy() || !this.ready()) return;
+    this.busy.set(true);
+    const ok = await this.app.request("occasions/save", this.d);
+    this.busy.set(false);
+    if (!ok) return;
+    this.leave();
+    this.app.info.set("Anlass gespeichert.");
+  }
+  close() {
+    const changed = JSON.stringify(this.d) !== this.opened;
+    if (!changed || confirm("Änderungen an diesem Anlass verwerfen?")) this.leave();
+  }
+  private leave() {
+    this.app.occasionDraft.set(null);
+    window.scrollTo(0, 0);
+  }
+}

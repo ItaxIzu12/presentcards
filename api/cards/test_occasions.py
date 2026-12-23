@@ -1,4 +1,4 @@
-"""Occasions besides the birthday: own data, own reminders, never a card."""
+"""Occasions besides the birthday: own data, own reminders. Their cards: test_occasion_cards.py."""
 import json
 from unittest.mock import Mock, patch
 
@@ -196,7 +196,9 @@ class OccasionApiTests(Base):
         first = self.occasions(response)[0]
         self.assertEqual({k: first[k] for k in ("kind", "label", "day", "month")},
                          dict(kind="custom", label="Einzug in Wien", day=1, month=5))
-        self.assertEqual(set(first), {"id", "kind", "label", "day", "month", "year", "start", "expires"})
+        self.assertEqual(set(first), {
+            "id", "kind", "label", "day", "month", "year", "start", "expires", "once", "past", "region",
+            "recipient", "theme", "language", "headline", "message", "closing", "link"})
         changed = self.occasions(self.save(id=first["id"], kind="nameday", label="", day=2))
         self.assertEqual([(o["kind"], o["label"], o["day"]) for o in changed],
                          [("nameday", "", 2), ("wedding", "", 12)])
@@ -207,7 +209,10 @@ class OccasionApiTests(Base):
         before = rows()
         for wrong in (dict(kind="birthday"), dict(kind=["custom"]), dict(label=""), dict(label="   "), dict(label="x" * 61),
                       dict(label="a\0b"), dict(label=5), dict(kind="wedding"), dict(day=31, month=4), dict(day=0),
-                      dict(day="1"), dict(day=True), dict(month=13), dict(person="1"), dict(id=0), dict(year=1999)):
+                      dict(day="1"), dict(day=True), dict(month=13), dict(person="1"), dict(id=0), dict(year=1999), dict(year="2027"),
+                      dict(theme="onyx"), dict(theme="fir"), dict(language="fr"), dict(region="de"),
+                      dict(headline="x" * 91), dict(message="x" * 1201), dict(closing="x" * 61),
+                      dict(recipient="x" * 81), dict(message=None), dict(salt="x")):
             self.assertEqual(self.save(**wrong).status_code, 400, wrong)
         self.assertEqual(self.save(id=10**9).status_code, 404)
         self.assertEqual(self.save(person=10**9).status_code, 404)
@@ -224,7 +229,7 @@ class OccasionApiTests(Base):
         self.assertEqual(self.save().status_code, 409)
         self.assertEqual(self.save(id=self.occasion.pk).status_code, 200)
 
-    def test_card_never_contains_occasions(self):
+    def test_birthday_card_never_contains_occasions(self):
         with patch("cards.views.now", return_value=berlin(2027, 3, 15, 9)):
             link = self.client.get("/api/state", secure=True).json()["people"][0]["link"]
             Bucket.objects.all().delete()

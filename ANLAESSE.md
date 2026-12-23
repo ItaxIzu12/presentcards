@@ -1,6 +1,55 @@
-# Weitere Anlässe: Stufe 2
+# Anlässe
 
-Stand: 23.12.2026. **Freigegeben am 23.12.2026. Unterbau (Teil 1) und Oberfläche (Teil 2) sind umgesetzt.** Grundlage sind [ROADMAP.md](ROADMAP.md) (Stufe 2) und [ARCHITEKTUR.md](ARCHITEKTUR.md) (Zielarchitektur).
+Stand: 23.12.2026. Anlässe haben einen eigenen Bereich mit eigenen Karten, Texten und Motiven. Umgesetzt auf dem Branch `feature/occasion-area`, noch nicht installiert. Der ursprüngliche Entwurf der Stufe 2 steht unten, soweit er die Datenbank und die Erinnerungen erklärt.
+
+## Arten, Datum und Gültigkeit
+
+Vom Betreiber bestätigt am 23.12.2026. Gerechnet wird in der Zeitzone der Person. Jeder Link endet wie beim Geburtstag um 00:01 Uhr nach dem letzten Tag.
+
+| Art | Datum | Kartenlink gilt |
+|---|---|---|
+| Weihnachten | 24. Dezember | 24. bis 26. Dezember |
+| Neujahr | 1. Januar | 1. bis 6. Januar |
+| Hochzeit | einmal, mit Jahr | ab dem Tag 7 Tage |
+| Hochzeitstag, Jahrestag, Namenstag | jedes Jahr | nur am Tag |
+| Muttertag | zweiter Sonntag im Mai | nur am Tag |
+| Vatertag | Deutschland: Christi Himmelfahrt, Österreich: zweiter Sonntag im Juni, Schweiz: erster Sonntag im Juni | nur am Tag |
+| Meilenstein | einmal, mit Jahr | nur am Tag |
+| Eigener Anlass | jedes Jahr oder einmal | nur am Tag |
+
+Das Geburtstagsfenster ist unverändert. Die Regeln stehen in `calendar.py` (`CARD_DAYS`, `day_in`, `card_window`), die Arten in `occasions.py` (`KINDS`). Erinnert wird immer am ersten Tag.
+
+## Texte
+
+- `web/occasion-texts.ts`: Vorlagen je Art und Sprache (Deutsch, Englisch) mit Tonlagen, drei Varianten und Vorschlägen für den Abschluss.
+- `web/app/occasion-cards.ts`: Standardtexte, falls der Absender ein Feld leer lässt, und die Zeile auf dem Umschlag. Diese Datei lädt auch die Kartenseite.
+- `scripts/check_wishes.py` lässt keinen Geburtstagstext bei anderen Anlässen zu.
+- Wechselt der Anlass oder die Sprache, folgen Vorlagen von selbst. Text, der keiner Vorlage gleicht, bleibt stehen, und der Editor fragt: „Eigenen Text behalten“ oder „Passende Vorlage einsetzen“. Ein ersetzter Text lässt sich zurückholen.
+- Überschrift, Nachricht und Abschluss löscht der Worker, sobald der Link abgelaufen ist. Ein neues Jahr beginnt also ohne den alten Text.
+
+## Links
+
+`/#c/o<id>.<jahr>.<signatur>`, eigener Signaturzweck, eigenes Salz je Anlass. Ein anderes Datum, eine andere Art oder ein anderer Name auf der Karte macht den alten Link ungültig, „Link erneuern“ ebenso. Die Bezeichnung eigener Anlässe steht nie in der öffentlichen Antwort. Anlasskarten werden nicht in der Statistik gezählt.
+
+## Rückweg
+
+Geprobt mit `0e5d55f` gegen das neue Schema: Der vorige Stand sendet Geburtstage und Anlässe, speichert, löscht einzelne Anlässe, Geräte, Personen und Konten ohne Reste. Karteninhalte bleiben erhalten. Einschränkungen dort:
+
+- Kartenlinks von Anlässen öffnen sich nicht.
+- Einmalige Anlässe werden jedes Jahr erinnert.
+- Muttertag und Vatertag kommen am zuletzt gespeicherten Datum.
+- Neue Arten heißen in der Oberfläche „Anlass“.
+- Abgelaufene Texte löscht erst wieder der neue Stand.
+
+## Grenzen
+
+- Ein Paar wird bei einer Person eingetragen, der gemeinsame Name steht im Feld „Name auf der Karte“.
+- Kein Vorlauf für Anlässe, keine Jahreszahl wie „10. Hochzeitstag“.
+- Feiertage nur für Deutschland, Österreich und die Schweiz.
+
+# Entwurf der Stufe 2
+
+Überholt sind darin die Bedienung und alles, was Karten für Anlässe ausschließt. Weiter gültig sind Tabellen, Löschen und Erinnerungen.
 
 ## Ziel
 

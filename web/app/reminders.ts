@@ -228,9 +228,7 @@ export class Reminders {
         ? person.name + " hat am " + this.longDay(next.date) + " Geburtstag."
         : "Am " + this.longDay(next.date) + " hat jemand aus deiner Liste Geburtstag.";
     if (occasion)
-      return named
-        ? occasionNotice(person.name, occasion)
-        : "Heute ist ein Anlass aus deiner Liste.";
+      return occasionNotice(named ? person.name : "", occasion);
     return (named ? person.name + " hat heute" : "Heute hat jemand") + " Geburtstag. Die Karte ist bereit.";
   }
   clock(iso: string | null) {

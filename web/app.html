@@ -2,7 +2,7 @@
   class="page"
   [class.dark]="dark"
   [class.signed-in]="!!state()?.user"
-  [class.editing]="!!edit"
+  [class.editing]="!!edit || !!occasionDraft()"
 >
   <button class="skip-link" (click)="focusContent()">Zum Inhalt</button>
   <header>
@@ -11,14 +11,14 @@
         >Sealday</strong
       ></a
     >
-    @if (state()?.user && !edit) {
+    @if (state()?.user && !edit && !occasionDraft()) {
       <nav aria-label="Hauptnavigation">
-        @for (t of tabs; track t) {
+        @for (place of places; track place.tab) {
           <button
-            [attr.aria-current]="tab === $index ? 'page' : null"
-            (click)="switchTab($index)"
+            [attr.aria-current]="tab === place.tab ? 'page' : null"
+            (click)="switchTab(place.tab)"
           >
-            <i [class]="['home', 'calendar', 'bell'][$index]"></i>{{ t }}
+            <i [class]="place.icon"></i>{{ place.title }}
           </button>
         }
         @if (state()?.isAdmin) {
@@ -40,7 +40,7 @@
         <i [class]="dark ? 'sun' : 'moon'"></i>
       </button>
       @if (state()?.user) {
-        @if (!edit) {
+        @if (!edit && !occasionDraft()) {
           <button
             class="icon"
             aria-label="Mein Konto"
@@ -68,10 +68,14 @@
         <pc-sign-in></pc-sign-in>
       } @else if (edit; as p) {
         <pc-editor [p]="p"></pc-editor>
+      } @else if (occasionDraft(); as d) {
+        <pc-occasion-editor [d]="d"></pc-occasion-editor>
       } @else if (tab === 3 && s.isAdmin) {
         <pc-admin [csrf]="s.csrf" [canViewStats]="s.canViewStats" [designs]="designs"></pc-admin>
       } @else if (tab === 4) {
         <pc-account></pc-account>
+      } @else if (tab === 5) {
+        <pc-occasion-area></pc-occasion-area>
       } @else if (tab === 2) {
         <pc-reminders></pc-reminders>
       } @else {

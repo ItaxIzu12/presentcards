@@ -28,7 +28,7 @@ const { metafile } = await build({
 });
 // Recipients must not load anything of the account side. A new module for the
 // card page is added here on purpose or not at all.
-const cardModules = ["card", "app/public-card", "app/greeting", "app/symbols", "app/designs", "app/dates"];
+const cardModules = ["card", "app/public-card", "app/greeting", "app/symbols", "app/designs", "app/dates", "app/occasion-cards"];
 const extra = Object.keys(metafile.outputs["dist/card.js"].inputs).filter(
   (path) =>
     path.startsWith("out/")
@@ -55,7 +55,7 @@ for (const [pkg, font] of [
   copy(base + "LICENSE", "dist/" + font + "-license.txt");
 }
 copy("node_modules/lucide-static/LICENSE", "dist/lucide-license.txt");
-for (const icon of "users-round user-round download house calendar-days bell mail-open moon sun send eye pencil log-out plus search cake check chevron-left chevron-right x bell-off chevron-down refresh-cw trash-2 circle-check circle-alert".split(
+for (const icon of "calendar-heart users-round user-round download house calendar-days bell mail-open moon sun send eye pencil log-out plus search cake check chevron-left chevron-right x bell-off chevron-down refresh-cw trash-2 circle-check circle-alert".split(
   " ",
 ))
   copy(

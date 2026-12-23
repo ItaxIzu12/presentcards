@@ -1,10 +1,17 @@
-"""Yearly occasions besides the birthday: private to the account, without a card.
+"""Occasions besides the birthday, each with a card of its own.
 
-An occasion belongs to a person and uses that person's time zone. Reminders
-follow the same rules as birthdays (reminders.py) but live in their own table:
-a previous release would take an occasion's row for the birthday's.
+An occasion belongs to a person and uses that person's time zone. When it
+takes place and how long its card is open is decided in calendar.py.
+Reminders follow the same rules as birthdays (reminders.py) but live in their
+own table: a previous release would take an occasion's row for the birthday's.
+
+The birthday has nothing to do with any of this: its card, link and texts
+belong to the person (views.py).
 """
 import json
+import re
+import secrets
+import uuid
 from datetime import date
 
 from django.db import transaction
@@ -14,22 +21,83 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_POST
 
-from .calendar import occurrence
+from .calendar import MOVABLE, card_window, day_in, occasion_token, occurrence
 from .models import Occasion, OccasionNotice, Person
 
-KINDS = ("wedding", "nameday", "custom")
+# Designs per occasion, the first one is the default. Same lists as in
+# web/app/occasion-cards.ts, compared by scripts/check_designs.py.
+FESTIVE = ("fir", "starlight")
+TURN = ("midnight", "firstlight")
+VOWS = ("wreath", "rings")
+LOVE = ("rosewood", "lantern")
+PARENTS = ("peony", "oak")
+PERSONAL = ("horizon", "paperboat")
+# How each occasion gets its date: "fixed" and "movable" need none, "yearly"
+# is a day and month, "once" has a year as well, "either" leaves the choice.
+KINDS = {
+    "christmas": ("fixed", FESTIVE),
+    "newyear": ("fixed", TURN),
+    "marriage": ("once", VOWS),
+    "wedding": ("yearly", LOVE),  # the anniversary; its name is older than "marriage"
+    "anniversary": ("yearly", LOVE),
+    "mothersday": ("movable", PARENTS),
+    "fathersday": ("movable", tuple(reversed(PARENTS))),
+    "milestone": ("once", PERSONAL),
+    "nameday": ("yearly", PERSONAL),
+    "custom": ("either", PERSONAL),
+}
+FIXED = {"christmas": (24, 12), "newyear": (1, 1)}
+LABELLED = ("custom", "milestone")
+# Everyone knows these dates, so a notification may name them without a name.
+PUBLIC = (*FIXED, *MOVABLE)
+# Many people get a card on the same day: one notification for all of them.
+SHARED = tuple(FIXED)
+REGIONS = ("de", "at", "ch")
+LANGUAGES = ("de", "en")
 LIMIT = 10
+CARD = {"recipient": 80, "headline": 90, "message": 1200, "closing": 60}
+FIELDS = {"person", "id", "kind", "label", "day", "month", "year", "region", "occurrence",
+          "theme", "language", *CARD}
 
 
 def problem(text, status=400):
     return JsonResponse({"error": text}, status=status)
 
 
+def card(o, t):
+    """What is printed on the card, as far as it is still current."""
+    fresh = o.message_until is not None and o.message_until > t
+    return dict(kind=o.kind, theme=o.theme or KINDS[o.kind][1][0], language=o.language,
+                headline=o.headline if fresh else "", message=o.message if fresh else "",
+                closing=o.closing if fresh else "")
+
+
 def show(o, t):
-    """For the owner only. The public card never contains occasions."""
-    year, start, end = occurrence(o, t)
-    return dict(id=o.pk, kind=o.kind, label=o.label, day=o.day, month=o.month,
-                year=year, start=start.isoformat(), expires=end.isoformat())
+    """For the owner only."""
+    now_or_next = occurrence(o, t)
+    year, start, end = now_or_next or (o.year, *card_window(o, o.year))
+    day = day_in(o, year)
+    return dict(card(o, t), id=o.pk, label=o.label, recipient=o.recipient, region=o.region,
+                day=day.day if o.kind in MOVABLE else o.day, month=day.month if o.kind in MOVABLE else o.month,
+                year=year, once=o.year is not None, past=now_or_next is None,
+                start=start.isoformat(), expires=end.isoformat(),
+                link=occasion_token(o, year) if now_or_next else "")
+
+
+def public_card(link):
+    """The card behind a full, current link, or None. Never the label."""
+    if not re.fullmatch(r"o[1-9]\d{0,17}\.\d{4}\.[0-9a-f]{64}", link):
+        return None
+    o = (Occasion.objects.filter(pk=int(link[1:].split(".")[0]), person__owner__is_active=True)
+         .select_related("person").first())
+    t = now()
+    current = occurrence(o, t) if o else None
+    if not current:
+        return None
+    year, start, end = current
+    if not secrets.compare_digest(occasion_token(o, year), link) or not start <= t < end:
+        return None
+    return dict(card(o, t), name=o.recipient or o.person.name, expires=end.isoformat())
 
 
 def number(value, low, high):
@@ -38,19 +106,52 @@ def number(value, low, high):
     return value
 
 
+def text(value, limit, lines=False):
+    """A string without surrounding or, unless it has lines, repeated spaces."""
+    if not isinstance(value, str) or "\0" in value:
+        raise ValueError
+    value = value.strip() if lines else " ".join(value.split())
+    if len(value) > limit:
+        raise ValueError
+    return value
+
+
 def cleaned(data):
-    """Validated kind, label, day and month."""
-    if data["kind"] not in KINDS:
+    """Validated fields: what the occasion is, when, and what its card says."""
+    kind = data["kind"]
+    if not isinstance(kind, str) or kind not in KINDS:
         raise ValueError
-    label = data.get("label", "")
-    if not isinstance(label, str) or "\0" in label:
+    dates, themes = KINDS[kind]
+    label = text(data.get("label", ""), 60)
+    if bool(label) != (kind in LABELLED):
         raise ValueError
-    label = " ".join(label.split())
-    if len(label) > 60 or bool(label) != (data["kind"] == "custom"):
+    region = data.get("region") or ("de" if kind == "fathersday" else "")
+    if region not in (REGIONS if kind == "fathersday" else ("",)):
         raise ValueError
-    day, month = number(data["day"], 1, 31), number(data["month"], 1, 12)
-    date(2000, month, day)
-    return dict(kind=data["kind"], label=label, day=day, month=month)
+    fields = dict(kind=kind, label=label, region=region, year=None)
+    if dates == "fixed":
+        fields["day"], fields["month"] = FIXED[kind]
+    elif dates == "movable":
+        this_year = day_in(Occasion(**fields), now().year)
+        fields["day"], fields["month"] = this_year.day, this_year.month
+    else:
+        fields["day"], fields["month"] = number(data["day"], 1, 31), number(data["month"], 1, 12)
+        if dates == "once" or (dates == "either" and data.get("year") is not None):
+            fields["year"] = number(data["year"], 2000, 2100)
+        date(fields["year"] or 2000, fields["month"], fields["day"])
+    # Older versions of the app send no card; what is saved stays.
+    if "theme" in data:
+        if data["theme"] not in themes:
+            raise ValueError
+        fields["theme"] = data["theme"]
+    if "language" in data:
+        if data["language"] not in LANGUAGES:
+            raise ValueError
+        fields["language"] = data["language"]
+    for name, limit in CARD.items():
+        if name in data:
+            fields[name] = text(data[name], limit, lines=name == "message")
+    return fields
 
 
 @never_cache
@@ -61,7 +162,7 @@ def change(request, operation):
     from .views import state_data  # views.py lists this route, so not at the top
     if not request.user.is_authenticated:
         return problem("Bitte erneut anmelden.", 401)
-    if operation not in ("save", "delete"):
+    if operation not in ("save", "delete", "renew"):
         return problem("Nicht gefunden.", 404)
     if request.content_type != "application/json":
         return problem("JSON erforderlich.", 415)
@@ -73,12 +174,19 @@ def change(request, operation):
             if set(data) != {"id"}:
                 raise ValueError
             Occasion.objects.get(pk=number(data["id"], 1, 10**18), person__owner=request.user).delete()
+        elif operation == "renew":
+            if set(data) != {"id"}:
+                raise ValueError
+            o = Occasion.objects.get(pk=number(data["id"], 1, 10**18), person__owner=request.user)
+            o.salt = uuid.uuid4()
+            o.save(update_fields=["salt"])
         else:
-            if not {"person", "kind", "day", "month"} <= set(data) <= {"person", "kind", "day", "month", "label", "id"}:
+            if not {"person", "kind"} <= set(data) <= FIELDS:
                 raise ValueError
             fields = cleaned(data)
             refusal = save(request.user, number(data["person"], 1, 10**18),
-                           number(data["id"], 1, 10**18) if "id" in data else None, fields)
+                           number(data["id"], 1, 10**18) if "id" in data else None, fields,
+                           data.get("occurrence"))
             if refusal:
                 return refusal
     except (Person.DoesNotExist, Occasion.DoesNotExist):
@@ -89,28 +197,50 @@ def change(request, operation):
 
 
 @sensitive_variables("fields")
-def save(user, person_id, occasion_id, fields):
+def save(user, person_id, occasion_id, fields, opened=None):
+    t = now()
     with transaction.atomic():
         # Locked, so parallel requests cannot pass the limit together.
         person = Person.objects.select_for_update().get(pk=person_id, owner=user)
         if occasion_id is None:
             if person.occasion_set.count() >= LIMIT:
                 return problem(f"Mehr als {LIMIT} Anlässe je Person sind nicht möglich.", 409)
-            Occasion.objects.create(person=person, **fields)
-            return None
-        occasion = person.occasion_set.get(pk=occasion_id)
-        moved = (occasion.day, occasion.month) != (fields["day"], fields["month"])
+            occasion, before = Occasion(person=person), None
+        else:
+            occasion = person.occasion_set.select_for_update().get(pk=occasion_id)
+            before = occurrence(occasion, t)
+            if opened is not None and (not before or before[0] != opened):
+                return problem("Der Anlass ist inzwischen vorbei. Bitte öffne ihn noch einmal.", 409)
+        when = [occasion.kind, occasion.day, occasion.month, occasion.year, occasion.region]
+        printed = occasion.recipient
         for name, value in fields.items():
             setattr(occasion, name, value)
+        if "theme" not in fields and occasion.theme not in KINDS[occasion.kind][1]:
+            occasion.theme = ""
+        current = occurrence(occasion, t)
+        if not current:
+            return problem("Dieser Tag ist schon vorbei. Wähle ein Datum in der Zukunft.")
+        moved = when != [occasion.kind, occasion.day, occasion.month, occasion.year, occasion.region]
+        if moved or printed != occasion.recipient:
+            # Links already shared were for another day or another name.
+            occasion.salt = uuid.uuid4()
+        written = occasion.headline or occasion.message or occasion.closing
+        occasion.message_until = current[2] if written else None
         occasion.save()
-        if moved:
+        if moved and occasion_id is not None:
             # A new date starts with an empty history, as for birthdays.
-            OccasionNotice.objects.filter(occasion=occasion, year__gte=occurrence(occasion, now())[0]).delete()
+            OccasionNotice.objects.filter(occasion=occasion, year__gte=current[0]).delete()
     return None
 
 
 def rezoned(person, t):
     """The person's time zone changed: plan afresh, but never repeat one already sent."""
     for occasion in person.occasion_set.all():
-        OccasionNotice.objects.filter(occasion=occasion, year__gte=occurrence(occasion, t)[0]).exclude(
+        current = occurrence(occasion, t)
+        if not current:
+            continue
+        if occasion.message_until:
+            # The text goes with the card, and the card now ends at another moment.
+            Occasion.objects.filter(pk=occasion.pk).update(message_until=current[2])
+        OccasionNotice.objects.filter(occasion=occasion, year__gte=current[0]).exclude(
             status__in=("sending", "delivered")).delete()

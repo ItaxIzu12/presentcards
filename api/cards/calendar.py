@@ -10,10 +10,61 @@ def birthday(p, y):
         return date(y, 2, 28)
 
 
-def window(p, y):
-    z = ZoneInfo(p.zone)
-    start = datetime.combine(birthday(p, y), datetime.min.time(), z)
-    return start, start + timedelta(days=1, minutes=1)
+def easter(y):
+    """Easter Sunday in the Gregorian calendar (Meeus, Jones and Butcher)."""
+    a, (b, c) = y % 19, divmod(y, 100)
+    d, e = divmod(b, 4)
+    g = (8 * b + 13) // 25
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = divmod(c, 4)
+    n = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * n) // 451
+    month, day = divmod(h + n - 7 * m + 114, 31)
+    return date(y, month, day + 1)
+
+
+def sunday(y, month, number):
+    """The first, second, … Sunday of a month."""
+    first = date(y, month, 1)
+    return first + timedelta(days=6 - first.weekday() + 7 * (number - 1))
+
+
+def fathers_day(p, y):
+    """Ascension Day in Germany, a Sunday in June in Austria and Switzerland."""
+    if p.region == "at":
+        return sunday(y, 6, 2)
+    if p.region == "ch":
+        return sunday(y, 6, 1)
+    return easter(y) + timedelta(days=39)
+
+
+# Holidays whose date changes. Mother's Day is the same in all three countries.
+MOVABLE = {"mothersday": lambda p, y: sunday(y, 5, 2), "fathersday": fathers_day}
+# Days a card stays open, counted from the day itself. One for everything
+# else, birthdays included. Confirmed as a product decision, see ANLAESSE.md.
+CARD_DAYS = {"christmas": 3, "newyear": 6, "marriage": 7}
+
+
+def day_in(p, y):
+    """The day of a birthday or an occasion in that year."""
+    rule = MOVABLE.get(getattr(p, "kind", None))
+    return rule(p, y) if rule else birthday(p, y)
+
+
+def happens(p, y):
+    """False only for the other years of an event that happens once."""
+    return getattr(p, "year", None) in (None, y)
+
+
+def window(p, y, days=1):
+    """The day itself, with one minute of grace. Reminders never look further."""
+    start = datetime.combine(day_in(p, y), datetime.min.time(), ZoneInfo(p.zone))
+    return start, start + timedelta(days=days, minutes=1)
+
+
+def card_window(p, y):
+    """When the card can be opened. For birthdays exactly window()."""
+    return window(p, y, CARD_DAYS.get(getattr(p, "kind", None), 1))
 
 
 def ahead(p, y, days):
@@ -23,9 +74,16 @@ def ahead(p, y, days):
 
 
 def occurrence(p, now):
+    """Year, start and end of the current or next card.
+
+    None once an event that happens only once is over.
+    """
+    if getattr(p, "year", None):
+        start, end = card_window(p, p.year)
+        return (p.year, start, end) if now < end else None
     year = now.astimezone(ZoneInfo(p.zone)).year
     for y in range(year - 1, year + 2):
-        start, end = window(p, y)
+        start, end = card_window(p, y)
         if now < end:
             return y, start, end
 
@@ -35,6 +93,14 @@ def token(p, y):
         "birthday", f"{p.pk}:{p.salt}:{y}", algorithm="sha256"
     ).hexdigest()
     return f"{p.pk}.{y}.{sig}"
+
+
+def occasion_token(o, y):
+    """The card link of an occasion: a purpose and prefix of its own, never a birthday's."""
+    sig = salted_hmac(
+        "occasion-card", f"{o.pk}:{o.salt}:{y}", algorithm="sha256"
+    ).hexdigest()
+    return f"o{o.pk}.{y}.{sig}"
 
 
 # Stored offsets refer to these immutable editions. Version future editions separately.

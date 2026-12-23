@@ -1,0 +1,200 @@
+@let k = kind();
+<form class="editor occasion-editor" (ngSubmit)="save()">
+  <div class="editor-fields">
+    <div class="form-head">
+      <h1>{{ d.id ? "Anlass bearbeiten" : "Anlass hinzufügen" }}</h1>
+      <button type="button" class="icon close" aria-label="Schließen" title="Schließen" (click)="close()">
+        <i class="x"></i>
+      </button>
+    </div>
+    <label
+      >Anlass<select name="kind" [ngModel]="d.kind" (ngModelChange)="pickKind($event)">
+        @for (c of categories; track c.id) {
+          <optgroup [label]="c.title">
+            @for (item of kindsIn(c.id); track item.id) {
+              <option [value]="item.id">{{ item.title }}</option>
+            }
+          </optgroup>
+        }
+      </select></label
+    >
+    @if (question(); as before) {
+      <div class="text-question" role="alert">
+        <p>
+          Du hast den Text selbst geschrieben, als „{{ before }}“ ausgewählt war.
+          Passt er noch?
+        </p>
+        <div class="actions">
+          <button type="button" class="light" (click)="keepText()">Eigenen Text behalten</button>
+          <button type="button" class="light" (click)="useSuggestion()">Passende Vorlage einsetzen</button>
+        </div>
+      </div>
+    }
+    @if (labelled()) {
+      <label
+        >{{ d.kind === "custom" ? "Bezeichnung" : "Was wird gefeiert?"
+        }}<input
+          name="label"
+          maxlength="60"
+          aria-describedby="label-privacy"
+          [placeholder]="d.kind === 'custom' ? 'Umzug nach Wien' : 'Meisterprüfung'"
+          [(ngModel)]="d.label"
+      /></label>
+      <p class="field-hint" id="label-privacy">
+        Steht nicht auf der Karte, liegt aber lesbar auf dem Server.
+      </p>
+    }
+    <label
+      >Für<select name="person" [disabled]="!!d.id" [(ngModel)]="d.person">
+        @for (p of people(); track p.id) {
+          <option [ngValue]="p.id">{{ p.name }}</option>
+        }
+      </select></label
+    >
+    <label
+      >Name auf der Karte<input
+        name="recipient"
+        maxlength="80"
+        aria-describedby="recipient-hint"
+        [placeholder]="person()?.name ?? ''"
+        [(ngModel)]="d.recipient"
+    /></label>
+    <p class="field-hint" id="recipient-hint">
+      Nur nötig, wenn dort etwas anderes stehen soll, etwa „Lena &amp; Tom“.
+    </p>
+
+    @if (k.dates === "either") {
+      <label
+        >Wie oft<select name="repeat" [ngModel]="d.year !== null" (ngModelChange)="repeat($event)">
+          <option [ngValue]="false">Jedes Jahr</option>
+          <option [ngValue]="true">Einmal</option>
+        </select></label
+      >
+    }
+    @if (chosenDate()) {
+      <div class="occasion-date" [class.with-year]="d.year !== null">
+        <label
+          >Tag<select name="day" [(ngModel)]="d.day">
+            @for (day of days(); track day) {
+              <option [ngValue]="day">{{ day }}</option>
+            }
+          </select></label
+        >
+        <label
+          >Monat<select name="month" [(ngModel)]="d.month" (ngModelChange)="fitDay()">
+            @for (name of monthNames; track name) {
+              <option [ngValue]="$index + 1">{{ name }}</option>
+            }
+          </select></label
+        >
+        @if (d.year !== null) {
+          <label
+            >Jahr<select name="year" [(ngModel)]="d.year" (ngModelChange)="fitDay()">
+              @for (year of years; track year) {
+                <option [ngValue]="year">{{ year }}</option>
+              }
+            </select></label
+          >
+        }
+      </div>
+    }
+    @if (d.kind === "fathersday") {
+      <label
+        >Vatertag in<select name="region" [(ngModel)]="d.region">
+          <option value="de">Deutschland, Christi Himmelfahrt</option>
+          <option value="at">Österreich, zweiter Sonntag im Juni</option>
+          <option value="ch">Schweiz, erster Sonntag im Juni</option>
+        </select></label
+      >
+    }
+    <p class="field-hint">
+      @if (savedDate(); as day) {
+        @if (!chosenDate()) {
+          {{ day }}.
+        }
+      } @else if (k.dates === "movable") {
+        Das Datum wechselt jedes Jahr. Sealday rechnet es aus.
+      }
+      {{ openingText(d.kind) }}
+    </p>
+
+    <fieldset class="occasion-designs">
+      <legend>Karte</legend>
+      <div class="gallery">
+        @for (design of designs(); track design.id) {
+          <label [class]="'tile ' + design.id">
+            <input
+              type="radio"
+              name="theme"
+              [(ngModel)]="d.theme"
+              [value]="design.id"
+              [attr.aria-label]="design.title"
+            />
+            <span class="sample" aria-hidden="true"
+              ><pc-motif occasion [theme]="design.id"></pc-motif>
+              <span>{{ card().name }}</span></span
+            >
+            <span class="caption"
+              >{{ design.title }}
+              @if (d.theme === design.id) {
+                <i class="check" aria-hidden="true"></i>
+              }
+            </span>
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <div class="writing">
+      <h2>Text</h2>
+      <label
+        >Sprache der Karte<select name="language" [ngModel]="d.language" (ngModelChange)="pickLanguage($event)">
+          <option value="de">Deutsch</option>
+          <option value="en">Englisch</option>
+        </select></label
+      >
+      <pc-library [p]="d" [topics]="texts().topics" (apply)="apply($event)"></pc-library>
+      @if (previous) {
+        <button class="light undo" type="button" (click)="undo()">Vorigen Text wiederherstellen</button>
+      }
+      <label
+        >Überschrift<input
+          name="headline"
+          maxlength="90"
+          [placeholder]="k.wording[d.language].headline"
+          [(ngModel)]="d.headline"
+      /></label>
+      <label
+        >Nachricht<textarea
+          name="message"
+          rows="6"
+          maxlength="1200"
+          [placeholder]="k.wording[d.language].message"
+          [(ngModel)]="d.message"
+        ></textarea>
+      </label>
+      <div class="counter">{{ d.message.length }} / 1.200 Zeichen</div>
+      <label
+        >Abschluss<input
+          name="closing"
+          maxlength="60"
+          list="closings"
+          [placeholder]="k.wording[d.language].closing"
+          [(ngModel)]="d.closing"
+      /></label>
+      <datalist id="closings">
+        @for (closing of texts().closings; track closing) {
+          <option [value]="closing"></option>
+        }
+      </datalist>
+      <p class="field-hint">Sobald der Link abgelaufen ist, löscht Sealday den Text.</p>
+    </div>
+  </div>
+  <div class="editor-preview">
+    <article pcGreeting [p]="card()"></article>
+  </div>
+  <div class="actions">
+    <button [disabled]="busy() || !ready()">Speichern</button
+    ><button type="button" class="light" (click)="close()">Zurück</button>
+  </div>
+</form>

@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, inject } from "@angular/core";
+import { Component, Input, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
 import {
@@ -18,27 +18,19 @@ import {
 } from "./dates";
 import { Greeting } from "./greeting";
 import { Library } from "./library";
-import { Occasions } from "./occasions";
 import { Motif } from "./symbols";
 import type { Person } from "./types";
 
 /** Adding or editing a person: date, time zone, card design and greeting. */
 @Component({
   selector: "pc-editor",
-  imports: [FormsModule, Greeting, Library, Motif, Occasions],
+  imports: [FormsModule, Greeting, Library, Motif],
   templateUrl: "editor.html",
 })
 export class Editor {
   app = inject(APP);
   @Input({ required: true }) p!: Person;
-  @ViewChild(Occasions) occasions?: Occasions;
   earlyDays = [3, 7, 14]; // as in api/cards/early.py
-  save(p: Person) {
-    // Saving closes the editor and would drop a half-entered occasion.
-    if (this.occasions?.draft())
-      return this.app.error.set("Speichere den offenen Anlass oder brich ihn ab.");
-    void this.app.saveGreeting(p);
-  }
   celebrationLabel = celebrationLabel;
   choices = choices;
   designName = designName;

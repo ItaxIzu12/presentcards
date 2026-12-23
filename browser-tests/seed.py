@@ -15,8 +15,9 @@ from django.conf import settings
 from django.contrib.auth import BACKEND_SESSION_KEY, HASH_SESSION_KEY, SESSION_KEY
 from django.contrib.auth.models import User
 from django.utils.timezone import now
-from cards.calendar import occurrence, token
+from cards.calendar import occasion_token, occurrence, token
 from cards.models import Bucket, EarlyReminder, Occasion, Person
+from cards.occasions import FIXED, KINDS
 
 wanted = json.loads(sys.argv[1])
 # All tests share one IP address, so each one starts with fresh limits.
@@ -36,11 +37,22 @@ for entry in wanted.get("people", []):
     person.save()
     if entry.get("early"):
         EarlyReminder.objects.create(person=person, days=entry["early"])
+    links = []
     for item in entry.get("occasions", []):
         when = now().astimezone(ZoneInfo("Europe/Berlin")).date() + timedelta(days=item.get("inDays", 0))
-        Occasion.objects.create(person=person, kind=item["kind"], label=item.get("label", ""),
-                                day=when.day, month=when.month)
-    people.append({"name": person.name, "id": person.pk, "link": token(person, year)})
+        kind = item["kind"]
+        # Holidays have their own date, one-time events a year.
+        day, month = FIXED.get(kind, (when.day, when.month))
+        text = {k: item.get(k, "") for k in ("recipient", "headline", "message", "closing")}
+        occasion = Occasion(person=person, kind=kind, label=item.get("label", ""), day=day, month=month,
+                            year=when.year if KINDS[kind][0] == "once" or item.get("once") else None,
+                            region="de" if kind == "fathersday" else "", language=item.get("language", "de"),
+                            theme=item.get("theme", KINDS[kind][1][0]), **text)
+        current = occurrence(occasion, now())
+        occasion.message_until = current[2] if current and any(text.values()) else None
+        occasion.save()
+        links.append(occasion_token(occasion, current[0]) if current else "")
+    people.append({"name": person.name, "id": person.pk, "link": token(person, year), "occasions": links})
 session = import_module(settings.SESSION_ENGINE).SessionStore()
 session[SESSION_KEY] = str(user.pk)
 session[BACKEND_SESSION_KEY] = "django.contrib.auth.backends.ModelBackend"

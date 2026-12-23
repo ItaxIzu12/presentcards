@@ -5,13 +5,25 @@ self.addEventListener("activate", (e) => e.waitUntil(clients.claim()));
 self.addEventListener("message", (e) => {
   if (e.data === "version") e.ports[0]?.postMessage(3);
 });
-// Neutral on purpose: an occasion can also be a sad one.
+// Title and text of an occasion's notification. Holidays arrive without a
+// name for all their cards at once. "Heute bei …" is neutral on purpose: an
+// occasion named by the user can also be a sad one.
 function occasionText(p) {
+  const holidays = {
+    christmas: ["Weihnachten", "Heute ist Heiligabend. Deine Weihnachtskarten sind bereit."],
+    newyear: ["Neujahr", "Das neue Jahr ist da. Deine Neujahrskarten sind bereit."],
+  };
+  if (Object.hasOwn(holidays, p.w)) return holidays[p.w];
   const name = typeof p.name === "string" ? p.name : "";
-  if (name && p.w === "wedding") return "Heute ist der Hochzeitstag von " + name + ".";
-  if (name && p.w === "nameday") return "Heute ist der Namenstag von " + name + ".";
-  if (name && typeof p.l === "string") return "Heute bei " + name + ": " + p.l;
-  return "Heute ist ein Anlass aus deiner Liste.";
+  const card = name ? "Die Karte für " + name + " ist bereit." : "Die Karte ist bereit.";
+  if (p.w === "mothersday") return ["Muttertag", "Heute ist Muttertag. " + card];
+  if (p.w === "fathersday") return ["Vatertag", "Heute ist Vatertag. " + card];
+  if (name && p.w === "marriage") return ["Hochzeit", "Heute ist die Hochzeit von " + name + ". Die Karte ist bereit."];
+  if (name && p.w === "wedding") return ["Hochzeitstag", "Heute ist der Hochzeitstag von " + name + ". Die Karte ist bereit."];
+  if (name && p.w === "anniversary") return ["Jahrestag", "Heute ist der Jahrestag von " + name + ". Die Karte ist bereit."];
+  if (name && p.w === "nameday") return ["Namenstag", "Heute ist der Namenstag von " + name + ". Die Karte ist bereit."];
+  if (name && typeof p.l === "string") return ["Sealday", "Heute bei " + name + ": " + p.l];
+  return ["Sealday", "Heute ist ein Anlass aus deiner Liste."];
 }
 // The date instead of "in 7 days", because the push may arrive days later.
 function earlyText(p) {
@@ -28,10 +40,12 @@ self.addEventListener("push", (e) => {
   // Payloads: "test", a bare person id (older servers) or JSON
   // {id, y: year, k: kind, r: receipt, x?: expiry in seconds, name?,
   // a?: asked again}. Other occasions add {o: occasion id, w?: which kind,
-  // l?: label}; w and l only together with the name. A reminder ahead of the
+  // l?: label, g?: one notification for all cards of a holiday}; w and l
+  // only together with the name, or w for a public holiday. A reminder ahead of the
   // birthday adds {e: date of the birthday}.
   const text = e.data?.text() || "";
   let id = "";
+  let title = "Sealday";
   let body = "Heute hat jemand Geburtstag. Die Karte ist bereit.";
   let tag = "";
   let renotify = false;
@@ -50,14 +64,18 @@ self.addEventListener("push", (e) => {
       if (/^\d+$/.test(p.id)) {
         id = String(p.id);
         const occasion = /^\d+$/.test(p.o) ? String(p.o) : "";
-        if (occasion) body = occasionText(p);
+        const shared = occasion && p.g === 1 && /^[a-z]{1,12}$/.test(p.w);
+        if (occasion) {
+          [title, body] = occasionText(p);
+          id = shared ? "occasions" : "o" + occasion;
+        }
         else if (/^\d{4}-\d{2}-\d{2}$/.test(p.e)) body = earlyText(p);
         else if (typeof p.name === "string")
           body = p.name + " hat heute Geburtstag. Die Karte ist bereit.";
         // One notification per birthday and kind: a repeated delivery of
         // the same reminder replaces it quietly instead of stacking up.
         if (/^\d{4}$/.test(String(p.y)) && /^[a-z]{1,12}$/.test(p.k))
-          tag = "sealday-" + (occasion ? "o" + occasion : id) + "-" + p.y + "-" + p.k;
+          tag = "sealday-" + (shared ? p.w : id) + "-" + p.y + "-" + p.k;
         renotify = p.a === 1 && tag !== "";
         if (typeof p.r === "string" && /^\d{1,18}\.[0-9a-f]{32}$/.test(p.r))
           receipt = p.r;
@@ -69,7 +87,7 @@ self.addEventListener("push", (e) => {
   const options = { body, icon: "/192.png", data: id };
   if (tag) Object.assign(options, { tag, renotify });
   e.waitUntil(
-    self.registration.showNotification("Sealday", options).then(() =>
+    self.registration.showNotification(title, options).then(() =>
       // Tell Sealday the push arrived. Only the signed token is sent, no
       // cookie; it says nothing about whether anyone looked at it.
       receipt
@@ -87,7 +105,12 @@ self.addEventListener("push", (e) => {
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   const data = String(e.notification.data || "");
-  e.waitUntil(
-    clients.openWindow(/^\d+$/.test(data) ? "/#person/" + data : "/"),
-  );
+  const place = /^\d+$/.test(data)
+    ? "/#person/" + data
+    : /^o\d+$/.test(data)
+      ? "/#occasion/" + data.slice(1)
+      : data === "occasions"
+        ? "/#occasions"
+        : "/";
+  e.waitUntil(clients.openWindow(place));
 });

@@ -1,75 +1,193 @@
-/* Occasions besides the birthday: a section in the editor, plain rows in the
-   overview and hollow marks in the calendar, where birthdays are filled. */
-.occasions {
+/* The occasions area: one event leads with the envelopes that belong to it,
+   the others follow as quiet lists, the day in the margin. */
+.tones + .event-lead {
   margin-top: 32px;
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
 }
-.occasions > p,
-.occasion-form > p {
-  margin-top: 4px;
-  font-size: 14px;
+.event-lead {
+  padding-bottom: 32px;
 }
-.occasions h3:focus {
-  outline: none;
+.event-lead > h2 {
+  max-width: 22ch;
+  font-size: clamp(24px, 2.6vw, 30px);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
-.occasions ul {
+.event-lead > p {
+  margin-top: 8px;
+}
+.event-mails {
   list-style: none;
-  margin: 12px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 32px 28px;
+  margin: 24px 0;
   padding: 0;
 }
-.occasions li {
-  display: flex;
+.event-mails li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 4px;
-  min-height: 56px;
+  gap: 12px 8px;
+  max-width: 340px;
 }
-.occasions li + li {
-  border-top: 1px solid var(--line);
+button.event-mail {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  padding: 0;
 }
-.occasion-what {
-  flex: 1;
+.event-mail .mail {
+  width: 100%;
+  margin: 0;
+}
+@media (hover: hover) {
+  .event-mail:hover .mail {
+    transform: translateY(-4px);
+  }
+}
+.event-who {
   min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 16px;
 }
-.occasion-what strong {
-  font-weight: 500;
+.event-who h3 {
+  font-size: 18px;
   overflow-wrap: anywhere;
 }
-.occasion-what span {
-  color: var(--muted);
+.event-who p {
+  font-size: 14px;
 }
-.occasions > button {
-  margin-top: 12px;
+.event,
+.occasion-brief {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 0 24px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
 }
-.occasion-form {
-  margin-top: 12px;
-  padding: 0 16px 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+.event-when {
+  padding-top: 16px;
 }
-.occasion-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.today-occasions {
-  padding-bottom: 8px;
-}
-.today-occasions h2 {
+.event-when h2,
+.occasion-brief > h2 {
   font-size: 16px;
   letter-spacing: 0;
+  overflow-wrap: anywhere;
 }
-.entry-mark {
-  flex-shrink: 0;
-  width: 52px;
+.event-when p {
+  font-size: 14px;
+}
+.events-past {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+/* Empty: the kinds themselves are the invitation. */
+.occasions-empty > p {
+  max-width: 52ch;
+  margin: 8px 0 24px;
+}
+.kind-choice {
   display: grid;
-  place-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 32px;
+}
+.kind-choice h3 {
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+button.kind {
+  width: 100%;
+  min-height: 48px;
+  justify-content: space-between;
+  padding: 10px 4px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+}
+button.kind i {
   color: var(--muted);
+}
+
+/* Editor */
+.occasion-date {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 12px;
+}
+.occasion-date.with-year {
+  grid-template-columns: 1fr 2fr 1.2fr;
+}
+.occasion-designs {
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+/* As a float the legend leaves the border and becomes an ordinary heading. */
+.occasion-designs legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 16px;
+}
+.occasion-designs legend + * {
+  clear: both;
+}
+.occasion-designs .gallery {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.occasion-designs .sample pc-motif {
+  width: 150px;
+  max-width: 100%;
+}
+.text-question {
+  margin: 16px 0 0;
+}
+.text-question p {
+  color: var(--ink);
+}
+.text-question .actions {
+  margin-top: 12px;
+}
+
+/* In the overview: the next few, in a block of their own. */
+.occasion-brief {
+  margin-top: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.occasion-brief > h2 {
+  padding-top: 28px;
+}
+button.brief-row {
+  width: 100%;
+  min-height: 72px;
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 10px 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+.brief-row .mini-mail {
+  flex-shrink: 0;
+  margin: 0 5px;
+}
+.brief-row > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.brief-row small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+}
+.brief-row > i {
+  color: var(--muted);
+}
+.occasion-brief li + li {
+  border-top: 1px solid var(--line);
 }
 
 .cal-name.occasion::before {
@@ -82,6 +200,25 @@
   border-radius: 2px;
 }
 @media (max-width: 760px) {
+  .event,
+  .occasion-brief {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .occasion-brief > h2 {
+    padding-top: 12px;
+  }
+  .event-mails {
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: 24px 16px;
+  }
+  /* Below name and pencil, as in the lists. */
+  .event-mails .entry-share {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+  .event-mails li {
+    align-content: start;
+  }
   .cal-name.occasion {
     width: 7px;
     height: 7px;
@@ -97,14 +234,24 @@
   margin-top: 8px;
   font-size: 14px;
 }
-.occasions-later {
-  margin-top: 24px;
-  font-size: 14px;
-}
 .entry-who > p span,
 .today-reminders li strong,
 .notice-preview p,
 .notice-preview small {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.calendar-heart {
+  --icon: url(/calendar-heart.svg);
+}
+@media (max-width: 899px) {
+  /* Four places at the bottom instead of three. */
+  .signed-in nav {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+  .signed-in nav button {
+    min-width: 0;
+    padding: 8px 2px;
+  }
 }

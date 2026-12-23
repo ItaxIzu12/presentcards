@@ -1,0 +1,225 @@
+<svg
+  viewBox="0 0 240 96"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  @switch (theme) {
+    @case ("fir") {
+      @for (side of [1, -1]; track side) {
+        <g [attr.transform]="'translate(120 18) scale(' + side + ' 1)'">
+          @for (b of [[18, 98], [44, 66]]; track b[0]) {
+            <g [attr.transform]="'rotate(' + b[0] + ')'">
+              <path [attr.d]="'M4 0H' + b[1]" />
+              @for (n of needles; track n) {
+                @if (n < b[1] - 4) {
+                  <path
+                    stroke-width="1.1"
+                    [attr.d]="needle(n, b[1])"
+                  />
+                }
+              }
+            </g>
+          }
+        </g>
+      }
+      <path d="M120 18V54M84 30V48M156 30V48" stroke-width="1" />
+      <g fill="var(--card)">
+        <circle cx="120" cy="66" r="12" />
+        <circle cx="84" cy="56" r="8" />
+        <circle cx="156" cy="56" r="8" />
+      </g>
+      <path d="M108.6 63Q120 69 131.4 63M109 70Q120 76 131 70M76.4 55Q84 59 91.6 55M148.4 55Q156 59 163.6 55" stroke-width="1" />
+      <path
+        d="M120 18C110 6 100 8 102 14S114 20 120 18C130 6 140 8 138 14S126 20 120 18L112 28M120 18L128 28"
+        fill="currentColor"
+        fill-opacity=".2"
+      />
+    }
+    @case ("starlight") {
+      <path d="M12 86H228" />
+      <g fill="var(--card)">
+        <path d="M34 86V62L50 46L66 62V86Z" />
+        <path d="M66 86V54H88V86ZM63 54L77 40L91 54Z" />
+        <path d="M100 86V48L108 20L116 48V86Z" />
+        <path d="M116 86V60L132 50L148 60V86Z" />
+        <path d="M156 86V64L174 48L192 64V86Z" />
+      </g>
+      <g fill="currentColor" stroke="none">
+        <path d="M45 66H50V72H45ZM52 66H57V72H52ZM73 60H81V68H73ZM128 64H136V74H128ZM163 68H169V75H163ZM179 68H185V75H179ZM106 54H110V62Q108 58 106 62Z" />
+        <circle cx="26" cy="30" r="1.4" />
+        <circle cx="58" cy="22" r="1.4" />
+        <circle cx="84" cy="14" r="1.4" />
+        <circle cx="142" cy="30" r="1.4" />
+        <circle cx="214" cy="42" r="1.4" />
+        <circle cx="204" cy="12" r="1.4" />
+      </g>
+      <path d="M204 86L212 66L220 86M206 78H218M18 86L24 70L30 86" stroke-width="1.1" />
+      <g transform="translate(174 22)">
+        @for (a of [0, 45, 90, 135, 180, 225, 270, 315]; track a) {
+          <path
+            [attr.transform]="'rotate(' + a + ')'"
+            [attr.d]="a % 90 ? 'M0 0L-2.4 -5L0 -11L2.4 -5Z' : 'M0 0L-3 -7L0 -18L3 -7Z'"
+            fill="currentColor"
+            stroke-width=".8"
+          />
+        }
+      </g>
+    }
+    @case ("midnight") {
+      <circle cx="120" cy="50" r="36" />
+      <circle cx="120" cy="50" r="32" stroke-width="1" />
+      @for (a of twelve; track a) {
+        <path
+          [attr.transform]="'rotate(' + a + ' 120 50)'"
+          [attr.d]="a % 90 ? 'M120 22V25' : 'M120 21V28'"
+        />
+      }
+      <path d="M120 50V32" stroke-width="2.6" />
+      <path d="M120 50L117.4 25.5" />
+      <circle cx="120" cy="50" r="2.4" fill="currentColor" />
+      @for (c of [[44, 44, 1], [196, 34, 0.8]]; track c[0]) {
+        <g [attr.transform]="'translate(' + c[0] + ' ' + c[1] + ') scale(' + c[2] + ')'">
+          @for (a of twelve; track a) {
+            <g [attr.transform]="'rotate(' + a + ')'">
+              <path [attr.d]="a % 60 ? 'M0 -9V-19' : 'M0 -7V-26'" stroke-width="1.2" />
+              <circle cx="0" [attr.cy]="a % 60 ? -23 : -30" r="1.4" fill="currentColor" stroke="none" />
+            </g>
+          }
+        </g>
+      }
+      <path d="M44 72Q46 84 40 94M196 58Q193 76 200 92" stroke-width="1" stroke-dasharray="1 4" />
+    }
+    @case ("firstlight") {
+      @for (r of [14, 24, 34]; track r) {
+        <path [attr.d]="'M' + (120 - r) + ' 66A' + r + ' ' + r + ' 0 0 1 ' + (120 + r) + ' 66'" [attr.fill]="r === 14 ? 'currentColor' : 'none'" [attr.fill-opacity]="0.25" />
+      }
+      @for (a of [-80, -60, -40, -20, 0, 20, 40, 60, 80]; track a) {
+        <path [attr.transform]="'rotate(' + a + ' 120 66)'" [attr.d]="a % 40 ? 'M120 24V18' : 'M120 25V10'" />
+      }
+      <path d="M18 66H222M40 74H200M70 82H170M98 90H142" />
+      <path d="M42 36Q48 30 52 36Q56 30 62 36M182 26Q187 21 191 26Q195 21 200 26" stroke-width="1.2" />
+    }
+    @case ("wreath") {
+      <circle cx="120" cy="48" r="33" stroke-width="1" />
+      @for (i of leaves; track i) {
+        <path
+          [attr.transform]="'rotate(' + i * 18 + ' 120 48)'"
+          [attr.d]="i % 2 ? 'M120 15C126 12 128 6 125 0C119 4 117 10 120 15Z' : 'M120 15C126 18 132 23 130 29C123 28 119 22 120 15Z'"
+          fill="var(--card)"
+          stroke-width="1.2"
+        />
+      }
+      @for (f of [[120, 81, 1.2], [102, 76, 0.9], [138, 76, 0.9], [90, 64, 0.65], [150, 64, 0.65]]; track f[0]) {
+        <g [attr.transform]="'translate(' + f[0] + ' ' + f[1] + ') scale(' + f[2] + ')'">
+          @for (a of [0, 72, 144, 216, 288]; track a) {
+            <ellipse cx="0" cy="-6" rx="4.4" ry="6" [attr.transform]="'rotate(' + a + ')'" fill="var(--card)" />
+          }
+          <circle r="2.6" fill="currentColor" />
+        </g>
+      }
+    }
+    @case ("rings") {
+      <circle cx="104" cy="54" r="26" />
+      <circle cx="104" cy="54" r="21.5" stroke-width="1" />
+      <circle cx="137" cy="54" r="26" stroke="var(--card)" stroke-width="7" />
+      <circle cx="137" cy="54" r="26" />
+      <circle cx="137" cy="54" r="21.5" stroke-width="1" />
+      <path d="M123.7 76.4A26 26 0 0 0 129.6 58" stroke="var(--card)" stroke-width="7" stroke-linecap="butt" />
+      <path d="M116.5 76.8A26 26 0 0 0 130 54M114.4 72.8A21.5 21.5 0 0 0 125.5 54" />
+      @for (side of [1, -1]; track side) {
+        <g [attr.transform]="'translate(120.5 54) scale(' + side + ' 1)'">
+          <path d="M50 8Q74 10 98 -8" />
+          @for (l of [[60, 9, -30], [70, 7, -36], [80, 3, -40], [89, -2, -46]]; track l[0]) {
+            <g [attr.transform]="'translate(' + l[0] + ' ' + l[1] + ')'">
+              <path [attr.transform]="'rotate(' + l[2] + ')'" d="M0 0C3 -6 9 -7 13 -4C10 1 5 2 0 0Z" fill="var(--card)" stroke-width="1.2" />
+              <path [attr.transform]="'rotate(' + (l[2] + 62) + ')'" d="M0 0C3 -5 8 -6 11 -3C8 1 4 2 0 0Z" fill="var(--card)" stroke-width="1.2" />
+            </g>
+          }
+        </g>
+      }
+      <path d="M137 28L131 20L134 15H140L143 20ZM131 20H143" fill="var(--card)" />
+    }
+    @case ("rosewood") {
+      <!-- The rings of a tree, in the shape of a heart: one for every year. -->
+      <g transform="translate(120 50)">
+        @for (s of [1, 0.86, 0.71, 0.58, 0.44, 0.31, 0.18]; track s) {
+          <path
+            [attr.transform]="'scale(' + s + ')'"
+            [attr.stroke-width]="(s === 1 ? 2.2 : 1.1) / s"
+            d="M0 42C-20 27 -47 7 -46 -17C-45 -39 -14 -47 0 -23C14 -47 45 -39 46 -17C47 7 20 27 0 42Z"
+          />
+        }
+        <path d="M46 -17L39 -15M-34 19L-28 14M8 34L6 28" stroke-width="1" />
+      </g>
+    }
+    @case ("lantern") {
+      <path d="M10 10Q120 58 230 10" />
+      @for (l of [[42, 21.4, 0.8], [81, 30.1, 0.95], [120, 34, 1.15], [159, 30.1, 0.95], [198, 21.4, 0.8]]; track l[0]) {
+        <g [attr.transform]="'translate(' + l[0] + ' ' + l[1] + ') scale(' + l[2] + ')'">
+          <path d="M0 0V8M-5 8H5M-5 38H5M0 38V46" />
+          <ellipse cx="0" cy="23" rx="15" ry="15" fill="currentColor" fill-opacity=".22" />
+          <ellipse cx="0" cy="23" rx="7.5" ry="15" stroke-width="1" />
+          <path d="M0 8V38M-14 18Q0 22 14 18M-14 28Q0 32 14 28" stroke-width="1" />
+        </g>
+      }
+    }
+    @case ("peony") {
+      @for (side of [1, -1]; track side) {
+        <g [attr.transform]="'translate(120 56) scale(' + side + ' 1)'">
+          <path d="M30 6C48 -16 74 -14 92 2C74 20 48 22 30 6ZM32 6Q62 2 90 2M52 4L60 -7M52 4L62 13M68 3L76 -5M68 3L77 10" fill="var(--card)" stroke-width="1.2" />
+        </g>
+      }
+      <g transform="translate(120 50)">
+        @for (ring of [[9, 1, 0], [7, 0.74, 20], [5, 0.48, 8]]; track ring[0]) {
+          @for (a of around(ring[0]); track a) {
+            <path
+              [attr.transform]="'rotate(' + (a + ring[2]) + ') scale(' + ring[1] + ')'"
+              [attr.stroke-width]="1.4 / ring[1]"
+              d="M0 0C-18 -12 -20 -36 -8 -43Q-4 -39 0 -43Q4 -39 8 -43C20 -36 18 -12 0 0Z"
+              fill="var(--card)"
+            />
+          }
+        }
+        <circle r="6" fill="currentColor" />
+      </g>
+    }
+    @case ("oak") {
+      @for (side of [1, -1]; track side) {
+        <g [attr.transform]="'translate(120 60) scale(' + side + ' 1) rotate(-20)'">
+          <path
+            d="M10 0C14 -11 24 -15 28 -8C30 -22 45 -25 49 -13C54 -25 69 -23 70 -11C80 -17 92 -9 96 0C90 9 80 15 71 10C68 22 53 23 49 12C44 23 30 20 28 8C23 14 14 10 10 0Z"
+            fill="var(--card)"
+          />
+          <path d="M0 0H90M28 0L36 -11M28 0L36 10M48 0L58 -12M48 0L58 11M68 0L77 -7M68 0L77 7" stroke-width="1" />
+        </g>
+      }
+      @for (a of [[106, 16], [134, -16]]; track a[0]) {
+        <g [attr.transform]="'translate(' + a[0] + ' 62) rotate(' + a[1] + ')'">
+          <path d="M-9 0C-9 16 -4 23 0 27C4 23 9 16 9 0Z" fill="var(--card)" />
+          <path d="M-11 0C-11 -11 11 -11 11 0ZM0 -8V-16" fill="currentColor" fill-opacity=".3" />
+        </g>
+      }
+    }
+    @case ("horizon") {
+      <circle cx="158" cy="26" r="13" fill="currentColor" fill-opacity=".25" />
+      <path d="M14 82L66 34L88 54L122 22L168 66L184 52L226 82" fill="var(--card)" />
+      <path d="M122 22L113 40L121 37L128 44L134 34M66 34L60 46L67 44L73 48" stroke-width="1" />
+      <path d="M14 82H226M34 90H206" />
+    }
+    @case ("paperboat") {
+      <path d="M120 8L150 50H90Z" fill="var(--card)" />
+      <path d="M120 8V50" stroke-width="1" />
+      <path d="M62 44L90 50H150L178 44L156 72H84Z" fill="var(--card)" />
+      <path d="M90 50L120 72L150 50" stroke-width="1" />
+      <path d="M120 8L136 50" stroke-width="1" opacity=".5" />
+      @for (w of [[24, 74], [44, 83], [68, 91]]; track w[0]) {
+        <path [attr.d]="wave(w[0], w[1])" />
+      }
+      <path d="M34 26Q39 21 43 26Q47 21 52 26M192 18Q196 14 200 18Q204 14 208 18" stroke-width="1.2" />
+    }
+  }
+</svg>

@@ -44,7 +44,7 @@ class NoticeLifecycleMigrationTests(TransactionTestCase):
         self.assertEqual((Person.objects.get().message, Device.objects.count()), ("Hallo", 3))
         self.assertEqual(token(Person.objects.get(), 2027), link)
         # The worker of today needs the tables of today.
-        self.migrate("0012_early_cascade")
+        self.migrate("0013_occasion_cards")
         with patch.dict("os.environ", VAPID_PRIVATE="x", CONTACT="x"), \
                 patch("worker.now", return_value=T), patch("worker.webpush") as push:
             worker.tick()

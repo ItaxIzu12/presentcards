@@ -17,14 +17,25 @@ type Wanted = {
     headline?: string;
     message?: string;
     early?: 3 | 7 | 14;
-    occasions?: { kind: "wedding" | "nameday" | "custom"; label?: string; inDays?: number }[];
+    occasions?: {
+      kind: string;
+      label?: string;
+      inDays?: number;
+      once?: boolean;
+      theme?: string;
+      language?: "de" | "en";
+      recipient?: string;
+      headline?: string;
+      message?: string;
+      closing?: string;
+    }[];
   }[];
 };
 export type Account = {
   username: string;
   password: string;
   session: string;
-  people: { name: string; id: number; link: string }[];
+  people: { name: string; id: number; link: string; occasions: string[] }[];
 };
 
 const script = readFileSync(join(__dirname, "..", "seed.py"), "utf8");

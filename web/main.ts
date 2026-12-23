@@ -10,6 +10,8 @@ import { isActive, whenLabel, zoneCity, type Dated } from "./app/dates";
 import { designs, suggestion } from "./app/designs";
 import { Editor } from "./app/editor";
 import { Greeting } from "./app/greeting";
+import { OccasionArea } from "./app/occasion-area";
+import { OccasionEditor, type OccasionDraft } from "./app/occasion-editor";
 import { Overview } from "./app/overview";
 import { ReminderSettings, Reminders } from "./app/reminders";
 import { SignIn } from "./app/sign-in";
@@ -19,7 +21,7 @@ import { workerVersion } from "./app/worker-version";
 
 @Component({
   selector: "pc-root",
-  imports: [Account, Admin, Editor, Greeting, Overview, Reminders, SignIn, Toast],
+  imports: [Account, Admin, Editor, Greeting, OccasionArea, OccasionEditor, Overview, Reminders, SignIn, Toast],
   templateUrl: "app.html",
   providers: [{ provide: APP, useExisting: forwardRef(() => App) }],
 })
@@ -99,19 +101,31 @@ export class App {
 
   // Navigation. View state lives here so it survives the editor and
   // switching between overview and calendar.
-  // Beyond these three, 3 is the account administration, 4 the own account.
-  tabs = ["Übersicht", "Kalender", "Erinnerungen"];
-  tab = 0;
+  // 3 is the account administration, 4 the own account.
+  places = [
+    { tab: 0, title: "Übersicht", icon: "home" },
+    { tab: 1, title: "Kalender", icon: "calendar" },
+    { tab: 5, title: "Anlässe", icon: "calendar-heart" },
+    { tab: 2, title: "Erinnerungen", icon: "bell" },
+  ];
+  tab = /^#occasions?(\/|$)/.test(location.hash) ? 5 : 0;
   query = "";
   pageSize = 8;
   shown = 8;
   calYear = new Date().getFullYear();
   calMonth = new Date().getMonth();
   edit: Person | null = null;
-  // The occasion the editor opens with, if one was chosen in a list.
-  editOccasion = 0;
+  // The occasions area has routes of its own: /#occasions, and /#occasion/<id>
+  // for a notification, which opens the card.
+  occasionDraft = signal<OccasionDraft | null>(null);
+  occasionWanted = signal(/^#occasion\/\d+$/.test(location.hash) ? Number(location.hash.slice(10)) : 0);
+  showOccasion(id: number) {
+    this.switchTab(5);
+    this.occasionWanted.set(id);
+  }
   switchTab(i: number) {
     this.tab = i;
+    history.replaceState(null, "", i === 5 ? "/#occasions" : "/");
     this.info.set("");
     this.error.set("");
     this.resetShown();
@@ -162,9 +176,8 @@ export class App {
       message: "",
     };
   }
-  change(p: Person, occasion = 0) {
+  change(p: Person) {
     window.scrollTo(0, 0);
-    this.editOccasion = occasion;
     this.edit = { rotation: "fixed", ...p };
   }
   saveGreeting(p: Person) {
@@ -183,7 +196,8 @@ export class App {
     if (confirm("Bisherigen Link ungültig machen?"))
       this.request("revoke", { id: p.id });
   }
-  async share(p: Person) {
+  /** Birthdays are counted by design, occasions are not part of the statistics. */
+  async share(p: { link?: string; theme: string; id?: number }, counted = true) {
     const url =
       (this.state()?.publicCardOrigin || location.origin) + "/#c/" + p.link;
     try {
@@ -194,7 +208,7 @@ export class App {
         this.info.set("Link kopiert.");
       }
       // Counting is optional and must never turn a successful share into an error.
-      void this.api("share-count", {
+      if (counted) void this.api("share-count", {
         theme: p.theme, kind: nativeShare ? "shared" : "copied", id: p.id,
       }).catch(() => {});
     } catch {
@@ -204,7 +218,7 @@ export class App {
 
   // Card preview opens in a native modal dialog (Escape, focus return and
   // the inert background come from the browser).
-  focus = signal<number>(Number(location.hash.split("/")[1]));
+  focus = signal<number>(location.hash.startsWith("#person/") ? Number(location.hash.split("/")[1]) : 0);
   previewOpen = signal(false);
   previewPerson() {
     return this.state()?.people.find((p) => p.id === this.focus()) ?? null;

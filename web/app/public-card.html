@@ -12,12 +12,13 @@
       <p role="alert">{{ error() }}</p>
     }
     @if (card(); as p) {
+      @let text = words(p);
       @if (phase() !== "open") {
         <div
-          [class]="'invite ' + p.theme"
+          [class]="'invite ' + p.theme + ' ' + trim(p)"
           [class.opening]="phase() === 'opening'"
         >
-          <small>Eine Geburtstagskarte für</small>
+          <small>{{ text.envelope }}</small>
           <h1>{{ p.name }}</h1>
           <button
             class="envelope"
@@ -27,7 +28,7 @@
               <span class="mail-back"></span>
               <span class="mail-letter"
                 ><pc-card-symbol
-                  [kind]="celebration(p.theme)"
+                  [kind]="symbol(p)"
                 ></pc-card-symbol
                 ><span class="mail-name">{{ p.name.trim() }}</span></span
               >
@@ -37,12 +38,15 @@
               @for (spark of [0, 1, 2, 3, 4]; track spark) {
                 <span class="mail-spark"
                   ><pc-card-symbol
-                    [kind]="celebration(p.theme)"
+                    [kind]="symbol(p)"
                   ></pc-card-symbol
                 ></span>
               }
+              @if (p.kind) {
+                <span class="mail-trim"></span>
+              }
             </span>
-            <span class="envelope-label">Deine Karte öffnen</span>
+            <span class="envelope-label">{{ text.open }}</span>
           </button>
         </div>
       } @else {
@@ -51,9 +55,7 @@
           <img src="/logo.svg" width="32" height="32" alt="" />
           <div>
             <p>
-              <strong>Mit Sealday verschickt.</strong> Sealday erinnert an
-              die Geburtstage der Menschen, die dir wichtig sind, und macht
-              daraus eine Karte wie diese.
+              <strong>{{ text.sent }}</strong> {{ text.about }}
             </p>
             @if (interested()) {
               <p role="status">
@@ -62,18 +64,19 @@
                 sie kann eine Einladung für dich anfragen. Gespeichert wird
                 dabei nur ein Zähler, nichts über dich.
               </p>
-            } @else {
+            } @else if (!p.kind) {
               <button type="button" class="light" (click)="showInterest()">
                 Ich möchte Sealday auch nutzen
               </button>
             }
             <p class="legal-links">
-              <a href="/datenschutz.html">Datenschutz</a> ·
-              <a href="/impressum.html">Impressum</a>
+              <a href="/datenschutz.html">{{ text.privacy }}</a> ·
+              <a href="/impressum.html">{{ text.imprint }}</a>
             </p>
           </div>
         </aside>
-        <div [class]="'confetti ' + p.theme" aria-hidden="true">
+        @if (fall(p); as pieces) {
+        <div [class]="pieces + ' ' + p.theme" aria-hidden="true">
           @for (bit of confetti; track $index) {
             <span
               [class]="'bit ' + bit.kind"
@@ -85,6 +88,7 @@
             ></span>
           }
         </div>
+        }
       }
     } @else if (!error()) {
       <p>Karte wird geladen …</p>

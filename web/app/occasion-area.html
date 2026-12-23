@@ -1,0 +1,207 @@
+@let people = app.state()!.people;
+@let next = coming();
+
+<!-- The envelope the recipient opens later, with the trim of its collection. -->
+<ng-template #mail let-c>
+  <span class="mail" aria-hidden="true">
+    <span class="mail-back"></span>
+    <span class="mail-pocket"></span>
+    <span class="mail-flap"></span>
+    <span class="mail-seal">{{ initial(c) }}</span>
+    <span class="mail-trim"></span>
+  </span>
+</ng-template>
+
+<ng-template #actions let-c>
+  @if (active(c)) {
+    <button type="button" class="entry-share" [attr.aria-label]="'Karte teilen: ' + c.person.name" (click)="share(c)">
+      <i class="send"></i>Teilen
+    </button>
+  }
+  <button
+    type="button"
+    class="icon"
+    title="Bearbeiten"
+    [attr.aria-label]="c.person.name + ', ' + title(c.occasion) + ' bearbeiten'"
+    (click)="edit(c)"
+  >
+    <i class="pencil"></i>
+  </button>
+</ng-template>
+
+<ng-template #entry let-c>
+  <li class="entry">
+    <button
+      type="button"
+      [class]="'entry-card ' + c.occasion.theme"
+      aria-haspopup="dialog"
+      [attr.aria-label]="'Vorschau: ' + c.person.name + ', ' + title(c.occasion)"
+      (click)="preview(c)"
+    >
+      <span class="mini-mail" aria-hidden="true"></span>
+    </button>
+    <div class="entry-who">
+      <h3>{{ cardOf(c.person, c.occasion).name }}</h3>
+      <p><span>{{ written(c.occasion) ? "Text steht" : "Noch ohne eigenen Text" }}</span></p>
+    </div>
+    <ng-container *ngTemplateOutlet="actions; context: { $implicit: c }" />
+  </li>
+</ng-template>
+
+<div class="heading">
+  <h1>Anlässe</h1>
+  @if (people.length && (next.length || past().length)) {
+    <button type="button" aria-label="Anlass hinzufügen" title="Anlass hinzufügen" (click)="addNext()">
+      <i class="plus"></i><span>Anlass hinzufügen</span>
+    </button>
+  }
+</div>
+
+@if (used().length > 1) {
+  <div class="tones" role="group" aria-label="Anlässe filtern">
+    <button type="button" [attr.aria-pressed]="!category()" (click)="category.set('')">Alle</button>
+    @for (c of used(); track c.id) {
+      <button type="button" [attr.aria-pressed]="category() === c.id" (click)="category.set(c.id)">
+        {{ c.title }}
+      </button>
+    }
+  </div>
+}
+
+@if (!people.length) {
+  <div class="occasions-empty">
+    <h2>Eine Karte braucht jemanden, der sie bekommt</h2>
+    <p>Trag zuerst eine Person ein. Danach wählst du hier den Anlass.</p>
+    <button type="button" (click)="app.create()"><i class="plus"></i>Person hinzufügen</button>
+  </div>
+} @else if (!next.length && !past().length) {
+  <div class="occasions-empty">
+    <h2>Wofür möchtest du eine Karte schreiben?</h2>
+    <p>
+      Jeder Anlass hat eigene Karten und Texte. Sealday erinnert dich, wenn es
+      so weit ist.
+    </p>
+    <div class="kind-choice">
+      @for (c of categories; track c.id) {
+        <div role="group" [attr.aria-labelledby]="'kinds-' + c.id">
+          <h3 [id]="'kinds-' + c.id">{{ c.title }}</h3>
+          @for (k of kindsIn(c.id); track k.id) {
+            <button type="button" class="kind" (click)="add(k.id)">
+              {{ k.title }}<i class="chevron-right"></i>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}
+
+@for (e of next; track e.key) {
+  @if ($first) {
+    <div class="event-lead" role="group" aria-labelledby="event-lead">
+      <h2 id="event-lead">{{ headline(e) }}</h2>
+      <p>{{ opening(e.cards[0]) }}</p>
+      @if (e.cards.length > 4) {
+        <!-- Christmas can mean many cards: then a list is easier to use. -->
+        <ul class="entries">
+          @for (c of e.cards; track c.occasion.id) {
+            <ng-container *ngTemplateOutlet="entry; context: { $implicit: c }" />
+          }
+        </ul>
+      } @else {
+      <ul class="event-mails">
+        @for (c of e.cards; track c.occasion.id) {
+          <li>
+            <button
+              type="button"
+              [class]="'event-mail envelope ' + c.occasion.theme + ' ' + trim(c.occasion)"
+              aria-haspopup="dialog"
+              [attr.aria-label]="'Vorschau: ' + c.person.name + ', ' + e.title"
+              (click)="preview(c)"
+            >
+              <ng-container *ngTemplateOutlet="mail; context: { $implicit: c }" />
+            </button>
+            <div class="event-who">
+              <h3>{{ cardOf(c.person, c.occasion).name }}</h3>
+              <p>{{ written(c.occasion) ? "Text steht" : "Noch ohne eigenen Text" }}</p>
+            </div>
+            <ng-container *ngTemplateOutlet="actions; context: { $implicit: c }" />
+          </li>
+        }
+      </ul>
+      }
+      @if (repeatable(e) && e.cards.length < people.length) {
+        <button type="button" class="light" (click)="add(e.kind, e)">
+          <i class="plus"></i>Noch eine Karte zu {{ e.title }}
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="event" role="group" [attr.aria-label]="e.title">
+      <div class="event-when">
+        <h2>{{ e.title }}</h2>
+        <p>{{ date(e.cards[0], { day: "numeric", month: "long" }) }}, {{ inline(app.when(dated(e.cards[0]))) }}</p>
+      </div>
+      <ul class="entries">
+        @for (c of e.cards; track c.occasion.id) {
+          <ng-container *ngTemplateOutlet="entry; context: { $implicit: c }" />
+        }
+      </ul>
+    </div>
+  }
+}
+
+@if (past().length) {
+  <details class="events-past">
+    <summary>Vergangen</summary>
+    <ul class="entries">
+      @for (e of past(); track e.key) {
+        @for (c of e.cards; track c.occasion.id) {
+          <li class="entry">
+            <div class="entry-who">
+              <h3>{{ c.person.name }}</h3>
+              <p><span>{{ e.title }}</span><span>{{ date(c, { dateStyle: "long" }) }}</span></p>
+            </div>
+            <button
+              type="button"
+              class="icon"
+              title="Löschen"
+              [attr.aria-label]="c.person.name + ', ' + e.title + ' löschen'"
+              (click)="remove(c)"
+            >
+              <i class="trash-2"></i>
+            </button>
+          </li>
+        }
+      }
+    </ul>
+  </details>
+}
+
+<dialog #dialog class="sheet" aria-labelledby="occasion-preview-title" (close)="closed()" (click)="backdrop($event)">
+  @if (previewed(); as c) {
+    <div class="sheet-head">
+      <div>
+        <small>{{ title(c.occasion) }}, {{ date(c, { day: "numeric", month: "long" }) }}</small>
+        <h2 id="occasion-preview-title">{{ c.person.name }}</h2>
+      </div>
+      <button type="button" class="icon close" aria-label="Schließen" title="Schließen" (click)="closePreview()">
+        <i class="x"></i>
+      </button>
+    </div>
+    <div class="sheet-body" tabindex="0" role="region" aria-label="Karte">
+      <article pcGreeting [p]="cardOf(c.person, c.occasion)"></article>
+    </div>
+    <pc-toast></pc-toast>
+    <div class="sheet-actions">
+      @if (active(c)) {
+        <button type="button" (click)="share(c)"><i class="send"></i>Karte teilen</button>
+      }
+      <button type="button" class="light" (click)="edit(c)"><i class="pencil"></i>Bearbeiten</button>
+      @if (!c.occasion.past) {
+        <button type="button" class="light" (click)="renew(c)"><i class="refresh-cw"></i>Link erneuern</button>
+      }
+      <button type="button" class="light danger" (click)="remove(c)"><i class="trash-2"></i>Löschen</button>
+    </div>
+  }
+</dialog>

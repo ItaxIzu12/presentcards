@@ -97,7 +97,8 @@ pc-reminders,
 pc-account,
 pc-overview,
 pc-library,
-pc-occasions,
+pc-occasion-area,
+pc-occasion-editor,
 pc-toast {
   display: contents;
 }

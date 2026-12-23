@@ -13,8 +13,8 @@ from datetime import timedelta
 import wsgi
 from django.contrib.auth.models import User
 from django.utils.timezone import now
-from cards.calendar import occurrence, token
-from cards.models import Person
+from cards.calendar import occasion_token, occurrence, token
+from cards.models import Occasion, Person
 
 
 class Browser:
@@ -79,7 +79,7 @@ for path in ("/api/state", "/api/login", "/api/save", "/api/delete", "/api/revok
              "/api/device", "/api/sync", "/api/disable", "/api/logout", "/admin/",
              "/api/push-status", "/api/push-test", "/api/push-reschedule", "/api/push-receipt", "/api/admin/statistics", "/api/share-count", "/api/admin/users", "/api/admin/create", "/api/admin/status", "/api/admin/password",
              "/api/account/export", "/api/account/password", "/api/account/delete",
-             "/api/occasions/save", "/api/occasions/delete",
+             "/api/occasions/save", "/api/occasions/delete", "/api/occasions/renew",
              "/app.js", "/bell.svg", "/user-round.svg", "/download.svg", "/users-round.svg", "/trash-2.svg", "/theme.js",
              "/sw.js", "/manifest.webmanifest", "/.env", "/api/card/", "/api/csrf/"):
     for method in ("GET", "POST"):
@@ -110,6 +110,21 @@ person.save(update_fields=["salt"])
 assert guest.request("/api/card", {"link": link}, headers=auth_headers)[0] == 404
 assert guest.request("/api/card", {"link": token(person, year)}, headers=auth_headers)[0] == 200
 
+# An occasion card comes through the same door, with its own kind of link.
+day = moment.date()
+occasion = Occasion.objects.create(
+    person=person, kind="custom", label="Private label", day=day.day, month=day.month,
+    theme="horizon", recipient="Gateway Pair",
+)
+occasion_link = occasion_token(occasion, occurrence(occasion, moment)[0])
+status, body, _ = guest.request("/api/card", {"link": occasion_link}, headers=auth_headers)
+assert status == 200, (status, body)
+card = json.loads(body)
+assert set(card) == {"kind", "name", "theme", "language", "headline", "message", "closing", "expires"}, set(card)
+assert card["name"] == "Gateway Pair" and b"Private label" not in body
+assert guest.request("/api/card-interest", {"link": occasion_link}, headers=auth_headers)[0] == 404
+assert guest.request("/api/card", {"link": occasion_link[1:]}, headers=auth_headers)[0] == 404
+
 status, body, _ = private.request("/api/state")
 private_csrf = json.loads(body)["csrf"]
 private_cookie = next(c for c in private.cookies if c.name == "csrftoken")
@@ -126,7 +141,7 @@ public_api = Browser("http://public-api:8000")
 for path in ("/api/state", "/api/login", "/api/save", "/api/delete", "/api/push-status",
              "/api/push-reschedule", "/api/push-receipt",
              "/api/account/export", "/api/account/password", "/api/account/delete",
-             "/api/occasions/save", "/api/occasions/delete"):
+             "/api/occasions/save", "/api/occasions/delete", "/api/occasions/renew"):
     assert public_api.request(path)[0] == 404, path
 
 person.delete()
