@@ -86,6 +86,10 @@ Diese Werte stecken in verschickten Links, installierten Apps oder gespeicherten
 | F1 | `/marble.svg` fehlte in der Freigabeliste von `Caddyfile.public` | Abruf über die öffentliche Konfiguration lieferte 404 | **Behoben** in [PR 3](https://github.com/ItaxIzu12/presentcards/pull/3). Der Gateway-Test prüft die Datei |
 | F2 | „Nächste Erinnerung“ wurde im Frontend eigens berechnet und wich vom Worker ab | Person in Shanghai, Gerät in Berlin: Anzeige rechnete mit 13.02., der Worker sendete am 14.02. | **Behoben** in [PR 1](https://github.com/ItaxIzu12/presentcards/pull/1). Der Server liefert sie (`reminders.upcoming`), Test `test_next_reminder_uses_the_worker_rules` |
 | F3 | Der Worker nutzte für einen ganzen Durchlauf die Startzeit | Probe mit 20 Zeitüberschreitungen zu je 10 s: 8 Reservierungen waren beim Vergeben schon abgelaufen, dazu ein falscher Worker-Ausfall | **Behoben** in [PR 1](https://github.com/ItaxIzu12/presentcards/pull/1), Test `test_slow_push_service_does_not_age_leases_retries_or_heartbeat` |
+| F4 | Eine Sicherung von vor einem Update ließ sich nicht brauchbar zurückspielen | nachgestellt mit 0007 auf 0008: Skript meldet Erfolg, Migration scheitert | **Behoben** in `restore-backup.sh`, Test in `scripts/test_operations.sh` |
+| F5 | Die Probe-Wiederherstellung ließ entschlüsselte Daten in einem Docker-Volume zurück | nachgestellt: ein Volume mehr je Lauf | **Behoben**, die Probe läuft im Arbeitsspeicher. Alte Reste siehe [PRODUCTION-READINESS.md](PRODUCTION-READINESS.md) |
+| F6 | Serverfehler der API standen in keinem Protokoll | Fehler 500 ohne Ausgabe | **Behoben** mit `cards/logs.py` |
+| F7 | Container-Protokolle ohne Größengrenze | `compose.yaml` ohne Angabe | **Behoben**, 30 MB je Dienst |
 
 Behoben heißt: im Code auf `main`. Auf dem GEEKOM läuft seit dem 22.12.2026 der Stand `f58e3aa`. Weitere behobene Fehler beim Versand stehen in `ERINNERUNGEN.md`.
 
@@ -102,6 +106,7 @@ Behoben heißt: im Code auf `main`. Auf dem GEEKOM läuft seit dem 22.12.2026 de
 | R7 | Basisimages und Angular sind nur auf Haupt- bzw. Nebenversion festgelegt | Images ändern sich zwischen zwei Builds; `package-lock.json` hält die npm-Pakete fest |
 | R8 | `compose.override.yaml` und `.private/` standen nur in `.git/info/exclude` des Servers | **Behoben:** beide stehen in `.gitignore` |
 | R9 | Echte Zustellung auf iPhone und Android ist nur von Hand prüfbar | Der Betreiber hat den Gerätetest am 22.12.2026 als bestanden gemeldet. Einzelergebnisse der 18 Abläufe in `GERAETETEST.md` fehlen |
+| R10 | Ein Heimserver ohne Ersatz: SSD, Strom und Internet sind einzelne Ausfallpunkte. Fällt er ganz aus, meldet das niemand | Folgen und Abhilfe in [BETRIEB.md](BETRIEB.md) |
 
 ### Doppelte und überholte Teile
 

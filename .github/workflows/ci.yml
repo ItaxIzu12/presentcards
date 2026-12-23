@@ -46,6 +46,15 @@ jobs:
       - name: Tests mit PostgreSQL, Caddy und öffentlichem Kartendienst
         run: sh test.sh
 
+  operations:
+    name: Betriebstest
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Health-Checks, Überwachung, Sicherung und Wiederherstellung
+        run: sh scripts/test_operations.sh
+
   browser:
     name: Browsertests
     runs-on: ubuntu-latest

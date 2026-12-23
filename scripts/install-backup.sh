@@ -71,8 +71,32 @@ Persistent=true
 WantedBy=timers.target
 EOF
 
+cat > /etc/systemd/system/sealday-restore-test.service <<EOF
+[Unit]
+Description=Probe-Wiederherstellung der neuesten Sealday-Sicherung
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash $project/scripts/restore-backup.sh --test
+Nice=10
+EOF
+
+cat > /etc/systemd/system/sealday-restore-test.timer <<'EOF'
+[Unit]
+Description=Monatliche Probe-Wiederherstellung von Sealday
+
+[Timer]
+OnCalendar=*-*-02 04:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+
 systemctl daemon-reload
-systemctl enable --now sealday-backup.timer
+systemctl enable --now sealday-backup.timer sealday-restore-test.timer
 
 echo "Erste Sicherung läuft …"
 systemctl start sealday-backup.service

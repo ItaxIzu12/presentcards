@@ -2,6 +2,7 @@
 set -eu
 cd "$(dirname "$0")"
 python3 scripts/test_deployment_checks.py
+python3 scripts/test_check_health.py
 docker build -t presentcards-test ./api
 docker build -t presentcards-web-test ./web
 docker run --rm -e DOMAIN=localhost presentcards-web-test caddy validate --config /etc/caddy/Caddyfile

@@ -236,6 +236,8 @@ for i in $(sudo docker compose config --images | grep -v postgres | sort -u); do
 
 Der alte Code kann mit den neuen Spalten weiter lesen und schreiben. Eine Sicherung zurückzuspielen ist dafür nicht nötig. Nach einem Rückweg auf eine Version vor `0007_phase_one` das nächste Update nicht an einem Geburtstag machen: Die alte Version hält die Übergabe nicht fest, die neue würde die Erinnerung dieses Tages deshalb noch einmal senden.
 
+Hat die alte Version noch keine `healthcheck.py`, zeigt Docker ihre Dienste danach als „unhealthy“. Sie laufen trotzdem.
+
 ### Was das Update an den Daten ändert
 
 Die Migrationen ergänzen nur Spalten, Tabellen und Indizes. `0008_notice_lifecycle` ordnet vorhandene Erinnerungen ein: übergeben bleibt übergeben, wartende Wiederholungen bleiben wartend, alle anderen gelten als fehlgeschlagen. Nichts davon wird nachträglich gesendet.

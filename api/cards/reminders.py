@@ -18,6 +18,8 @@ from .models import Notice
 
 # A claimed reminder is resent if its worker has not finished after this long.
 LEASE = timedelta(minutes=2)
+# Without a heartbeat for this long the worker counts as down.
+SENDER_LIMIT = timedelta(minutes=5)
 # Waits before attempts 2 to 6. Retry-After can only make a wait longer.
 BACKOFF = (30, 120, 480, 1800, 3600)
 MAX_ATTEMPTS = len(BACKOFF) + 1

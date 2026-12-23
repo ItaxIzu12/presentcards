@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: 22.12.2026. Grundlage sind die Befunde (F1 bis F3, R1 bis R9) und die Zielarchitektur in [ARCHITEKTUR.md](ARCHITEKTUR.md).
+Stand: 22.12.2026. Grundlage sind die Befunde (F1 bis F7, R1 bis R10) und die Zielarchitektur in [ARCHITEKTUR.md](ARCHITEKTUR.md).
 
 Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginnt erst, wenn die vorige auf dem GEEKOM läuft und ihre Abnahme erfüllt ist. Innerhalb einer Stufe bekommt jede Funktion einen eigenen Branch und Pull Request.
 
@@ -62,7 +62,7 @@ Erst sinnvoll, wenn Stufe 2 genutzt wird. Nötig sind eine eigene Link-Signatur,
 
 ## Stufe 5: Größerer Nutzerkreis
 
-Impressum und Datenschutzerklärung ausfüllen und rechtlich prüfen lassen, zweiter Faktor (R3), eigene Datenbankrolle für `public-api` (R4), festgelegte Imageversionen (R7), Überwachung von Worker und Backup. Vor diesem Schritt keine offene Registrierung.
+Impressum und Datenschutzerklärung ausfüllen und rechtlich prüfen lassen, zweiter Faktor (R3), eigene Datenbankrolle für `public-api` (R4), festgelegte Imageversionen (R7), Überwachung von außen und ein ausfallsicherer Standort (R10). Die Überwachung von Worker und Backup auf dem Server ist umgesetzt ([BETRIEB.md](BETRIEB.md)). Vor diesem Schritt keine offene Registrierung.
 
 ## Offene Entscheidungen
 

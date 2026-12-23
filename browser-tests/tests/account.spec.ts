@@ -12,7 +12,10 @@ test("Anmelden und abmelden", async ({ page, allowed }) => {
   await page.getByLabel("Passwort").fill(account.password);
   await page.getByRole("button", { name: "Anmelden" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Mira Beispiel");
+  // Signing out loads the page afresh; reloading in the middle of that fails.
+  const fresh = page.waitForEvent("load");
   await page.getByRole("button", { name: "Abmelden" }).click();
+  await fresh;
   await expect(page.getByLabel("Benutzername")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Benutzername")).toBeVisible();

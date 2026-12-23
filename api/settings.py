@@ -1,6 +1,7 @@
 import os
 from urllib.parse import urlsplit
 from django.core.exceptions import ImproperlyConfigured
+from cards.logs import CONFIG as LOGGING
 
 env = os.environ
 PUBLIC_CARD_ORIGIN = env.get("PUBLIC_CARD_ORIGIN", "").rstrip("/")
