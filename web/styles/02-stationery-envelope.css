@@ -1,175 +1,19 @@
-/* Greeting stationery: flat colours, original SVG details, one short entrance. */
-.greeting {
-  isolation: isolate;
-  overflow: hidden;
-  padding: clamp(32px, 6vw, 52px) clamp(24px, 5vw, 44px);
-  border-radius: 24px;
-  outline: none;
-  border: 1px solid color-mix(in srgb, var(--gold) 38%, var(--card));
-  box-shadow: 0 12px 32px #21162112;
-  animation: card-arrive 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.greeting:focus {
-  outline: none;
-}
-.greeting::before {
-  content: "";
-  position: absolute;
-  inset: 12px;
-  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
-  border-radius: 16px;
-  pointer-events: none;
-  z-index: -1;
-}
-.card-edition {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  margin-bottom: 32px;
-  font:
-    600 10px/1.5 DM,
-    sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  color: var(--text);
-  opacity: 0.8;
-}
-.greeting > pc-motif {
-  width: 220px;
-  max-width: 72%;
-  margin-bottom: 28px;
-  transform-origin: 50% 90%;
-  animation: motif-unfold 3.8s ease-in-out both;
-}
-.greeting > small {
-  display: block;
-  max-width: 34ch;
-  margin-inline: auto;
-  font:
-    600 12px/1.8 DM,
-    sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-}
-.greeting h2 {
-  margin-top: 12px;
-}
-.greeting p {
-  font:
-    400 clamp(16px, 2.5vw, 18px)/1.85 DM,
-    sans-serif;
-}
-.greeting .heart {
-  margin: 22px 0;
-  gap: 18px;
-}
-pc-card-symbol {
-  display: block;
-  width: 36px;
-  height: 36px;
-  color: var(--gold);
-}
-pc-card-symbol svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.card-signoff {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  margin-top: 36px;
-  color: var(--text);
-  font:
-    500 11px/1.6 DM,
-    sans-serif;
-  letter-spacing: 0.035em;
-}
-.card-signoff span {
-  width: 18px;
-  height: 1px;
-  background: var(--gold);
-}
-.card-sparkles {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-.card-particle {
-  position: absolute;
-  color: var(--gold);
-  opacity: 0.24;
-  animation: card-drift 4.2s ease-out both;
-}
-.card-particle pc-card-symbol {
-  width: 24px;
-  height: 24px;
-}
-.card-particle:nth-child(1) {
-  left: 6%;
-  top: 15%;
-  --turn: -18deg;
-}
-.card-particle:nth-child(2) {
-  right: 7%;
-  top: 23%;
-  --turn: 22deg;
-  animation-delay: 0.1s;
-}
-.card-particle:nth-child(3) {
-  left: 5%;
-  top: 48%;
-  --turn: 12deg;
-  animation-delay: 0.2s;
-}
-.card-particle:nth-child(4) {
-  right: 5%;
-  top: 64%;
-  --turn: -22deg;
-  animation-delay: 0.15s;
-}
-.card-particle:nth-child(5) {
-  left: 8%;
-  bottom: 12%;
-  --turn: -12deg;
-  animation-delay: 0.3s;
-}
-.card-particle:nth-child(6) {
-  right: 11%;
-  bottom: 5%;
-  --turn: 16deg;
-  animation-delay: 0.25s;
-}
-.greeting[data-celebration="flowers"] .heart .symbol-petals {
-  transform-origin: 24px 24px;
-  animation: flower-open 3.8s ease-out both;
-}
-.greeting[data-celebration="hearts"] .heart pc-card-symbol {
-  animation: heart-welcome 3.8s ease-in-out both;
-}
-.greeting[data-celebration="birthday"] .heart .symbol-flames {
-  transform-origin: 24px 14px;
-  animation: candle-welcome 3.8s ease-in-out both;
-}
-/* Envelope: built from theme colours so every motif gets a matching one.
-   Opening sequence (1.9s, kept in step with App.openCard):
-   seal breaks 0–0.3s, flap opens 0.2–0.75s, letter rises 0.7–1.4s,
-   envelope falls away while the letter grows 1.35–1.9s. */
+/* The envelope. One construction, but each design has its own cut of the
+   flap, its own lining and its wax. The card areas set the variables:
+   --cut and --mouth (flap and the pocket it leaves), --tip (where the seal
+   sits), --lining (the paper inside, seen once it is open). */
 .envelope,
+.mail,
 .mini-mail {
   --paper: color-mix(in srgb, var(--card) 93%, var(--text));
-  --fold: color-mix(in srgb, var(--card) 80%, var(--text));
+  --fold: color-mix(in srgb, var(--card) 86%, var(--text));
   --inside: color-mix(in srgb, var(--card) 72%, var(--text));
   --crease: color-mix(in srgb, var(--gold) 45%, transparent);
 }
-/* Laid paper: fine ribs crossed by wider chain lines, as in handmade sheets.
-   Drawn from the text colour, so it shows on light and dark envelopes. */
-.envelope {
+.mail {
   --laid:
     repeating-linear-gradient(
-      color-mix(in srgb, var(--text) 4.5%, transparent) 0 1px,
+      color-mix(in srgb, var(--text) 4%, transparent) 0 1px,
       transparent 1px 4px
     ),
     repeating-linear-gradient(
@@ -177,15 +21,13 @@ pc-card-symbol svg {
       color-mix(in srgb, var(--text) 3%, transparent) 0 1px,
       transparent 1px 30px
     );
-}
-.mail {
   position: relative;
   display: block;
-  width: min(340px, 74vw);
+  width: min(340px, 78vw);
   aspect-ratio: 3 / 2;
-  margin: 56px auto 36px;
+  margin: 44px auto 36px;
   perspective: 900px;
-  filter: drop-shadow(0 14px 22px #21162124);
+  filter: drop-shadow(0 1px 1px #21162124) drop-shadow(0 16px 22px #21162126);
   transition: transform 250ms ease-out;
 }
 :where(.mail > span) {
@@ -193,43 +35,40 @@ pc-card-symbol svg {
   display: block;
 }
 .mail-back {
-  inset: 0;
-  background: var(--laid) var(--inside);
-  border-radius: 10px;
+  inset: 1px;
+  background: var(--lining, var(--laid)) var(--liner, var(--inside));
+  border-radius: 6px;
 }
 .mail-letter {
   z-index: 2;
-  inset: 7% 7% 5%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding-top: 9%;
+  inset: 6% 6% 5%;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding-top: 8%;
   background: var(--card);
   color: var(--text);
-  border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--card));
-  border-radius: 6px;
-}
-.mail-letter pc-card-symbol {
-  width: 32px;
-  height: 32px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 45%, var(--card));
+  border-radius: 4px;
 }
 .mail-name {
   max-width: 90%;
+  padding-inline: 8px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font:
-    400 clamp(26px, 7vw, 34px)/1.2 Script,
-    cursive;
+  font: var(--name-weight, 400) clamp(26px, 7vw, 34px) / 1.3 var(--name-font, Script, cursive);
+}
+.mail-name.foreign {
+  font: 500 24px / 1.4 F, serif;
 }
 .mail-pocket {
   z-index: 3;
   inset: 0;
-  border-radius: 10px;
-  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+  border-radius: 6px;
+  clip-path: var(--mouth, polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%));
   background:
-    linear-gradient(
+    var(--folds, linear-gradient(
         to top right,
         transparent calc(50% - 0.6px),
         var(--crease) 50%,
@@ -242,287 +81,162 @@ pc-card-symbol svg {
         var(--crease) 50%,
         transparent calc(50% + 0.6px)
       )
-      right bottom / 50% 46% no-repeat,
+      right bottom / 50% 46% no-repeat),
     var(--laid) var(--paper);
+}
+/* The edge of the flap throws a narrow shadow on the paper below. */
+.mail-pocket::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--tip, 58%);
+  clip-path: var(--cut, polygon(0 0, 100% 0, 50% 100%));
+  background: #1a0f1626;
+  transform: translateY(3px);
 }
 .mail-flap {
   z-index: 4;
   inset: 0 0 auto;
-  height: 58%;
-  background: var(--laid) var(--fold);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  border-radius: 10px 10px 0 0;
+  height: var(--tip, 58%);
+  background:
+    linear-gradient(#ffffff12, #00000008),
+    var(--laid) var(--fold);
+  clip-path: var(--cut, polygon(0 0, 100% 0, 50% 100%));
+  border-radius: 6px 6px 0 0;
   transform-origin: 50% 0;
 }
+/* Its other side, turned to the front when it opens. */
+.mail-flap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: var(--lining, var(--laid)) var(--liner, var(--inside));
+}
+
+/* Wax: an uneven rim, a pressed well and the initial standing in it. */
 .mail-seal {
   z-index: 5;
   left: 50%;
-  top: 58%;
-  width: 52px;
-  height: 52px;
-  margin: -26px 0 0 -26px;
+  top: var(--tip, 58%);
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  background: var(--gold);
-  color: var(--card);
+  border-radius: 47% 53% 55% 45% / 52% 46% 54% 48%;
+  background: var(--wax, var(--gold));
+  color: color-mix(in srgb, var(--wax, var(--gold)) 38%, var(--seal-ink, #1d0d08));
+  text-shadow: 0 1px 0 #ffffff4d;
   box-shadow:
-    inset 0 0 0 3px color-mix(in srgb, var(--gold) 70%, var(--text)),
-    0 3px 6px #2116212e;
-  font:
-    600 22px/1 F,
-    serif;
+    inset 0 2px 2px #ffffff59,
+    inset 0 -3px 4px #00000038,
+    0 2px 5px #1a0f1647;
+  font: 600 23px / 1 F, serif;
 }
-.mail-spark {
-  z-index: 0;
-  color: var(--gold);
-  opacity: 0.7;
+.mail-seal::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 2px 3px #00000040,
+    0 1px 0 #ffffff47;
 }
-.mail-spark pc-card-symbol {
-  width: 22px;
-  height: 22px;
+.mail-seal.pair {
+  font-size: 15px;
 }
-.mail-spark:nth-child(6) {
-  left: -9%;
-  top: 18%;
-  --x: -26px;
-  --y: -18px;
+.mail-seal.left {
+  clip-path: polygon(-20% -20%, 53% -20%, 47% 26%, 56% 50%, 46% 74%, 53% 130%, -20% 130%);
 }
-.mail-spark:nth-child(7) {
-  right: -10%;
-  top: 8%;
-  --x: 28px;
-  --y: -22px;
+.mail-seal.right {
+  clip-path: polygon(120% -20%, 52% -20%, 46% 26%, 55% 50%, 45% 74%, 52% 130%, 120% 130%);
 }
-.mail-spark:nth-child(8) {
-  right: -7%;
-  bottom: 6%;
-  --x: 24px;
-  --y: 18px;
+
+/* Cuts. The pointed flap is the default. */
+.onyx,
+.marble,
+.alpine,
+.oak {
+  --tip: 45%;
+  --cut: polygon(0 0, 100% 0, 80% 100%, 20% 100%);
+  --mouth: polygon(0 0, 19% 42%, 81% 42%, 100% 0, 100% 100%, 0 100%);
+  --folds: linear-gradient(90deg, transparent 13%, var(--crease) 13% calc(13% + 1px), transparent calc(13% + 1px) 87%, var(--crease) 87% calc(87% + 1px), transparent calc(87% + 1px));
 }
-.mail-spark:nth-child(9) {
-  left: -6%;
-  bottom: -2%;
-  --x: -22px;
-  --y: 20px;
+.champagne,
+.pearl,
+.rose,
+.sage,
+.starlight,
+.peony {
+  --tip: 57%;
+  --cut: ellipse(64% 100% at 50% 0);
+  --mouth: polygon(0 29%, 10% 40%, 25% 49%, 50% 53%, 75% 49%, 90% 40%, 100% 29%, 100% 100%, 0 100%);
+  --folds: linear-gradient(transparent, transparent);
 }
-.mail-spark:nth-child(10) {
-  left: 46%;
-  top: -24%;
-  --x: 0px;
-  --y: -30px;
+.deco {
+  --tip: 62%;
+  --cut: polygon(0 0, 100% 0, 100% 22%, 84% 22%, 84% 48%, 68% 48%, 68% 74%, 58% 74%, 58% 100%, 42% 100%, 42% 74%, 32% 74%, 32% 48%, 16% 48%, 16% 22%, 0 22%);
+  --mouth: polygon(0 11%, 17% 11%, 17% 27%, 33% 27%, 33% 43%, 43% 43%, 43% 58%, 57% 58%, 57% 43%, 67% 43%, 67% 27%, 83% 27%, 83% 11%, 100% 11%, 100% 100%, 0 100%);
+  --folds: linear-gradient(transparent, transparent);
 }
-.mail-spark:nth-child(10) pc-card-symbol {
-  width: 16px;
-  height: 16px;
+
+/* Linings: pinstripe, dots, scales and diagonal, each in two colours. */
+.onyx, .midnight, .champagne, .oak, .firstlight, .horizon {
+  --lining: repeating-linear-gradient(90deg, var(--line-ink, var(--gold)) 0 1.5px, transparent 1.5px 11px);
+}
+.night, .rose, .wreath, .starlight, .lantern {
+  --lining: radial-gradient(circle, var(--line-ink, var(--gold)) 1.6px, transparent 2px) 0 0 / 15px 15px,
+    radial-gradient(circle, var(--line-ink, var(--gold)) 1px, transparent 1.4px) 7.5px 7.5px / 15px 15px;
+}
+.deco, .pearl, .sea, .jade, .peony, .paperboat {
+  --lining: radial-gradient(circle at 50% 100%, transparent 5px, var(--line-ink, var(--gold)) 5.5px 6.3px, transparent 6.8px 10px, var(--line-ink, var(--gold)) 10.5px 11.3px, transparent 11.8px) 0 0 / 24px 12px;
+}
+.bordeaux, .marble, .sage, .alpine, .rings, .rosewood, .fir {
+  --lining: repeating-linear-gradient(45deg, var(--line-ink, var(--gold)) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(-45deg, var(--line-ink, var(--gold)) 0 1px, transparent 1px 9px);
+}
+.onyx { --liner: #2a2620; }
+.bordeaux { --liner: #f3e3cb; --wax: #b9893f; }
+.champagne { --liner: #dcb980; --line-ink: #f8eeda; --wax: #b88a42; }
+.marble { --liner: #3a3638; --line-ink: #8d7443; --wax: #2f2b2e; --seal-ink: #f3e6c8; }
+.pearl { --liner: #e8c9a0; --line-ink: #fdf3e2; --wax: #b5713f; }
+.jade { --liner: #e0c58f; --line-ink: #0b4a42; }
+.rose { --liner: #c44d5f; --line-ink: #f7cfcf; --wax: #a83248; --seal-ink: #3a0813; }
+.night { --liner: #1a1c36; }
+.sage { --liner: #547353; --line-ink: #a9c3a4; --wax: #4a7050; }
+.alpine { --liner: #ed976c; --line-ink: #f7c3a5; --wax: #cf6c40; }
+.sea { --liner: #15747c; --line-ink: #7fc0ba; --wax: #e08a45; }
+.deco { --liner: #37352a; }
+.fir { --liner: #8f2f22; --line-ink: #b9523f; --wax: #b23a29; --seal-ink: #2a0703; }
+.starlight { --liner: #f3e3d0; --line-ink: #8c2f24; --wax: #dba852; }
+.midnight { --liner: #2c3263; }
+.firstlight { --liner: #c98074; --line-ink: #f7dfcf; --wax: #c4663c; }
+.wreath { --liner: #9db391; --line-ink: #fbfaf5; --wax: #7d9270; }
+.rings { --liner: #a9b8c6; --line-ink: #dfe5ea; --wax: #b08d57; }
+.rosewood { --liner: #c98a75; --line-ink: #e6b7a5; --wax: #b8604a; }
+.lantern { --liner: #d9824f; --line-ink: #ffe0ae; --wax: #e39b4c; }
+.peony { --liner: #b8506f; --line-ink: #e9a3b7; --wax: #a83f60; --seal-ink: #35061a; }
+.oak { --liner: #b9803f; --line-ink: #e3bd84; --wax: #c98f47; }
+.horizon { --liner: #1f3f46; --line-ink: #6fa3a4; --wax: #c2673f; }
+.paperboat { --liner: #fff6dc; --line-ink: #cf9a37; --wax: #a2432b; --seal-ink: #2a0703; }
+
+/* How a design sets the name: script, serif or spaced capitals. */
+.onyx, .marble, .jade, .alpine, .sea, .sage, .oak, .horizon, .firstlight, .starlight, .paperboat {
+  --name-font: F, serif;
+  --name-weight: 350;
+  --name-size: 0.8;
+}
+.deco, .midnight {
+  --name-font: F, serif;
+  --name-weight: 400;
+  --name-size: 0.62;
+  --name-space: 0.12em;
+  --name-case: uppercase;
 }
 @media (hover: hover) {
   .invite:not(.opening) .envelope:hover .mail {
-    transform: translateY(-5px) rotate(-1deg);
-  }
-}
-.invite.opening .envelope {
-  pointer-events: none;
-}
-.invite.opening .envelope-label {
-  animation: mail-fade 200ms ease-in both;
-}
-.invite.opening > small,
-.invite.opening > h1 {
-  animation: mail-fade 400ms ease-in 1.35s both;
-}
-.invite.opening .mail-seal {
-  animation: seal-break 300ms ease-in both;
-}
-.invite.opening .mail-letter {
-  animation:
-    letter-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) 700ms both,
-    letter-grow 550ms ease-in 1.35s forwards;
-}
-.invite.opening .mail-back,
-.invite.opening .mail-pocket {
-  animation: mail-fall 420ms ease-in 1.35s both;
-}
-.invite.opening .mail-flap {
-  animation:
-    flap-open 550ms cubic-bezier(0.3, 0.6, 0.3, 1) 200ms both,
-    mail-fall 420ms ease-in 1.35s forwards;
-}
-.invite.opening .mail-spark {
-  animation: spark-burst 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 800ms both;
-}
-@keyframes mail-fade {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes seal-break {
-  40% {
-    transform: scale(1.15);
-  }
-  to {
-    opacity: 0;
-    transform: scale(0.4) rotate(-20deg);
-  }
-}
-@keyframes flap-open {
-  0% {
-    z-index: 4;
-    transform: rotateX(0);
-    background-color: var(--fold);
-  }
-  49.9% {
-    z-index: 4;
-  }
-  50% {
-    z-index: 1;
-  }
-  100% {
-    z-index: 1;
-    transform: rotateX(180deg);
-    background-color: var(--inside);
-  }
-}
-@keyframes letter-rise {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-58%);
-  }
-}
-@keyframes letter-grow {
-  from {
-    transform: translateY(-58%);
-  }
-  60% {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-30%) scale(1.3);
-  }
-}
-/* Uses the separate translate property so the flap keeps its rotateX. */
-@keyframes mail-fall {
-  to {
-    opacity: 0;
-    translate: 0 70%;
-  }
-}
-@keyframes spark-burst {
-  0% {
-    transform: none;
-  }
-  45% {
-    opacity: 1;
-    transform: translate(var(--x), var(--y)) scale(1.3);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(var(--x) * 1.6), calc(var(--y) * 1.6)) scale(0.6);
-  }
-}
-@keyframes card-arrive {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes motif-unfold {
-  0% {
-    opacity: 0;
-    transform: translateY(6px) rotate(-4deg);
-  }
-  25% {
-    opacity: 1;
-  }
-  55% {
-    transform: rotate(2deg);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes card-drift {
-  0% {
-    opacity: 0;
-    transform: translateY(20px) rotate(0deg) scale(0.7);
-  }
-  35% {
-    opacity: 0.45;
-  }
-  100% {
-    opacity: 0.24;
-    transform: translateY(0) rotate(var(--turn));
-  }
-}
-@keyframes flower-open {
-  from {
-    transform: rotate(-35deg) scale(0.75);
-  }
-  to {
-    transform: rotate(0) scale(1);
-  }
-}
-@keyframes heart-welcome {
-  0%,
-  45%,
-  100% {
-    transform: scale(1);
-  }
-  25%,
-  65% {
-    transform: scale(1.13);
-  }
-}
-@keyframes candle-welcome {
-  0%,
-  50%,
-  100% {
-    transform: scaleY(1);
-  }
-  25%,
-  75% {
-    transform: scaleY(0.8);
-  }
-}
-@media (max-width: 420px) {
-  .greeting {
-    border-radius: 18px;
-  }
-  .greeting::before {
-    inset: 9px;
-    border-radius: 11px;
-  }
-  .card-edition {
-    font-size: 9px;
-    gap: 8px;
-    margin-bottom: 24px;
-  }
-  .card-particle pc-card-symbol {
-    width: 18px;
-    height: 18px;
-  }
-  .card-signoff {
-    font-size: 10px;
-    gap: 8px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .greeting,
-  .greeting *,
-  .envelope * {
-    animation: none !important;
-    transition: none !important;
-  }
-  .envelope:hover .mail {
-    transform: none !important;
+    transform: translateY(-4px);
   }
 }
 

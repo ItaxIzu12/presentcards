@@ -5,7 +5,17 @@ import type { Person, Rotation } from "./types";
 // cards use the second edition with Bordeaux, Champagner and Marmor.
 export const cycles: Record<string, string[]> = {
   luxury: ["onyx", "pearl", "jade", "deco"],
-  all: ["onyx", "rose", "alpine", "pearl", "night", "sage", "deco", "sea", "jade"],
+  all: [
+    "onyx",
+    "rose",
+    "alpine",
+    "pearl",
+    "night",
+    "sage",
+    "deco",
+    "sea",
+    "jade",
+  ],
   luxury2: ["onyx", "bordeaux", "pearl", "champagne", "jade", "marble", "deco"],
   all2: [
     "onyx",
@@ -39,38 +49,70 @@ export const designs = [
 ];
 
 /**
- * How a card is set. Most are centred; "letter" is written from the left like
- * a letter, "foot" opens with the words and ends with the drawing. Occasions
- * have one centred design each and one that is set differently.
+ * How a card is composed, styled in 14-card-details.css. The drawing hangs
+ * from the upper edge, lies along the lower one, sits in a corner, grows up
+ * the side or arches over the words. "label" and "mirror" use the small motif.
  */
-const layouts: Record<string, "letter" | "foot"> = {
-  pearl: "letter",
-  sea: "letter",
-  jade: "foot",
-  night: "foot",
-  firstlight: "letter",
-  rings: "letter",
-  oak: "letter",
-  paperboat: "letter",
+export type Layout =
+  | "hang"
+  | "foot"
+  | "corner"
+  | "base"
+  | "side"
+  | "side-end"
+  | "arch"
+  | "label"
+  | "mirror";
+const layouts: Record<string, Layout> = {
+  onyx: "hang",
+  bordeaux: "label",
+  champagne: "foot",
+  marble: "mirror",
+  pearl: "base",
+  jade: "corner",
+  rose: "arch",
+  night: "corner",
+  sage: "side",
+  alpine: "foot",
+  sea: "foot",
+  deco: "hang",
+  fir: "hang",
   starlight: "foot",
-  lantern: "foot",
+  midnight: "hang",
+  firstlight: "foot",
+  wreath: "arch",
+  rings: "corner",
+  rosewood: "base",
+  lantern: "hang",
+  peony: "base",
+  oak: "side-end",
+  horizon: "foot",
+  paperboat: "foot",
 };
-export function layoutOf(theme: string) {
-  return layouts[theme] ?? null;
+export function layoutOf(theme: string): Layout {
+  return layouts[theme] ?? "hang";
 }
 
-export function celebration(theme: string) {
-  if (["rose", "sage", "jade", "marble"].includes(theme)) return "flowers";
-  if (["pearl", "night", "sea", "bordeaux"].includes(theme)) return "hearts";
-  return "birthday";
+/** What drifts across the page once a birthday card is open, and its name. */
+const falls: Record<string, [string, string]> = {
+  onyx: ["glint", "Funken"],
+  bordeaux: ["paper", "Konfetti"],
+  champagne: ["bubble", "Perlen"],
+  marble: ["petal", "Blütenblätter"],
+  pearl: ["bubble", "Perlen"],
+  jade: ["leaf", "Blätter"],
+  rose: ["petal", "Blütenblätter"],
+  night: ["glint", "Sterne"],
+  sage: ["leaf", "Blätter"],
+  alpine: ["paper", "Konfetti"],
+  sea: ["paper", "Konfetti"],
+  deco: ["glint", "Funken"],
+};
+export function birthdayFall(theme: string) {
+  return falls[theme]?.[0] ?? "paper";
 }
-
-export function celebrationLabel(theme: string) {
-  return {
-    flowers: "Blüten",
-    hearts: "Herzen",
-    birthday: "Geburtstagslichter",
-  }[celebration(theme)];
+export function fallLabel(theme: string) {
+  return falls[theme]?.[1] ?? "Konfetti";
 }
 
 export function designName(id: string) {

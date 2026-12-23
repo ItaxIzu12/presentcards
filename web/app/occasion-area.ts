@@ -1,7 +1,7 @@
 import { Component, ElementRef, OnInit, computed, effect, inject, signal, untracked, viewChild } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { APP } from "./app-ref";
-import { initials, inline, lastDay } from "./dates";
+import { inline, sealOf, lastDay } from "./dates";
 import { Greeting } from "./greeting";
 import { categories, kindOf, kinds, occasionDesign, type OccasionKind } from "./occasion-cards";
 import { draftOf, newOccasion } from "./occasion-editor";
@@ -83,7 +83,7 @@ export class OccasionArea implements OnInit {
     return !!(o.headline || o.message);
   }
   initial(c: Entry) {
-    return Array.from(initials(cardOf(c.person, c.occasion).name))[0] ?? "";
+    return sealOf(cardOf(c.person, c.occasion).name);
   }
   trim(o: Occasion) {
     return "trim-" + occasionDesign(o.theme).trim;

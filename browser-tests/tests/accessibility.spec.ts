@@ -132,6 +132,38 @@ for (const [kind, designs] of Object.entries(themes))
     }
   });
 
+// Every birthday design on a narrow phone, with a long name and a long greeting.
+const birthday = ["onyx", "bordeaux", "champagne", "marble", "pearl", "jade", "rose", "night", "sage", "alpine", "sea", "deco"];
+for (const half of [birthday.slice(0, 6), birthday.slice(6)])
+  test("Geburtstagskarte ohne Barrieren: " + half.join(", "), async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 320, height: 568 });
+    for (const theme of half) {
+      await page.route("**/api/card", (r) => r.fulfill({
+        json: { name: "Maximiliane-Friederike von Hohenstein", theme, headline: "", message: "Bis heute Abend. ".repeat(40), closing: "", signature: "Deine Großtante Hannelore" },
+      }));
+      await page.goto("about:blank");
+      await page.goto(CARDS + "/#c/1.2026." + "a".repeat(64));
+      await expect(page.locator("button.envelope")).toBeVisible();
+      await check(page, "Umschlag " + theme);
+      await page.locator("button.envelope").click();
+      const card = page.locator("article." + theme);
+      await expect(card).toBeVisible();
+      await check(page, "Karte " + theme);
+      // The card clips its drawing, so text that is too wide would be cut off.
+      const cut = await card.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return [...el.querySelectorAll(":scope > small, :scope > h2, :scope > p")]
+          .filter((e) => {
+            const b = e.getBoundingClientRect();
+            return b.left < box.left || b.right > box.right || b.bottom > box.bottom || e.scrollWidth > e.clientWidth + 2;
+          }).map((e) => e.tagName);
+      });
+      expect.soft(cut, "Karte " + theme + ": abgeschnittener Text").toEqual([]);
+      await page.unroute("**/api/card");
+    }
+  });
+
 test("Alle Bereiche passen auf 320 Pixel", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await signIn(page, seed({

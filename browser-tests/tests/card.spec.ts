@@ -27,21 +27,38 @@ test("Unterschrift aus dem Editor steht auf der Karte", async ({ page }) => {
   await page.getByRole("button", { name: "Bearbeiten", exact: true }).click();
   await page.getByText("Textvorlagen", { exact: true }).click();
   await page.getByRole("combobox", { name: "Für wen" }).selectOption({ label: "Familie" });
-  await page.getByRole("button", { name: "Geschwister" }).click();
+  await page.getByRole("button", { name: "Geschwister", exact: true }).click();
   await page.getByRole("button", { name: "Variante 1 übernehmen" }).click();
   await page.getByLabel("Unterschrift").fill("Deine Anna");
   await expect(page.locator(".editor-preview .card-signature")).toHaveText("Deine Anna");
   await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.getByRole("status")).toBeVisible();
-  for (const [person, signature, layout] of [[0, 1, "letter"], [1, 0, null]] as const) {
+  for (const [person, signature, layout] of [[0, 1, "base"], [1, 0, "hang"]] as const) {
     await page.goto("about:blank");
     await page.goto(CARDS + "/#c/" + account.people[person].link);
     await page.getByRole("button", { name: "Deine Karte öffnen" }).click();
     await expect(page.locator("article .card-signature")).toHaveCount(signature);
-    const card = page.locator("article.greeting");
-    if (layout) await expect(card).toHaveAttribute("data-layout", layout);
-    else await expect(card).not.toHaveAttribute("data-layout");
+    await expect(page.locator("article.greeting")).toHaveAttribute("data-layout", layout);
   }
+});
+
+test("Zweiter Tipp überspringt das Öffnen, ein Tipp auf die Karte den Rest", async ({ page }) => {
+  const account = seed({ people: [{ name: "Mira & Jonas", theme: "rose", message: "Kurz und gut." }] });
+  await page.goto(CARDS + "/#c/" + account.people[0].link);
+  await expect(page.locator(".mail-seal").first()).toContainText("M&J");
+  await page.getByRole("button", { name: "Deine Karte öffnen" }).click();
+  // Later than an accidental double tap, well before the envelope is done.
+  await page.waitForTimeout(800);
+  await expect(page.locator("article.greeting")).toHaveCount(0);
+  await page.locator(".envelope").click();
+  const card = page.locator("article.greeting");
+  await expect(card).toBeVisible({ timeout: 1000 });
+  const animations = () =>
+    card.evaluate((el) => el.getAnimations({ subtree: true }).map((a) => ({ state: a.playState, end: Number(a.effect!.getComputedTiming().endTime) })));
+  // Everything ends by itself, nothing repeats forever.
+  for (const { end } of await animations()) expect(end).toBeLessThan(10000);
+  await card.click();
+  expect((await animations()).filter((a) => a.state === "running")).toEqual([]);
 });
 
 test("Reduzierte Bewegung öffnet die Karte sofort", async ({ page }) => {

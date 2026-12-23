@@ -28,6 +28,14 @@ export function initials(name: string) {
     .toLocaleUpperCase("de-DE");
 }
 
+/** Embossed on the wax: one initial, or both for a pair ("Lena & Tom"). */
+export function sealOf(name: string) {
+  const pair = name.split(/\s*[&+]\s*|\s+(?:und|and)\s+/i).filter(Boolean);
+  return (pair.length === 2 ? pair : [name])
+    .map((part) => initials(part).slice(0, 1))
+    .join("&");
+}
+
 /** Names in scripts beyond Latin get a different typeface on the card. */
 export function otherScript(name: string) {
   return /[^\u0000-\u024f]/u.test(name);

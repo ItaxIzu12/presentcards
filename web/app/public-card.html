@@ -9,6 +9,7 @@
     }
     @if (card(); as p) {
       @let text = words(p);
+      <div [class]="'ambient ' + p.theme" [class.on]="phase() !== 'closed'" aria-hidden="true"></div>
       @if (phase() !== "open") {
         <div
           [class]="'invite ' + p.theme + ' ' + trim(p)"
@@ -23,30 +24,22 @@
             <span class="mail" aria-hidden="true">
               <span class="mail-back"></span>
               <span class="mail-letter"
-                ><pc-card-symbol
-                  [kind]="symbol(p)"
-                ></pc-card-symbol
-                ><span class="mail-name">{{ p.name.trim() }}</span></span
+                ><span class="mail-name" [class.foreign]="otherScript(p.name)">{{ p.name.trim() }}</span></span
               >
               <span class="mail-pocket"></span>
               <span class="mail-flap"></span>
-              <span class="mail-seal">{{ initials(p.name).slice(0, 1) }}</span>
-              @for (spark of [0, 1, 2, 3, 4]; track spark) {
-                <span class="mail-spark"
-                  ><pc-card-symbol
-                    [kind]="symbol(p)"
-                  ></pc-card-symbol
-                ></span>
-              }
               @if (p.kind) {
                 <span class="mail-trim"></span>
               }
+              <!-- Two halves of one seal: it breaks along the middle. -->
+              <span class="mail-seal left" [class.pair]="seal(p).length > 1">{{ seal(p) }}</span>
+              <span class="mail-seal right" [class.pair]="seal(p).length > 1">{{ seal(p) }}</span>
             </span>
             <span class="envelope-label">{{ text.open }}</span>
           </button>
         </div>
       } @else {
-        <article pcGreeting tabindex="-1" [p]="p"></article>
+        <article pcGreeting tabindex="-1" [p]="p" (click)="finish()"></article>
         <aside class="sealday-note">
           <div>
             <p>
@@ -74,8 +67,9 @@
         <div [class]="pieces + ' ' + p.theme" aria-hidden="true">
           @for (bit of confetti; track $index) {
             <span
-              [class]="'bit ' + bit.kind"
+              [class]="bit.kind"
               [style.--x]="bit.x"
+              [style.--y]="bit.y"
               [style.--delay]="bit.delay"
               [style.--duration]="bit.duration"
               [style.--turn]="bit.turn"

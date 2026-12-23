@@ -21,6 +21,9 @@ STYLES = "web/styles"
 OCCASIONS = "api/cards/occasions.py"
 OCCASION_CARDS = "web/app/occasion-cards.ts"
 OCCASION_MOTIF = "web/app/occasion-motif.html"
+SCENE = "web/app/scene.html"
+# These two cards use their motif as a crest instead of a large drawing.
+CRESTS = {"bordeaux", "marble"}
 
 # Stored people refer to positions in these cycles: changing one changes cards
 # that already exist. A new edition is a new cycle, added here on release.
@@ -87,6 +90,15 @@ def check_occasions(read, birthday_designs):
     return errors
 
 
+def check_scenes(read, themes):
+    """Every card has its composition and its large drawing."""
+    layouts = re.search(r"const layouts[^=]*= \{(.*?)\n\};", read(DESIGNS), re.S)
+    composed = set(re.findall(r"(\w+): \"", layouts[1])) if layouts else set()
+    errors = [f"Motiv „{theme}“ hat keine Anordnung in {DESIGNS}" for theme in sorted(themes - composed)]
+    drawn = set(re.findall(r'@case \("(\w+)"\)', read(SCENE)))
+    return errors + [f"Motiv „{theme}“ hat kein Bild in {SCENE}" for theme in sorted(themes - drawn - CRESTS)]
+
+
 def frontend_cycles(source):
     block = re.search(r"export const cycles[^=]*= \{(.*?)\n\};", source, re.S)[1]
     found = {name: re.findall(r'"(\w+)"', ids) for name, ids in re.findall(r"(\w+): \[(.*?)\]", block, re.S)}
@@ -127,7 +139,8 @@ def check(read):
     for name, count in re.findall(r'<option value="(\w+)">[^<]*· (\d+) Motive', read(EDITOR)):
         if int(count) != len(backend.get(name, [])):
             errors.append(f"Der Editor nennt {count} Motive für „{name}“, es sind {len(backend.get(name, []))}")
-    return errors + check_occasions(read, used)
+    occasion = {theme for _, designs in constants(read(OCCASIONS))["KINDS"].values() for theme in designs}
+    return errors + check_occasions(read, used) + check_scenes(read, used | occasion)
 
 
 def read_file(path):

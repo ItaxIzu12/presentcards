@@ -1,77 +1,379 @@
-/* Opened card (public page only): the parts arrive one after another,
-   about 3.5 s in all. The name is written in like ink, a single light
-   sweep crosses the card and confetti in the card's colours falls once.
-   Editor previews stay calm; reduced motion turns all of it off. */
-.guest .greeting {
-  animation: card-unveil 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+/* The opening, in four acts. One timeline, kept in this file only.
+
+   1 Anticipation  the envelope is laid down, its seal catches the light once
+   2 Reveal        0.0 press · 0.2 the seal breaks · 0.75 the flap turns and
+                   shows the lining
+   3 Surprise      1.45 the letter rises, the page takes its colour ·
+                   2.6 the envelope drops away, the letter becomes the card
+                   (public-card.ts swaps them at 3.4 s)
+   4 Emotion       0.2 the drawing comes to life · 0.9 headline · 1.2 the name
+                   is written · 2.3 the words · 3.1 closing and signature ·
+                   2.6 what drifts across the page, once
+
+   Only transform and opacity move (the pen of the name is a mask). Nothing
+   repeats. A second tap skips ahead; reduced motion shows the end at once.
+   Editor and previews stay still: everything here is below .guest. */
+.guest {
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --both: cubic-bezier(0.65, 0, 0.35, 1);
+  isolation: isolate;
+  min-height: 100dvh;
+  overflow: clip;
 }
-.guest .greeting .card-edition,
-.guest .greeting > small,
-.guest .greeting p,
-.guest .greeting .card-signoff {
-  animation: part-rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--card) 15%, #f5f5f3);
+  opacity: 0;
+  pointer-events: none;
 }
-.guest .greeting .card-edition {
-  animation-delay: 0.3s;
+.ambient.on {
+  opacity: 1;
+  transition: opacity 1.4s ease-in-out 1.2s;
 }
-.guest .greeting > pc-motif {
-  animation:
-    motif-pop 900ms 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both,
-    motif-unfold 3.8s 1.1s ease-in-out both;
+
+/* 1 */
+.guest .invite .mail {
+  animation: laid-down 1.1s var(--out) 100ms both;
 }
-.guest .greeting > small {
-  animation:
-    part-rise 700ms 1s cubic-bezier(0.2, 0.8, 0.2, 1) both,
-    tracking-in 1.1s 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+.guest .invite > :is(small, h1),
+.guest .envelope-label {
+  animation: show 700ms ease-out both;
 }
-.guest .greeting h2 {
-  animation: ink-write 1.4s 1.3s cubic-bezier(0.5, 0, 0.3, 1) both;
+.guest .invite > h1 {
+  animation-delay: 350ms;
 }
-.guest .greeting .heart::before,
-.guest .greeting .heart::after {
-  animation: line-draw 700ms 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+.guest .envelope-label {
+  animation-delay: 900ms;
 }
-.guest .greeting .heart::before {
-  transform-origin: right;
-}
-.guest .greeting .heart::after {
-  transform-origin: left;
-}
-.guest .greeting .heart > pc-card-symbol {
-  animation: symbol-pop 700ms 2.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
-}
-.guest .greeting[data-celebration] .heart .symbol-petals,
-.guest .greeting[data-celebration] .heart .symbol-flames {
-  animation-delay: 3s;
-}
-.guest .greeting p {
-  animation-delay: 2.7s;
-}
-.guest .greeting .card-signoff {
-  animation-delay: 3.1s;
-}
-.guest .greeting .card-particle {
-  animation-delay: 1.6s;
-}
-.guest .greeting::after {
+.guest .mail-seal::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background: linear-gradient(
-    105deg,
-    transparent 35%,
-    color-mix(in srgb, var(--gold) 35%, #fff0) 47%,
-    #ffffff59 50%,
-    color-mix(in srgb, var(--gold) 35%, #fff0) 53%,
-    transparent 65%
-  );
-  mix-blend-mode: soft-light;
-  transform: translateX(-120%);
-  animation: card-sheen 1.6s 3.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 38%, #ffffff8c 50%, transparent 62%) no-repeat;
+  background-size: 100% 100%;
+  overflow: hidden;
+  opacity: 0;
+  animation: glint 1.1s ease-in-out 1.3s;
 }
 
+/* 2 */
+.guest .invite.opening .mail {
+  animation: press 500ms var(--both) both;
+}
+.guest .invite.opening .envelope-label {
+  animation: leave 250ms ease-in both;
+}
+.invite.opening .mail-seal {
+  animation: seal-left 620ms cubic-bezier(0.5, 0, 0.75, 0.4) 200ms both;
+}
+.invite.opening .mail-seal.right {
+  animation-name: seal-right;
+}
+.invite.opening .mail-flap {
+  animation:
+    flap-turn 950ms cubic-bezier(0.5, 0, 0.2, 1) 750ms both,
+    envelope-leave 750ms cubic-bezier(0.6, 0, 0.9, 0.5) 2.6s forwards;
+}
+.invite.opening .mail-flap::after {
+  animation: flap-inside 950ms cubic-bezier(0.5, 0, 0.2, 1) 750ms both;
+}
+.invite.opening .mail-pocket::after {
+  animation: leave 300ms ease-out 750ms both;
+}
+.invite.opening:is(.trim-twine, .trim-band) .mail-trim {
+  animation: leave 400ms ease-out 250ms both;
+}
+
+/* 3 */
+.invite.opening .mail-letter {
+  animation:
+    letter-rise 1.15s var(--out) 1.45s both,
+    letter-near 800ms var(--both) 2.6s forwards;
+}
+.invite.opening .mail-name {
+  animation: leave 300ms ease-in 2.9s both;
+}
+.invite.opening :is(.mail-back, .mail-pocket) {
+  animation: envelope-leave 750ms cubic-bezier(0.6, 0, 0.9, 0.5) 2.6s both;
+}
+.invite.opening:not(.trim-twine, .trim-band) .mail-trim {
+  animation: envelope-leave 750ms cubic-bezier(0.6, 0, 0.9, 0.5) 2.6s both;
+}
+.guest .invite.opening > :is(small, h1) {
+  animation: leave 500ms ease-in 1.3s both;
+}
+
+/* 4 */
+.guest .greeting {
+  animation: card-lands 1s var(--out) both;
+}
+.guest .greeting > small {
+  animation: words-in 800ms var(--out) 0.9s both;
+}
+.guest .greeting h2 {
+  width: fit-content;
+  max-width: calc(100% + 0.8em);
+  padding: 0.2em 0.4em;
+  margin: calc(8px - 0.2em) -0.4em -0.2em;
+  mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 250% 100% no-repeat;
+  animation: ink 1.7s cubic-bezier(0.37, 0, 0.63, 1) 1.2s both;
+}
+.guest .greeting .heart {
+  animation: show 700ms ease-out 2.1s both;
+}
+.guest .greeting > p {
+  animation: words-in 900ms var(--out) 2.3s both;
+}
+.guest .greeting .card-signoff {
+  animation: words-in 800ms var(--out) 3.1s both;
+}
+.guest .greeting .card-signature {
+  animation: words-in 900ms var(--out) 3.4s both;
+}
+.guest .greeting .crest {
+  animation: show 1.2s ease-out 0.4s both;
+}
+
+/* What each drawing does. Named after the movement, used by scene.html. */
+.guest pc-scene :is(.rise, .grow, .sway, .lit, .slide, .drop, .sail, .hand, .tilt) {
+  transform-box: view-box;
+}
+.guest pc-scene .rise {
+  animation: scene-rise 1.5s var(--out) calc(0.15s + var(--d, 0) * 0.13s) both;
+}
+.guest pc-scene .rise.late {
+  animation-duration: 2.6s;
+  animation-delay: 0.5s;
+}
+.guest pc-scene .grow {
+  transform-origin: 0 0;
+  animation: scene-grow 1.1s var(--out) calc(0.3s + var(--d, 0) * 0.07s) both;
+}
+.guest pc-scene .grow.late {
+  animation-delay: calc(1.9s + var(--d, 0) * 0.14s);
+}
+.guest pc-scene .sway {
+  transform-origin: 0 0;
+  animation: scene-sway 2.8s ease-out calc(0.2s + var(--d, 0) * 0.09s) both;
+}
+.guest pc-scene .lit {
+  animation: show 900ms ease-out calc(1.4s + var(--d, 0) * 0.22s) both;
+}
+.guest pc-scene .drop {
+  animation: scene-drop 1.3s var(--out) 0.1s both;
+}
+.guest pc-scene .slide {
+  animation: scene-slide 1.7s var(--both) 0.3s both;
+  --from: -46px;
+}
+.guest pc-scene .slide.back {
+  --from: 70px;
+}
+.guest pc-scene .sail {
+  animation: scene-sail 3.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s both;
+}
+.guest pc-scene .hand {
+  transform-origin: 0 0;
+  animation: scene-hand 1.6s cubic-bezier(0.5, 0, 0.3, 1) 0.5s both;
+}
+.guest pc-scene .tilt {
+  transform-origin: 0 0;
+  animation: scene-tilt 1.3s var(--both) 0.4s both;
+}
+
+@keyframes laid-down {
+  from {
+    opacity: 0;
+    transform: translateY(26px) rotate(-1.6deg);
+  }
+}
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes glint {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes press {
+  45% {
+    transform: scale(0.975);
+  }
+}
+@keyframes seal-left {
+  22% {
+    opacity: 1;
+    transform: translate(-2px, 0) rotate(-3deg);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-3px, 0) rotate(-4deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-16px, 46px) rotate(-26deg);
+  }
+}
+@keyframes seal-right {
+  22% {
+    opacity: 1;
+    transform: translate(2px, 0) rotate(3deg);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(3px, 1px) rotate(5deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(18px, 52px) rotate(32deg);
+  }
+}
+/* Half way round the flap is edge-on: there it changes side and moves
+   behind the letter. */
+@keyframes flap-turn {
+  0% {
+    z-index: 4;
+    transform: rotateX(0);
+  }
+  35.9% {
+    z-index: 4;
+  }
+  36% {
+    z-index: 1;
+    transform: rotateX(90deg);
+  }
+  100% {
+    z-index: 1;
+    transform: rotateX(180deg);
+  }
+}
+@keyframes flap-inside {
+  0%,
+  35.9% {
+    opacity: 0;
+  }
+  36%,
+  100% {
+    opacity: 1;
+  }
+}
+/* A property of its own, so the flap keeps its rotation. */
+@keyframes envelope-leave {
+  to {
+    translate: 0 110vh;
+  }
+}
+@keyframes letter-rise {
+  to {
+    transform: translateY(-44%);
+  }
+}
+@keyframes letter-near {
+  from {
+    transform: translateY(-44%);
+  }
+  to {
+    transform: translateY(-88%) scale(1.2);
+  }
+}
+/* Takes over from the letter at its size and unfolds downwards. */
+@keyframes card-lands {
+  from {
+    clip-path: inset(0 0 56% 0 round 6px);
+    transform: translateY(14px) scale(0.95);
+  }
+  to {
+    clip-path: inset(-60px -60px -60px -60px round 10px);
+  }
+}
+@keyframes words-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes ink {
+  from {
+    mask-position: 100% 0;
+  }
+  to {
+    mask-position: 0 0;
+  }
+}
+@keyframes scene-rise {
+  from {
+    opacity: 0;
+    transform: translateY(46px);
+  }
+}
+@keyframes scene-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+}
+@keyframes scene-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.35) rotate(-14deg);
+  }
+}
+@keyframes scene-sway {
+  0% {
+    opacity: 0;
+    transform: rotate(9deg);
+  }
+  25% {
+    opacity: 1;
+  }
+  45% {
+    transform: rotate(-4deg);
+  }
+  75% {
+    transform: rotate(1.6deg);
+  }
+}
+@keyframes scene-slide {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+@keyframes scene-sail {
+  0% {
+    transform: translate(-300px, 6px) rotate(-4deg);
+  }
+  60% {
+    transform: translate(-24px, -3px) rotate(3deg);
+  }
+}
+@keyframes scene-hand {
+  from {
+    transform: rotate(-66deg);
+  }
+}
+@keyframes scene-tilt {
+  from {
+    opacity: 0;
+    transform: rotate(var(--turn));
+  }
+}
+
+/* What drifts across the page, once. The shape comes from the design. */
 .confetti {
   position: fixed;
   inset: 0;
@@ -79,136 +381,122 @@
   overflow: hidden;
   pointer-events: none;
 }
-.confetti .bit {
+.bit {
   position: absolute;
   top: -24px;
   left: var(--x);
-  width: 8px;
-  height: 14px;
-  border-radius: 2px;
-  opacity: 0;
-  animation: confetti-fall var(--duration) var(--delay)
-    cubic-bezier(0.25, 0.6, 0.45, 1) both;
-}
-.confetti .strip {
-  width: 5px;
-  height: 16px;
-}
-.confetti .dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-}
-.confetti .square {
   width: 10px;
   height: 10px;
-}
-.confetti .tone0 {
+  opacity: 0;
   background: var(--gold);
+  animation: drift-down var(--duration) var(--delay) cubic-bezier(0.3, 0.4, 0.6, 1) both;
 }
-.confetti .tone1 {
-  background: var(--text);
+.tone1 {
+  background: color-mix(in srgb, var(--gold) 60%, #fff);
 }
-.confetti .tone2 {
-  background: color-mix(in srgb, var(--gold) 55%, #fff);
+.tone2 {
+  background: color-mix(in srgb, var(--gold) 70%, var(--text));
 }
-.confetti .tone3 {
-  background: color-mix(in srgb, var(--text) 50%, var(--gold));
+.tone3 {
+  background: color-mix(in srgb, var(--gold) 80%, var(--card));
 }
-
-@keyframes card-unveil {
-  from {
-    opacity: 0;
-    transform: perspective(900px) translateY(40px) rotateX(10deg) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.size1 {
+  scale: 0.72;
 }
-@keyframes part-rise {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.size2 {
+  scale: 1.2;
 }
-@keyframes motif-pop {
-  from {
-    opacity: 0;
-    scale: 0.6;
-    filter: blur(6px);
-  }
-  to {
-    opacity: 1;
-    scale: 1;
-    filter: none;
-  }
+.fall-snow .bit {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--card) 16%, transparent);
 }
-@keyframes tracking-in {
-  from {
-    letter-spacing: 0.4em;
-  }
-  to {
-    letter-spacing: 0.14em;
-  }
+.fall-glint .bit {
+  width: 14px;
+  height: 14px;
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  animation-name: glint-out;
+  top: var(--y);
 }
-@keyframes ink-write {
-  from {
-    clip-path: inset(-30% 105% -30% -10%);
-    filter: blur(2px);
-  }
-  to {
-    clip-path: inset(-30% -10% -30% -10%);
-    filter: none;
-  }
+.fall-petal .bit {
+  width: 13px;
+  height: 16px;
+  border-radius: 80% 10% 80% 20%;
 }
-@keyframes line-draw {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+.fall-leaf .bit {
+  width: 10px;
+  height: 19px;
+  border-radius: 0 100%;
 }
-@keyframes symbol-pop {
-  from {
-    opacity: 0;
-    scale: 0.3;
-  }
-  to {
-    opacity: 1;
-    scale: 1;
-  }
+.fall-paper .bit {
+  width: 6px;
+  height: 14px;
+  border-radius: 1px;
 }
-@keyframes card-sheen {
-  from {
-    transform: translateX(-120%);
-  }
-  to {
-    transform: translateX(120%);
-  }
+.fall-bubble .bit {
+  top: auto;
+  bottom: -24px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff6;
+  border: 1.4px solid var(--gold);
+  animation-name: drift-up;
 }
-@keyframes confetti-fall {
+.rose .bit {
+  --gold: #d8636f;
+}
+:is(.wreath, .marble) .bit {
+  --gold: #e9d9c3;
+}
+@keyframes drift-down {
   0% {
-    opacity: 1;
-    transform: translate(0, 0) rotate(0) rotateX(0);
+    opacity: 0;
+    transform: none;
   }
-  80% {
+  8%,
+  75% {
     opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: translate(var(--sway), 105vh) rotate(calc(var(--turn) + 540deg))
-      rotateX(720deg);
+    transform: translate(var(--sway), 104vh) rotate(calc(var(--turn) + 300deg)) rotateY(420deg);
+  }
+}
+@keyframes drift-up {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  10%,
+  60% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--sway) / 3), -96vh);
+  }
+}
+/* Sparks do not fall: they light up in place, one after the other. */
+@keyframes glint-out {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.15) rotate(20deg);
+  }
+  60% {
+    opacity: 0.7;
+    transform: scale(0.8);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .confetti,
-  .guest .greeting::after {
+  .confetti {
     display: none;
   }
 }
