@@ -1,6 +1,6 @@
-"""Push worker: sends birthday reminders and keeps their lifecycle.
+"""Push worker: sends the reminders of birthdays and other occasions.
 
-Every 30 seconds it looks at the birthdays around today, claims each due
+Every 30 seconds it looks at the dates around today, claims each due
 reminder atomically, hands it to the device's push service and records the
 outcome. Reminders that were missed while the server, the worker or the push
 service was down are caught up until the card expires.
@@ -11,6 +11,7 @@ import os
 import time
 from collections import defaultdict
 from datetime import timedelta, timezone
+from itertools import chain
 
 import wsgi  # noqa: F401  (sets up Django)
 from django.contrib.sessions.models import Session
@@ -20,9 +21,10 @@ from django.utils.timezone import now
 from pywebpush import WebPushException, webpush
 
 from cards.calendar import window
-from cards.models import Bucket, Device, Notice, Person, WorkerState
+from cards.models import Bucket, Device, Notice, Occasion, OccasionNotice, Person, WorkerState
 from cards.push import subscription_keys
-from cards.reminders import OPEN, claim, claimable, covered, next_try, other, plan, receipt
+from cards.reminders import (OPEN, TABLES, claim, claimable, covered, next_try, other, plan, receipt,
+                             reminders_of, subject)
 
 log = logging.getLogger("sealday.worker")
 TICK = 30
@@ -48,11 +50,12 @@ def planned(d, p, t):
     try:
         return list(plan(d, p, t))
     except Exception as e:
-        log.error("reminder skipped person=%s device=%s: %s", p.pk, d.pk, type(e).__name__)
+        log.error("reminder skipped %s=%s device=%s: %s", TABLES[type(p)][1], p.pk, d.pk, type(e).__name__)
         return []
 
 
-def nearby(t, since=None):
+def around(t, since=None):
+    """Filter for dates that can matter now."""
     # Local or recipient time can trigger a push. Across UTC-12 to UTC+14
     # only yesterday, today and tomorrow can match, including the grace minute.
     days = Q()
@@ -63,18 +66,37 @@ def nearby(t, since=None):
         days |= Q(month=day.month, day=day.day)
         if day.month == 2 and day.day == 28:
             days |= Q(month=2, day=29)
-    return Person.objects.filter(days).only("id", "owner_id", "name", "day", "month", "zone")
+    return days
+
+
+def nearby(t, since=None):
+    return Person.objects.filter(around(t, since)).only("id", "owner_id", "name", "day", "month", "zone")
+
+
+def nearby_occasions(t, since=None):
+    return Occasion.objects.filter(around(t, since)).select_related("person")
 
 
 def candidates(t):
-    """Due reminders: (device, person, year, kind, due, end).
+    """Due birthday reminders: (device, person, year, kind, due, end)."""
+    return pending(t, nearby(t), Person)
+
+
+def occasion_candidates(t):
+    """The same for other occasions, with the occasion in place of the person."""
+    return pending(t, nearby_occasions(t), Occasion)
+
+
+def pending(t, rows, kind_of):
+    """Due reminders among these rows.
 
     Pages by primary key so no server cursor or transaction spans a push.
     The lookup only filters; claim() decides atomically.
     """
+    model, field = TABLES[kind_of]
     last = 0
     while True:
-        people = list(nearby(t).filter(pk__gt=last).order_by("pk")[:512])
+        people = list(rows.filter(pk__gt=last).order_by("pk")[:512])
         if not people:
             return
         devices = defaultdict(list)
@@ -82,9 +104,9 @@ def candidates(t):
                                             owner__is_active=True):
             devices[device.owner_id].append(device)
         previous = {(row[0], row[1], row[2], row[3]): row[4:]
-                    for row in Notice.objects.filter(
-                        person_id__in=[p.pk for p in people], year__gte=t.year - 1
-                    ).values_list("person_id", "device_id", "year", "kind",
+                    for row in model.objects.filter(
+                        **{field + "_id__in": [p.pk for p in people]}, year__gte=t.year - 1
+                    ).values_list(field + "_id", "device_id", "year", "kind",
                                   "status", "retry_at", "lease_until", "due_at")}
         for p in people:
             for d in devices[p.owner_id]:
@@ -108,9 +130,17 @@ def candidates(t):
 
 def payload(n, p, d, again, end):
     # "x" lets the service worker drop a push that arrives after the card expired.
-    data = {"id": str(p.pk), "y": n.year, "k": n.kind, "r": receipt(n), "x": int(end.timestamp())}
+    person = p.person if isinstance(p, Occasion) else p
+    data = {"id": str(person.pk), "y": n.year, "k": n.kind, "r": receipt(n), "x": int(end.timestamp())}
+    if isinstance(p, Occasion):
+        data["o"] = str(p.pk)
     if d.keys.get("showName") is True:
-        data["name"] = p.name
+        data["name"] = person.name
+        if isinstance(p, Occasion):
+            # What the occasion is about is as private as the name.
+            data["w"] = p.kind
+            if p.label:
+                data["l"] = p.label
     if again:
         data["a"] = 1
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
@@ -118,7 +148,7 @@ def payload(n, p, d, again, end):
 
 def finish(n, **fields):
     """Record the outcome of the attempt this worker claimed, unless it lost the lease."""
-    return Notice.objects.filter(pk=n.pk, status="sending", attempts=n.attempts).update(
+    return type(n).objects.filter(pk=n.pk, status="sending", attempts=n.attempts).update(
         lease_until=None, **fields)
 
 
@@ -129,7 +159,8 @@ def current(d, p, year, kind, t):
     switched off or a person deleted in the meantime must still count.
     """
     d = Device.objects.filter(pk=d.pk, owner__is_active=True).first()
-    p = Person.objects.filter(pk=p.pk).first()
+    p = (Occasion.objects.select_related("person") if isinstance(p, Occasion) else Person.objects
+         ).filter(pk=p.pk).first()
     if d and p:
         for y, k, at, end, until in planned(d, p, t):
             if (y, k) == (year, kind) and at <= t < end:
@@ -163,7 +194,7 @@ def send(d, p, year, kind):
             # High urgency asks Android and iOS to wake the device instead of
             # waiting for a maintenance window. The topic lets the push service
             # replace a stored copy of the same reminder instead of queuing two.
-            headers={"Urgency": "high", "Topic": f"sealday{n.pk}"},
+            headers={"Urgency": "high", "Topic": f"sealday{'o' if isinstance(n, OccasionNotice) else ''}{n.pk}"},
             timeout=10,
         )
     except WebPushException as e:
@@ -181,7 +212,7 @@ def send(d, p, year, kind):
         return
     handed = now()
     finish(n, status="delivered", delivered=handed, error="")
-    log.info("push handed over notice=%s attempt=%s delay=%ss",
+    log.info("push handed over %s=%s attempt=%s delay=%ss", type(n)._meta.model_name,
              n.pk, n.attempts, max(0, int((handed - (n.due_at or at)).total_seconds())))
 
 
@@ -189,24 +220,27 @@ def failed(n, t, end, error, code=None, headers=None):
     at, final = next_try(n.attempts, t, end, code, headers)
     if at:
         finish(n, status="retry", retry_at=at, error=error)
-        log.warning("push attempt failed notice=%s attempt=%s error=%s next=%s",
+        log.warning("push attempt failed %s=%s attempt=%s error=%s next=%s", type(n)._meta.model_name,
                     n.pk, n.attempts, error, at.isoformat())
     else:
         finish(n, status=final, error=error)
-        log.warning("push %s notice=%s attempt=%s error=%s", final, n.pk, n.attempts, error)
+        log.warning("push %s %s=%s attempt=%s error=%s", final, type(n)._meta.model_name,
+                    n.pk, n.attempts, error)
 
 
 def expire(t):
-    """Open reminders whose card has expired are never sent."""
-    for n in Notice.objects.filter(status__in=OPEN).select_related("person").only(
-            "pk", "status", "year", "person__day", "person__month", "person__zone"):
+    """Open reminders whose day is over are never sent."""
+    birthdays = Notice.objects.filter(status__in=OPEN).select_related("person").only(
+        "pk", "status", "year", "person__day", "person__month", "person__zone")
+    occasions = OccasionNotice.objects.filter(status__in=OPEN).select_related("occasion__person")
+    for n in chain(birthdays, occasions):
         try:
-            over = t >= window(n.person, n.year)[1]
+            over = t >= window(subject(n), n.year)[1]
         except Exception as e:
-            log.error("expiry not readable notice=%s: %s", n.pk, type(e).__name__)
+            log.error("expiry not readable %s=%s: %s", type(n)._meta.model_name, n.pk, type(e).__name__)
             continue
         if over:
-            Notice.objects.filter(pk=n.pk, status=n.status).update(status="expired", lease_until=None)
+            type(n).objects.filter(pk=n.pk, status=n.status).update(status="expired", lease_until=None)
 
 
 def record_missed(since, t):
@@ -218,16 +252,17 @@ def record_missed(since, t):
     """
     since = max(since, t - LOOKBACK)
     count = 0
-    for p in nearby(t, since):
+    for p in chain(nearby(t, since), nearby_occasions(t, since)):
+        model, field = TABLES[type(p)]
         for d in Device.objects.filter(owner_id=p.owner_id, owner__is_active=True):
             for year, kind, at, end, until in planned(d, p, since):
                 if until is not None or end > t:
                     continue
-                sent = Notice.objects.filter(device=d, person=p, year=year, kind=other(kind)).first()
+                sent = reminders_of(d, p).filter(year=year, kind=other(kind)).first()
                 if sent and covered(until, sent.status, sent.lease_until, t):
                     continue
-                count += Notice.objects.get_or_create(
-                    device=d, person=p, year=year, kind=kind,
+                count += model.objects.get_or_create(
+                    device=d, **{field: p}, year=year, kind=kind,
                     defaults=dict(status="expired", due_at=at, attempts=0, error="outage"))[1]
     if count:
         log.error("%s reminders expired during the outage and were not sent", count)
@@ -257,17 +292,18 @@ def tick(starting=False):
     Person.objects.filter(message_until__lte=t).update(headline="", message="", message_until=None)
     Bucket.objects.filter(minute__lt=int(t.timestamp()) // 60 - 2).delete()
     Session.objects.filter(expire_date__lt=t).delete()
-    Notice.objects.filter(year__lt=t.year - 1).delete()
+    for model, _ in TABLES.values():
+        model.objects.filter(year__lt=t.year - 1).delete()
     # Rows written by a previous release after a rollback: sent, but without status.
     # Current rows in "sending" always hold a lease.
     Notice.objects.filter(status="sending", lease_until=None).exclude(delivered=None).update(status="delivered", lease_until=None)
     expire(t)
     beat = t
-    for d, p, year, kind, at, end in candidates(t):
+    for d, p, year, kind, at, end in chain(candidates(t), occasion_candidates(t)):
         try:
             send(d, p, year, kind)
         except Exception as e:
-            log.error("reminder failed person=%s device=%s: %s", p.pk, d.pk, type(e).__name__)
+            log.error("reminder failed %s=%s device=%s: %s", TABLES[type(p)][1], p.pk, d.pk, type(e).__name__)
         # Many slow push services in a row are not an outage.
         if (now() - beat).total_seconds() >= TICK:
             beat = now()

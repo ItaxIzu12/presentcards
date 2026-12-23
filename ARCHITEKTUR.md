@@ -38,6 +38,7 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 | `cards/accounts.py` | Kontenverwaltung für Superuser, Einladungen |
 | `cards/own_account.py` | eigenes Passwort ändern, eigene Daten exportieren, eigenes Konto löschen |
 | `cards/statistics.py` | Zähler, Zustelldiagnose |
+| `cards/occasions.py` | weitere Anlässe anlegen, ändern, löschen |
 | `cards/limit.py` | Anfragelimits pro IP und Minute in PostgreSQL |
 | `cards/public_urls.py` | die drei öffentlichen Routen: `csrf`, `card`, `card-interest` |
 | `db_tuning` | PostgreSQL-Indizes, getrennt von den Modellmigrationen |
@@ -49,6 +50,8 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 | `Person` | Name, Tag, Monat, Zeitzone, Motiv, Gruß, `salt` | ja, gehört genau einem Konto |
 | `Device` | Push-Abo mit Uhrzeit, Zeitzone, Modus | ja |
 | `Notice` | eine Erinnerung je Gerät, Person, Jahr und Art | indirekt |
+| `Occasion` | weiterer jährlicher Anlass einer Person: Art, Bezeichnung, Tag, Monat | ja, gehört zur Person |
+| `OccasionNotice` | wie `Notice`, für einen Anlass | indirekt |
 | `CardEvent` | geteilt, geöffnet, Interesse: einmal je Karte und Jahr | nur Bezug zur Person des Absenders |
 | `Invite` | Einladung, nur als SHA-256-Digest | nein |
 | `ThemeTotal`, `StatisticsOwner`, `WorkerState`, `Bucket` | Zähler, Rechte, Heartbeat, Limits | nein bzw. pseudonym |
@@ -73,7 +76,8 @@ Diese Werte stecken in verschickten Links, installierten Apps oder gespeicherten
 | VAPID-Schlüsselpaar | `.env` | alle Push-Abos ungültig |
 | Reihenfolge in `CYCLES` | `calendar.py`, gespiegelt in `designs.ts` | Karten wechseln rückwirkend ihr Motiv. Neue Editionen als neuer Zyklus. `scripts/check_designs.py` hält den ausgelieferten Stand fest |
 | Motiv-IDs | beide Seiten, CSS | gespeicherte Karten ohne Gestaltung |
-| Push-Nutzlast mit `id` | `worker.py`, `sw.js` | alte Service Worker zeigen falsche Mitteilungen. Nur Felder ergänzen |
+| Push-Nutzlast mit `id` | `worker.py`, `sw.js` | alte Service Worker zeigen falsche Mitteilungen. Nur Felder ergänzen. Neue Arten von Mitteilungen nur an Geräte, die eine passende Version melden (`keys["sw"]`) |
+| Signaturzwecke `push-receipt` und `push-receipt-occasion` | `reminders.receipt` | Empfangsbestätigungen gehen verloren oder treffen die falsche Tabelle |
 | App-Label `cards`, Volume `database`, Compose-Projektname | Django, Compose | Tabellen oder Datenbestand werden nicht mehr gefunden |
 
 `salt` wird bewusst neu gesetzt, wenn Name, Datum oder Zeitzone sich ändern oder jemand den Link erneuert.
@@ -138,19 +142,20 @@ Empfänger ─► public-web ─► public-api   (nur gültige Karten, eigene Fr
 
 ### 2. Weitere Anlässe als eigene Tabelle
 
-Vorschlag für Stufe 2, noch nicht umgesetzt:
+Tabellen, Routen und Erinnerungen sind umgesetzt, die Oberfläche folgt. Einzelheiten stehen in [ANLAESSE.md](ANLAESSE.md).
 
 ```text
 Occasion
   person   → Person (löscht mit)
-  kind     feste Liste, z. B. wedding, nameday, custom
+  kind     wedding, nameday oder custom
   label    nur bei custom, höchstens 60 Zeichen
   day, month
 ```
 
 - **Kein Jahr:** Für „10. Hochzeitstag“ wäre ein Jahr nötig. Es wird nicht gespeichert, solange das nicht ausdrücklich entschieden ist.
 - **Zeitfenster:** `calendar.window()` arbeitet nur mit Tag, Monat und Zeitzone und lässt sich wiederverwenden. Schaltjahr und Sommerzeit bleiben an einer Stelle.
-- **Erinnerungen:** `Notice` bekommt eine optionale Spalte `occasion`. Leer bedeutet Geburtstag. PostgreSQL behandelt leere Werte in eindeutigen Schlüsseln standardmäßig als verschieden. Die Eindeutigkeit braucht deshalb zwei bedingte Regeln (mit und ohne Anlass) oder `nulls_distinct=False`.
+- **Erinnerungen:** eigene Tabelle `OccasionNotice`. In `Notice` hielte die vorige Version nach einem Rückweg eine Anlass-Zeile für die Geburtstagserinnerung und würde diese nicht senden. `reminders.py` und `worker.py` arbeiten mit Person oder Anlass, die Regeln stehen nur einmal da.
+- **Löschen:** Die Fremdschlüssel beider Tabellen löschen in der Datenbank mit (`ON DELETE CASCADE`, Migration `0010`). Sonst könnte die vorige Version Personen und Geräte nicht mehr löschen. Neue Tabellen, die auf vorhandene verweisen, brauchen dasselbe.
 - **Karten:** Weitere Anlässe beginnen ohne öffentlichen Link. Karten dafür bräuchten eine eigene Signatur mit eigenem Zweck, damit die Geburtstagslinks unberührt bleiben.
 
 ### 3. Privates bleibt privat

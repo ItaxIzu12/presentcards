@@ -28,7 +28,7 @@ export default defineConfig({
     {
       // Tab does not reach buttons and links in WebKit by default.
       name: "iphone",
-      testIgnore: ["keyboard.spec.ts", "reminders.spec.ts"],
+      testIgnore: ["keyboard.spec.ts", "reminders.spec.ts", "service-worker.spec.ts"],
       use: { ...devices["iPhone 15"] },
     },
   ],

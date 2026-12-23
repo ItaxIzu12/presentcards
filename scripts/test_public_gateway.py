@@ -79,6 +79,7 @@ for path in ("/api/state", "/api/login", "/api/save", "/api/delete", "/api/revok
              "/api/device", "/api/sync", "/api/disable", "/api/logout", "/admin/",
              "/api/push-status", "/api/push-test", "/api/push-reschedule", "/api/push-receipt", "/api/admin/statistics", "/api/share-count", "/api/admin/users", "/api/admin/create", "/api/admin/status", "/api/admin/password",
              "/api/account/export", "/api/account/password", "/api/account/delete",
+             "/api/occasions/save", "/api/occasions/delete",
              "/app.js", "/bell.svg", "/user-round.svg", "/download.svg", "/users-round.svg", "/trash-2.svg", "/theme.js",
              "/sw.js", "/manifest.webmanifest", "/.env", "/api/card/", "/api/csrf/"):
     for method in ("GET", "POST"):
@@ -124,7 +125,8 @@ assert state["people"][0]["name"] == "Gateway Test"
 public_api = Browser("http://public-api:8000")
 for path in ("/api/state", "/api/login", "/api/save", "/api/delete", "/api/push-status",
              "/api/push-reschedule", "/api/push-receipt",
-             "/api/account/export", "/api/account/password", "/api/account/delete"):
+             "/api/account/export", "/api/account/password", "/api/account/delete",
+             "/api/occasions/save", "/api/occasions/delete"):
     assert public_api.request(path)[0] == 404, path
 
 person.delete()

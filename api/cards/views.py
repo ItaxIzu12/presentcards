@@ -10,6 +10,7 @@ from django.conf import settings
 from django.urls import path
 from django.http import JsonResponse, HttpResponseNotModified
 from django.db import connection
+from django.db.models import Prefetch
 from django.utils.crypto import salted_hmac
 from django.middleware.csrf import get_token
 from django.utils.timezone import now
@@ -17,8 +18,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_GET
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
-from .models import CardEvent, Invite, Notice, Person, Device, WorkerState
-from . import accounts, limit, own_account, reminders, statistics
+from .models import CardEvent, Invite, Notice, Occasion, Person, Device, WorkerState
+from . import accounts, limit, occasions, own_account, reminders, statistics
 from .push import subscription_keys
 from pywebpush import webpush, WebPushException
 from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES_2
@@ -43,6 +44,11 @@ def summaries(user, t):
     return best
 
 
+def people_of(user):
+    return Person.objects.filter(owner=user).order_by("month", "day").prefetch_related(
+        Prefetch("occasion_set", Occasion.objects.order_by("month", "day", "pk")))
+
+
 def show(p, t, private=False, summary=None):
     y, start, end = occurrence(p, t)
     data = dict(
@@ -62,6 +68,7 @@ def show(p, t, private=False, summary=None):
             zone=p.zone,
             start=start.isoformat(),
             link=token(p, y),
+            occasions=[occasions.show(o, t) for o in p.occasion_set.all()],
         )
         if summary is not None and start <= t < end and (p.pk, y) in summary:
             data["reminder"] = summary[(p.pk, y)]
@@ -89,6 +96,12 @@ def state(r):
             WHERE p.owner_id = %s
         """, [r.user.pk])
         versions = (versions, cursor.fetchone()[0])
+        cursor.execute("""
+            SELECT string_agg(o.id::text || ':' || o.xmin::text, ',' ORDER BY o.id)
+            FROM cards_occasion o JOIN cards_person p ON p.id = o.person_id
+            WHERE p.owner_id = %s
+        """, [r.user.pk])
+        versions = (*versions, cursor.fetchone()[0])
     if not r.META.get("CSRF_COOKIE"):
         get_token(r)  # Bind the first response to the cookie it will set.
     identity = (r.user.pk, r.user.username, r.user.is_superuser,
@@ -105,11 +118,12 @@ def state(r):
         if t.timestamp() < until and secrets.compare_digest(supplied, tag(until)):
             return HttpResponseNotModified(headers={"ETag": supplied})
     summary = summaries(r.user, t)
-    people = [show(p, t, True, summary) for p in Person.objects.filter(owner=r.user).order_by("month", "day")]
+    people = [show(p, t, True, summary) for p in people_of(r.user)]
     # The next occurrence, message and link can change without a database write.
     until = int(t.timestamp()) + 900
     for person in people:
-        until = min(until, int(datetime.fromisoformat(person["expires"]).timestamp()))
+        for item in (person, *person["occasions"]):
+            until = min(until, int(datetime.fromisoformat(item["expires"]).timestamp()))
     response = state_data(r, people)
     response["ETag"] = tag(until)
     return response
@@ -129,7 +143,7 @@ def state_data(r, people=None, **extra):
             people=people if people is not None else [
                 show(p, t, True, summary)
                 for summary in [summaries(r.user, t)]
-                for p in Person.objects.filter(owner=r.user).order_by("month", "day")
+                for p in people_of(r.user)
             ]
             if r.user.is_authenticated
             else [],
@@ -255,7 +269,8 @@ def action(r, op):
                 zone = ZoneInfo(string(d, "zone", 64)).key
                 name = string(d, "name", 80).strip()
                 moved = bool(p.pk) and (p.day, p.month) != (day, month)
-                rezoned = bool(p.pk) and not moved and p.zone != zone
+                new_zone = bool(p.pk) and p.zone != zone
+                rezoned = new_zone and not moved
                 if (p.day, p.month, p.zone, p.name) != (day, month, zone, name):
                     p.salt = uuid.uuid4()
                 p.name, p.day, p.month, p.zone = name, day, month, zone
@@ -282,6 +297,8 @@ def action(r, op):
                 p.message = string(d, "message", 1200) if d.get("message") else ""
                 p.message_until = expiry if p.message or p.headline else None
                 p.save()
+                if new_zone:
+                    occasions.rezoned(p, now())
         elif op in ("push-status", "push-test", "push-reschedule"):
             if op == "push-test":
                 failure = accounts.denied(r)
@@ -291,7 +308,7 @@ def action(r, op):
             if op == "push-reschedule":
                 if not device:
                     return JsonResponse({"error": "Erinnerungen auf diesem Gerät zuerst aktivieren."}, status=404)
-                planned = reminders.reschedule(device, list(Person.objects.filter(owner=r.user)), now())
+                planned = reminders.reschedule(device, reminders.subjects(r.user), now())
                 return push_status(r.user, device, planned=planned)
             if op == "push-status":
                 return push_status(r.user, device)
@@ -320,6 +337,9 @@ def action(r, op):
                 if op == "sync":
                     devices.update(zone=zone)
                     for device in devices:
+                        if "sw" in d and device.keys.get("sw") != number(d, "sw", 1, 1000):
+                            device.keys["sw"] = d["sw"]
+                            device.save(update_fields=["keys"])
                         reminders.replan(device, now())
                     # The push service may have ended the subscription; then the
                     # app tells this device instead of leaving it silent.
@@ -335,6 +355,8 @@ def action(r, op):
                         return error()
                     if d.get("showName"):
                         keys["showName"] = True
+                    if "sw" in d:
+                        keys["sw"] = number(d, "sw", 1, 1000)
                     if d["mode"] not in ("smart", "local", "recipient"):
                         return error()
                     if (
@@ -375,14 +397,16 @@ def action(r, op):
 def push_status(user, device, **extra):
     """This device's settings and today's reminders. Never includes keys or endpoints."""
     t = now()
-    people = list(Person.objects.filter(owner=user)) if device else []
+    items = reminders.subjects(user) if device else []
     beat = WorkerState.objects.filter(pk=1).values_list("beat", flat=True).first()
     return JsonResponse(dict(
         active=bool(device), hour=device.hour if device else None,
         mode=device.mode if device else None,
         showName=bool(device and device.keys.get("showName") is True),
-        today=reminders.today(device, people, t) if device else [],
-        next=reminders.upcoming(device, people, t) if device else None,
+        # Until this device has loaded the new service worker, occasions stay silent.
+        occasionsReady=bool(device and reminders.understands_occasions(device)),
+        today=reminders.today(device, items, t) if device else [],
+        next=reminders.upcoming(device, items, t) if device else None,
         missed=reminders.missed(device, t) if device else [],
         # Without a recent heartbeat nothing is sent, so the app must not promise it.
         senderDown=beat is None or t - beat > reminders.SENDER_LIMIT,
@@ -425,6 +449,7 @@ urlpatterns = [
     path("api/admin/<str:operation>", accounts.change),
     path("api/account/export", own_account.export),
     path("api/account/<str:operation>", own_account.change),
+    path("api/occasions/<str:operation>", occasions.change),
     path("api/csrf", csrf),
     path("api/state", state),
     path("api/push-receipt", push_receipt),

@@ -11,7 +11,7 @@ from django.test import Client, TestCase
 from django.utils.timezone import now
 
 from .calendar import occurrence, token
-from .models import Bucket, CardEvent, Device, Invite, Notice, Person, ThemeTotal
+from .models import Bucket, CardEvent, Device, Invite, Notice, Occasion, OccasionNotice, Person, ThemeTotal
 
 ADMIN_PASSWORD = "Owner-Only-Long-Passphrase-37!"
 PASSWORD = "Friend-Unique-Long-Passphrase-92!"
@@ -51,6 +51,10 @@ class OwnAccountTests(TestCase):
             zone="Europe/Berlin", hour=9, mode="smart")
         Notice.objects.create(device=device, person=person, year=today.year, kind="local",
                               status="delivered", delivered=today)
+        occasion = Occasion.objects.create(person=person, kind="custom", label="Umzug von " + name,
+                                           day=today.day, month=today.month)
+        OccasionNotice.objects.create(device=device, occasion=occasion, year=today.year, kind="local",
+                                      status="delivered", delivered=today)
         CardEvent.objects.create(person=person, year=today.year, kind="shared")
         return person, device
 

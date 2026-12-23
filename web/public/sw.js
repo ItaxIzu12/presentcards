@@ -1,9 +1,23 @@
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(clients.claim()));
+// The app asks which payloads this version understands (worker-version.ts).
+// 2: reminders of occasions besides the birthday.
+self.addEventListener("message", (e) => {
+  if (e.data === "version") e.ports[0]?.postMessage(2);
+});
+// Neutral on purpose: an occasion can also be a sad one.
+function occasionText(p) {
+  const name = typeof p.name === "string" ? p.name : "";
+  if (name && p.w === "wedding") return "Heute ist der Hochzeitstag von " + name + ".";
+  if (name && p.w === "nameday") return "Heute ist der Namenstag von " + name + ".";
+  if (name && typeof p.l === "string") return "Heute bei " + name + ": " + p.l;
+  return "Heute ist ein Anlass aus deiner Liste.";
+}
 self.addEventListener("push", (e) => {
   // Payloads: "test", a bare person id (older servers) or JSON
   // {id, y: year, k: kind, r: receipt, x?: expiry in seconds, name?,
-  // a?: asked again}.
+  // a?: asked again}. Other occasions add {o: occasion id, w?: which kind,
+  // l?: label}; w and l only together with the name.
   const text = e.data?.text() || "";
   let id = "";
   let body = "Heute hat jemand Geburtstag. Die Karte ist bereit.";
@@ -23,12 +37,14 @@ self.addEventListener("push", (e) => {
       if (Number.isFinite(p.x) && Date.now() >= p.x * 1000) return;
       if (/^\d+$/.test(p.id)) {
         id = String(p.id);
-        if (typeof p.name === "string")
+        const occasion = /^\d+$/.test(p.o) ? String(p.o) : "";
+        if (occasion) body = occasionText(p);
+        else if (typeof p.name === "string")
           body = p.name + " hat heute Geburtstag. Die Karte ist bereit.";
         // One notification per birthday and kind: a repeated delivery of
         // the same reminder replaces it quietly instead of stacking up.
         if (/^\d{4}$/.test(String(p.y)) && /^[a-z]{1,12}$/.test(p.k))
-          tag = "sealday-" + id + "-" + p.y + "-" + p.k;
+          tag = "sealday-" + (occasion ? "o" + occasion : id) + "-" + p.y + "-" + p.k;
         renotify = p.a === 1 && tag !== "";
         if (typeof p.r === "string" && /^\d{1,18}\.[0-9a-f]{32}$/.test(p.r))
           receipt = p.r;

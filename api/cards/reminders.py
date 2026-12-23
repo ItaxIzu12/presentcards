@@ -14,7 +14,7 @@ from django.db import IntegrityError, transaction
 from django.utils.crypto import salted_hmac
 
 from .calendar import window
-from .models import Notice
+from .models import Notice, Occasion, OccasionNotice, Person
 
 # A claimed reminder is resent if its worker has not finished after this long.
 LEASE = timedelta(minutes=2)
@@ -24,18 +24,61 @@ SENDER_LIMIT = timedelta(minutes=5)
 BACKOFF = (30, 120, 480, 1800, 3600)
 MAX_ATTEMPTS = len(BACKOFF) + 1
 OPEN = ("scheduled", "sending", "retry")
+# Reminders of a birthday and of another occasion differ only in their table.
+# Everything below takes a Person or an Occasion as "p".
+TABLES = {Person: (Notice, "person"), Occasion: (OccasionNotice, "occasion")}
+# Service workers before this version call every reminder a birthday.
+OCCASION_WORKER = 2
 # Status codes after which the same request may succeed later.
 TEMPORARY = (408, 425, 429)
 
 
+def subjects(user):
+    """Everything this account can be reminded of."""
+    return [*Person.objects.filter(owner=user),
+            *Occasion.objects.filter(person__owner=user).select_related("person")]
+
+
+def describe(p):
+    """How the API names a subject; "occasion" is missing for birthdays."""
+    return dict(person=p.person_id, occasion=p.pk) if isinstance(p, Occasion) else dict(person=p.pk)
+
+
+def subject(n):
+    """The person or occasion a reminder is about."""
+    return n.occasion if isinstance(n, OccasionNotice) else n.person
+
+
+def reminders_of(d, p):
+    model, field = TABLES[type(p)]
+    return model.objects.filter(device=d, **{field: p})
+
+
+def existing(d, items, **where):
+    """This device's reminders as {(subject, year, kind): reminder}."""
+    found = {}
+    for kind_of, (model, field) in TABLES.items():
+        by_pk = {p.pk: p for p in items if type(p) is kind_of}
+        if by_pk:
+            for n in model.objects.filter(device=d, **{field + "_id__in": list(by_pk)}, **where):
+                found[(by_pk[getattr(n, field + "_id")], n.year, n.kind)] = n
+    return found
+
+
+def understands_occasions(d):
+    return type(d.keys.get("sw")) is int and d.keys["sw"] >= OCCASION_WORKER
+
+
 def plan(d, p, t):
-    """The reminders device d gets for person p while their card is valid.
+    """The reminders device d gets for a person or occasion p while its day lasts.
 
     Yields (year, kind, due, end, until). "until" closes the window in which a
     reminder is first created (the second, recipient-time reminder of the
     smart mode is only worth sending within an hour); None means it may be
     caught up until the card expires.
     """
+    if isinstance(p, Occasion) and not understands_occasions(d):
+        return
     local = t.astimezone(ZoneInfo(d.zone))
     for year in range(local.year - 1, local.year + 2):
         start, end = window(p, year)
@@ -98,18 +141,19 @@ def claim(d, p, year, kind, due, t):
     claimed; an existing one is taken with a compare-and-set on status and
     attempts, so two workers never send the same attempt.
     """
+    model, field = TABLES[type(p)]
     try:
         with transaction.atomic():
-            n = Notice.objects.create(device=d, person=p, year=year, kind=kind, status="sending",
-                                      due_at=due, lease_until=t + LEASE, attempts=1)
+            n = model.objects.create(device=d, **{field: p}, year=year, kind=kind, status="sending",
+                                     due_at=due, lease_until=t + LEASE, attempts=1)
             return n, None
     except IntegrityError:
         pass
-    n = Notice.objects.filter(device=d, person=p, year=year, kind=kind).first()
+    n = reminders_of(d, p).filter(year=year, kind=kind).first()
     if not n or not claimable(n.status, n.retry_at, n.lease_until, n.due_at, t):
         return None
     previous = n.status
-    taken = Notice.objects.filter(pk=n.pk, status=n.status, attempts=n.attempts).update(
+    taken = model.objects.filter(pk=n.pk, status=n.status, attempts=n.attempts).update(
         status="sending", lease_until=t + LEASE, attempts=n.attempts + 1, retry_at=None)
     if not taken:
         return None
@@ -152,11 +196,14 @@ def next_try(attempts, t, end, status=None, headers=None):
 def receipt(n):
     """A token that lets only this push confirm its own arrival.
 
+    Each table signs for its own purpose, because their numbers overlap.
+
     It is bound to the planned time, so a late confirmation of an earlier push
     never counts for a reminder that was planned again.
     """
     due = n.due_at.astimezone(timezone.utc).isoformat() if n.due_at else ""
-    sig = salted_hmac("push-receipt", f"{n.pk}:{due}", algorithm="sha256").hexdigest()[:32]
+    purpose = "push-receipt" if isinstance(n, Notice) else "push-receipt-occasion"
+    sig = salted_hmac(purpose, f"{n.pk}:{due}", algorithm="sha256").hexdigest()[:32]
     return f"{n.pk}.{sig}"
 
 
@@ -164,8 +211,11 @@ def check_receipt(value):
     """The notice behind a valid receipt token, or None."""
     if not isinstance(value, str) or not re.fullmatch(r"[1-9]\d{0,17}\.[0-9a-f]{32}", value):
         return None
-    n = Notice.objects.filter(pk=int(value.split(".")[0])).first()
-    return n if n and secrets.compare_digest(receipt(n), value) else None
+    for model, _ in TABLES.values():
+        n = model.objects.filter(pk=int(value.split(".")[0])).first()
+        if n and secrets.compare_digest(receipt(n), value):
+            return n
+    return None
 
 
 def confirm(n, t):
@@ -174,9 +224,10 @@ def confirm(n, t):
     A confirmation also proves the handover when Sealday never saw the push
     service's answer (timeout or crash), so no further attempt is made.
     """
-    Notice.objects.filter(pk=n.pk, status__in=("sending", "retry", "failed", "expired")).update(
+    rows = type(n).objects.filter(pk=n.pk)
+    rows.filter(status__in=("sending", "retry", "failed", "expired")).update(
         status="delivered", delivered=t, lease_until=None, retry_at=None, error="")
-    Notice.objects.filter(pk=n.pk, status="delivered", received=None).update(received=t)
+    rows.filter(status="delivered", received=None).update(received=t)
 
 
 def active(p, t):
@@ -188,28 +239,24 @@ def active(p, t):
     return None
 
 
-def today(d, people, t):
-    """Status of this device's reminders for every card valid right now."""
+def today(d, items, t):
+    """Status of this device's reminders for every birthday and occasion right now."""
     rows = []
     listed = set()
-    current = {p.pk: active(p, t) for p in people}
-    notices = {(n.person_id, n.year, n.kind): n for n in Notice.objects.filter(
-        device=d, person_id__in=[pk for pk, y in current.items() if y])}
-    for p in people:
-        year = current[p.pk]
-        if not year:
-            continue
+    current = {p: year for p in items if (year := active(p, t))}
+    notices = existing(d, current)
+    for p, year in current.items():
         for y, kind, due, end, until in plan(d, p, t):
             if y != year:
                 continue
-            n = notices.get((p.pk, y, kind))
+            n = notices.get((p, y, kind))
             if not n:
-                sent = notices.get((p.pk, y, other(kind)))
+                sent = notices.get((p, y, other(kind)))
                 if sent and covered(until, sent.status, sent.lease_until, t):
                     n, kind = sent, sent.kind
-            if (p.pk, kind) in listed:
+            if (p, kind) in listed:
                 continue
-            listed.add((p.pk, kind))
+            listed.add((p, kind))
             if n:
                 status = n.status
                 due = n.due_at or due
@@ -220,7 +267,7 @@ def today(d, people, t):
             else:
                 status = "due"
             rows.append(dict(
-                person=p.pk, kind=kind, status=status, dueAt=due.isoformat(),
+                **describe(p), kind=kind, status=status, dueAt=due.isoformat(),
                 expires=end.isoformat(),
                 deliveredAt=n.delivered.isoformat() if n and n.delivered else None,
                 receivedAt=n.received.isoformat() if n and n.received else None,
@@ -231,7 +278,7 @@ def today(d, people, t):
     return rows
 
 
-def reschedule(d, people, t):
+def reschedule(d, items, t):
     """Plan today's reminders on device d again, at the chosen time or now.
 
     Only reminders that are finished (handed over, failed or skipped) are
@@ -239,7 +286,9 @@ def reschedule(d, people, t):
     Returns how many reminders were planned.
     """
     count = 0
-    for p in people:
+    for p in items:
+        model, field = TABLES[type(p)]
+        mine = reminders_of(d, p)
         year = active(p, t)
         if not year:
             continue
@@ -248,20 +297,20 @@ def reschedule(d, people, t):
                 continue
             if until is not None and t >= until:
                 continue  # The smart mode's second reminder is only useful within its hour.
-            n = Notice.objects.filter(device=d, person=p, year=y, kind=kind).first()
+            n = mine.filter(year=y, kind=kind).first()
             at = max(due, t)
             if n is None:
-                sent = Notice.objects.filter(device=d, person=p, year=y, kind=other(kind)).first()
+                sent = mine.filter(year=y, kind=other(kind)).first()
                 if sent and covered(until, sent.status, sent.lease_until, t):
                     # Sent under the previous time zone rule; asked for again.
-                    count += Notice.objects.get_or_create(
-                        device=d, person=p, year=y, kind=kind,
+                    count += model.objects.get_or_create(
+                        device=d, **{field: p}, year=y, kind=kind,
                         defaults=dict(status="scheduled", due_at=at, attempts=0))[1]
                 continue
             if n.status in OPEN:
                 # Not sent yet: the worker sends it at the chosen time anyway.
                 continue
-            count += Notice.objects.filter(pk=n.pk, status=n.status, attempts=n.attempts).update(
+            count += mine.filter(pk=n.pk, status=n.status, attempts=n.attempts).update(
                 status="scheduled", due_at=at, attempts=0, retry_at=None, lease_until=None, error="",
                 received=None)
     return count
@@ -274,11 +323,14 @@ def replan(d, t):
     Open reminders of a rule that no longer applies are dropped; the new rule
     creates its own.
     """
-    for n in Notice.objects.filter(device=d, status__in=("scheduled", "retry")).select_related("person"):
-        planned = {kind: due for y, kind, due, end, until in plan(d, n.person, t) if y == n.year}
+    for n in [*Notice.objects.filter(device=d, status__in=("scheduled", "retry")).select_related("person"),
+              *OccasionNotice.objects.filter(device=d, status__in=("scheduled", "retry")
+                                             ).select_related("occasion__person")]:
+        p = subject(n)
+        planned = {kind: due for y, kind, due, end, until in plan(d, p, t) if y == n.year}
         if not planned:
             continue  # The card has expired; the worker closes the reminder.
-        mine = Notice.objects.filter(pk=n.pk, status=n.status, attempts=n.attempts)
+        mine = type(n).objects.filter(pk=n.pk, status=n.status, attempts=n.attempts)
         due = planned.get(n.kind)
         if due is None:
             mine.delete()
@@ -288,15 +340,14 @@ def replan(d, t):
             mine.update(status="scheduled", due_at=due, attempts=0, retry_at=None, error="")
 
 
-def upcoming(d, people, t):
+def upcoming(d, items, t):
     """The next reminder this device will get, or None."""
-    notices = {(n.person_id, n.year, n.kind): n
-               for n in Notice.objects.filter(device=d, year__gte=t.year - 1)}
+    notices = existing(d, items, year__gte=t.year - 1)
     best = None
-    for p in people:
+    for p in items:
         for y, kind, due, end, until in plan(d, p, t):
-            n = notices.get((p.pk, y, kind))
-            sent = notices.get((p.pk, y, other(kind)))
+            n = notices.get((p, y, kind))
+            sent = notices.get((p, y, other(kind)))
             if n:
                 if n.status != "scheduled":
                     continue
@@ -308,20 +359,22 @@ def upcoming(d, people, t):
     if not best:
         return None
     due, p, kind = best
-    return dict(person=p.pk, kind=kind, at=due.isoformat())
+    return dict(**describe(p), kind=kind, at=due.isoformat())
 
 
 def missed(d, t):
-    """People this device was never reminded of last week; their card is over."""
+    """Birthdays and occasions of last week this device was never reminded of."""
     rows, sent = {}, set()
-    for n in Notice.objects.filter(device=d, due_at__gte=t - timedelta(days=7)
-                                   ).select_related("person").order_by("due_at"):
-        key = n.person_id, n.year
+    recent = dict(device=d, due_at__gte=t - timedelta(days=7))
+    for n in [*Notice.objects.filter(**recent).select_related("person").order_by("due_at"),
+              *OccasionNotice.objects.filter(**recent).select_related("occasion__person").order_by("due_at")]:
+        p = subject(n)
+        key = p, n.year
         if n.delivered:
             # Handed over at least once, even if a repeat failed later.
             sent.add(key)
         elif n.status in ("failed", "expired"):
-            start, end = window(n.person, n.year)
+            start, end = window(p, n.year)
             if t >= end:
-                rows[key] = dict(person=n.person_id, date=start.date().isoformat())
+                rows[key] = dict(**describe(p), date=start.date().isoformat())
     return [row for key, row in rows.items() if key not in sent]

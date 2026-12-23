@@ -26,6 +26,7 @@ test("Erinnerungen einschalten, ändern und ausschalten", async ({ page }) => {
     };
     Object.defineProperty(navigator, "serviceWorker", {
       value: {
+        addEventListener: () => {},
         register: async () => registration,
         getRegistration: async () => registration,
         ready: Promise.resolve(registration),

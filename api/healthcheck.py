@@ -31,25 +31,29 @@ def worker_age(t):
 
 def overdue(t):
     """Reminders the worker should have taken up at least SENDER_LIMIT ago."""
-    from cards.models import Notice
-    from cards.reminders import SENDER_LIMIT, claimable
-    from worker import candidates
+    from itertools import chain
+    from cards.reminders import SENDER_LIMIT, claimable, reminders_of
+    from worker import candidates, occasion_candidates
     late, count = t - SENDER_LIMIT, 0
-    for d, p, year, kind, at, end in candidates(t):
-        n = Notice.objects.filter(device=d, person=p, year=year, kind=kind).first()
+    for d, p, year, kind, at, end in chain(candidates(t), occasion_candidates(t)):
+        n = reminders_of(d, p).filter(year=year, kind=kind).first()
         # A retry that has just become due is on time, however old the reminder is.
         count += claimable(n.status, n.retry_at, n.lease_until, n.due_at, late) if n else at <= late
     return count
 
 
 def report(t):
-    from cards.models import Notice
-    recent = Notice.objects.filter(due_at__gte=t - timedelta(days=1), delivered=None)
+    from cards.models import Notice, OccasionNotice
+
+    def ended(status):
+        return sum(model.objects.filter(due_at__gte=t - timedelta(days=1), delivered=None, status=status).count()
+                   for model in (Notice, OccasionNotice))
+
     return dict(
         workerAge=worker_age(t),
         overdue=overdue(t),
-        failed=recent.filter(status="failed").count(),
-        expired=recent.filter(status="expired").count(),
+        failed=ended("failed"),
+        expired=ended("expired"),
     )
 
 
