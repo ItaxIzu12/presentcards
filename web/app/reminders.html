@@ -63,9 +63,9 @@
       </h3>
       @if (today().length) {
         <ul>
-          @for (n of today(); track n.person + n.kind) {
+          @for (n of today(); track n.person + "-" + n.occasion + n.kind) {
             <li [attr.data-status]="n.status">
-              <strong>{{ name(n.person) }}{{ kindLabel(n) }}</strong>
+              <strong>{{ name(n) }}{{ kindLabel(n) }}</strong>
               <span>{{ statusText(n) }}</span>
               @if (statusDetail(n); as detail) {
                 <small>{{ detail }}</small>
@@ -74,12 +74,18 @@
           }
         </ul>
       } @else {
-        <p class="hint">Heute hat niemand aus deiner Liste Geburtstag.</p>
+        <p class="hint">Heute gibt es in deiner Liste keinen Geburtstag und keinen Anlass.</p>
       }
       @if (missed().length) {
         <p class="hint">
           Nicht erinnert: {{ missedText() }}. Der Versand hat nicht geklappt,
-          und die Karte ist inzwischen abgelaufen.
+          und der Tag ist inzwischen vorbei.
+        </p>
+      }
+      @if (!occasionsReady() && hasOccasions()) {
+        <p class="hint">
+          An Anlässe erinnert dieses Gerät noch nicht. Schließe Sealday ganz und
+          öffne es noch einmal.
         </p>
       }
       <div class="actions">
@@ -97,8 +103,8 @@
         <p class="hint">
           „Übergeben“ heißt: Der Push-Dienst von Apple, Google oder Mozilla hat
           die Nachricht angenommen. Wann das Gerät sie anzeigt, entscheidet es
-          selbst. Ist es aus oder offline, soll der Push-Dienst sie bis zum Ablauf
-          der Karte aufbewahren. Garantiert ist das nicht.
+          selbst. Ist es aus oder offline, soll der Push-Dienst sie bis zum Ende
+          des Tages aufbewahren. Garantiert ist das nicht.
         </p>
       }
     </div>
@@ -196,6 +202,10 @@
           teilst du den Kartenlink.
         </li>
         <li>
+          An weitere Anlässe wie einen Hochzeitstag erinnert Sealday zur
+          gleichen Uhrzeit. Eine Karte gibt es dafür nicht.
+        </li>
+        <li>
           Die Uhrzeit gilt für jede Person in deiner Liste. Die
           Einstellung gilt nur für dieses Gerät; auf einem anderen
           Gerät aktivierst du Erinnerungen dort.
@@ -231,7 +241,7 @@
       <input type="checkbox" [(ngModel)]="r.showName" [disabled]="pushBusy() || ps === 'checking'" />
       <span>
         <strong>Namen in Benachrichtigungen anzeigen</strong>
-        <small>Der Name kann auch auf dem Sperrbildschirm dieses Geräts sichtbar sein.</small>
+        <small>Namen und Bezeichnungen von Anlässen können auch auf dem Sperrbildschirm dieses Geräts sichtbar sein.</small>
       </span>
     </label>
   </div>
@@ -245,7 +255,7 @@
           <div class="notice-top">
             <strong>Sealday</strong><span>{{ next.text }}</span>
           </div>
-          <p>{{ r.showName ? next.name + " hat heute Geburtstag. Die Karte ist bereit." : "Heute hat jemand Geburtstag. Die Karte ist bereit." }}</p>
+          <p>{{ next.notice }}</p>
           <small>{{ next.name }} · {{ next.when }}</small>
         </div>
       </div>

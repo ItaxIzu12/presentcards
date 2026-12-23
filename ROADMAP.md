@@ -10,7 +10,7 @@ Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginn
 |---|---|---|---|
 | 0 | Erinnerungen zuverlässig, belegte Fehler behoben | 0008 (PR 1) | erledigt |
 | 1 | Nutzer verwalten ihr Konto selbst, Tests schützen das Frontend | keine erwartet | in Arbeit |
-| 2 | Weitere Anlässe mit Erinnerung | 0009 und 0010, nur neue Tabellen | Unterbau umgesetzt, Oberfläche offen |
+| 2 | Weitere Anlässe mit Erinnerung | 0009 und 0010, nur neue Tabellen | umgesetzt, Installation und Gerätetest offen |
 | 3 | Persönlicher Kontext: Notizen, Vorlauf, Rückblick | kleine Ergänzungen | offen |
 | 4 | Karten für weitere Anlässe | offen | nur nach Entscheidung |
 | 5 | Bereit für Nutzer außerhalb des Bekanntenkreises | offen | nur nach Entscheidung |
@@ -42,7 +42,7 @@ Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginn
 Entwurf und Entscheidungen: [ANLAESSE.md](ANLAESSE.md).
 
 1. **Datenmodell (umgesetzt):** `Occasion` für Hochzeitstag, Namenstag und eigene Anlässe.
-2. Eingabe im bestehenden Personeneditor, Anzeige in Übersicht und Kalender. Kein neuer Hauptbereich.
+2. **Oberfläche (umgesetzt):** Eingabe im bestehenden Personeneditor, Anzeige in Übersicht, Kalender, Suche und „Erinnerungen“. Kein neuer Hauptbereich.
 3. **Erinnerungen (umgesetzt)** über `reminders.py` mit allen Regeln aus PR 1, nur an Geräte mit aktuellem Service Worker.
 4. **Export, Löschung und Datenschutzhinweis (umgesetzt).**
 

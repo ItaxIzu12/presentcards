@@ -4,7 +4,7 @@ Stand: 22.12.2026, geprüft am Code von `9fbd04a`. Die Angaben zu Erinnerungen u
 
 ## Produktrahmen
 
-Sealday hilft Menschen, persönliche Beziehungen zu pflegen: an besondere Anlässe denken und Wertschätzung persönlich ausdrücken. Heute deckt es Geburtstage ab.
+Sealday hilft Menschen, persönliche Beziehungen zu pflegen: an besondere Anlässe denken und Wertschätzung persönlich ausdrücken. Heute deckt es Geburtstage und weitere jährliche Anlässe ab, Karten gibt es nur zum Geburtstag.
 
 Sealday ist kein soziales Netzwerk, kein Messenger, kein CRM und kein allgemeiner Kalender. Daraus folgt für jede Erweiterung:
 
@@ -142,7 +142,7 @@ Empfänger ─► public-web ─► public-api   (nur gültige Karten, eigene Fr
 
 ### 2. Weitere Anlässe als eigene Tabelle
 
-Tabellen, Routen und Erinnerungen sind umgesetzt, die Oberfläche folgt. Einzelheiten stehen in [ANLAESSE.md](ANLAESSE.md).
+Umgesetzt. Einzelheiten stehen in [ANLAESSE.md](ANLAESSE.md).
 
 ```text
 Occasion

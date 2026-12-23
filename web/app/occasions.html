@@ -1,0 +1,99 @@
+@let items = list();
+<div class="occasions" role="group" aria-labelledby="occasions-title">
+  <h3 id="occasions-title" tabindex="-1">Weitere Anlässe</h3>
+  <p>Sealday erinnert dich daran. Eine Karte gibt es nur zum Geburtstag.</p>
+  @if (items.length) {
+    <ul>
+      @for (o of items; track o.id) {
+        <li>
+          <span class="occasion-what">
+            <strong>{{ title(o) }}</strong>
+            <span>{{ o.day }}. {{ monthNames[o.month - 1] }}</span>
+          </span>
+          <button
+            type="button"
+            class="icon"
+            title="Ändern"
+            [attr.aria-label]="title(o) + ' ändern'"
+            [disabled]="busy()"
+            (click)="open(o)"
+          >
+            <i class="pencil"></i>
+          </button>
+          <button
+            type="button"
+            class="icon"
+            title="Löschen"
+            [attr.aria-label]="title(o) + ' löschen'"
+            [disabled]="busy()"
+            (click)="remove(o)"
+          >
+            <i class="trash-2"></i>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+  @if (draft(); as d) {
+    <div
+      class="occasion-form"
+      role="group"
+      [attr.aria-label]="d.id ? 'Anlass ändern' : 'Neuer Anlass'"
+    >
+      <label
+        >Art<select id="occasion-kind" [(ngModel)]="d.kind">
+          @for (k of kinds; track k.id) {
+            <option [value]="k.id">{{ k.title }}</option>
+          }
+        </select></label
+      >
+      @if (d.kind === "custom") {
+        <!-- Enter would otherwise submit the person around this form. -->
+        <label
+          >Bezeichnung<input
+            maxlength="60"
+            aria-describedby="occasion-privacy"
+            [(ngModel)]="d.label"
+            (keydown.enter)="$event.preventDefault(); save(d)"
+        /></label>
+        <p id="occasion-privacy">
+          Bezeichnungen liegen lesbar auf dem Server. Schreib nichts hinein, was
+          andere nicht sehen sollen.
+        </p>
+      }
+      <div class="pair">
+        <label
+          >Tag des Anlasses<select [(ngModel)]="d.day">
+            @for (day of daysIn(d.month); track day) {
+              <option [ngValue]="day">{{ day }}</option>
+            }
+          </select></label
+        >
+        <label
+          >Monat des Anlasses<select
+            [ngModel]="d.month"
+            (ngModelChange)="pickMonth(d, $event)"
+          >
+            @for (name of monthNames; track name) {
+              <option [ngValue]="$index + 1">{{ name }}</option>
+            }
+          </select></label
+        >
+      </div>
+      <div class="occasion-actions">
+        <button type="button" [disabled]="busy() || !ready(d)" (click)="save(d)">
+          Anlass speichern
+        </button>
+        <button type="button" class="light" [disabled]="busy()" (click)="close()">
+          Abbrechen
+        </button>
+      </div>
+    </div>
+  } @else if (items.length < limit) {
+    <button id="occasion-add" type="button" class="light" (click)="open()">
+      <i class="plus"></i>Anlass hinzufügen
+    </button>
+  } @else {
+    <p>Mehr als {{ limit }} Anlässe je Person sind nicht möglich.</p>
+  }
+</div>

@@ -1,7 +1,7 @@
 <form
   #entry="ngForm"
   class="editor"
-  (ngSubmit)="entry.valid && validDate(p) && app.saveGreeting(p)"
+  (ngSubmit)="entry.valid && validDate(p) && save(p)"
 >
   <div class="editor-fields">
   <div class="form-head">
@@ -149,6 +149,14 @@
       </ul>
     }
   </div>
+  @if (p.id) {
+    <pc-occasions [person]="p.id"></pc-occasions>
+  } @else {
+    <p class="occasions-later">
+      Weitere Anlässe wie einen Hochzeitstag trägst du ein, sobald die Person
+      gespeichert ist.
+    </p>
+  }
   <div class="picker">
     <fieldset>
       <legend>Kartenwahl</legend>

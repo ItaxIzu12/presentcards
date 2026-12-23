@@ -1,7 +1,9 @@
 import { createECDH, randomBytes } from "node:crypto";
+import type { Page } from "@playwright/test";
 import { expect, seed, signIn, test } from "./sealday";
 
-test("Erinnerungen einschalten, ändern und ausschalten", async ({ page }) => {
+/** A push subscription, and a service worker that reports this version. */
+async function simulatePush(page: Page, version = 0) {
   // The browser side of push is simulated, the server stores a real device.
   const ecdh = createECDH("prime256v1");
   const subscription = {
@@ -11,13 +13,17 @@ test("Erinnerungen einschalten, ändern und ausschalten", async ({ page }) => {
       auth: randomBytes(16).toString("base64url"),
     },
   };
-  await page.addInitScript((json) => {
+  await page.addInitScript(({ json, version }) => {
     const make = () => ({
       endpoint: json.endpoint,
       toJSON: () => json,
       unsubscribe: async () => (sessionStorage.removeItem("sub"), true),
     });
     const registration = {
+      // Service workers from before occasions do not answer.
+      active: version
+        ? { postMessage: (_: string, [port]: MessagePort[]) => port.postMessage(version) }
+        : null,
       update: async () => {},
       pushManager: {
         getSubscription: async () => (sessionStorage.getItem("sub") ? make() : null),
@@ -34,7 +40,11 @@ test("Erinnerungen einschalten, ändern und ausschalten", async ({ page }) => {
     });
     Object.defineProperty(Notification, "permission", { value: "granted" });
     Notification.requestPermission = async () => "granted";
-  }, subscription);
+  }, { json: subscription, version });
+}
+
+test("Erinnerungen einschalten, ändern und ausschalten", async ({ page }) => {
+  await simulatePush(page);
   await signIn(page, seed({ people: [{ name: "Nora Beispiel", inDays: 2 }] }));
   await page.getByRole("button", { name: "Erinnerungen" }).click();
   await expect(page.getByRole("heading", { name: "Erinnerungen sind aus" })).toBeVisible();
@@ -54,4 +64,28 @@ test("Erinnerungen einschalten, ändern und ausschalten", async ({ page }) => {
 
   await page.getByRole("button", { name: "Deaktivieren" }).click();
   await expect(page.getByRole("heading", { name: "Erinnerungen sind aus" })).toBeVisible();
+});
+
+test("Anlässe stehen bei den Erinnerungen, sobald das Gerät sie versteht", async ({ page }) => {
+  await simulatePush(page, 2);
+  await signIn(page, seed({ people: [
+    { name: "Nora Beispiel", inDays: 30, occasions: [{ kind: "wedding" }, { kind: "custom", label: "Umzug", inDays: 3 }] },
+  ] }));
+  await page.getByRole("button", { name: "Erinnerungen" }).click();
+  await page.getByRole("button", { name: "Aktivieren", exact: true }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: "Nora Beispiel, Hochzeitstag" })).toBeVisible();
+  await expect(page.getByText("erinnert dieses Gerät noch nicht")).toHaveCount(0);
+  const preview = page.getByLabel("Beispiel der nächsten Benachrichtigung");
+  await expect(preview).toContainText("Heute ist ein Anlass aus deiner Liste.");
+  await page.getByLabel("Namen in Benachrichtigungen anzeigen").check();
+  await expect(preview).toContainText(/Heute (bei Nora Beispiel: Umzug|ist der Hochzeitstag von Nora Beispiel\.)/);
+});
+
+test("Ein älterer Service Worker bekommt keine Anlässe, und das steht da", async ({ page }) => {
+  await simulatePush(page);
+  await signIn(page, seed({ people: [{ name: "Nora Beispiel", inDays: 30, occasions: [{ kind: "wedding" }] }] }));
+  await page.getByRole("button", { name: "Erinnerungen" }).click();
+  await page.getByRole("button", { name: "Aktivieren", exact: true }).click();
+  await expect(page.getByText("An Anlässe erinnert dieses Gerät noch nicht.")).toBeVisible();
+  await expect(page.getByText("Nora Beispiel, Hochzeitstag")).toHaveCount(0);
 });

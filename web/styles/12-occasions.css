@@ -1,0 +1,106 @@
+/* Occasions besides the birthday: a section in the editor, plain rows in the
+   overview and hollow marks in the calendar, where birthdays are filled. */
+.occasions {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.occasions > p,
+.occasion-form > p {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.occasions h3:focus {
+  outline: none;
+}
+.occasions ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.occasions li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 56px;
+}
+.occasions li + li {
+  border-top: 1px solid var(--line);
+}
+.occasion-what {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+.occasion-what strong {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.occasion-what span {
+  color: var(--muted);
+}
+.occasions > button {
+  margin-top: 12px;
+}
+.occasion-form {
+  margin-top: 12px;
+  padding: 0 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.occasion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.today-occasions {
+  padding-bottom: 8px;
+}
+.today-occasions h2 {
+  font-size: 16px;
+  letter-spacing: 0;
+}
+.entry-mark {
+  flex-shrink: 0;
+  width: 52px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.cal-name.occasion::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+}
+@media (max-width: 760px) {
+  .cal-name.occasion {
+    width: 7px;
+    height: 7px;
+    border: 1.5px solid var(--primary);
+    border-radius: 2px;
+    background: transparent;
+  }
+  .cal-name.occasion::before {
+    content: none;
+  }
+}
+.occasions-later {
+  margin-top: 24px;
+  font-size: 14px;
+}
+.entry-who > p span,
+.today-reminders li strong,
+.notice-preview p,
+.notice-preview small {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

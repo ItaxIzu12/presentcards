@@ -30,7 +30,8 @@ for (const colorScheme of ["light", "dark"] as const)
       const account = seed({
         admin: true,
         people: [
-          { name: "Lena Beispiel", message: "Bis heute Abend.", theme: "champagne" },
+          { name: "Lena Beispiel", message: "Bis heute Abend.", theme: "champagne",
+            occasions: [{ kind: "wedding" }, { kind: "custom", label: "Umzug nach Wien", inDays: 20 }] },
           { name: "Tomasz Muster", inDays: 12, zone: "Asia/Tokyo", theme: "jade" },
         ],
       });
@@ -45,6 +46,10 @@ for (const colorScheme of ["light", "dark"] as const)
       await page.keyboard.press("Escape");
       await page.getByRole("button", { name: "Kalender" }).click();
       await check(page, "Kalender");
+      await page.getByRole("button", { name: "Lena Beispiel, Hochzeitstag bearbeiten" }).click();
+      await page.getByRole("combobox", { name: "Art", exact: true }).selectOption({ label: "Eigener Anlass" });
+      await check(page, "Anlass im Editor");
+      await page.getByRole("button", { name: "Zurück" }).click();
       await page.getByRole("button", { name: "Person hinzufügen" }).first().click();
       await page.getByText("Textvorlagen nach Anlass").click();
       await page.getByRole("button", { name: "Tag und Monat auswählen" }).click();
@@ -91,7 +96,8 @@ for (const colorScheme of ["light", "dark"] as const)
 test("Alle Bereiche passen auf 320 Pixel", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await signIn(page, seed({
-    people: [{ name: "Friederike von Hohenstein-Rautenberg" }, { name: "Ben Beispiel", inDays: 9 }],
+    people: [{ name: "Friederike von Hohenstein-Rautenberg",
+      occasions: [{ kind: "custom", label: "Donaudampfschifffahrtsgesellschaftskapitänsjubiläum" }] }, { name: "Ben Beispiel", inDays: 9 }],
   }));
   const fits = async (screen: string) => {
     const wide = await page.evaluate(
@@ -107,4 +113,7 @@ test("Alle Bereiche passen auf 320 Pixel", async ({ page }) => {
   await page.getByRole("button", { name: "Kalender" }).click();
   await page.getByRole("button", { name: "Person hinzufügen" }).first().click();
   await fits("Editor");
+  await page.getByRole("button", { name: "Zurück" }).click();
+  await page.getByRole("button", { name: /Donaudampf.* bearbeiten/ }).click();
+  await fits("Anlass im Editor");
 });

@@ -1,6 +1,6 @@
 # Weitere Anlässe: Stufe 2
 
-Stand: 23.12.2026. **Freigegeben am 23.12.2026. Der Unterbau (Teil 1) ist umgesetzt, die Oberfläche (Teil 2) noch nicht.** Grundlage sind [ROADMAP.md](ROADMAP.md) (Stufe 2) und [ARCHITEKTUR.md](ARCHITEKTUR.md) (Zielarchitektur).
+Stand: 23.12.2026. **Freigegeben am 23.12.2026. Unterbau (Teil 1) und Oberfläche (Teil 2) sind umgesetzt.** Grundlage sind [ROADMAP.md](ROADMAP.md) (Stufe 2) und [ARCHITEKTUR.md](ARCHITEKTUR.md) (Zielarchitektur).
 
 ## Ziel
 
@@ -62,7 +62,7 @@ Neues Modul `api/cards/occasions.py`, nur private Routen:
 - **Zwei Anlässe am selben Tag** ergeben zwei Mitteilungen mit eigener Kennung, damit keine die andere ersetzt.
 - **Geändertes Datum:** Erinnerungen für das alte Datum werden verworfen. Bei geänderter Zeitzone der Person werden nur noch nicht gesendete neu geplant.
 - **Empfangsbestätigung:** gleiches Format, aber eigener Signaturzweck. Sonst könnte eine Bestätigung die gleich nummerierte Zeile der anderen Tabelle treffen.
-- **Aktueller Service Worker:** Die App fragt ihn beim Start nach seiner Version und meldet sie mit `sync`. Gespeichert wird sie bei den Geräteschlüsseln, wie heute `showName`. Bis dahin steht unter „Erinnerungen“: „Öffne Sealday auf diesem Gerät einmal, damit auch Anlässe erinnert werden.“
+- **Aktueller Service Worker:** Die App fragt ihn beim Start nach seiner Version und meldet sie mit `sync`. Gespeichert wird sie bei den Geräteschlüsseln, wie heute `showName`. Bis dahin steht unter „Erinnerungen“: „An Anlässe erinnert dieses Gerät noch nicht. Schließe Sealday ganz und öffne es noch einmal.“
 - **Überwachung:** Der Betriebsbericht zählt überfällige Anlass-Erinnerungen mit.
 
 ### Mitteilungstexte
@@ -77,7 +77,7 @@ Die Texte sind bewusst neutral, denn ein eigener Anlass kann auch ein trauriger 
 
 ## Bedienung
 
-**Editor:** Abschnitt „Weitere Anlässe“ unter der Zeitzone, sobald die Person gespeichert ist. Jeder Anlass wird für sich gespeichert, ungespeicherte Änderungen an der Karte bleiben dabei stehen.
+**Editor:** Abschnitt „Weitere Anlässe“ unter der Zeitzone, sobald die Person gespeichert ist. Jeder Anlass wird für sich gespeichert, ungespeicherte Änderungen an der Karte bleiben dabei stehen. Ist ein Anlass noch offen, speichert „Speichern“ die Person nicht, sondern weist darauf hin. Der Stift in einer Liste öffnet den Editor direkt bei diesem Anlass.
 
 ```text
 Weitere Anlässe
@@ -101,7 +101,7 @@ Juni
   12  Fr   [▦]  Lena                Hochzeitstag, in 9 Tagen   [Bearbeiten]
 ```
 
-**Kalender:** Anlässe erscheinen im Tag mit Name und Art und heben sich ohne Farbe allein erkennbar vom Geburtstag ab. Die Überschrift zählt „3 Geburtstage, 1 Anlass“.
+**Kalender:** Anlässe erscheinen im Tag mit Name und Art. Ein leeres Quadrat unterscheidet sie auch ohne Farbe vom Geburtstag, auf dem Handy steht dort für Geburtstage ein gefüllter Punkt. Die Überschrift zählt „3 Geburtstage, 1 Anlass“.
 
 **Suche:** findet auch Bezeichnungen.
 

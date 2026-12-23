@@ -51,13 +51,16 @@ export function daysIn(month: number) {
   );
 }
 
-/** Whether the card link is open right now (start and expiry come from the API). */
-export function isActive(p: Person, now: number) {
+/** What a birthday and an occasion have in common. */
+export type Dated = Pick<Person, "start" | "expires" | "zone">;
+
+/** Whether the day is running right now (start and expiry come from the API). */
+export function isActive(p: Dated, now: number) {
   return Date.parse(p.start!) <= now && now < Date.parse(p.expires!);
 }
 
 /** "Heute", "Morgen" or "In n Tagen", counted in the person's time zone. */
-export function whenLabel(p: Person, now: number) {
+export function whenLabel(p: Dated, now: number) {
   if (isActive(p, now)) return "Heute";
   const day = (t: number) =>
     Date.parse(new Date(t).toLocaleDateString("sv-SE", { timeZone: p.zone }));
@@ -66,19 +69,19 @@ export function whenLabel(p: Person, now: number) {
 }
 
 /**
- * One calendar month. Birthdays repeat yearly; 29 February falls on the
+ * One calendar month. Entries repeat yearly; 29 February falls on the
  * 28th in other years, as the reminders and card links do.
  */
-export function calendarCells(
+export function calendarCells<T extends { day: number; month: number }>(
   year: number,
   month: number,
   now: number,
-  people: Person[],
+  entries: T[],
 ) {
   const length = new Date(year, month + 1, 0).getDate();
   const leap = new Date(year, 1, 29).getMonth() === 1;
   const today = new Date(now);
-  const cells: { day: number; today: boolean; people: Person[] }[] = [];
+  const cells: { day: number; today: boolean; entries: T[] }[] = [];
   for (let day = 1; day <= length; day++) {
     cells.push({
       day,
@@ -86,7 +89,7 @@ export function calendarCells(
         today.getFullYear() === year &&
         today.getMonth() === month &&
         today.getDate() === day,
-      people: people.filter(
+      entries: entries.filter(
         (p) =>
           p.month === month + 1 &&
           (p.day === day || (!leap && month === 1 && p.day === 29 && day === 28)),

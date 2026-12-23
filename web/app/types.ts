@@ -1,5 +1,17 @@
 export type Rotation = "fixed" | "luxury" | "all" | "luxury2" | "all2";
+/** A yearly occasion besides the birthday. Private: no card, no link. */
+export type Occasion = {
+  id: number;
+  kind: "wedding" | "nameday" | "custom";
+  label: string; // only for custom
+  day: number;
+  month: number;
+  year: number;
+  start: string;
+  expires: string;
+};
 export type Person = {
+  occasions?: Occasion[];
   rotation?: Rotation;
   occurrenceYear?: number;
   id?: number;
@@ -17,9 +29,10 @@ export type Person = {
   // "delivered" means a push service accepted it, not that it was seen.
   reminder?: { status: "delivered" | "pending" | "retry" | "failed" | "expired"; at: string | null };
 };
-/** One of this device's reminders for a card that is valid today. */
+/** One of this device's reminders for a birthday or occasion today. */
 export type TodayReminder = {
   person: number;
+  occasion?: number;
   kind: "local" | "recipient";
   status: "planned" | "due" | "skipped" | "scheduled" | "sending" | "retry" | "delivered" | "failed" | "expired";
   dueAt: string;
@@ -31,7 +44,7 @@ export type TodayReminder = {
   error: string;
 };
 /** The next reminder this device will get, as the server plans it. */
-export type NextReminder = { person: number; kind: "local" | "recipient"; at: string };
+export type NextReminder = { person: number; occasion?: number; kind: "local" | "recipient"; at: string };
 export type State = {
   // Only after "sync": whether the server still knows this device's push subscription.
   pushActive?: boolean;

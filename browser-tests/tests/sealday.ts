@@ -16,6 +16,7 @@ type Wanted = {
     theme?: string;
     headline?: string;
     message?: string;
+    occasions?: { kind: "wedding" | "nameday" | "custom"; label?: string; inDays?: number }[];
   }[];
 };
 export type Account = {
