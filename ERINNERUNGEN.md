@@ -29,7 +29,7 @@ Gefundene Fehler, die noch nicht aufgefallen waren:
 
 ## Lebenszyklus einer Erinnerung
 
-Pro Gerät, Geburtstag (Person und Jahr) und Art (`local` = deine Uhrzeit, `recipient` = Ortszeit der Person) gibt es höchstens eine Zeile in `cards_notice`.
+Pro Gerät, Geburtstag (Person und Jahr) und Art (`local` = deine Uhrzeit, `recipient` = Ortszeit der Person) gibt es höchstens eine Zeile in `cards_notice`. Für weitere Anlässe gilt dasselbe in `cards_occasionnotice`.
 
 | Status | Bedeutung | Anzeige |
 |---|---|---|
@@ -58,6 +58,7 @@ Zusätzlich kann `received` gesetzt sein: Der Service Worker des Geräts hat bes
 - **Empfangsbestätigung:** Sie gilt nur für die Planung, zu der sie gehört. Kommt sie an, obwohl Sealday die Antwort des Push-Dienstes nie bekam, gilt die Erinnerung als übergeben und wird nicht wiederholt.
 - **Stabile Kennungen:** Header `Topic: sealday<notice-id>` (der Push-Dienst ersetzt eine noch nicht zugestellte Kopie desselben Reminders) und Mitteilungs-Tag `sealday-<person>-<jahr>-<art>` (eine doppelt angekommene Nachricht ersetzt die erste still).
 - **Uhrzeit oder Modus ändern:** Noch nicht versendete Erinnerungen folgen der neuen Einstellung sofort, auch wenn gerade eine Wiederholung aussteht und die neue Uhrzeit noch kommt. Schon übergebene werden nicht automatisch erneut gesendet. „Heute erneut erinnern“ plant übergebene oder fehlgeschlagene Erinnerungen von heute neu: zur gewählten Uhrzeit, wenn sie noch kommt, sonst sofort. Weitere Änderungen an Uhrzeit oder Zeitzone verschieben eine so geplante Erinnerung mit. Nach Kartenablauf plant die Schaltfläche nichts.
+- **Weitere Anlässe:** gleiche Regeln, gleiche Uhrzeit, gleicher Modus. Statt der Kartenzeit zählt der Tag des Anlasses in der Zeitzone der Person. `Topic` und Tag tragen ein `o` (`sealdayo<id>`, `sealday-o<anlass>-<jahr>-<art>`), damit Mitteilungen desselben Tages sich nicht ersetzen. Art und Bezeichnung stehen nur in der Nachricht, wenn das Gerät Namen anzeigen darf. Gesendet wird nur an Geräte, deren Service Worker sich mit Version 2 oder höher gemeldet hat, weil ältere jede Nachricht für einen Geburtstag halten. Die App meldet die Version beim Öffnen.
 - **Kartenregeln unverändert:** Karte gültig von 00:00 des Geburtstags bis 00:01 des Folgetags in der Zone der Person, eigener Link pro Jahr, abgelaufene Karten bleiben gesperrt.
 
 ## Diagnose
@@ -148,6 +149,7 @@ Quellen: [Apple, Sending web push notifications](https://developer.apple.com/doc
 | Konten getrennt, neue Felder | `test_new_fields_and_actions_stay_within_the_account` |
 | Verschlüsselung, Header, Antworten des Push-Dienstes | `TransportTests` |
 | Migration 0008 und Rückweg zur vorigen Version | `NoticeLifecycleMigrationTests` |
+| Weitere Anlässe: Versand, Texte, alte Service Worker, Schaltjahr, Zeitzonen, Ausfall, Trennung von Geburtstagen | `test_occasions.py`, `test_service_worker.mjs` |
 | Keine Personendaten im Protokoll | `test_logs_hold_no_personal_data` |
 
 **Ergebnis vom 22.12.2026**, Branch mit übernommenem `main` (`4400bd3`) nach dem Review: `sh test.sh` erfolgreich (7 Prüfungen der Bereitstellung, 133 Django-Tests mit PostgreSQL, öffentliches und privates Gateway), 5 Service-Worker-Tests, Frontend-Build, Kartentexte und ShellCheck erfolgreich. Der Bereich „Erinnerungen“ wurde mit simuliertem Push bei 320, 768 und 1280 Pixeln angesehen.
@@ -240,7 +242,7 @@ Hat die alte Version noch keine `healthcheck.py`, zeigt Docker ihre Dienste dana
 
 ### Was das Update an den Daten ändert
 
-Die Migrationen ergänzen nur Spalten, Tabellen und Indizes. `0008_notice_lifecycle` ordnet vorhandene Erinnerungen ein: übergeben bleibt übergeben, wartende Wiederholungen bleiben wartend, alle anderen gelten als fehlgeschlagen. Nichts davon wird nachträglich gesendet.
+Die Migrationen ergänzen nur Spalten, Tabellen und Indizes. `0008_notice_lifecycle` ordnet vorhandene Erinnerungen ein: übergeben bleibt übergeben, wartende Wiederholungen bleiben wartend, alle anderen gelten als fehlgeschlagen. Nichts davon wird nachträglich gesendet. `0009_occasions` und `0010_occasion_cascade` legen zwei neue Tabellen an und ändern keine vorhandene.
 
 Versionen vor `0007_phase_one` haben die Übergabe noch nicht festgehalten. Kommt der Server von einem solchen Stand, zeigt die App eine heute schon gesendete Erinnerung bis zum Ende des Tages als fehlgeschlagen an. An einem Tag ohne Geburtstag fällt das nicht auf.
 

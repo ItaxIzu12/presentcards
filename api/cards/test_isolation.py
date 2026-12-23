@@ -14,13 +14,13 @@ from django.test import Client, TestCase
 from django.utils.timezone import now
 
 from . import public_urls, views
-from .models import CardEvent, Device, Invite, Notice, Person
+from .models import CardEvent, Device, Invite, Notice, Occasion, OccasionNotice, Person
 from .test_own_account import post, rows
 
 PASSWORD = "Victim-Unique-Long-Passphrase-61!"
 ROUTES = {
     "api/admin/statistics", "api/admin/users", "api/admin/<str:operation>",
-    "api/account/export", "api/account/<str:operation>",
+    "api/account/export", "api/account/<str:operation>", "api/occasions/<str:operation>",
     "api/csrf", "api/state", "api/push-receipt", "api/<str:op>",
 }
 # Work without a session: they need a password, an invite or a signed link.
@@ -51,6 +51,10 @@ class IsolationTests(TestCase):
             keys={"auth": "geheim-auth", "p256dh": "geheim-key"}, zone="UTC", hour=9, mode="local")
         Notice.objects.create(device=self.device, person=self.person, year=t.year, kind="local",
                               status="failed", due_at=t)
+        self.occasion = Occasion.objects.create(
+            person=self.person, kind="custom", label="Geheimer Anlass", day=t.day, month=t.month)
+        OccasionNotice.objects.create(device=self.device, occasion=self.occasion, year=t.year, kind="local",
+                                      status="failed", due_at=t)
         CardEvent.objects.create(person=self.person, year=t.year, kind="shared")
         Invite.objects.create(digest="0" * 64, created_by=self.victim, expires=t + timedelta(days=1))
         self.stranger = User.objects.create_user("stranger")
@@ -111,6 +115,24 @@ class IsolationTests(TestCase):
             self.assertFalse(post(browser, "/api/push-status", endpoint=self.device.endpoint).json()["active"])
             self.assertEqual(browser.get("/api/state", secure=True).json()["people"], [])
             self.check(browser.get("/api/account/export", secure=True), 200, "export")
+
+    def occasion_attacks(self, own=None):
+        """Occasions aimed at the victim, also mixed with an own person."""
+        fields = dict(kind="wedding", day=1, month=1)
+        yield "delete", {"id": self.occasion.pk}
+        for person in filter(None, (self.person, own)):
+            yield "save", {**fields, "person": person.pk, "id": self.occasion.pk}
+        yield "save", {**fields, "person": self.person.pk}
+
+    def test_strangers_cannot_reach_occasions(self):
+        own = Person.objects.create(owner=self.stranger, name="Ben", day=1, month=1, zone="UTC", theme="onyx")
+        before = self.state()
+        for user in (self.stranger, self.staff):
+            for op, data in self.occasion_attacks(own):
+                self.check(post(self.browser(user), "/api/occasions/" + op, **data), 404, op)
+        for op, data in self.occasion_attacks():
+            self.check(post(self.browser(), "/api/occasions/" + op, **data), 401, op)
+        self.assertEqual(self.state(), before)
 
     def test_guests_get_nothing(self):
         before = self.state()

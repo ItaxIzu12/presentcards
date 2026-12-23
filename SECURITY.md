@@ -25,12 +25,14 @@ Nur gleiche Herkunft, kein CORS. `GET /api/state` liefert das CSRF-Token, angeme
 | card-interest | link | Empfänger möchte Sealday auch nutzen, zählt einmal je Karte und Jahr |
 | share-count | theme, kind, optional id | Teilen oder Linkkopie zählen |
 | device | endpoint, keys, zone, mode, hour, optional showName | Push registrieren |
-| sync | endpoint, zone | Zeitzone aktualisieren, meldet ob das Abo noch bekannt ist |
+| sync | endpoint, zone, optional sw (Version des Service Workers) | Zeitzone aktualisieren, meldet ob das Abo noch bekannt ist |
 | disable | endpoint | Abo entfernen |
 | push-status | endpoint | Einstellungen, heutige, nächste und nicht gesendete Erinnerungen dieses Geräts (nur eigenes Gerät) |
 | push-reschedule | endpoint | heutige übergebene oder fehlgeschlagene Erinnerungen neu planen |
 | push-test | endpoint | Testmitteilung an das eigene Gerät, nur Superuser |
 | push-receipt | r (signiertes Token) | Empfangsbestätigung des Service Workers, ohne Sitzung und CSRF |
+| occasions/save | person, kind, label, day, month, optional id | weiteren Anlass einer eigenen Person anlegen oder ändern, höchstens 10 je Person |
+| occasions/delete | id | eigenen Anlass löschen |
 | account/password | currentPassword, password | eigenes Passwort ändern, beendet alle anderen Sitzungen |
 | account/delete | currentPassword, confirm (Benutzername) | eigenes Konto mit allen Daten löschen, nicht für Superuser und Staff |
 | admin/create, status, password, delete, invite | adminPassword und Angaben zum Konto | Kontenverwaltung, nur Superuser |

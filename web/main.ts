@@ -15,6 +15,7 @@ import { ReminderSettings, Reminders } from "./app/reminders";
 import { SignIn } from "./app/sign-in";
 import { Toast } from "./app/toast";
 import type { Person, State } from "./app/types";
+import { workerVersion } from "./app/worker-version";
 
 @Component({
   selector: "pc-root",
@@ -54,6 +55,8 @@ export class App {
       if (e.persisted) location.reload();
     });
     this.loadState().then(() => this.sync());
+    // A new service worker has taken over: tell the server what it understands.
+    navigator.serviceWorker?.addEventListener("controllerchange", () => this.sync());
     setInterval(() => {
       this.now.set(Date.now());
       if (this.state()?.user && document.visibilityState === "visible")
@@ -329,7 +332,11 @@ export class App {
     const sub = await reg.pushManager.getSubscription();
     const synced =
       !sub ||
-      (await this.request("sync", { endpoint: sub.endpoint, zone: this.zone }));
+      (await this.request("sync", {
+        endpoint: sub.endpoint,
+        zone: this.zone,
+        ...(await workerVersion()),
+      }));
     // The browser or the push service can end a subscription on its own.
     // Without this hint the device would just stay silent. Once per start:
     // sync also runs whenever the app comes back to the foreground.

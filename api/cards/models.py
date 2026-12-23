@@ -27,19 +27,39 @@ class Device(m.Model):
     mode = m.CharField(max_length=16)
 
 
-class Notice(m.Model):
-    """One reminder for one device, birthday occurrence and kind.
+class Occasion(m.Model):
+    """A yearly occasion besides the birthday, such as a wedding anniversary.
+
+    It has the day, month and zone that calendar.window() needs, no year, and
+    no card: nothing about it is ever public.
+    """
+    person = m.ForeignKey(Person, on_delete=m.CASCADE)
+    kind = m.CharField(max_length=12)  # wedding, nameday or custom
+    label = m.CharField(max_length=60, blank=True, default="")  # only for custom
+    day = m.PositiveSmallIntegerField()
+    month = m.PositiveSmallIntegerField()
+
+    @property
+    def zone(self):
+        return self.person.zone
+
+    @property
+    def owner_id(self):
+        return self.person.owner_id
+
+
+class Reminder(m.Model):
+    """One reminder for one device, yearly date and kind.
 
     Lifecycle: scheduled (asked for again) → sending (claimed, with a lease)
     → delivered, or retry → … → failed. Open reminders become expired when the
-    card expires. "delivered" means the push service accepted the message;
+    day is over. "delivered" means the push service accepted the message;
     it never proves that the device showed it or that anyone read it.
     "received" is set only when the service worker confirms it got the push.
     """
     attempts = m.IntegerField(default=1)
     retry_at = m.DateTimeField(null=True)
     device = m.ForeignKey(Device, on_delete=m.CASCADE)
-    person = m.ForeignKey(Person, on_delete=m.CASCADE)
     year = m.IntegerField()
     kind = m.CharField(max_length=16)
     delivered = m.DateTimeField(null=True)
@@ -52,8 +72,25 @@ class Notice(m.Model):
     received = m.DateTimeField(null=True)
 
     class Meta:
+        abstract = True
+
+
+class Notice(Reminder):
+    """A birthday reminder."""
+    person = m.ForeignKey(Person, on_delete=m.CASCADE)
+
+    class Meta:
         unique_together = ("device", "person", "year", "kind")
         indexes = [m.Index(fields=["status"], name="cards_notice_status")]
+
+
+class OccasionNotice(Reminder):
+    """A reminder of an occasion. A table of its own, see occasions.py."""
+    occasion = m.ForeignKey(Occasion, on_delete=m.CASCADE)
+
+    class Meta:
+        unique_together = ("device", "occasion", "year", "kind")
+        indexes = [m.Index(fields=["status"], name="cards_occasionnotice_status")]
 
 
 class WorkerState(m.Model):

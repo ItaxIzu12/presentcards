@@ -68,6 +68,28 @@ test("reminder after the card expired is neither shown nor confirmed", async () 
   }
 });
 
+test("occasions have neutral texts and their own tag", async () => {
+  const text = async (extra) => (await push(payload({ o: "9", ...extra }))).shown[0];
+  assert.equal((await text({ name: "Lena", w: "wedding" })).body, "Heute ist der Hochzeitstag von Lena.");
+  assert.equal((await text({ name: "Lena", w: "nameday" })).body, "Heute ist der Namenstag von Lena.");
+  assert.equal((await text({ name: "Lena", w: "custom", l: "Todestag von Opa" })).body, "Heute bei Lena: Todestag von Opa");
+  for (const hidden of [{}, { w: "wedding" }, { l: "Todestag von Opa" }, { name: "Lena", w: "later" }])
+    assert.equal((await text(hidden)).body, "Heute ist ein Anlass aus deiner Liste.");
+  const { tag, data } = await text({});
+  assert.deepEqual([tag, data], ["sealday-o9-2027-local", "3"]);
+});
+
+test("the app learns which payloads this version understands", () => {
+  const handlers = {};
+  vm.runInNewContext(source, { self: { addEventListener: (n, h) => (handlers[n] = h) } });
+  const answers = [];
+  const ports = [{ postMessage: (v) => answers.push(v) }];
+  handlers.message({ data: "version", ports });
+  handlers.message({ data: "other", ports });
+  handlers.message({ data: "version", ports: [] });
+  assert.deepEqual(answers, [2]);
+});
+
 test("payloads of older servers still work", async () => {
   assert.equal((await push(payload({}))).shown.length, 1);
   assert.equal((await push("3")).shown[0].data, "3");

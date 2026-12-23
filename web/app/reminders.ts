@@ -3,6 +3,7 @@ import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
 import { zoneCity } from "./dates";
 import type { NextReminder, TodayReminder } from "./types";
+import { workerVersion } from "./worker-version";
 
 /**
  * What this device should be reminded about. Lives on the root component so
@@ -337,6 +338,7 @@ export class Reminders {
           hour: r.hour,
           mode: r.mode,
           showName: r.showName,
+          ...(await workerVersion()),
         })
       ) {
         localStorage.setItem("hour", String(r.hour));

@@ -10,7 +10,7 @@ Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginn
 |---|---|---|---|
 | 0 | Erinnerungen zuverlässig, belegte Fehler behoben | 0008 (PR 1) | erledigt |
 | 1 | Nutzer verwalten ihr Konto selbst, Tests schützen das Frontend | keine erwartet | in Arbeit |
-| 2 | Weitere Anlässe mit Erinnerung | `Occasion`, Spalte in `Notice` | offen |
+| 2 | Weitere Anlässe mit Erinnerung | 0009 und 0010, nur neue Tabellen | Unterbau umgesetzt, Oberfläche offen |
 | 3 | Persönlicher Kontext: Notizen, Vorlauf, Rückblick | kleine Ergänzungen | offen |
 | 4 | Karten für weitere Anlässe | offen | nur nach Entscheidung |
 | 5 | Bereit für Nutzer außerhalb des Bekanntenkreises | offen | nur nach Entscheidung |
@@ -39,14 +39,16 @@ Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginn
 
 ## Stufe 2: Weitere Anlässe
 
-1. Datenmodell `Occasion` nach ARCHITEKTUR.md, zunächst Hochzeitstag, Namenstag und eigener Anlass.
+Entwurf und Entscheidungen: [ANLAESSE.md](ANLAESSE.md).
+
+1. **Datenmodell (umgesetzt):** `Occasion` für Hochzeitstag, Namenstag und eigene Anlässe.
 2. Eingabe im bestehenden Personeneditor, Anzeige in Übersicht und Kalender. Kein neuer Hauptbereich.
-3. Erinnerungen über `reminders.py` mit allen Regeln aus PR 1.
-4. Export, Löschung und Datenschutzhinweis um Anlässe erweitern.
+3. **Erinnerungen (umgesetzt)** über `reminders.py` mit allen Regeln aus PR 1, nur an Geräte mit aktuellem Service Worker.
+4. **Export, Löschung und Datenschutzhinweis (umgesetzt).**
 
 **Abnahme:** Die vorhandenen Tests für Geburtstage bestehen unverändert. Neue Tests decken Schaltjahr, Sommerzeit, Zeitzonenwechsel, zwei Anlässe am selben Tag und die Trennung der Konten ab. Die öffentliche API kennt keine Anlässe.
 
-**Rückweg:** Die neue Tabelle und die leere Spalte stören den vorigen Stand nicht. Dort werden Anlässe nicht angezeigt und nicht erinnert. Ob der alte Code neben Anlass-Zeilen in `Notice` korrekt arbeitet, muss vor dem Merge getestet werden.
+**Rückweg:** Voriger Commit, neue Images. Die Tabellen aus 0009 und 0010 bleiben bestehen. Der vorige Stand kennt sie nicht, sendet Geburtstage wie bisher und kann Personen, Geräte und Konten löschen (geprobt mit `3394119`). Anlässe werden dort nicht angezeigt und nicht erinnert.
 
 ## Stufe 3: Persönlicher Kontext
 
