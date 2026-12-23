@@ -97,7 +97,7 @@ Behoben heißt: im Code auf `main`. Auf dem GEEKOM läuft seit dem 22.12.2026 de
 
 | # | Risiko | Einordnung |
 |---|---|---|
-| R1 | Hinter Tailscale Funnel teilen sich Besucher eine IP. 120 Anfragen und 5 Anmeldungen pro Minute gelten dann für alle zusammen | Jede offene App fragt einmal pro Minute ab. Vor mehr Testern lösen |
+| R1 | Hinter Tailscale Funnel teilten sich alle Besucher eine IP. 120 Anfragen und 5 Anmeldungen pro Minute galten für alle zusammen | **Behoben** in `cards/limit.py` und `Caddyfile.public`. Für die Anmeldeseite muss auf dem Server einmal `scripts/enable-visitor-limits.sh` laufen |
 | R2 | Nutzer konnten ihr Passwort nicht selbst ändern, ihr Konto nicht löschen und ihre Daten nicht exportieren | **Behoben** mit `cards/own_account.py` und dem Bereich „Mein Konto“. `test_deleting_leaves_no_row_in_any_table` vergleicht alle Tabellen |
 | R3 | Kein zweiter Faktor, obwohl die Anmeldung öffentlich erreichbar sein kann | wird mit privaten Notizen wichtiger |
 | R4 | `public-api` nutzt dieselbe Datenbankrolle wie die Verwaltung | Trennung nur über Routen und Prozesse |
@@ -182,7 +182,7 @@ Bestehende Pfade bleiben, weil installierte Apps sie nutzen. Neue Bereiche bekom
 - Kontaktimport vom Telefon oder aus sozialen Netzwerken
 - Offline-Cache für private Daten, weil gemeinsam genutzte Geräte sie sonst behalten
 - native Apps
-- öffentliche Registrierung ohne Einladung, bis R1 bis R3 gelöst sind
+- öffentliche Registrierung ohne Einladung, bis R3 gelöst ist
 
 ## Migrationen und Rückweg
 

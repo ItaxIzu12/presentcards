@@ -10,8 +10,9 @@ from django.test import Client, TestCase
 
 import healthcheck
 import worker
+from .limit import visitor
 from .logs import CONFIG, RequestFormatter
-from .models import Device, Notice, Person, WorkerState
+from .models import Bucket, Device, Notice, Person, WorkerState
 from .reminders import SENDER_LIMIT
 from .test_reliability import ENV, berlin
 
@@ -104,3 +105,65 @@ class RequestLogTests(TestCase):
         django = CONFIG["loggers"]["django"]
         self.assertEqual((django["handlers"], django["propagate"]), (["request"], False))
         self.assertEqual(logging.getLogger("sealday.worker").getEffectiveLevel(), logging.INFO)
+
+
+PASSWORD = "Friend-Unique-Long-Passphrase-92!"
+
+
+@patch("cards.limit.time.time", return_value=1800000010)
+class LimitTests(TestCase):
+    """Caddy sets X-Real-IP; how it finds the address is tested in test_operations.sh."""
+
+    def setUp(self):
+        self.user = User.objects.create_user("friend", password=PASSWORD)
+
+    def sign_in(self, address, username="friend", password="wrong-password"):
+        return Client().post("/api/login", {"username": username, "password": password},
+                             content_type="application/json", secure=True, HTTP_X_REAL_IP=address)
+
+    def test_a_stranger_cannot_lock_out_other_visitors(self, _):
+        codes = [self.sign_in("203.0.113.7", "x").status_code for _ in range(6)]
+        self.assertEqual(codes, [401] * 5 + [429])
+        self.assertEqual(self.sign_in("198.51.100.1", password=PASSWORD).status_code, 200)
+
+    def test_one_stranger_cannot_lock_an_account(self, _):
+        for _ in range(20):
+            self.sign_in("203.0.113.7")
+        self.assertEqual(self.sign_in("198.51.100.1", password=PASSWORD).status_code, 200)
+
+    def test_guesses_from_many_addresses_count_per_account(self, _):
+        codes = [self.sign_in(f"203.0.113.{n}", " Friend" if n % 2 else "friend").status_code for n in range(11)]
+        self.assertEqual(codes, [401] * 10 + [429])
+        self.assertEqual(self.sign_in("198.51.100.1")["Retry-After"], "50")
+        self.assertEqual(self.sign_in("198.51.100.2", "someone-else").status_code, 401)
+
+    def test_unknown_names_are_limited_the_same_way(self, _):
+        codes = [self.sign_in(f"203.0.113.{n}", "nobody").status_code for n in range(11)]
+        self.assertEqual(codes, [401] * 10 + [429])
+
+    def test_ipv6_visitors_cannot_switch_addresses_within_their_network(self, _):
+        codes = [self.sign_in(f"2001:db8:1:2::{n}", "x").status_code for n in range(1, 7)]
+        self.assertEqual(codes, [401] * 5 + [429])
+        self.assertEqual(self.sign_in("2001:db8:1:3::1", "y").status_code, 401)
+
+    def test_password_confirmations_count_per_account(self, _):
+        admin = User.objects.create_superuser("admin", password=PASSWORD)
+        for user, path, data, wrong in (
+                (self.user, "account/delete", {"currentPassword": "wrong", "confirm": "friend"}, 403),
+                (admin, "admin/invite", {"adminPassword": "wrong"}, 403)):
+            browser = Client()
+            browser.force_login(user)
+            codes = [browser.post("/api/" + path, data, content_type="application/json", secure=True,
+                                  HTTP_X_REAL_IP=f"203.0.113.{n}").status_code for n in range(6)]
+            self.assertEqual(codes, [wrong] * 5 + [429], path)
+
+    def test_counters_hold_no_address_or_name(self, _):
+        self.sign_in("203.0.113.7")
+        keys = list(Bucket.objects.values_list("key", flat=True))
+        self.assertEqual(len(keys), 3)
+        self.assertTrue(all(len(k) == 64 for k in keys))
+
+    def test_visitor_addresses(self, _):
+        self.assertEqual(visitor("::ffff:203.0.113.7"), "203.0.113.7")
+        self.assertEqual(visitor("2001:db8::1"), "2001:db8::/64")
+        self.assertEqual(visitor("unknown"), "unknown")

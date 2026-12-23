@@ -1,13 +1,13 @@
 # Production-Readiness-Report
 
-Stand: 22.12.2026, Branch `feature/production-readiness`. Geprüft wurden Code und Skripte in einer Wegwerf-Installation mit erfundenen Personen. **Der GEEKOM selbst wurde nicht geprüft oder verändert.**
+Stand: 22.12.2026, Branch `feature/production-readiness`. Geprüft wurden Code und Skripte in einer Wegwerf-Installation mit erfundenen Personen. Auf dem GEEKOM hat der Betreiber am 23.12.2026 die Überwachung eingerichtet. Die erste Prüfung meldete kein Problem, nur den fehlenden zweiten Speicherort und die noch nicht vermerkte Probe. Die Anmeldung ist dort gewollt öffentlich.
 
 ## Ergebnis
 
 | Einsatz | Bewertung |
 |---|---|
 | Wenige bekannte Testnutzer | geeignet, wenn die Schritte unter „Vor weiteren Testnutzern“ erledigt sind |
-| Viele Testnutzer | erst nach R1 (gemeinsame Limits) |
+| Viele Testnutzer | R1 ist behoben, ein Lasttest fehlt |
 | Zahlende Kunden | nicht bereit. Ein einzelner Heimserver, fehlender zweiter Faktor und offene rechtliche Texte sprechen dagegen |
 
 ## Gefundene Fehler, behoben
@@ -33,7 +33,7 @@ Stand: 22.12.2026, Branch `feature/production-readiness`. Geprüft wurden Code u
 | Einladungen | nur Superuser, einmalig, 14 Tage, nur als Prüfsumme gespeichert (vorhandene Tests) |
 | Öffentliche Kartenrouten | genau drei Routen, alles andere 404. Neu: der Test vergleicht die vollständige Liste |
 | Verwaltung versehentlich öffentlich | vorhandene Prüfskripte liefen nur bei der Einrichtung. Neu: alle fünf Minuten, dazu tatsächlich offene Ports und Freigaben auf anderen Ports |
-| Anfragelimits | greifen. Selbst gesetzte IP-Kopfzeilen umgehen sie nicht. Hinter Funnel gelten sie für alle zusammen (R1) |
+| Anfragelimits | greifen. Selbst gesetzte IP-Kopfzeilen umgehen sie nicht. Hinter Funnel zählen sie je Besucher (R1, behoben am 23.12.2026) |
 | Worker | neu: Ausfall und überfällige Erinnerungen werden erkannt, kein Fehlalarm im Normalbetrieb des Tests |
 | Sicherung | verschlüsselt, nur für root lesbar, beschädigtes Archiv und falsche Passphrase werden abgelehnt |
 | Wiederherstellung | Probe und echte Wiederherstellung automatisch getestet |
@@ -48,7 +48,6 @@ Ausgeführt: `sh test.sh` (7 Bereitstellungsprüfungen, 8 Überwachungsregeln, 1
 |---|---|---|
 | Kein zweiter Speicherort bekannt: SSD-Ausfall kann Daten und Sicherungen zugleich vernichten | hoch | Kopie auf ein anderes Gerät, siehe [BACKUP.md](BACKUP.md) |
 | Ausfall von Server, Strom oder Internet meldet niemand | hoch | Prüfung von einem zweiten Gerät aus. Weg und Dienst musst du auswählen |
-| R1: Hinter Funnel teilen sich alle fünf Anmeldeversuche pro Minute. Eine Person kann alle anderen aussperren | hoch, wenn die Verwaltung öffentlich ist | nächster Schritt in Stufe 1. Auf deinen Wunsch noch nicht begonnen |
 | R3: kein zweiter Faktor | mittel, für Kunden hoch | vor zahlenden Kunden |
 | R4: öffentlicher Dienst mit voller Datenbankrolle | mittel | eigene Rolle mit wenigen Rechten |
 | R7: Images nicht auf feste Versionen gesetzt | mittel | vor zahlenden Kunden festlegen und scannen |
@@ -69,13 +68,13 @@ Ausgeführt: `sh test.sh` (7 Bereitstellungsprüfungen, 8 Überwachungsregeln, 1
    Passt der Zeitpunkt zu einer Probe-Wiederherstellung, dieses eine Volume mit `sudo docker volume rm NAME` löschen. Unbekannte Volumes erst prüfen, sie können zu anderen Programmen gehören.
 4. Zweiten Speicherort einrichten.
 5. Benachrichtigung festlegen.
-6. R1 beheben.
+6. Limits je Besucher einschalten ([BETRIEB.md](BETRIEB.md)).
 
 ## Nicht geprüft
 
-- Der GEEKOM: laufende Version, Freigaben, Firewall, SSH, BIOS, Zustand der SSD, nächtliche Läufe der Sicherung
-- `install-monitor.sh` und der neue Timer in `install-backup.sh` unter systemd. Geprüft sind nur Syntax und die Skripte, die sie starten
-- Die Auswertung von `tailscale serve status` nur mit nachgebauten Daten
+- Der GEEKOM: Firewall, SSH, BIOS, Zustand der SSD, nächtliche Läufe der Sicherung
+- Der neue Timer in `install-backup.sh` auf dem Server und ob die Überwachung dort von selbst läuft
+- `enable-visitor-limits.sh` mit echtem Tailscale
 - Wiederherstellung auf einem fremden Rechner
 - Lasttest, externer Penetrationstest, rechtliche Prüfung
 - Echter Push. Im Betriebstest gibt es keine echten Geräte

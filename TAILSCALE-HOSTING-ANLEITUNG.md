@@ -257,6 +257,15 @@ CSRF_COOKIE_NAME = "presentcards_geekom_csrf"
 EOF
 
 cat > .private/Caddyfile <<'EOF'
+{
+    # Only Tailscale on this computer reaches this port. It overwrites
+    # X-Forwarded-For with the real address of the visitor.
+    servers {
+        trusted_proxies static private_ranges
+        trusted_proxies_strict
+    }
+}
+
 http://ubuntuserver.tail27ed7c.ts.net {
     header {
         Content-Security-Policy "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'"
@@ -271,7 +280,7 @@ http://ubuntuserver.tail27ed7c.ts.net {
             max_size 16KB
         }
         reverse_proxy api:8000 {
-            header_up X-Real-IP {remote_host}
+            header_up X-Real-IP {client_ip}
             header_up X-Forwarded-Proto https
         }
     }
@@ -757,7 +766,7 @@ In der Tailscale-App beziehungsweise Geräteverwaltung prüfen, ob eine erneute 
 - Eine private Kartenadresse kann nicht ohne Weiteres an beliebige Personen außerhalb deines Tailscale-Netzes geschickt werden.
 - Für öffentlich lesbare Grußkarten wäre eine gesonderte Planung erforderlich, die private Verwaltung und öffentliche Kartenansicht trennt.
 - Docker-Portfreigaben nicht nur mit einer vermeintlich sperrenden Firewall absichern: In diesem Aufbau ist die ausdrückliche Bindung an `127.0.0.1` entscheidend.
-- `X-Real-IP` sieht bei der einfachen Proxy-Kette möglicherweise nur den vorgeschalteten Dienst. Die vorhandenen IP-Limits können dann für mehrere Geräte gemeinsam gelten. Für deinen privaten Betrieb kann das ausreichen; es ist keine unverändert übertragbare öffentliche Serverkonfiguration.
+- Die Anfragelimits gelten je Besucher, weil Caddy die von Tailscale gemeldete Adresse übernimmt. Eine ältere `.private/Caddyfile` stellt `sudo bash scripts/enable-visitor-limits.sh` um. Diese Einstellung nur verwenden, solange der Port ausschließlich an `127.0.0.1` gebunden ist.
 - `.env`, Konfigurationsbackups, private Schlüssel und Datenbankdumps nicht ins Repository oder in einen Webordner legen.
 - `docker compose down -v` würde die zugehörigen Volumes entfernen und kann deine Datenbank löschen. Für normales Stoppen `docker compose stop` verwenden.
 - Tailscale-Konto und App-Zugang schützen unterschiedliche Ebenen. Geräte und Freigaben in der Tailscale-Verwaltung regelmäßig prüfen.

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Operations test with the real compose.yaml: health checks, monitoring,
-# encrypted backup, test restore and full restore. Runs in a disposable copy
+# Operations test with the real compose.yaml: health checks, limits per
+# visitor, monitoring, encrypted backup, test restore and full restore. Runs in a disposable copy
 # with invented people and its own passphrase. No device, so no push is sent.
 #   sh scripts/test_operations.sh
 set -eu
@@ -34,6 +34,18 @@ docker run --rm presentcards-test python init.py localhost test@example.com > "$
   echo "COMPOSE_PROFILES=public-cards"
   echo "PUBLIC_CARD_ORIGIN=https://localhost:18444"
 } >> "$dir/app/.env"
+# The private web server as an existing installation has it.
+mkdir "$dir/app/.private"
+cat > "$dir/app/.private/Caddyfile" <<'EOF'
+http://localhost {
+    handle /api/* {
+        reverse_proxy api:8000 {
+            header_up X-Real-IP {remote_host}
+            header_up X-Forwarded-Proto https
+        }
+    }
+}
+EOF
 # Same images as the other tests and no ports on this computer.
 cat > "$dir/app/compose.override.yaml" <<'EOF'
 services:
@@ -41,7 +53,10 @@ services:
   api: {image: presentcards-test}
   worker: {image: presentcards-test}
   public-api: {image: presentcards-test}
-  web: {image: presentcards-web-test, ports: !reset []}
+  web:
+    image: presentcards-web-test
+    ports: !reset []
+    volumes: ["./.private/Caddyfile:/etc/caddy/Caddyfile:ro"]
   public-web: {image: presentcards-web-test, ports: !reset []}
 EOF
 echo "test-passphrase-$name" > "$dir/etc/passphrase"
@@ -74,11 +89,63 @@ sql "INSERT INTO auth_user (id,username,password,is_superuser,is_staff,is_active
      INSERT INTO cards_person (id,owner_id,name,day,month,zone,theme,rotation,headline,message,salt)
        SELECT n,1,'Testperson '||n,1,1,'UTC','jade','fixed','','',gen_random_uuid() FROM generate_series(1,3) n" >/dev/null
 
-echo "== Anfragelimit lässt sich nicht mit eigenen Kopfzeilen umgehen"
-codes=$(dc exec -T public-web sh -c 'for i in $(seq 32); do
-  wget -S -q -O /dev/null --header "X-Real-IP: 198.51.100.$i" --header "X-Forwarded-For: 198.51.100.$i" \
-    --header "Content-Type: application/json" --post-data "{}" http://127.0.0.1/api/card 2>&1 | grep -o "HTTP/1.1 [0-9]*"; done' | sort | uniq -c)
-case "$codes" in *429*) ok "gefälschte IP-Angaben zählen nicht" ;; *) echo "$codes"; fail "Limit umgangen" ;; esac
+echo "== Limits je Besucher hinter Tailscale"
+# A visitor as Tailscale passes it on: one X-Forwarded-For value, overwritten there.
+cat > "$dir/etc/visit.py" <<'EOF'
+import http.client, json, sys
+server, path, forwarded, claimed, count = sys.argv[1:]
+codes = []
+for n in range(int(count)):
+    c = http.client.HTTPConnection(server, 80, timeout=10)
+    c.request("POST", path, json.dumps({}), {
+        "Host": "localhost", "Content-Type": "application/json", "X-Forwarded-Proto": "https",
+        "X-Forwarded-For": forwarded.replace("N", str(n)), "X-Real-IP": claimed.replace("N", str(n))})
+    codes.append(c.getresponse().status)
+print(codes.count(429))
+EOF
+visit() { dc exec -T api python - "$@" < "$dir/etc/visit.py"; }
+# The counters start anew every minute: do not begin right before it ends.
+fresh_minute() { [ "$(date +%S | sed 's/^0//')" -lt 40 ] || sleep "$((61 - $(date +%S | sed 's/^0//')))"; }
+fresh_minute
+[ "$(visit public-web /api/card 203.0.113.1 198.51.100.N 32)" -ge 2 ] || fail "selbst gesetztes X-Real-IP umgeht das Limit"
+ok "selbst gesetztes X-Real-IP zählt nicht"
+[ "$(visit public-web /api/card 203.0.113.2 x 5)" = 0 ] || fail "Besucher teilen sich das Limit"
+ok "ein anderer Besucher ist davon nicht betroffen"
+[ "$(visit public-web /api/card "198.51.100.N, 203.0.113.3" x 32)" -ge 2 ] || fail "vorangestellte Adressen umgehen das Limit"
+ok "nur die zuletzt angehängte Adresse zählt"
+
+echo "== Umstellung der privaten Caddyfile"
+fresh_minute
+visit web /api/login 203.0.113.4 x 6 >/dev/null
+[ "$(visit web /api/login 203.0.113.5 x 1)" = 1 ] || fail "Ausgangslage falsch: Limit war schon getrennt"
+ok "vorher: gemeinsames Limit nachgestellt"
+# Stand-ins for the server: Tailscale, its HTTPS and the port check (tested on its own).
+cat > "$dir/etc/tailscale" <<'EOF'
+#!/bin/sh
+[ "$1" = ip ] && echo 100.64.0.9 || echo '{"Self":{"DNSName":"localhost."}}'
+EOF
+cat > "$dir/etc/curl" <<'EOF'
+#!/bin/sh
+for arg; do case "$arg" in https://*:8443/*) server=public-web ;; https://*) server=web ;; esac; done
+exec docker compose exec -T api python -c 'import http.client, os, sys
+c = http.client.HTTPConnection(sys.argv[1], 80, timeout=10)
+c.request("GET", "/api/csrf", headers={"Host": "localhost", "X-Forwarded-For": sys.argv[2]})
+sys.exit(c.getresponse().status != 200)' "$server" "${FAKE_ADDRESS:-100.64.0.9}"
+EOF
+chmod 755 "$dir/etc/tailscale" "$dir/etc/curl"
+echo 'import sys; sys.stdin.read()' > "$dir/app/scripts/check_private_config.py"
+switch() { tools env PATH="$dir/etc:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" "$@" bash scripts/enable-visitor-limits.sh 2>&1; }
+cp "$dir/app/.private/Caddyfile" "$dir/etc/Caddyfile.old"
+out=$(switch FAKE_ADDRESS=192.0.2.1) && { echo "$out"; fail "fehlende Besucheradresse nicht bemerkt"; }
+case "$out" in *"kommt nicht an"*) ;; *) echo "$out"; fail "aus einem anderen Grund abgebrochen" ;; esac
+tools cmp -s .private/Caddyfile "$dir/etc/Caddyfile.old" || fail "Konfiguration nach Abbruch nicht zurückgesetzt"
+ok "kommt die Adresse nicht an, gilt wieder die alte Konfiguration"
+out=$(switch) || { echo "$out"; fail "enable-visitor-limits.sh"; }
+switch >/dev/null || fail "zweiter Aufruf"
+fresh_minute
+[ "$(visit web /api/login 203.0.113.4 x 6)" = 1 ] || fail "Limit greift nach der Umstellung nicht"
+[ "$(visit web /api/login 203.0.113.5 x 1)" = 0 ] || fail "Besucher teilen sich weiter das Limit"
+ok "nachher: ein Fremder sperrt niemanden mehr aus"
 
 echo "== Sicherung"
 tools bash scripts/backup.sh > "$dir/etc/log" 2>&1 || { cat "$dir/etc/log"; fail "backup.sh"; }

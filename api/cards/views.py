@@ -18,7 +18,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_GET
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from .models import CardEvent, Invite, Notice, Person, Device, WorkerState
-from . import accounts, own_account, reminders, statistics
+from . import accounts, limit, own_account, reminders, statistics
 from .push import subscription_keys
 from pywebpush import webpush, WebPushException
 from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES_2
@@ -222,11 +222,11 @@ def action(r, op):
         if op == "register":
             return register(r, d)
         if op == "login":
-            user = auth.authenticate(
-                r,
-                username=string(d, "username", 150),
-                password=string(d, "password", 256),
-            )
+            username, password = string(d, "username", 150), string(d, "password", 256)
+            refusal = limit.sign_in_exceeded(username)
+            if refusal:
+                return refusal
+            user = auth.authenticate(r, username=username, password=password)
             if not user:
                 return error(401)
             auth.login(r, user)

@@ -39,18 +39,24 @@ Nur gleiche Herkunft, kein CORS. `GET /api/state` liefert das CSRF-Token, angeme
 
 ### Anfragelimits
 
-Pro fester UTC-Minute und IP. Bei Überschreitung HTTP 429 mit Retry-After in Sekunden.
+Pro fester UTC-Minute und Besucher (IP-Adresse), bei Passwörtern zusätzlich pro Konto. Bei Überschreitung HTTP 429 mit Retry-After in Sekunden.
 
 | Anfragen | Höchstens |
 |---|---|
 | alle zusammen | 120 |
 | login, register und Änderungen unter `admin/` und `account/` zusammen | 5 |
 | card und card-interest zusammen | 30 |
+| Anmeldeversuche je Benutzername, von allen Adressen zusammen | 10 |
+| Passwortbestätigungen unter `admin/` und `account/` je Konto | 5 |
 | push-receipt | 30 |
 | push-reschedule | 6 |
 | push-test | 3 |
 
-Datenbankzähler sind atomar und IP-Schlüssel per HMAC pseudonymisiert. Der Worker entfernt alte Zähler. Die Grenzen erlauben kurze Spitzen am Minutenwechsel und wehren keine verteilte Überlastung ab. Caddy begrenzt den Body auf 16 KB und setzt X-Real-IP neu. Den API-Port niemals separat freigeben. Hinter einem vorgeschalteten Proxy wie Tailscale Funnel sehen alle Besucher gleich aus und teilen sich die Limits (R1).
+Datenbankzähler sind atomar, IP-Adressen und Benutzernamen per HMAC pseudonymisiert. Der Worker entfernt alte Zähler. Die Grenzen erlauben kurze Spitzen am Minutenwechsel und wehren keine verteilte Überlastung ab. Caddy begrenzt den Body auf 16 KB und setzt X-Real-IP neu. Den API-Port niemals separat freigeben.
+
+Hinter Tailscale kommt die Adresse des Besuchers aus `X-Forwarded-For`. Tailscale überschreibt diese Kopfzeile, ein Besucher kann sie nicht vorgeben. Caddy vertraut ihr nur dort, wo der Port ausschließlich an `127.0.0.1` gebunden ist: in `Caddyfile.public` und in der privaten Caddyfile nach `scripts/enable-visitor-limits.sh`. In `web/Caddyfile` für den Betrieb mit eigener Domain zählt weiter die Adresse der Verbindung. IPv6-Adressen zählen je /64-Netz.
+
+Mit genügend verschiedenen Adressen kann jemand die zehn Anmeldeversuche eines bekannten Benutzernamens verbrauchen und dieses Konto für die laufende Minute sperren. Bestehende Sitzungen laufen weiter.
 
 ## Schutzmaßnahmen
 

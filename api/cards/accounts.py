@@ -15,6 +15,7 @@ from django.utils.timezone import now
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
+from .limit import confirm_exceeded
 from .models import Device, Invite
 
 INVITE_DAYS = 14
@@ -85,6 +86,9 @@ def change(request, operation):
         confirmation = data.get('adminPassword')
         if not isinstance(confirmation, str) or not 1 <= len(confirmation) <= 256:
             raise ValueError
+        refusal = confirm_exceeded(request.user)
+        if refusal:
+            return refusal
         verified = auth.authenticate(request, username=request.user.username, password=confirmation)
         if not verified or not verified.is_superuser:
             return JsonResponse({'error': 'Dein Administratorpasswort stimmt nicht.'}, status=403)

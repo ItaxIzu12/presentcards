@@ -40,6 +40,18 @@ Ohne weitere Einstellung stehen Probleme nur im Protokoll des Servers. In `/etc/
 
 Fällt der ganze Server, der Strom oder das Internet aus, kann er sich nicht selbst melden. Dafür braucht es ein zweites Gerät, das von außen nachsieht.
 
+## Limits je Besucher einschalten
+
+Einmalig nach dem Update auf die Version mit diesem Skript:
+
+```bash
+sudo bash scripts/enable-visitor-limits.sh
+```
+
+Ohne diesen Schritt teilen sich alle Besucher der Anmeldeseite fünf Versuche pro Minute. Das Skript ändert nur `.private/Caddyfile`, legt vorher eine Kopie daneben und startet die beiden Webserver neu. Danach prüft es mit einem echten Aufruf, ob die Adresse von Tailscale ankommt. Sonst stellt es die alte Datei wieder her.
+
+Für den Rückweg die genannte Kopie über `.private/Caddyfile` kopieren und `sudo docker compose up -d --no-deps --force-recreate web` ausführen.
+
 ## Regelmäßig
 
 | Wann | Was |
@@ -65,7 +77,7 @@ sudo docker compose ps
 sudo docker compose logs --since 24h --tail 100 api worker
 ```
 
-Protokolle enthalten Zeitpunkt, Funktion, Statuscode und bei Fehlern die Stelle im Code, aber keine Namen, Texte, IP-Adressen oder Links. Docker behält je Dienst höchstens 30 MB. Viele Zeilen mit `/api/login 401` oder `429` deuten auf Anmeldeversuche hin.
+Protokolle enthalten Zeitpunkt, Funktion, Statuscode und bei Fehlern die Stelle im Code, aber keine Namen, Texte, IP-Adressen oder Links. Docker behält je Dienst höchstens 30 MB. Viele Zeilen mit `/api/login 401` oder `429` deuten auf Anmeldeversuche hin. Wer ausgesperrt ist, wartet eine Minute.
 
 ## Update
 
