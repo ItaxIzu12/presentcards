@@ -31,7 +31,7 @@ Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginn
 
 1. **Eigenes Konto (R2, umgesetzt):** Passwort ändern, Daten als JSON herunterladen, Konto mit allen Daten löschen. Löschen verlangt Passwort und Bestätigung. Administratorkonten bleiben geschützt.
 2. **Browsertests (R6, umgesetzt):** Anmelden, Person anlegen, Karte öffnen, Erinnerungsbereich, eigenes Konto, Tastaturbedienung und automatische Prüfung auf Barrieren, mit Playwright und axe in `browser-tests/`.
-3. **Limits hinter Funnel (R1):** zusätzlich pro Konto zählen. Weitergereichten IP-Angaben nur vertrauen, wenn sie nachweislich vom eigenen Proxy kommen.
+3. **Limits hinter Funnel (R1, umgesetzt):** zählen je Besucher und bei Passwörtern zusätzlich je Konto. Der weitergereichten Adresse vertraut Caddy nur an Ports, die allein Tailscale auf demselben Rechner erreicht.
 4. **Eigener Einstieg für die Karte:** Empfänger laden keinen Verwaltungscode mehr.
 5. **Abgleich der Motivzyklen** zwischen Backend und Frontend in der CI.
 

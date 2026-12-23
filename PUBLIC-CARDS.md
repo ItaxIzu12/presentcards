@@ -87,7 +87,7 @@ Ein Browser kann zuvor geladene Seiten anzeigen. Für die Zugriffsprüfung eine 
 - Öffentliche und private Dienste teilen sich die Datenbank, aber nicht ihre verfügbaren HTTP-Routen. Das ist keine zusätzliche Datenbankrollen-Isolation.
 - Die öffentliche Ausgabe verwendet denselben bestehenden Kartenrenderer. Es wird keine neue Gestaltung eingeführt.
 
-Die einfache Funnel-Proxykette kann mehrere Besucher unter derselben internen IP zählen. Die vorhandenen Kartenlimits können dann gemeinsam greifen; private Verwaltungslimits bleiben davon getrennt. Dies ist kein Schutz gegen beliebig große verteilte Überlastung. Protokolle enthalten keine Kartenlink-Request-Bodies.
+Die Kartenlimits gelten je Besucher und getrennt von den Limits der Verwaltung. Dies ist kein Schutz gegen beliebig große verteilte Überlastung. Protokolle enthalten keine Kartenlink-Request-Bodies.
 
 ## Öffentlichen Zugang wieder abschalten
 

@@ -1,4 +1,12 @@
 # This listener is only published on 127.0.0.1, behind HTTPS Tailscale Funnel.
+# Tailscale overwrites X-Forwarded-For with the visitor's address, and nothing
+# but this computer reaches the port, so that header can be trusted here.
+{
+ servers {
+  trusted_proxies static private_ranges
+  trusted_proxies_strict
+ }
+}
 :80 {
  encode zstd gzip
  header {
@@ -20,7 +28,7 @@
   handle @csrf {
    header >Cache-Control "no-store"
    reverse_proxy public-api:8000 {
-    header_up X-Real-IP {remote_host}
+    header_up X-Real-IP {client_ip}
     header_up X-Forwarded-Proto https
    }
   }
@@ -30,7 +38,7 @@
    }
    header >Cache-Control "no-store"
    reverse_proxy public-api:8000 {
-    header_up X-Real-IP {remote_host}
+    header_up X-Real-IP {client_ip}
     header_up X-Forwarded-Proto https
    }
   }

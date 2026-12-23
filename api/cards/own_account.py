@@ -15,6 +15,7 @@ from django.views.decorators.debug import sensitive_post_parameters, sensitive_v
 from django.views.decorators.http import require_GET, require_POST
 
 from .accounts import end_sessions, erase
+from .limit import confirm_exceeded
 from .models import CardEvent, Device, Notice, Person
 
 
@@ -78,6 +79,9 @@ def change(request, operation):
     current, value = data["currentPassword"], data[extra]
     if not isinstance(value, str) or not isinstance(current, str) or not 1 <= len(current) <= 256:
         return problem("Bitte Eingaben prüfen.")
+    refusal = confirm_exceeded(request.user)
+    if refusal:
+        return refusal
     with transaction.atomic():
         # Locked, so a reset by an administrator cannot slip in between.
         user = User.objects.select_for_update().get(pk=request.user.pk)
