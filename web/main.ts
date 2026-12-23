@@ -158,6 +158,7 @@ export class App {
       zone: this.zone,
       theme: suggestion(this.state()?.people ?? []),
       rotation: "luxury2",
+      early: 0,
       message: "",
     };
   }

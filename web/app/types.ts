@@ -12,6 +12,7 @@ export type Occasion = {
 };
 export type Person = {
   occasions?: Occasion[];
+  early?: number; // days before the birthday for an extra reminder, 0 for none
   rotation?: Rotation;
   occurrenceYear?: number;
   id?: number;
@@ -44,7 +45,14 @@ export type TodayReminder = {
   error: string;
 };
 /** The next reminder this device will get, as the server plans it. */
-export type NextReminder = { person: number; occasion?: number; kind: "local" | "recipient"; at: string };
+export type NextReminder = {
+  person: number;
+  occasion?: number;
+  early?: number;
+  date?: string; // the birthday, only with "early"
+  kind: "local" | "recipient" | "early";
+  at: string;
+};
 export type State = {
   // Only after "sync": whether the server still knows this device's push subscription.
   pushActive?: boolean;

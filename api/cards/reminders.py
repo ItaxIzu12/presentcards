@@ -13,8 +13,8 @@ from zoneinfo import ZoneInfo
 from django.db import IntegrityError, transaction
 from django.utils.crypto import salted_hmac
 
-from .calendar import window
-from .models import Notice, Occasion, OccasionNotice, Person
+from .calendar import ahead, birthday, window
+from .models import EarlyNotice, EarlyReminder, Notice, Occasion, OccasionNotice, Person
 
 # A claimed reminder is resent if its worker has not finished after this long.
 LEASE = timedelta(minutes=2)
@@ -24,11 +24,17 @@ SENDER_LIMIT = timedelta(minutes=5)
 BACKOFF = (30, 120, 480, 1800, 3600)
 MAX_ATTEMPTS = len(BACKOFF) + 1
 OPEN = ("scheduled", "sending", "retry")
-# Reminders of a birthday and of another occasion differ only in their table.
-# Everything below takes a Person or an Occasion as "p".
-TABLES = {Person: (Notice, "person"), Occasion: (OccasionNotice, "occasion")}
-# Service workers before this version call every reminder a birthday.
-OCCASION_WORKER = 2
+# Reminders of a birthday, of another occasion and ahead of a birthday have
+# their own tables. Everything below takes a Person, an Occasion or an
+# EarlyReminder as "p".
+TABLES = {Person: (Notice, "person"), Occasion: (OccasionNotice, "occasion"),
+          EarlyReminder: (EarlyNotice, "early")}
+# The first service worker that words each kind correctly. Older ones would
+# announce a birthday today.
+WORKER = {Occasion: 2, EarlyReminder: 3}
+# A reminder ahead of the birthday is created only this long after its time.
+# So choosing it late does not send one at once.
+EARLY_LIMIT = timedelta(days=1)
 # Status codes after which the same request may succeed later.
 TEMPORARY = (408, 425, 429)
 
@@ -36,17 +42,27 @@ TEMPORARY = (408, 425, 429)
 def subjects(user):
     """Everything this account can be reminded of."""
     return [*Person.objects.filter(owner=user),
-            *Occasion.objects.filter(person__owner=user).select_related("person")]
+            *Occasion.objects.filter(person__owner=user).select_related("person"),
+            *EarlyReminder.objects.filter(person__owner=user).select_related("person")]
 
 
 def describe(p):
-    """How the API names a subject; "occasion" is missing for birthdays."""
-    return dict(person=p.person_id, occasion=p.pk) if isinstance(p, Occasion) else dict(person=p.pk)
+    """How the API names a subject; a birthday is just the person."""
+    if isinstance(p, Occasion):
+        return dict(person=p.person_id, occasion=p.pk)
+    if isinstance(p, EarlyReminder):
+        return dict(person=p.person_id, early=p.days)
+    return dict(person=p.pk)
 
 
 def subject(n):
-    """The person or occasion a reminder is about."""
-    return n.occasion if isinstance(n, OccasionNotice) else n.person
+    """The person, occasion or early reminder a notice belongs to."""
+    return getattr(n, next(field for model, field in TABLES.values() if type(n) is model))
+
+
+def closes(p, year):
+    """When a reminder is no longer worth showing."""
+    return ahead(p, year, p.days)[1] if isinstance(p, EarlyReminder) else window(p, year)[1]
 
 
 def reminders_of(d, p):
@@ -65,22 +81,34 @@ def existing(d, items, **where):
     return found
 
 
-def understands_occasions(d):
-    return type(d.keys.get("sw")) is int and d.keys["sw"] >= OCCASION_WORKER
+def understands(d, kind_of):
+    """Whether the service worker of this device words such reminders correctly."""
+    if kind_of not in WORKER:
+        return True  # Every version knows birthdays.
+    version = d.keys.get("sw")
+    return type(version) is int and version >= WORKER[kind_of]
 
 
 def plan(d, p, t):
-    """The reminders device d gets for a person or occasion p while its day lasts.
+    """The reminders device d gets for p, until they are no longer worth showing.
 
     Yields (year, kind, due, end, until). "until" closes the window in which a
     reminder is first created (the second, recipient-time reminder of the
     smart mode is only worth sending within an hour); None means it may be
     caught up until the card expires.
     """
-    if isinstance(p, Occasion) and not understands_occasions(d):
+    if not understands(d, type(p)):
         return
     local = t.astimezone(ZoneInfo(d.zone))
     for year in range(local.year - 1, local.year + 2):
+        if isinstance(p, EarlyReminder):
+            # Always at the hour here: it is about the owner's preparation.
+            day, end = ahead(p, year, p.days)
+            if t < end:
+                due = (datetime.combine(day, datetime.min.time(), ZoneInfo(d.zone))
+                       .replace(hour=d.hour).astimezone(timezone.utc))
+                yield year, "early", due, end, due + EARLY_LIMIT
+            continue
         start, end = window(p, year)
         if t >= end:
             continue
@@ -202,7 +230,8 @@ def receipt(n):
     never counts for a reminder that was planned again.
     """
     due = n.due_at.astimezone(timezone.utc).isoformat() if n.due_at else ""
-    purpose = "push-receipt" if isinstance(n, Notice) else "push-receipt-occasion"
+    purpose = {Notice: "push-receipt", OccasionNotice: "push-receipt-occasion",
+               EarlyNotice: "push-receipt-early"}[type(n)]
     sig = salted_hmac(purpose, f"{n.pk}:{due}", algorithm="sha256").hexdigest()[:32]
     return f"{n.pk}.{sig}"
 
@@ -231,7 +260,12 @@ def confirm(n, t):
 
 
 def active(p, t):
-    """The occurrence year whose card is valid right now, or None."""
+    """The occurrence year whose card is valid right now, or None.
+
+    An early reminder is never about today.
+    """
+    if isinstance(p, EarlyReminder):
+        return None
     for year in (t.year - 1, t.year, t.year + 1):
         start, end = window(p, year)
         if start <= t < end:
@@ -325,7 +359,9 @@ def replan(d, t):
     """
     for n in [*Notice.objects.filter(device=d, status__in=("scheduled", "retry")).select_related("person"),
               *OccasionNotice.objects.filter(device=d, status__in=("scheduled", "retry")
-                                             ).select_related("occasion__person")]:
+                                             ).select_related("occasion__person"),
+              *EarlyNotice.objects.filter(device=d, status__in=("scheduled", "retry")
+                                          ).select_related("early__person")]:
         p = subject(n)
         planned = {kind: due for y, kind, due, end, until in plan(d, p, t) if y == n.year}
         if not planned:
@@ -355,11 +391,14 @@ def upcoming(d, items, t):
             elif sent and covered(until, sent.status, sent.lease_until, t):
                 continue
             if due > t and (best is None or due < best[0]):
-                best = due, p, kind
+                best = due, p, kind, y
     if not best:
         return None
-    due, p, kind = best
-    return dict(**describe(p), kind=kind, at=due.isoformat())
+    due, p, kind, y = best
+    data = dict(**describe(p), kind=kind, at=due.isoformat())
+    if isinstance(p, EarlyReminder):
+        data["date"] = birthday(p, y).isoformat()
+    return data
 
 
 def missed(d, t):

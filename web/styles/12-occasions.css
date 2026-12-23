@@ -93,6 +93,10 @@
     content: none;
   }
 }
+.field-hint {
+  margin-top: 8px;
+  font-size: 14px;
+}
 .occasions-later {
   margin-top: 24px;
   font-size: 14px;

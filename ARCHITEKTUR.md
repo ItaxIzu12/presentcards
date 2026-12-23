@@ -39,6 +39,7 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 | `cards/own_account.py` | eigenes Passwort ändern, eigene Daten exportieren, eigenes Konto löschen |
 | `cards/statistics.py` | Zähler, Zustelldiagnose |
 | `cards/occasions.py` | weitere Anlässe anlegen, ändern, löschen |
+| `cards/early.py` | zusätzliche Erinnerung einige Tage vor dem Geburtstag, je Person |
 | `cards/limit.py` | Anfragelimits pro IP und Minute in PostgreSQL |
 | `cards/public_urls.py` | die drei öffentlichen Routen: `csrf`, `card`, `card-interest` |
 | `db_tuning` | PostgreSQL-Indizes, getrennt von den Modellmigrationen |
@@ -52,6 +53,8 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 | `Notice` | eine Erinnerung je Gerät, Person, Jahr und Art | indirekt |
 | `Occasion` | weiterer jährlicher Anlass einer Person: Art, Bezeichnung, Tag, Monat | ja, gehört zur Person |
 | `OccasionNotice` | wie `Notice`, für einen Anlass | indirekt |
+| `EarlyReminder` | wie viele Tage vor dem Geburtstag zusätzlich erinnert wird. Keine Zeile heißt: gar nicht | ja, gehört zur Person |
+| `EarlyNotice` | wie `Notice`, für diese zusätzliche Erinnerung | indirekt |
 | `CardEvent` | geteilt, geöffnet, Interesse: einmal je Karte und Jahr | nur Bezug zur Person des Absenders |
 | `Invite` | Einladung, nur als SHA-256-Digest | nein |
 | `ThemeTotal`, `StatisticsOwner`, `WorkerState`, `Bucket` | Zähler, Rechte, Heartbeat, Limits | nein bzw. pseudonym |
@@ -77,7 +80,7 @@ Diese Werte stecken in verschickten Links, installierten Apps oder gespeicherten
 | Reihenfolge in `CYCLES` | `calendar.py`, gespiegelt in `designs.ts` | Karten wechseln rückwirkend ihr Motiv. Neue Editionen als neuer Zyklus. `scripts/check_designs.py` hält den ausgelieferten Stand fest |
 | Motiv-IDs | beide Seiten, CSS | gespeicherte Karten ohne Gestaltung |
 | Push-Nutzlast mit `id` | `worker.py`, `sw.js` | alte Service Worker zeigen falsche Mitteilungen. Nur Felder ergänzen. Neue Arten von Mitteilungen nur an Geräte, die eine passende Version melden (`keys["sw"]`) |
-| Signaturzwecke `push-receipt` und `push-receipt-occasion` | `reminders.receipt` | Empfangsbestätigungen gehen verloren oder treffen die falsche Tabelle |
+| Signaturzwecke `push-receipt`, `push-receipt-occasion` und `push-receipt-early` | `reminders.receipt` | Empfangsbestätigungen gehen verloren oder treffen die falsche Tabelle |
 | App-Label `cards`, Volume `database`, Compose-Projektname | Django, Compose | Tabellen oder Datenbestand werden nicht mehr gefunden |
 
 `salt` wird bewusst neu gesetzt, wenn Name, Datum oder Zeitzone sich ändern oder jemand den Link erneuert.
@@ -96,7 +99,7 @@ Diese Werte stecken in verschickten Links, installierten Apps oder gespeicherten
 | F6 | Serverfehler der API standen in keinem Protokoll | Fehler 500 ohne Ausgabe | **Behoben** mit `cards/logs.py` |
 | F7 | Container-Protokolle ohne Größengrenze | `compose.yaml` ohne Angabe | **Behoben**, 30 MB je Dienst |
 
-Behoben heißt: im Code auf `main`. Auf dem GEEKOM läuft seit dem 22.12.2026 der Stand `f58e3aa`. Weitere behobene Fehler beim Versand stehen in `ERINNERUNGEN.md`.
+Behoben heißt: im Code auf `main`. Auf dem GEEKOM läuft seit dem 23.12.2026 ein Stand mit Anlässen (PR 17), der genaue Commit ist nicht festgehalten. Weitere behobene Fehler beim Versand stehen in `ERINNERUNGEN.md`.
 
 ### Risiken
 
@@ -162,7 +165,7 @@ Occasion
 
 Notizen, Geschenkideen und Anlässe gehören nur dem Absender. `show()` baut die öffentliche Antwort als feste Feldliste auf (`name`, `theme`, `headline`, `message`, `expires`). Neue Felder kommen ausschließlich in den privaten Teil, und der Gateway-Test vergleicht die öffentlichen Felder exakt.
 
-Texte liegen unverschlüsselt in der Datenbank. Wer den Server verwaltet, kann sie lesen. Das muss in der Datenschutzerklärung stehen, bevor es Notizen gibt.
+Texte liegen unverschlüsselt in der Datenbank. Wer den Server verwaltet, kann sie lesen. Das muss in der Datenschutzerklärung stehen, bevor es Notizen gibt. Der Entwurf dafür steht in [PERSOENLICHER-KONTEXT.md](PERSOENLICHER-KONTEXT.md).
 
 ### 4. Vorhandene Historie nutzen
 

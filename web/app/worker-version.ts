@@ -1,8 +1,8 @@
 /**
  * Which payloads the installed service worker understands, or nothing if it
  * does not answer (versions before occasions). The server sends reminders of
- * occasions only to devices that reported a new enough version, because older
- * service workers call every reminder a birthday.
+ * occasions and ahead of birthdays only to devices that reported a new enough
+ * version, because older service workers announce a birthday today.
  */
 export async function workerVersion(): Promise<{ sw?: number }> {
   const worker = (await navigator.serviceWorker?.getRegistration())?.active;

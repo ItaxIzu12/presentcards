@@ -1,4 +1,4 @@
-"""Push worker: sends the reminders of birthdays and other occasions.
+"""Push worker: sends the reminders of birthdays, ahead of them and of other occasions.
 
 Every 30 seconds it looks at the dates around today, claims each due
 reminder atomically, hands it to the device's push service and records the
@@ -20,14 +20,18 @@ from django.db.models import F, Q
 from django.utils.timezone import now
 from pywebpush import WebPushException, webpush
 
-from cards.calendar import window
-from cards.models import Bucket, Device, Notice, Occasion, OccasionNotice, Person, WorkerState
+from cards.calendar import birthday
+from cards.early import DAYS
+from cards.models import (Bucket, Device, EarlyNotice, EarlyReminder, Notice, Occasion, OccasionNotice, Person,
+                          WorkerState)
 from cards.push import subscription_keys
-from cards.reminders import (OPEN, TABLES, claim, claimable, covered, next_try, other, plan, receipt,
+from cards.reminders import (OPEN, TABLES, claim, claimable, closes, covered, next_try, other, plan, receipt,
                              reminders_of, subject)
 
 log = logging.getLogger("sealday.worker")
 TICK = 30
+# Keeps the topics of the three tables apart, their numbers overlap.
+TOPIC = {Notice: "", OccasionNotice: "o", EarlyNotice: "e"}
 # A heartbeat older than this means the worker or the server was down.
 GAP = timedelta(minutes=2)
 # Taken off the TTL: the push service counts from the moment it accepts the
@@ -54,18 +58,18 @@ def planned(d, p, t):
         return []
 
 
-def around(t, since=None):
-    """Filter for dates that can matter now."""
+def around(t, since=None, days_ahead=0, place=""):
+    """Filter for dates that can matter now, or up to that many days ahead."""
     # Local or recipient time can trigger a push. Across UTC-12 to UTC+14
     # only yesterday, today and tomorrow can match, including the grace minute.
     days = Q()
     first = (since or t).astimezone(timezone.utc).date() - timedelta(days=1)
-    last = t.astimezone(timezone.utc).date() + timedelta(days=1)
+    last = t.astimezone(timezone.utc).date() + timedelta(days=1 + days_ahead)
     for offset in range((last - first).days + 1):
         day = first + timedelta(days=offset)
-        days |= Q(month=day.month, day=day.day)
+        days |= Q(**{place + "month": day.month, place + "day": day.day})
         if day.month == 2 and day.day == 28:
-            days |= Q(month=2, day=29)
+            days |= Q(**{place + "month": 2, place + "day": 29})
     return days
 
 
@@ -85,6 +89,16 @@ def candidates(t):
 def occasion_candidates(t):
     """The same for other occasions, with the occasion in place of the person."""
     return pending(t, nearby_occasions(t), Occasion)
+
+
+def early_candidates(t):
+    """The same for reminders ahead of a birthday."""
+    rows = EarlyReminder.objects.filter(around(t, days_ahead=max(DAYS), place="person__"))
+    return pending(t, rows.select_related("person"), EarlyReminder)
+
+
+def every_candidate(t):
+    return chain(candidates(t), occasion_candidates(t), early_candidates(t))
 
 
 def pending(t, rows, kind_of):
@@ -130,10 +144,13 @@ def pending(t, rows, kind_of):
 
 def payload(n, p, d, again, end):
     # "x" lets the service worker drop a push that arrives after the card expired.
-    person = p.person if isinstance(p, Occasion) else p
+    person = p if isinstance(p, Person) else p.person
     data = {"id": str(person.pk), "y": n.year, "k": n.kind, "r": receipt(n), "x": int(end.timestamp())}
     if isinstance(p, Occasion):
         data["o"] = str(p.pk)
+    if isinstance(p, EarlyReminder):
+        # The date, not "in 7 days": the push may arrive later than planned.
+        data["e"] = birthday(p, n.year).isoformat()
     if d.keys.get("showName") is True:
         data["name"] = person.name
         if isinstance(p, Occasion):
@@ -159,8 +176,8 @@ def current(d, p, year, kind, t):
     switched off or a person deleted in the meantime must still count.
     """
     d = Device.objects.filter(pk=d.pk, owner__is_active=True).first()
-    p = (Occasion.objects.select_related("person") if isinstance(p, Occasion) else Person.objects
-         ).filter(pk=p.pk).first()
+    rows = type(p).objects.filter(pk=p.pk)
+    p = (rows if isinstance(p, Person) else rows.select_related("person")).first()
     if d and p:
         for y, k, at, end, until in planned(d, p, t):
             if (y, k) == (year, kind) and at <= t < end:
@@ -194,7 +211,7 @@ def send(d, p, year, kind):
             # High urgency asks Android and iOS to wake the device instead of
             # waiting for a maintenance window. The topic lets the push service
             # replace a stored copy of the same reminder instead of queuing two.
-            headers={"Urgency": "high", "Topic": f"sealday{'o' if isinstance(n, OccasionNotice) else ''}{n.pk}"},
+            headers={"Urgency": "high", "Topic": f"sealday{TOPIC[type(n)]}{n.pk}"},
             timeout=10,
         )
     except WebPushException as e:
@@ -233,9 +250,10 @@ def expire(t):
     birthdays = Notice.objects.filter(status__in=OPEN).select_related("person").only(
         "pk", "status", "year", "person__day", "person__month", "person__zone")
     occasions = OccasionNotice.objects.filter(status__in=OPEN).select_related("occasion__person")
-    for n in chain(birthdays, occasions):
+    ahead = EarlyNotice.objects.filter(status__in=OPEN).select_related("early__person")
+    for n in chain(birthdays, occasions, ahead):
         try:
-            over = t >= window(subject(n), n.year)[1]
+            over = t >= closes(subject(n), n.year)
         except Exception as e:
             log.error("expiry not readable %s=%s: %s", type(n)._meta.model_name, n.pk, type(e).__name__)
             continue
@@ -299,7 +317,7 @@ def tick(starting=False):
     Notice.objects.filter(status="sending", lease_until=None).exclude(delivered=None).update(status="delivered", lease_until=None)
     expire(t)
     beat = t
-    for d, p, year, kind, at, end in chain(candidates(t), occasion_candidates(t)):
+    for d, p, year, kind, at, end in every_candidate(t):
         try:
             send(d, p, year, kind)
         except Exception as e:

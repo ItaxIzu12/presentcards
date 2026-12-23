@@ -1,6 +1,6 @@
 # Gerätetest: Erinnerungen auf iPhone und Android
 
-Die automatischen Tests simulieren den Push-Dienst. Ob eine Mitteilung auf einem echten Gerät erscheint, zeigt nur dieser Test von Hand. **Stand 22.12.2026: vom Betreiber als bestanden gemeldet.** Geräte, Systemversionen, Zeiten und Einzelergebnisse sind nicht festgehalten, deshalb steht in der Matrix „keine Angabe“. Beim nächsten Durchlauf bitte eintragen.
+Die automatischen Tests simulieren den Push-Dienst. Ob eine Mitteilung auf einem echten Gerät erscheint, zeigt nur dieser Test von Hand. **Stand 23.12.2026: vom Betreiber als bestanden gemeldet**, die Abläufe 1 bis 18 am 22.12., die Abläufe 19 bis 21 zu Anlässen am 23.12. Geräte, Systemversionen, Zeiten und Einzelergebnisse sind nicht festgehalten, deshalb steht in der Matrix „keine Angabe“. Beim nächsten Durchlauf bitte eintragen.
 
 ## Vorbereitung
 
@@ -41,6 +41,8 @@ Ergebnis eintragen: ok, Fehler oder nicht geprüft (bisher „keine Angabe“), 
 | 19 | Person mit Geburtstag und zwei Anlässen heute, Namen aus | drei getrennte Mitteilungen, bei den Anlässen „Heute ist ein Anlass aus deiner Liste.“ | keine Angabe | keine Angabe | keine Angabe |
 | 20 | Wie 19, Namen an, „Heute erneut erinnern“ | die Mitteilungen nennen Name und Anlass, keine nennt einen Anlass Geburtstag | keine Angabe | keine Angabe | keine Angabe |
 | 21 | Mitteilung zu einem Anlass antippen | die Person öffnet sich | keine Angabe | keine Angabe | keine Angabe |
+| 22 | Bei einer Person mit Geburtstag in 3 Tagen vor der eingestellten Uhrzeit „3 Tage vorher“ wählen, auf einem Gerät Namen aus, auf dem anderen an | Mitteilung zur Uhrzeit mit dem Datum des Geburtstags, Name nur auf dem zweiten Gerät, nie „heute“ | keine Angabe | keine Angabe | keine Angabe |
+| 23 | „7 Tage vorher“ bei einer Person mit Geburtstag in 3 Tagen wählen | heute keine Mitteilung, am Geburtstag wie gewohnt | keine Angabe | keine Angabe | keine Angabe |
 
 Zu jedem Durchlauf notieren: Datum, Gerät, Systemversion, Browserversion, Commit.
 

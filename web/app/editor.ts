@@ -32,6 +32,7 @@ export class Editor {
   app = inject(APP);
   @Input({ required: true }) p!: Person;
   @ViewChild(Occasions) occasions?: Occasions;
+  earlyDays = [3, 7, 14]; // as in api/cards/early.py
   save(p: Person) {
     // Saving closes the editor and would drop a half-entered occasion.
     if (this.occasions?.draft())

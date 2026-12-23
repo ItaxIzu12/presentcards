@@ -16,7 +16,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from .accounts import end_sessions, erase
 from .limit import confirm_exceeded
-from .models import CardEvent, Device, Notice, Occasion, OccasionNotice, Person
+from .models import CardEvent, Device, EarlyNotice, EarlyReminder, Notice, Occasion, OccasionNotice, Person
 
 
 def problem(text, status=400):
@@ -34,7 +34,7 @@ def export(request):
     if not request.user.is_authenticated:
         return problem("Bitte erneut anmelden.", 401)
     user = request.user
-    reminders, events, occasions = {}, {}, {}
+    reminders, events, occasions, ahead = {}, {}, {}, {}
 
     def reminder(n):
         return dict(
@@ -48,6 +48,9 @@ def export(request):
         occasions.setdefault(o.person_id, []).append(dict(
             id=o.pk, kind=o.kind, label=o.label, day=o.day, month=o.month,
             reminders=[reminder(n) for n in OccasionNotice.objects.filter(occasion=o).order_by("year", "pk")]))
+    for e in EarlyReminder.objects.filter(person__owner=user):
+        ahead[e.person_id] = dict(
+            days=e.days, reminders=[reminder(n) for n in EarlyNotice.objects.filter(early=e).order_by("year", "pk")])
     for e in CardEvent.objects.filter(person__owner=user).order_by("at"):
         events.setdefault(e.person_id, []).append(dict(year=e.year, kind=e.kind, at=e.at))
     return JsonResponse(dict(
@@ -58,7 +61,7 @@ def export(request):
             rotation=p.rotation, rotationStart=p.rotation_start, headline=p.headline,
             message=p.message, messageUntil=p.message_until,
             reminders=reminders.get(p.pk, []), cardEvents=events.get(p.pk, []),
-            occasions=occasions.get(p.pk, []),
+            occasions=occasions.get(p.pk, []), early=ahead.get(p.pk),
         ) for p in Person.objects.filter(owner=user).order_by("month", "day", "name", "pk")],
         devices=[dict(
             id=d.pk, pushService=urlsplit(d.endpoint).hostname, zone=d.zone, hour=d.hour,
