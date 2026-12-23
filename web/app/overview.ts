@@ -3,7 +3,7 @@ import { NgTemplateOutlet } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
 import { designName } from "./designs";
-import { calendarCells, initials, inline, monthNames, weekdays, type Dated } from "./dates";
+import { calendarCells, inline, sealOf, monthNames, weekdays, type Dated } from "./dates";
 import { kindOf } from "./occasion-cards";
 import { draftOf } from "./occasion-editor";
 import { events, occasionTitle, type Event } from "./occasion-names";
@@ -138,7 +138,7 @@ export class Overview {
     return !!(p.headline?.trim() || p.message.trim());
   }
   initial(p: Person) {
-    return Array.from(initials(p.name))[0] ?? "";
+    return sealOf(p.name);
   }
   private entries() {
     return (this.app.state()?.people ?? []).flatMap((p): Entry[] => [

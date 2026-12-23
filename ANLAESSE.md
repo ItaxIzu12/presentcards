@@ -21,7 +21,7 @@ Das Geburtstagsfenster ist unverändert. Die Regeln stehen in `calendar.py` (`CA
 
 ## Texte
 
-- `web/occasion-texts.ts`: Vorlagen je Art und Sprache (Deutsch, Englisch) mit Tonlagen, drei Varianten und Vorschlägen für den Abschluss.
+- `web/occasion-texts.ts`: Vorlagen je Art und Sprache (Deutsch, Englisch) mit Tonlagen und Beziehungen, je drei Varianten und Vorschlägen für den Abschluss.
 - `web/app/occasion-cards.ts`: Standardtexte, falls der Absender ein Feld leer lässt, und die Zeile auf dem Umschlag. Diese Datei lädt auch die Kartenseite.
 - `scripts/check_wishes.py` lässt keinen Geburtstagstext bei anderen Anlässen zu.
 - Wechselt der Anlass oder die Sprache, folgen Vorlagen von selbst. Text, der keiner Vorlage gleicht, bleibt stehen, und der Editor fragt: „Eigenen Text behalten“ oder „Passende Vorlage einsetzen“. Ein ersetzter Text lässt sich zurückholen.

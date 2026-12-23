@@ -38,8 +38,7 @@ main > p.loading {
 /* Marmor carries fine veining as its paper; the colour stays underneath
    for every place that only reads --card. */
 .greeting.marble,
-.marble .sample,
-.marble .mail-letter {
+.marble .sample {
   background-image: var(--card-art);
   background-size: cover;
   background-position: center;

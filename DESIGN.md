@@ -28,7 +28,7 @@ Anlässe stehen in der Übersicht nur als kurzer Block mit höchstens drei Zeile
 
 Der Bereich ordnet nach Ereignis statt nach Person: Weihnachten steht einmal da, darunter alle, die eine Karte bekommen. Das nächste Ereignis zeigt seine Umschläge, ab fünf Karten eine Liste. Die übrigen folgen als ruhige Zeilen, das Datum am Rand.
 
-Je Sammlung gibt es zwei Motive, die nur dort erscheinen. Umschlag, Öffnen und Karte sind dieselben wie beim Geburtstag. Eigen sind Farben, Zeichnung (`occasion-motif.html`), Verzierung des Umschlags und das, was nach dem Öffnen fällt (`13-occasion-cards.css`). Auf Anlasskarten ist die Überschrift in Fraunces gesetzt, denn sie nennt den Anlass.
+Je Sammlung gibt es zwei Motive, die nur dort erscheinen. Der Ablauf beim Öffnen ist derselbe wie beim Geburtstag. Eigen sind Farben, Bild, Aufbau, Schrift des Namens, Umschlag mit Futter und Verzierung, und das, was nach dem Öffnen fällt.
 
 | Sammlung | Motive | Umschlag | Fällt |
 |---|---|---|---|
@@ -40,7 +40,7 @@ Je Sammlung gibt es zwei Motive, die nur dort erscheinen. Umschlag, Öffnen und 
 | Meilenstein, Namenstag | Horizont, Papierschiff | Luftpostrand | Papier |
 | Eigener Anlass | Horizont, Papierschiff | Luftpostrand | nichts, der Tag kann ein trauriger sein |
 
-Ein neues Motiv braucht einen Eintrag in `occasions.py` und `occasion-cards.ts`, Farben und eine Zeichnung. `scripts/check_designs.py` prüft das.
+Ein neues Motiv braucht einen Eintrag in `occasions.py` und `occasion-cards.ts`, Farben, eine kleine Zeichnung für die Auswahl (`occasion-motif.html`), ein großes Bild (`scene.html`) und einen Aufbau (`layouts` in `designs.ts`). `scripts/check_designs.py` prüft das.
 
 ## Öffentliche Karten
 
@@ -48,23 +48,37 @@ Die öffentliche Kartenansicht hat eine eigene Freigabeliste in `web/Caddyfile.p
 
 ## Animierte Grußkarten
 
-Für Geburtstage gibt es zwölf Motive. Jedes bestimmt die zusätzliche Dekoration (`celebration()` in `web/app/designs.ts`):
+Es gibt zwölf Motive für Geburtstage und zwölf für Anlässe. Jedes ist eine eigene Karte, keine Farbvariante: Bild, Aufbau, Schrift des Namens, Umschlag und Bewegung gehören zusammen.
 
-| Dekoration | Motive |
+**Bild.** Große Zeichnungen in `web/app/scene.html`. Bordeaux und Marmor tragen stattdessen ihre kleine Zeichnung als Wappen.
+
+**Aufbau** (`layoutOf()` in `web/app/designs.ts`, Styles in `14-card-details.css`):
+
+| Aufbau | Motive |
 |---|---|
-| Blüten | Blütenpost, Salbeigarten, Jade, Marmor |
-| Herzen | Perlmutt, Mondnacht, Meeresbrise, Bordeaux |
-| Geburtstagslichter | Onyx, Alpenglühen, Art déco, Champagner |
+| Bild hängt oben | Onyx, Art déco, Tannenzweig, Mitternacht, Lichterkette |
+| Bild steht unten | Champagner, Alpenglühen, Meeresbrise, Winterabend, Erster Morgen, Horizont, Papierschiff |
+| Bild in der oberen Ecke, Text links | Jade, Mondnacht, Zwei Ringe |
+| Text links, Bild in der unteren Ecke | Perlmutt, Rosenholz, Pfingstrose |
+| Zweig am Rand | Salbeigarten links, Eichenlaub rechts |
+| Bogen | Blütenpost, Blütenkranz |
+| Etikett, gespiegelter Rahmen | Bordeaux, Marmor |
 
-Die meisten Karten sind mittig gesetzt. Einige Motive weichen ab, damit nicht jede Karte gleich aufgebaut ist (`layoutOf()` in `web/app/designs.ts`, Styles in `14-card-details.css`):
+Die Anordnung gehört zum Motiv, deshalb zeigt die Vorschau genau, was der Empfänger sieht. Der Name steht je nach Motiv in Great Vibes, Fraunces oder gesperrten Versalien, die Überschrift immer in Fraunces.
 
-- **Brief:** Text von links, Zeichnung oben rechts. Perlmutt, Meeresbrise, Erster Morgen, Zwei Ringe, Eichenlaub, Papierschiff.
-- **Bild am Schluss:** erst die Worte, dann die Zeichnung. Jade, Mondnacht, Winterabend, Lichterkette.
+**Umschlag** (`02-stationery-envelope.css`): vier Klappenformen (spitz, gerade, rund, gestuft), eigenes Futter und eigene Wachsfarbe. Das Siegel trägt den ersten Buchstaben des Namens, bei zwei Personen beide („L&T“).
 
-Die Anordnung gehört zum Motiv, deshalb zeigt die Vorschau genau, was der Empfänger sieht. Bei den Anlässen ist je Sammlung ein Motiv mittig gesetzt und eines anders.
+**Öffnen** in vier Akten, alle Zeiten in `07-opened-card.css`:
 
-Der Umschlag trägt feine Rippen wie Büttenpapier, gezeichnet aus der Textfarbe des Motivs. Eine Unterschrift steht in der Schreibschrift unter dem Abschluss, andere Schriftsysteme in Fraunces.
+1. Vorfreude: Der Umschlag liegt da, das Siegel fängt einmal Licht.
+2. Enthüllung: Das Siegel bricht, die Klappe dreht sich und zeigt das Futter.
+3. Überraschung: Der Brief steigt heraus, der Umschlag fällt weg, aus dem Brief wird die Karte. Das dauert bis hier 3,4 Sekunden.
+4. Emotion: Das Bild erwacht (Fenster gehen an, der Zeiger springt auf zwölf, Blüten gehen auf), dann Überschrift, Name, Worte und Unterschrift. Nach rund vier weiteren Sekunden ist alles lesbar. Was fällt, fällt einmal und passt zum Motiv (`birthdayFall()`). Beim eigenen Anlass fällt nichts.
+
+Ein zweiter Tipp überspringt das Öffnen, ein Tipp auf die Karte zeigt sofort alles. Nichts läuft in einer Schleife, bewegt werden nur Position, Drehung und Deckkraft, dazu die Maske des Namens. Bei reduzierter Bewegung erscheint die Karte sofort und ohne Animation.
+
+Eine Unterschrift steht in der Schreibschrift unter dem Abschluss, andere Schriftsysteme in Fraunces.
 
 Sealday erscheint auf der Kartenseite nur als kleiner grauer Schriftzug über der Karte und in der Zeile darunter, nie auf der Karte selbst und ohne Logo.
 
-SVG-Symbole sind im Code eingebettet und brauchen keine öffentlichen Routen. Das Öffnen des Umschlags dauert 3,9 Sekunden. Danach baut sich die Karte auf, die letzte Bewegung endet je nach Motiv nach knapp acht bis gut neun Sekunden. Nichts läuft in einer Schleife. Bei reduzierter Bewegung erscheint die Karte sofort und ohne Animation. Kartenansicht und Vorschau verwenden dieselbe Komponente.
+Die Zeichnungen sind im Code eingebettet und brauchen keine öffentlichen Routen. Kartenansicht und Vorschau verwenden dieselbe Komponente.

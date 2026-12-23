@@ -2,7 +2,7 @@ import { Component, Input, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
 import {
-  celebrationLabel,
+  fallLabel,
   choices,
   designName,
   rotate,
@@ -31,7 +31,7 @@ export class Editor {
   app = inject(APP);
   @Input({ required: true }) p!: Person;
   earlyDays = [3, 7, 14]; // as in api/cards/early.py
-  celebrationLabel = celebrationLabel;
+  fallLabel = fallLabel;
   choices = choices;
   designName = designName;
   rotate = rotate;

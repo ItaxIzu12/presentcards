@@ -1,9 +1,8 @@
 import { Component, signal } from "@angular/core";
-import { celebration } from "./designs";
-import { initials } from "./dates";
+import { birthdayFall } from "./designs";
+import { otherScript, sealOf } from "./dates";
 import { Greeting } from "./greeting";
 import { kindOf, occasionDesign } from "./occasion-cards";
-import { CardSymbol } from "./symbols";
 import type { Card } from "./types";
 
 /**
@@ -12,27 +11,33 @@ import type { Card } from "./types";
  */
 @Component({
   selector: "pc-root",
-  imports: [Greeting, CardSymbol],
+  imports: [Greeting],
   templateUrl: "public-card.html",
 })
 export class PublicCard {
   card = signal<Card | null>(null);
   error = signal("");
-  symbol(p: Card) {
-    return p.kind ? occasionDesign(p.theme).symbol : celebration(p.theme);
+  seal(p: Card) {
+    return sealOf(p.name);
   }
   trim(p: Card) {
     return p.kind ? "trim-" + occasionDesign(p.theme).trim : "";
   }
   /** What drifts across the page. Nothing for a day that may be a sad one. */
   fall(p: Card) {
-    return !p.kind ? "confetti" : p.kind === "custom" ? "" : "confetti fall-" + occasionDesign(p.theme).fall;
+    if (p.kind === "custom") return "";
+    return (
+      "confetti fall-" +
+      (p.kind ? occasionDesign(p.theme).fall : birthdayFall(p.theme))
+    );
   }
   /** The words around the card, in the language of the card. */
   words(p: Card) {
     const english = p.language === "en";
     return {
-      envelope: p.kind ? kindOf(p.kind).wording[p.language ?? "de"].envelope : "Eine Geburtstagskarte für",
+      envelope: p.kind
+        ? kindOf(p.kind).wording[p.language ?? "de"].envelope
+        : "Eine Geburtstagskarte für",
       open: english ? "Open your card" : "Deine Karte öffnen",
       sent: english ? "Sent with Sealday." : "Mit Sealday verschickt.",
       about: !p.kind
@@ -44,17 +49,18 @@ export class PublicCard {
       imprint: english ? "Legal notice (German)" : "Impressum",
     };
   }
-  initials = initials;
+  otherScript = otherScript;
   phase = signal<"closed" | "opening" | "open">("closed");
-  // Confetti for the opened card: fixed pseudo-random spread so every
-  // visit looks the same and nothing depends on Math.random.
-  confetti = Array.from({ length: 36 }, (_, i) => ({
+  // A few pieces with a fixed pseudo-random spread, so every visit looks the
+  // same. They fall once and are gone.
+  confetti = Array.from({ length: 20 }, (_, i) => ({
     x: ((i * 37 + 11) % 100) + "%",
-    delay: (((i * 7) % 12) * 0.12).toFixed(2) + "s",
-    duration: (4.2 + ((i * 13) % 10) * 0.22).toFixed(2) + "s",
+    delay: (2.6 + ((i * 7) % 12) * 0.12).toFixed(2) + "s",
+    duration: (3.6 + ((i * 13) % 10) * 0.2).toFixed(2) + "s",
+    y: ((i * 61 + 7) % 88) + "%",
     turn: ((i * 53) % 360) + "deg",
-    sway: ((i * 29) % 40) - 20 + "vw",
-    kind: ["strip", "dot", "square"][i % 3] + " tone" + (i % 4),
+    sway: ((i * 29) % 30) - 15 + "vw",
+    kind: "bit size" + (i % 3) + " tone" + (i % 4),
   }));
   constructor() {
     addEventListener("hashchange", () => location.reload());
@@ -101,15 +107,30 @@ export class PublicCard {
     }
   }
 
+  private opened = 0;
   openCard() {
-    if (this.phase() !== "closed") return;
+    // A second tap skips the rest of the opening. An accidental double tap
+    // right at the start does not.
+    if (this.phase() === "opening") {
+      if (Date.now() - this.opened > 700) this.revealCard();
+      return;
+    }
     if (matchMedia("(prefers-reduced-motion: reduce)").matches)
       return this.revealCard();
+    this.opened = Date.now();
     this.phase.set("opening");
-    // Matches the end of the envelope sequence in the styles (3.9s).
-    setTimeout(() => this.revealCard(), 3900);
+    // Matches the end of the envelope sequence in 07-opened-card.css.
+    setTimeout(() => this.revealCard(), 3400);
+  }
+  /** Tapping the card shows all of it at once, for everyone in a hurry. */
+  finish() {
+    document
+      .querySelector(".guest .greeting")
+      ?.getAnimations({ subtree: true })
+      .forEach((animation) => animation.finish());
   }
   revealCard() {
+    if (this.phase() === "open") return;
     this.phase.set("open");
     window.scrollTo(0, 0);
     setTimeout(() =>

@@ -457,13 +457,7 @@ form > p,
   }
   .editor-preview .greeting {
     margin: 12px 0 0;
-    padding: 36px 24px;
-  }
-  .editor-preview .greeting h2 {
-    font-size: 48px;
-  }
-  .editor-preview .greeting > pc-motif {
-    width: 160px;
+    --side: 28px;
   }
 }
 .writing,
@@ -695,55 +689,22 @@ legend {
   --text: #fbeac2;
   --gold: #d8b576;
 }
-.greeting {
-  position: relative;
-  text-align: center;
-  background: var(--card);
-  color: var(--text);
-  border-radius: 12px;
-  padding: 48px 32px;
-  margin: 24px auto;
-  max-width: 530px;
-  outline: 1px solid var(--gold);
-  outline-offset: -12px;
-  overflow-wrap: anywhere;
-}
-.greeting small,
 .invite small {
-  color: inherit;
-  letter-spacing: 0.12em;
-  font-size: 11px;
+  letter-spacing: 0;
+  font-size: 15px;
 }
-.greeting h2,
 .invite h1 {
   font:
-    400 clamp(48px, 8vw, 82px)/1.2 Script,
-    cursive;
-  letter-spacing: 0;
-  margin: 20px 0 0;
+    var(--name-weight, 400) calc(clamp(48px, 8vw, 76px) * var(--name-size, 1))/1.2
+    var(--name-font, Script, cursive);
+  letter-spacing: var(--name-space, 0);
+  text-transform: var(--name-case, none);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  margin: 8px 0 0;
 }
-.greeting h2.long {
-  font-size: clamp(38px, 6vw, 64px);
-}
-.greeting h2.foreign {
-  font-family: F, serif;
-  font-size: clamp(30px, 5vw, 54px);
-}
-.greeting p {
-  color: inherit;
-  font:
-    400 18px/1.75 F,
-    serif;
-  white-space: pre-wrap;
-  max-width: 34ch;
-  margin: auto;
-}
-.greeting pc-motif {
+pc-motif {
   display: block;
-  margin: 0 auto 28px;
-  width: 160px;
-  max-width: 60%;
-  color: var(--gold);
 }
 pc-motif svg {
   display: block;
@@ -775,7 +736,7 @@ pc-motif svg {
   margin-top: 32px;
   font-size: 20px;
 }
-/* The hearts fly past the screen edge while the envelope opens. */
+/* Pieces drift past the screen edge once the card is open. */
 .guest {
   overflow-x: clip;
 }
@@ -954,15 +915,6 @@ pc-motif svg {
   .login {
     padding: 28px 20px;
     margin-top: 32px;
-  }
-  .greeting {
-    padding: 40px 24px;
-  }
-  .greeting p {
-    font-size: 17px;
-  }
-  .greeting pc-motif {
-    width: 130px;
   }
   .guest .brand strong {
     font-size: 20px;

@@ -9,7 +9,7 @@
     <span class="mail-back"></span>
     <span class="mail-pocket"></span>
     <span class="mail-flap"></span>
-    <span class="mail-seal">{{ initial }}</span>
+    <span class="mail-seal" [class.pair]="initial.length > 1">{{ initial }}</span>
   </span>
 </ng-template>
 
