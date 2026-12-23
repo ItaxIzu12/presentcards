@@ -1,8 +1,7 @@
 <div
   class="page"
-  [class.dark]="dark && !publicView"
-  [class.guest]="publicView"
-  [class.signed-in]="!!state()?.user && !publicView"
+  [class.dark]="dark"
+  [class.signed-in]="!!state()?.user"
   [class.editing]="!!edit"
 >
   <button class="skip-link" (click)="focusContent()">Zum Inhalt</button>
@@ -12,7 +11,7 @@
         >Sealday</strong
       ></a
     >
-    @if (state()?.user && !edit && !publicView) {
+    @if (state()?.user && !edit) {
       <nav aria-label="Hauptnavigation">
         @for (t of tabs; track t) {
           <button
@@ -32,46 +31,39 @@
         }
       </nav>
     }
-    @if (!publicView) {
-      <div class="tools">
-        <button
-          class="icon"
-          (click)="toggle()"
-          [attr.aria-label]="dark ? 'Heller Modus' : 'Dunkler Modus'"
-        >
-          <i [class]="dark ? 'sun' : 'moon'"></i>
-        </button>
-        @if (state()?.user) {
-          @if (!edit) {
-            <button
-              class="icon"
-              aria-label="Mein Konto"
-              title="Mein Konto"
-              [attr.aria-current]="tab === 4 ? 'page' : null"
-              (click)="switchTab(4)"
-            >
-              <i class="user-round"></i>
-            </button>
-          }
+    <div class="tools">
+      <button
+        class="icon"
+        (click)="toggle()"
+        [attr.aria-label]="dark ? 'Heller Modus' : 'Dunkler Modus'"
+      >
+        <i [class]="dark ? 'sun' : 'moon'"></i>
+      </button>
+      @if (state()?.user) {
+        @if (!edit) {
           <button
             class="icon"
-            aria-label="Abmelden"
-            title="Abmelden"
-            (click)="request('logout', {})"
+            aria-label="Mein Konto"
+            title="Mein Konto"
+            [attr.aria-current]="tab === 4 ? 'page' : null"
+            (click)="switchTab(4)"
           >
-            <i class="logout"></i>
+            <i class="user-round"></i>
           </button>
         }
-      </div>
-    }
+        <button
+          class="icon"
+          aria-label="Abmelden"
+          title="Abmelden"
+          (click)="request('logout', {})"
+        >
+          <i class="logout"></i>
+        </button>
+      }
+    </div>
   </header>
   <main id="content" tabindex="-1">
-    @if (publicView && error()) {
-      <p role="alert">{{ error() }}</p>
-    }
-    @if (publicView) {
-      <pc-public-card></pc-public-card>
-    } @else if (state(); as s) {
+    @if (state(); as s) {
       @if (!s.user) {
         <pc-sign-in></pc-sign-in>
       } @else if (edit; as p) {
@@ -89,55 +81,53 @@
       <p class="loading" role="status">Sealday wird geladen …</p>
     }
   </main>
-  @if (!publicView && !previewOpen()) {
+  @if (!previewOpen()) {
     <pc-toast></pc-toast>
   }
-  @if (!publicView) {
-    <dialog
-      id="preview-dialog"
-      class="sheet"
-      aria-labelledby="preview-title"
-      (close)="focus.set(0); previewOpen.set(false)"
-      (click)="backdropClose($event)"
-    >
-      @if (previewPerson(); as p) {
-        <div class="sheet-head">
-          <div>
-            <small>{{ when(p) }} · {{ p.day }}. {{ month(p) }}</small>
-            <h2 id="preview-title">{{ p.name }}</h2>
-          </div>
-          <button
-            type="button"
-            class="icon close"
-            aria-label="Schließen"
-            title="Schließen"
-            (click)="closePreview()"
-          >
-            <i class="x"></i>
-          </button>
+  <dialog
+    id="preview-dialog"
+    class="sheet"
+    aria-labelledby="preview-title"
+    (close)="focus.set(0); previewOpen.set(false)"
+    (click)="backdropClose($event)"
+  >
+    @if (previewPerson(); as p) {
+      <div class="sheet-head">
+        <div>
+          <small>{{ when(p) }} · {{ p.day }}. {{ month(p) }}</small>
+          <h2 id="preview-title">{{ p.name }}</h2>
         </div>
-        <!-- Focusable, so a long card also scrolls with the keyboard in Safari. -->
-        <div class="sheet-body" tabindex="0" role="region" aria-label="Karte">
-          <article pcGreeting [p]="p"></article>
-        </div>
-        <pc-toast></pc-toast>
-        <div class="sheet-actions">
-          @if (active(p)) {
-            <button type="button" (click)="share(p)">
-              <i class="send"></i>Karte teilen
-            </button>
-          }
-          <button type="button" class="light" (click)="editFromPreview(p)">
-            <i class="pencil"></i>Bearbeiten
+        <button
+          type="button"
+          class="icon close"
+          aria-label="Schließen"
+          title="Schließen"
+          (click)="closePreview()"
+        >
+          <i class="x"></i>
+        </button>
+      </div>
+      <!-- Focusable, so a long card also scrolls with the keyboard in Safari. -->
+      <div class="sheet-body" tabindex="0" role="region" aria-label="Karte">
+        <article pcGreeting [p]="p"></article>
+      </div>
+      <pc-toast></pc-toast>
+      <div class="sheet-actions">
+        @if (active(p)) {
+          <button type="button" (click)="share(p)">
+            <i class="send"></i>Karte teilen
           </button>
-          <button type="button" class="light" (click)="renew(p)">
-            <i class="refresh-cw"></i>Link erneuern
-          </button>
-          <button type="button" class="light danger" (click)="remove(p)">
-            <i class="trash-2"></i>Löschen
-          </button>
-        </div>
-      }
-    </dialog>
-  }
+        }
+        <button type="button" class="light" (click)="editFromPreview(p)">
+          <i class="pencil"></i>Bearbeiten
+        </button>
+        <button type="button" class="light" (click)="renew(p)">
+          <i class="refresh-cw"></i>Link erneuern
+        </button>
+        <button type="button" class="light danger" (click)="remove(p)">
+          <i class="trash-2"></i>Löschen
+        </button>
+      </div>
+    }
+  </dialog>
 </div>

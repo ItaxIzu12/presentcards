@@ -1,78 +1,93 @@
-@if (app.card(); as p) {
-  @if (phase() !== "open") {
-    <div
-      [class]="'invite ' + p.theme"
-      [class.opening]="phase() === 'opening'"
+<div class="page guest">
+  <button class="skip-link" (click)="focusContent()">Zum Inhalt</button>
+  <header>
+    <a class="brand" href="/" aria-label="Sealday Startseite"
+      ><img src="/logo.svg" width="36" height="36" alt="" /><strong
+        >Sealday</strong
+      ></a
     >
-      <small>Eine Geburtstagskarte für</small>
-      <h1>{{ p.name }}</h1>
-      <button
-        class="envelope"
-        (click)="openCard()"
-      >
-        <span class="mail" aria-hidden="true">
-          <span class="mail-back"></span>
-          <span class="mail-letter"
-            ><pc-card-symbol
-              [kind]="celebration(p.theme)"
-            ></pc-card-symbol
-            ><span class="mail-name">{{ p.name.trim() }}</span></span
+  </header>
+  <main id="content" tabindex="-1">
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    @if (card(); as p) {
+      @if (phase() !== "open") {
+        <div
+          [class]="'invite ' + p.theme"
+          [class.opening]="phase() === 'opening'"
+        >
+          <small>Eine Geburtstagskarte für</small>
+          <h1>{{ p.name }}</h1>
+          <button
+            class="envelope"
+            (click)="openCard()"
           >
-          <span class="mail-pocket"></span>
-          <span class="mail-flap"></span>
-          <span class="mail-seal">{{ initials(p.name).slice(0, 1) }}</span>
-          @for (spark of [0, 1, 2, 3, 4]; track spark) {
-            <span class="mail-spark"
-              ><pc-card-symbol
-                [kind]="celebration(p.theme)"
-              ></pc-card-symbol
+            <span class="mail" aria-hidden="true">
+              <span class="mail-back"></span>
+              <span class="mail-letter"
+                ><pc-card-symbol
+                  [kind]="celebration(p.theme)"
+                ></pc-card-symbol
+                ><span class="mail-name">{{ p.name.trim() }}</span></span
+              >
+              <span class="mail-pocket"></span>
+              <span class="mail-flap"></span>
+              <span class="mail-seal">{{ initials(p.name).slice(0, 1) }}</span>
+              @for (spark of [0, 1, 2, 3, 4]; track spark) {
+                <span class="mail-spark"
+                  ><pc-card-symbol
+                    [kind]="celebration(p.theme)"
+                  ></pc-card-symbol
+                ></span>
+              }
+            </span>
+            <span class="envelope-label">Deine Karte öffnen</span>
+          </button>
+        </div>
+      } @else {
+        <article pcGreeting tabindex="-1" [p]="p"></article>
+        <aside class="sealday-note">
+          <img src="/logo.svg" width="32" height="32" alt="" />
+          <div>
+            <p>
+              <strong>Mit Sealday verschickt.</strong> Sealday erinnert an
+              die Geburtstage der Menschen, die dir wichtig sind, und macht
+              daraus eine Karte wie diese.
+            </p>
+            @if (interested()) {
+              <p role="status">
+                Schön. Sealday ist gerade in einem kleinen, privaten Test.
+                Sag der Person, die dir die Karte geschickt hat, Bescheid,
+                sie kann eine Einladung für dich anfragen. Gespeichert wird
+                dabei nur ein Zähler, nichts über dich.
+              </p>
+            } @else {
+              <button type="button" class="light" (click)="showInterest()">
+                Ich möchte Sealday auch nutzen
+              </button>
+            }
+            <p class="legal-links">
+              <a href="/datenschutz.html">Datenschutz</a> ·
+              <a href="/impressum.html">Impressum</a>
+            </p>
+          </div>
+        </aside>
+        <div [class]="'confetti ' + p.theme" aria-hidden="true">
+          @for (bit of confetti; track $index) {
+            <span
+              [class]="'bit ' + bit.kind"
+              [style.--x]="bit.x"
+              [style.--delay]="bit.delay"
+              [style.--duration]="bit.duration"
+              [style.--turn]="bit.turn"
+              [style.--sway]="bit.sway"
             ></span>
           }
-        </span>
-        <span class="envelope-label">Deine Karte öffnen</span>
-      </button>
-    </div>
-  } @else {
-    <article pcGreeting [p]="p"></article>
-    <aside class="sealday-note">
-      <img src="/logo.svg" width="32" height="32" alt="" />
-      <div>
-        <p>
-          <strong>Mit Sealday verschickt.</strong> Sealday erinnert an
-          die Geburtstage der Menschen, die dir wichtig sind, und macht
-          daraus eine Karte wie diese.
-        </p>
-        @if (interested()) {
-          <p role="status">
-            Schön. Sealday ist gerade in einem kleinen, privaten Test.
-            Sag der Person, die dir die Karte geschickt hat, Bescheid,
-            sie kann eine Einladung für dich anfragen. Gespeichert wird
-            dabei nur ein Zähler, nichts über dich.
-          </p>
-        } @else {
-          <button type="button" class="light" (click)="showInterest()">
-            Ich möchte Sealday auch nutzen
-          </button>
-        }
-        <p class="legal-links">
-          <a href="/datenschutz.html">Datenschutz</a> ·
-          <a href="/impressum.html">Impressum</a>
-        </p>
-      </div>
-    </aside>
-    <div [class]="'confetti ' + p.theme" aria-hidden="true">
-      @for (bit of confetti; track $index) {
-        <span
-          [class]="'bit ' + bit.kind"
-          [style.--x]="bit.x"
-          [style.--delay]="bit.delay"
-          [style.--duration]="bit.duration"
-          [style.--turn]="bit.turn"
-          [style.--sway]="bit.sway"
-        ></span>
+        </div>
       }
-    </div>
-  }
-} @else if (!app.error()) {
-  <p>Karte wird geladen …</p>
-}
+    } @else if (!error()) {
+      <p>Karte wird geladen …</p>
+    }
+  </main>
+</div>

@@ -57,7 +57,8 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 
 - Angular 21 ohne Zone.js, eigener Build mit `ngc` und esbuild. Eine Seite, kein Router.
 - `main.ts` hält den gemeinsamen Zustand, `app/` je Bildschirm eine Komponente. Sie erreichen die Wurzel über das Token `APP`.
-- `index.html` und `card.html` laden dasselbe `app.js`. `card.html` schaltet auf die Empfängeransicht.
+- Zwei Seiten mit eigenem Einstieg: `index.html` lädt `app.js` (`main.ts`), `card.html` lädt `card.js` (`card.ts`, Wurzel `PublicCard`). `build.mjs` bricht ab, wenn Module der Verwaltung in `card.js` landen. Beide teilen sich `style.css`.
+- Öffnet jemand `/#c/` auf der Adresse der App, leitet `theme.js` vor dem Start auf `card.html` um.
 - Der Service Worker behandelt nur Push. Es gibt keinen Offline-Modus und keinen Cache.
 
 ## Verträge, die nicht brechen dürfen
@@ -68,7 +69,7 @@ Diese Werte stecken in verschickten Links, installierten Apps oder gespeicherten
 |---|---|---|
 | `SECRET_KEY` | `.env` | alle Kartenlinks und Sitzungen ungültig |
 | Signatur `birthday` über `pk:salt:jahr`, Format `pk.jahr.hmac` | `calendar.token` | alle Kartenlinks ungültig |
-| URL `/#c/<token>` und `/#person/<id>` | `main.ts`, `sw.js` | geteilte Links und Mitteilungen führen ins Leere |
+| URL `/#c/<token>` und `/#person/<id>` | `theme.js`, `public-card.ts`, `main.ts`, `sw.js` | geteilte Links und Mitteilungen führen ins Leere |
 | VAPID-Schlüsselpaar | `.env` | alle Push-Abos ungültig |
 | Reihenfolge in `CYCLES` | `calendar.py`, gespiegelt in `designs.ts` | Karten wechseln rückwirkend ihr Motiv. Neue Editionen als neuer Zyklus |
 | Motiv-IDs | beide Seiten, CSS | gespeicherte Karten ohne Gestaltung |
@@ -116,7 +117,7 @@ Behoben heißt: im Code auf `main`. Auf dem GEEKOM läuft seit dem 22.12.2026 de
 | `worker.due()` | nur noch von Tests benutzt | Tests auf `plan()` umstellen, Funktion entfernen |
 | `action()` in `views.py` | ein Verteiler für sehr verschiedene Aufgaben | nicht weiter wachsen lassen, neue Bereiche in eigene Module |
 | Registrierung und Push-Test mit eigenem `fetch` | umgehen `app.api()` | beim nächsten Eingriff zusammenführen |
-| `app.js` mit rund 465 KB (unkomprimiert) auch für Empfänger | enthält Verwaltung, Adminbereich und Textbibliothek | eigener Einstieg für die Karte |
+| `style.css` mit rund 70 KB (unkomprimiert) auch für Empfänger | enthält die Gestaltung der Verwaltung, keine Daten | erst trennen, wenn die Ladezeit stört |
 | CSS-Klassen `sheet-note`, `stars` | ohne Treffer in Templates und Code | nach Sichtprüfung entfernen |
 
 ## Zielarchitektur
@@ -173,7 +174,7 @@ Bestehende Pfade bleiben, weil installierte Apps sie nutzen. Neue Bereiche bekom
 ### 7. Frontend
 
 - Je Bildschirm eine Komponente, kein Router-Umbau. Die Bereiche haben heute Nummern (`tab === 2`). Vor einem fünften Bereich bekommen sie Namen.
-- Die Empfängerkarte bekommt einen eigenen Einstieg ohne Verwaltungscode.
+- Die Empfängerkarte hat einen eigenen Einstieg ohne Verwaltungscode (umgesetzt).
 - Das Designsystem bleibt: Farbvariablen aus `01-base.css`, DM Sans für die Oberfläche, Fraunces und Great Vibes für Karten, höchstens fünf Einträge in der Navigation.
 
 ### 8. Bewusst nicht vorgesehen

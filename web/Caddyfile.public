@@ -53,7 +53,7 @@
   }
   @assets {
    method GET HEAD
-   path /logo.svg /192.png /app.js /style.css /letter.svg /marble.svg /fraunces.woff2 /dm-sans.woff2 /great-vibes.woff2 /fraunces-license.txt /dm-sans-license.txt /great-vibes-license.txt /lucide-license.txt /legal.css /datenschutz.html /impressum.html
+   path /logo.svg /192.png /card.js /style.css /letter.svg /marble.svg /fraunces.woff2 /dm-sans.woff2 /great-vibes.woff2 /fraunces-license.txt /dm-sans-license.txt /great-vibes-license.txt /lucide-license.txt /legal.css /datenschutz.html /impressum.html
   }
   handle @assets {
    root * /srv
