@@ -25,6 +25,7 @@ Die laufende Installation steht auf einem Mini-PC im Tailscale-Netz. Anmeldung u
 - Konten, Einladungen und Statistik: [ADMINISTRATION.md](ADMINISTRATION.md)
 - Tägliche verschlüsselte Sicherung und Wiederherstellung: [BACKUP.md](BACKUP.md)
 - Überwachung, Updates und Notfälle: [BETRIEB.md](BETRIEB.md)
+- Branches vor dem Update ausprobieren: [TESTUMGEBUNG.md](TESTUMGEBUNG.md)
 - Stand der Betriebsreife und offene Risiken: [PRODUCTION-READINESS.md](PRODUCTION-READINESS.md)
 - Sicherheitsmodell und Grenzen: [SECURITY.md](SECURITY.md)
 
@@ -54,6 +55,7 @@ Bei jedem Push auf `main` und bei Pull Requests laufen auf GitHub:
 - `test.sh`: Backend-Tests mit einer Wegwerf-Datenbank, Caddy-Konfiguration und der öffentliche Kartendienst samt Pfadsperren
 - `browser-tests/`: Anmelden, Personen, weitere Anlässe, Karte, Erinnerungen, „Mein Konto“, Bedienung per Tastatur und Barrieren (axe, WCAG 2.2 AA) in Chromium und WebKit
 - `scripts/test_operations.sh`: Health-Checks, Überwachung, Sicherung und Wiederherstellung mit der echten `compose.yaml`
+- `scripts/test_staging.sh`: Testumgebung startet und bleibt von der echten Installation getrennt
 
 Lokal:
 
