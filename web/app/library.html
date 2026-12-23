@@ -2,7 +2,7 @@
   <summary>Textvorlagen</summary>
   @if (topics.length > 1) {
     <label
-      >Thema<select
+      >{{ topicLabel }}<select
         [ngModel]="topic"
         [ngModelOptions]="{ standalone: true }"
         (ngModelChange)="selectTopic($event)"

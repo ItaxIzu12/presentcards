@@ -1,4 +1,5 @@
-// Text library: occasions → tones → exactly three variants each.
+// Text library: occasions → tones → exactly three variants each. Birthdays
+// have a level above: who the card is for, or what their situation is.
 // Written in plain, personal German with "ich" and "du". A template must not
 // claim things the sender may never have experienced (no invented shared
 // memories), since several people may send the same text. No exclamation
@@ -138,6 +139,351 @@ export const wishes: Group[] = [
       "Heute soll dein Postfach still bleiben, und den Tag verbringst du hoffentlich mit Menschen, die dir guttun. Alles Gute für dein neues Jahr.",
     ],
   ),
+];
+
+/** Birthday texts by relationship and situation, the general ones first. */
+export const birthdayTopics: { name: string; groups: Group[] }[] = [
+  { name: "Für alle", groups: wishes },
+  {
+    name: "Familie",
+    groups: [
+      group(
+        "Mutter",
+        [
+          "Alles Liebe, Mama",
+          "Heute kümmert sich mal jemand um dich. Setz dich hin, lass dir den Kaffee bringen und tu so, als hättest du die Krümel nicht gesehen.",
+        ],
+        [
+          "Für dich, Mama",
+          "Ich bin froh, dass ich dich anrufen kann, wenn etwas Schönes passiert, und auch, wenn etwas schiefgeht. Hab einen Geburtstag, der dir gehört.",
+        ],
+        [
+          "Zu deinem Geburtstag, Mama",
+          "Je älter ich werde, desto besser verstehe ich, was du alles nebenbei geschafft hast. Danke. Und jetzt leg bitte die Schürze weg.",
+        ],
+      ),
+      group(
+        "Vater",
+        [
+          "Alles Gute, Papa",
+          "Du sagst wahrscheinlich wieder, dass du nichts brauchst. Dann nimm wenigstens das hier: Ich hab dich lieb, und ich bin stolz auf dich.",
+        ],
+        [
+          "Für dich, Papa",
+          "Bei vielem, was ich heute kann, habe ich dir irgendwann zugeschaut. Danke dafür. Lass es dir heute gut gehen.",
+        ],
+        [
+          "Zu deinem Geburtstag, Papa",
+          "Heute hast du bei allem das letzte Wort: beim Essen, bei der Musik und bei der Frage, wann Schluss ist.",
+        ],
+      ),
+      group(
+        "Geschwister",
+        [
+          "Auf dich",
+          "Niemand sonst weiß so genau, wie es bei uns zu Hause war. Ich bin froh, dass ich das mit dir teile.",
+        ],
+        [
+          "Alles Gute, du Nervensäge",
+          "Ich hätte mir dich nicht aussuchen können. Inzwischen würde ich es tun. Feier schön, und heb mir ein Stück Kuchen auf.",
+        ],
+        [
+          "Für dich, von mir",
+          "Wir hören uns mal mehr und mal weniger, aber auf dich ist Verlass. Auf mich auch, das wollte ich dir heute noch mal schreiben.",
+        ],
+      ),
+      group(
+        "Großeltern",
+        [
+          "Von Herzen alles Gute",
+          "Ich schicke dir eine feste Umarmung und freue mich auf den nächsten Nachmittag bei dir. Du erzählst, ich höre zu.",
+        ],
+        [
+          "Für dich zum Geburtstag",
+          "Deine Geschichten von früher höre ich gern, auch die, die ich schon kenne. Bleib gesund und lass dich heute verwöhnen.",
+        ],
+        [
+          "Ein lieber Gruß zu deinem Tag",
+          "Ich hoffe, heute klingelt oft das Telefon und der Kuchen reicht für alle, die vorbeikommen.",
+        ],
+      ),
+      group(
+        "Tochter oder Sohn",
+        [
+          "Für mein Kind",
+          "Egal, wie groß du bist und wo du gerade steckst: Hier ist immer ein Platz für dich. Ich hab dich lieb.",
+        ],
+        [
+          "Ich bin stolz auf dich",
+          "Du musst dafür nichts Besonderes leisten. Es reicht, dass du du bist. Hab einen wunderbaren Geburtstag.",
+        ],
+        [
+          "Zu deinem neuen Lebensjahr",
+          "Geh deinen Weg, auch wenn ich manchmal frage, ob du dir sicher bist. Ich frage, weil du mir wichtig bist, und ich stehe hinter dir.",
+        ],
+      ),
+      group(
+        "Patenkind",
+        [
+          "Für mein Patenkind",
+          "Es ist schön zu sehen, was für ein Mensch du wirst. Wenn du mal jemanden brauchst, der nicht deine Eltern ist, ruf mich an.",
+        ],
+        [
+          "Alles Liebe zum Geburtstag",
+          "Heute darfst du dir etwas aussuchen, das wir zusammen machen. Ich halte mir einen Tag dafür frei.",
+        ],
+        [
+          "Einen großen Glückwunsch",
+          "Bleib so neugierig. Und frag weiter nach, auch wenn die Erwachsenen keine Antwort haben.",
+        ],
+      ),
+    ],
+  },
+  {
+    name: "Freunde und Bekannte",
+    groups: [
+      group(
+        "Enge Freundschaft",
+        [
+          "Für dich",
+          "Bei dir muss ich nichts erklären und nichts vorspielen. Das ist mir viel wert, und heute ist ein guter Tag, um es dir zu sagen.",
+        ],
+        [
+          "Schön, dass wir uns haben",
+          "Ich hoffe, dein Jahr wird so, dass du mir ständig etwas erzählen musst. Ich habe Zeit und bringe etwas zu essen mit.",
+        ],
+        [
+          "Auf dich, heute und sowieso",
+          "Du bist einer der Menschen, die ich auch nachts anrufen würde. Umgekehrt gilt das genauso, nicht nur an Geburtstagen.",
+        ],
+      ),
+      group(
+        "Lange nicht gesehen",
+        [
+          "Ein Gruß nach langer Zeit",
+          "Wir haben länger nichts voneinander gehört. An deinen Geburtstag habe ich trotzdem gedacht. Erzähl mir gern, wie es dir geht.",
+        ],
+        [
+          "Ich denke an dich",
+          "Manche Menschen bleiben einem wichtig, auch wenn man sich selten schreibt. Du gehörst für mich dazu. Alles Gute für dich.",
+        ],
+        [
+          "Lass uns mal wieder treffen",
+          "Dein Geburtstag ist ein guter Anlass, das nicht länger aufzuschieben. Schlag einen Tag vor, ich richte mich nach dir.",
+        ],
+      ),
+      group(
+        "Nachbarschaft",
+        [
+          "Herzlichen Glückwunsch von nebenan",
+          "Schön, dich in der Nähe zu wissen. Falls heute Stühle, Gläser oder Zucker fehlen, klingel einfach.",
+        ],
+        [
+          "Alles Gute von Tür zu Tür",
+          "Heute darf es ruhig etwas lauter werden. Von mir kommt keine Beschwerde, höchstens die Frage, ob noch Kuchen da ist.",
+        ],
+        [
+          "Einen schönen Geburtstag",
+          "Gute Nachbarschaft merkt man an den kleinen Dingen. Danke dafür, und lass dich heute feiern.",
+        ],
+      ),
+      group(
+        "Noch nicht lange bekannt",
+        [
+          "Alles Gute zu deinem Tag",
+          "Wir kennen uns noch nicht lange, aber ich freue mich, dass wir uns begegnet sind. Hab einen schönen Geburtstag.",
+        ],
+        [
+          "Einen guten Start ins neue Lebensjahr",
+          "Ich hoffe, du feierst so, wie du es magst, ob groß, klein oder mit einem Buch auf dem Sofa.",
+        ],
+        [
+          "Ein Gruß zum Geburtstag",
+          "Kuchen, ein paar gute Gespräche und kein Termin vor zehn Uhr. So stelle ich mir einen gelungenen Tag für dich vor.",
+        ],
+      ),
+    ],
+  },
+  {
+    name: "Partnerschaft",
+    groups: [
+      group(
+        "Frisch verliebt",
+        [
+          "Dein Geburtstag, mein Glück",
+          "Ich freue mich gerade über vieles, und meistens hat es mit dir zu tun. Heute feiern wir dich.",
+        ],
+        [
+          "Für dich",
+          "Ich will noch so viel über dich wissen. Fangen wir damit an, welchen Kuchen du am liebsten magst.",
+        ],
+        [
+          "Schön, dass es dich gibt",
+          "Seit du da bist, schaue ich öfter aufs Handy und lächle dabei. Alles Liebe zum Geburtstag.",
+        ],
+      ),
+      group(
+        "Viele gemeinsame Jahre",
+        [
+          "Immer noch am liebsten mit dir",
+          "Wir haben Alltag, Einkaufslisten und eine Meinung dazu, wie man die Spülmaschine einräumt. Ich möchte nichts davon mit jemand anderem haben.",
+        ],
+        [
+          "Alles Liebe, mein Mensch",
+          "Nach all den Jahren freue ich mich noch, wenn ich deinen Schlüssel in der Tür höre. Heute bleibt der Haushalt liegen, und wir feiern dich.",
+        ],
+        [
+          "Auf dein neues Jahr",
+          "Ich liebe dich in den ruhigen Zeiten und in den anderen. Lass uns heute Abend das Telefon ausmachen und lange sitzen bleiben.",
+        ],
+      ),
+      group(
+        "Fernbeziehung",
+        [
+          "Alles Liebe über die Entfernung",
+          "Ich wäre heute gern bei dir. Weil das nicht geht, ist diese Karte zuerst da, und ich rufe an, sobald du Zeit hast.",
+        ],
+        [
+          "Heute besonders weit weg",
+          "An deinem Geburtstag merke ich jeden Kilometer. Heb mir eine Kerze auf, wir zünden sie an, wenn wir uns wiedersehen.",
+        ],
+        [
+          "Für dich, bis bald",
+          "Stell dir vor, ich stehe mit Kuchen vor deiner Tür. Beim nächsten Besuch holen wir genau das nach.",
+        ],
+      ),
+    ],
+  },
+  {
+    name: "Beruf",
+    groups: [
+      group(
+        "Im Team",
+        [
+          "Alles Gute von uns allen",
+          "Heute übernehmen wir. Mach pünktlich Schluss, oder besser noch etwas früher.",
+        ],
+        [
+          "Zum Geburtstag",
+          "Es arbeitet sich gut mit dir, auch an den Tagen, an denen alles gleichzeitig kommt. Danke dafür, und feier schön.",
+        ],
+        [
+          "Herzliche Grüße aus dem Team",
+          "Für heute steht nur ein Punkt auf der Tagesordnung: Kuchen. Alles andere vertagen wir.",
+        ],
+      ),
+      group(
+        "Vorgesetzte",
+        [
+          "Herzlichen Glückwunsch zum Geburtstag",
+          "Danke für dein offenes Ohr und dafür, dass man bei dir nachfragen kann. Hab einen schönen Tag und ein gutes neues Lebensjahr.",
+        ],
+        [
+          "Alles Gute für dich",
+          "Ich hoffe, der Kalender lässt dir heute Zeit für die Menschen, die nicht mit dir im Büro sitzen.",
+        ],
+        [
+          "Zum Geburtstag die besten Wünsche",
+          "Auf ein Jahr mit guten Entscheidungen, kurzen Besprechungen und einem Urlaub, in dem niemand anruft.",
+        ],
+      ),
+      group(
+        "Geschäftlich",
+        [
+          "Die besten Wünsche zum Geburtstag",
+          "Vielen Dank für die gute Zusammenarbeit. Für das neue Lebensjahr wünsche ich dir Gesundheit, Erfolg und genügend freie Tage.",
+        ],
+        [
+          "Herzlichen Glückwunsch und alles Gute",
+          "Auf ein erfolgreiches Jahr und darauf, dass neben der Arbeit genug Zeit für alles andere bleibt.",
+        ],
+        [
+          "Mit besten Grüßen zum Geburtstag",
+          "Ich freue mich, dass wir miteinander zu tun haben, und wünsche dir heute einen Tag ohne dringende Anrufe.",
+        ],
+      ),
+    ],
+  },
+  {
+    name: "Besondere Situationen",
+    groups: [
+      group(
+        "Weit weg",
+        [
+          "Ein Gruß aus der Ferne",
+          "Zwischen uns liegt gerade ein ganzes Stück Weg. Heute denke ich trotzdem so an dich, als säßest du mir gegenüber.",
+        ],
+        [
+          "Post von weit her",
+          "Ich kann heute nicht mit dir anstoßen, also mache ich es hier für mich, auf dich. Erzähl mir später, wie dein Tag war.",
+        ],
+        [
+          "Bis wir uns wiedersehen",
+          "Ich schicke dir eine Umarmung voraus. Die echte bekommst du, sobald ich vor dir stehe.",
+        ],
+      ),
+      group(
+        "Schweres Jahr",
+        [
+          "Ich denke heute an dich",
+          "Vielleicht ist dir dieses Jahr nicht nach Feiern. Das ist in Ordnung. Ich bin da, mit Kuchen oder ohne.",
+        ],
+        [
+          "Ein ruhiger Gruß zum Geburtstag",
+          "Hinter dir liegt eine schwere Zeit. Für das neue Lebensjahr wünsche ich dir vor allem, dass es leichter wird, Stück für Stück.",
+        ],
+        [
+          "Für dich, ganz ohne Erwartungen",
+          "Du musst heute nicht fröhlich sein und auch nicht antworten. Ich wollte nur, dass du weißt, dass jemand an dich denkt.",
+        ],
+      ),
+      group(
+        "Krank am Geburtstag",
+        [
+          "Gefeiert wird später",
+          "Heute zählt nur, dass du dich ausruhst. Der Kuchen läuft nicht weg, und ich auch nicht.",
+        ],
+        [
+          "Alles Gute, und werd bald gesund",
+          "So hast du dir deinen Geburtstag bestimmt nicht vorgestellt. Sag Bescheid, wenn du etwas brauchst, und schlaf so viel du kannst.",
+        ],
+        [
+          "Ein Geburtstagsgruß ans Bett",
+          "Tee statt Sekt, Decke statt Tanzfläche. Wir holen alles nach, sobald du wieder auf den Beinen bist.",
+        ],
+      ),
+      group(
+        "Neuanfang",
+        [
+          "Auf das, was jetzt kommt",
+          "Bei dir verändert sich gerade viel. Ich hoffe, dein neues Lebensjahr bringt dir Mut für die ersten Schritte und Geduld für den Rest.",
+        ],
+        [
+          "Ein Geburtstag am Anfang von etwas",
+          "Du musst noch nicht wissen, wie alles ausgeht. Ich bin gespannt und drücke dir die Daumen.",
+        ],
+        [
+          "Neues Jahr, neuer Weg",
+          "Falls du beim Kistenschleppen, beim Nachdenken oder beim Feiern Hilfe brauchst, melde dich bei mir.",
+        ],
+      ),
+      group(
+        "Mit kleinem Kind",
+        [
+          "Heute geht es um dich",
+          "Seit bei euch jemand Kleines mitredet, kommst du selbst oft zuletzt dran. Heute nicht. Alles Liebe zum Geburtstag.",
+        ],
+        [
+          "Ein Geburtstag mit wenig Schlaf",
+          "Zwei Stunden Ruhe am Stück, ein warmer Kaffee und jemand, der das Aufräumen übernimmt. Das wäre mein Geschenk, wenn man es einpacken könnte.",
+        ],
+        [
+          "Für dich zwischen Brei und Bauklötzen",
+          "Du machst das gut, auch an den Tagen, an denen es sich nicht so anfühlt. Lass dich heute feiern.",
+        ],
+      ),
+    ],
+  },
 ];
 
 export const occasions: Occasion[] = [

@@ -153,7 +153,7 @@
           <option value="en">Englisch</option>
         </select></label
       >
-      <pc-library [p]="d" [topics]="texts().topics" (apply)="apply($event)"></pc-library>
+      <pc-library [p]="d" [topics]="texts().topics" topicLabel="Thema" (apply)="apply($event)"></pc-library>
       @if (previous) {
         <button class="light undo" type="button" (click)="undo()">Vorigen Text wiederherstellen</button>
       }
@@ -187,7 +187,18 @@
           <option [value]="closing"></option>
         }
       </datalist>
-      <p class="field-hint">Sobald der Link abgelaufen ist, löscht Sealday den Text.</p>
+      <label
+        >Unterschrift<input
+          name="signature"
+          maxlength="60"
+          aria-describedby="signature-hint"
+          [placeholder]="d.language === 'en' ? 'Anna' : 'Deine Anna'"
+          [(ngModel)]="d.signature"
+      /></label>
+      <p class="field-hint" id="signature-hint">
+        Freiwillig. Steht als letzte Zeile auf der Karte.
+      </p>
+      <p class="field-hint">Sobald der Link abgelaufen ist, löscht Sealday Text und Unterschrift.</p>
     </div>
   </div>
   <div class="editor-preview">

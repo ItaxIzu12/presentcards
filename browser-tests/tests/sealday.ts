@@ -16,6 +16,7 @@ type Wanted = {
     theme?: string;
     headline?: string;
     message?: string;
+    signature?: string;
     early?: 3 | 7 | 14;
     occasions?: {
       kind: string;
@@ -28,6 +29,7 @@ type Wanted = {
       headline?: string;
       message?: string;
       closing?: string;
+      signature?: string;
     }[];
   }[];
 };

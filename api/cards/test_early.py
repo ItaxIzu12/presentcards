@@ -179,7 +179,7 @@ class EarlyReminderTests(Base):
             link = self.client.get("/api/state", secure=True).json()["people"][0]["link"]
             Bucket.objects.all().delete()
             card = post(self.client, "/api/card", link=link).json()
-        self.assertEqual(set(card), {"name", "theme", "headline", "message", "expires"})
+        self.assertEqual(set(card), {"name", "theme", "headline", "message", "signature", "expires"})
         with self.assertLogs(level="DEBUG") as logs:
             self.run_at(berlin(2027, 3, 8, 7), Mock(side_effect=failure(400)))
         for word in ("Lena", "fcm", "03-15"):

@@ -11,12 +11,210 @@ export type TextSet = { topics: Topic[]; closings: string[] };
 
 const from = (name: string): Topic => occasions.find((o) => o.name === name)!;
 const parents = from("Muttertag & Vatertag").groups;
+
+// By relationship and situation, next to the tones each occasion already has.
+const christmasTeam = group(
+  "Kollegial",
+  [
+    "Frohe Weihnachten aus dem Team",
+    "Danke für ein Jahr, in dem ich gern mit dir gearbeitet habe. Klapp den Rechner zu und lass ihn bis Januar zu.",
+  ],
+  [
+    "Schöne Feiertage",
+    "Alles, was jetzt noch offen ist, darf es bis zum neuen Jahr bleiben. Genieß die freien Tage.",
+  ],
+  [
+    "Zum Jahresende",
+    "Vielen Dank für die gute Zusammenarbeit. Ich wünsche dir und den Menschen, die dir nahestehen, ein ruhiges Fest.",
+  ],
+);
+const christmasQuiet = group(
+  "Nach einem schweren Jahr",
+  [
+    "Ein stiller Weihnachtsgruß",
+    "Weihnachten kann schwer sein, wenn jemand oder etwas fehlt. Ich denke an dich. Wenn du nicht allein sein möchtest, ruf mich an.",
+  ],
+  [
+    "An Weihnachten bei dir",
+    "In Gedanken jedenfalls. Du musst nicht in Stimmung sein und nichts vorbereiten.",
+  ],
+  [
+    "Ruhige Tage für dich",
+    "Ich hoffe, zwischen den Feiertagen findest du etwas, das dir guttut, und wenn es nur ein Spaziergang ist.",
+  ],
+);
+const newyearQuiet = group(
+  "Nach einem schweren Jahr",
+  [
+    "Auf ein leichteres Jahr",
+    "Das alte hat dir viel abverlangt. Ich hoffe, das neue geht sanfter mit dir um, und ich bin da, wenn du mich brauchst.",
+  ],
+  [
+    "Ein leiser Neujahrsgruß",
+    "Keine Vorsätze, keine großen Pläne. Ich wünsche dir für den Anfang nur ein paar gute Tage hintereinander.",
+  ],
+  [
+    "Schritt für Schritt",
+    "Ein neuer Kalender macht nicht alles neu. Aber du gehst nicht allein hinein.",
+  ],
+);
+const newyearTeam = group(
+  "Kollegial",
+  [
+    "Ein gutes neues Jahr",
+    "Auf spannende Aufgaben, kurze Besprechungen und genug Urlaub. Ich freue mich darauf, weiter mit dir zu arbeiten.",
+  ],
+  [
+    "Willkommen zurück im Januar",
+    "Das Postfach ist voll, der Kaffee ist heiß. Lass es langsam angehen.",
+  ],
+  [
+    "Auf ein weiteres Jahr",
+    "Danke für die gute Zusammenarbeit in den letzten Monaten. Für die nächsten zwölf wünsche ich dir Gesundheit und ruhige Freitage.",
+  ],
+);
+const marriageFamily = group(
+  "Familie",
+  [
+    "Für euch zwei, von der Familie",
+    "Heute wächst unsere Familie, und ich freue mich über jeden, der dazukommt. Willkommen, und alles Liebe euch beiden.",
+  ],
+  [
+    "Ihr zwei",
+    "Ich habe mir für dich immer jemanden gewünscht, bei dem du zu Hause bist. Schön, dass du diesen Menschen gefunden hast.",
+  ],
+  [
+    "Mit Freude und einem Taschentuch",
+    "Falls ich heute weine, liegt es nicht am Wind. Ich hab euch lieb.",
+  ],
+);
+const marriageTeam = group(
+  "Kollegial",
+  [
+    "Herzlichen Glückwunsch zur Hochzeit",
+    "Wir halten hier die Stellung. Genießt euren Tag und die Zeit danach, und bringt uns ein Foto mit.",
+  ],
+  [
+    "Alles Gute zur Vermählung",
+    "Für euren gemeinsamen Weg die besten Wünsche von allen, die dich sonst nur mit Kaffeetasse kennen.",
+  ],
+  [
+    "Auf euch beide",
+    "Viel Freude an eurem großen Tag, und danach ein paar Wochen, in denen niemand etwas von euch will.",
+  ],
+);
+const grandparents = group(
+  "Großeltern",
+  [
+    "Auch für dich ist heute",
+    "Du hast schon die nächste Generation mit großgezogen und tust so, als wäre das nichts. Danke dafür.",
+  ],
+  [
+    "Für dich, von deinem Enkelkind",
+    "Bei dir darf ich so lange sitzen bleiben, wie ich will. Hab einen schönen Tag.",
+  ],
+  [
+    "Ein Gruß an dich",
+    "Ich denke heute an dich und freue mich auf den nächsten Besuch. Den Kuchen bringe diesmal ich mit.",
+  ],
+);
+const chosenFamily = group(
+  "Wie ein Elternteil",
+  [
+    "Weil du da bist",
+    "Du müsstest dich nicht um mich kümmern, und du tust es trotzdem. Deshalb bekommst du heute auch eine Karte.",
+  ],
+  [
+    "Danke, dass du mich aufgenommen hast",
+    "In deiner Familie fühle ich mich willkommen. Das liegt vor allem an dir.",
+  ],
+  [
+    "Heute auch für dich",
+    "Familie ist, wer nachfragt, ob man gut angekommen ist. Danke, dass du das tust.",
+  ],
+);
+const christmasTeamEn = group(
+  "For colleagues",
+  [
+    "Happy holidays from the team",
+    "Thank you for a year I've enjoyed working with you. Close the laptop and leave it closed until January.",
+  ],
+  [
+    "Enjoy the break",
+    "Whatever is still open can stay open until the new year. Have a restful few days.",
+  ],
+  [
+    "At the end of the year",
+    "Thank you for working together so well. I wish you and the people close to you a peaceful holiday.",
+  ],
+);
+const christmasQuietEn = group(
+  "After a hard year",
+  [
+    "A quiet Christmas note",
+    "Christmas can be hard when someone or something is missing. I'm thinking of you. If you'd rather not be alone, call me.",
+  ],
+  [
+    "With you this Christmas",
+    "In my thoughts, at least. You don't have to be in the mood or prepare anything.",
+  ],
+  [
+    "Gentle days to you",
+    "I hope you find something in these days that does you good, even if it's only a walk.",
+  ],
+);
+const newyearQuietEn = group(
+  "After a hard year",
+  [
+    "To an easier year",
+    "The last one asked a lot of you. I hope the new one is kinder, and I'm here when you need me.",
+  ],
+  [
+    "A quiet New Year's note",
+    "No resolutions, no big plans. Just a few good days in a row, to begin with.",
+  ],
+  [
+    "One step at a time",
+    "A new calendar doesn't make everything new. But you're not walking into it alone.",
+  ],
+);
+const marriageFamilyEn = group(
+  "Family",
+  [
+    "For you two, from the family",
+    "Our family is growing today, and I couldn't be happier about it. Welcome, and all my love to you both.",
+  ],
+  [
+    "The two of you",
+    "I always hoped you would find someone who feels like home. I'm so glad you did.",
+  ],
+  [
+    "With joy and a handkerchief",
+    "If I cry today, it isn't the wind. I love you both.",
+  ],
+);
+const grandparentsEn = group(
+  "For grandparents",
+  [
+    "Today is for you too",
+    "You helped raise the next generation as well, and you act as if it were nothing. Thank you.",
+  ],
+  [
+    "From your grandchild",
+    "At your place I can stay at the table as long as I like. Have a lovely day.",
+  ],
+  [
+    "A note for you",
+    "I'm thinking of you today and looking forward to my next visit. This time I'll bring the cake.",
+  ],
+);
+
 const some = (tone: string, ...texts: Group["texts"]): Group => ({ tone, texts });
 
 export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
   christmas: {
     de: {
-      topics: [from("Weihnachten")],
+      topics: [{ name: "Weihnachten", groups: [...from("Weihnachten").groups, christmasTeam, christmasQuiet] }],
       closings: ["Frohe Festtage", "Von Herzen", "Bis bald"],
     },
     en: {
@@ -54,6 +252,8 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
                 "I hope these days bring you some calm, and that the new year begins gently for you.",
               ],
             ),
+            christmasTeamEn,
+            christmasQuietEn,
           ],
         },
       ],
@@ -62,7 +262,7 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
   },
   newyear: {
     de: {
-      topics: [from("Neujahr")],
+      topics: [{ name: "Neujahr", groups: [...from("Neujahr").groups, newyearTeam, newyearQuiet] }],
       closings: ["Auf ein gutes Jahr", "Von Herzen", "Bis bald"],
     },
     en: {
@@ -100,6 +300,7 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
                 "May your free weekends outnumber your good intentions. I have an idea for the first one.",
               ],
             ),
+            newyearQuietEn,
           ],
         },
       ],
@@ -108,7 +309,7 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
   },
   marriage: {
     de: {
-      topics: [from("Hochzeit")],
+      topics: [{ name: "Hochzeit", groups: [...from("Hochzeit").groups, marriageFamily, marriageTeam] }],
       closings: ["Alles Liebe für euch", "Von Herzen", "Auf euch beide"],
     },
     en: {
@@ -146,6 +347,7 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
                 "May your marriage be a place where you can both rest and both grow.",
               ],
             ),
+            marriageFamilyEn,
           ],
         },
       ],
@@ -344,6 +546,8 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
               message:
                 "Ja, ich habe eine Jacke dabei. Ja, ich habe etwas gegessen. Und ja, ich melde mich, wenn ich angekommen bin. Danke, dass du fragst.",
             }),
+            grandparents,
+            chosenFamily,
           ],
         },
       ],
@@ -384,6 +588,7 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
                 "So you're getting my time, and cake.",
               ],
             ),
+            grandparentsEn,
           ],
         },
       ],
@@ -417,6 +622,8 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
               message:
                 "Heute darfst du die Temperatur an der Heizung selbst bestimmen, die Route auch, und niemand sagt etwas zu deinen Witzen.",
             }),
+            grandparents,
+            chosenFamily,
           ],
         },
       ],
@@ -457,6 +664,7 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
                 "Whatever is broken can stay broken until tomorrow. Sit down.",
               ],
             ),
+            grandparentsEn,
           ],
         },
       ],

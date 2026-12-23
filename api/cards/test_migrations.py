@@ -41,10 +41,11 @@ class NoticeLifecycleMigrationTests(TransactionTestCase):
         self.migrate("0008_notice_lifecycle")
         self.assertEqual(list(Notice.objects.order_by("device_id").values_list("status", "attempts", "delivered")),
                          [("delivered", 1, T), ("retry", 2, None), ("failed", 1, None)])
-        self.assertEqual((Person.objects.get().message, Device.objects.count()), ("Hallo", 3))
-        self.assertEqual(token(Person.objects.get(), 2027), link)
+        kept = Person.objects.defer("signature").get()  # a later column
+        self.assertEqual((kept.message, Device.objects.count()), ("Hallo", 3))
+        self.assertEqual(token(kept, 2027), link)
         # The worker of today needs the tables of today.
-        self.migrate("0013_occasion_cards")
+        self.migrate("0014_signature")
         with patch.dict("os.environ", VAPID_PRIVATE="x", CONTACT="x"), \
                 patch("worker.now", return_value=T), patch("worker.webpush") as push:
             worker.tick()

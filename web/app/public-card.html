@@ -1,11 +1,7 @@
 <div class="page guest">
   <button class="skip-link" (click)="focusContent()">Zum Inhalt</button>
   <header>
-    <a class="brand" href="/" aria-label="Sealday Startseite"
-      ><img src="/logo.svg" width="36" height="36" alt="" /><strong
-        >Sealday</strong
-      ></a
-    >
+    <a class="wordmark" href="/" aria-label="Sealday Startseite">Sealday</a>
   </header>
   <main id="content" tabindex="-1">
     @if (error()) {
@@ -52,7 +48,6 @@
       } @else {
         <article pcGreeting tabindex="-1" [p]="p"></article>
         <aside class="sealday-note">
-          <img src="/logo.svg" width="32" height="32" alt="" />
           <div>
             <p>
               <strong>{{ text.sent }}</strong> {{ text.about }}

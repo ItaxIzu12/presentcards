@@ -117,7 +117,7 @@ for (const [kind, designs] of Object.entries(themes))
       const language = i ? "en" : "de";
       // Holidays are not open today, so the answer of the server is invented.
       await page.route("**/api/card", (r) => r.fulfill({
-        json: { name: "Mira", kind, theme, language, headline: "", message: "", closing: "" },
+        json: { name: "Mira", kind, theme, language, headline: "", message: "", closing: "", signature: "Anna" },
       }));
       await page.goto("about:blank");
       await page.goto(CARDS + "/#c/o1.2026." + "a".repeat(64));

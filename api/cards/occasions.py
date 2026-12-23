@@ -55,7 +55,7 @@ SHARED = tuple(FIXED)
 REGIONS = ("de", "at", "ch")
 LANGUAGES = ("de", "en")
 LIMIT = 10
-CARD = {"recipient": 80, "headline": 90, "message": 1200, "closing": 60}
+CARD = {"recipient": 80, "headline": 90, "message": 1200, "closing": 60, "signature": 60}
 FIELDS = {"person", "id", "kind", "label", "day", "month", "year", "region", "occurrence",
           "theme", "language", *CARD}
 
@@ -69,7 +69,7 @@ def card(o, t):
     fresh = o.message_until is not None and o.message_until > t
     return dict(kind=o.kind, theme=o.theme or KINDS[o.kind][1][0], language=o.language,
                 headline=o.headline if fresh else "", message=o.message if fresh else "",
-                closing=o.closing if fresh else "")
+                closing=o.closing if fresh else "", signature=o.signature if fresh else "")
 
 
 def show(o, t):
@@ -224,7 +224,7 @@ def save(user, person_id, occasion_id, fields, opened=None):
         if moved or printed != occasion.recipient:
             # Links already shared were for another day or another name.
             occasion.salt = uuid.uuid4()
-        written = occasion.headline or occasion.message or occasion.closing
+        written = occasion.headline or occasion.message or occasion.closing or occasion.signature
         occasion.message_until = current[2] if written else None
         occasion.save()
         if moved and occasion_id is not None:

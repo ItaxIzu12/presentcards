@@ -2,7 +2,7 @@ import { Component, Input, OnChanges, SimpleChanges, inject, output } from "@ang
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
 import type { Card } from "./types";
-import { wishes, type Group } from "../wishes";
+import { birthdayTopics, type Group } from "../wishes";
 
 type Text = { headline: string; message: string };
 
@@ -15,7 +15,8 @@ type Text = { headline: string; message: string };
 export class Library implements OnChanges {
   app = inject(APP);
   @Input({ required: true }) p!: Pick<Card, "headline" | "message">;
-  @Input() topics: { name: string; groups: Group[] }[] = [{ name: "Geburtstag", groups: wishes }];
+  @Input() topics: { name: string; groups: Group[] }[] = birthdayTopics;
+  @Input() topicLabel = "Für wen";
   apply = output<Text>();
   topic = 0;
   tone = 0;

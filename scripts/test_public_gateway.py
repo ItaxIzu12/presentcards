@@ -98,7 +98,7 @@ auth_headers = {"Origin": "https://cards.example.com:8443", "X-CSRFToken": csrf,
 status, body, headers = guest.request("/api/card", {"link": link}, headers=auth_headers)
 assert status == 200, (status, body)
 card = json.loads(body)
-assert set(card) == {"name", "theme", "headline", "message", "expires"}
+assert set(card) == {"name", "theme", "headline", "message", "signature", "expires"}
 assert card["message"] == "Private greeting"
 assert "no-store" in headers.get("Cache-Control", "")
 assert headers.get("Referrer-Policy") == "no-referrer"
@@ -120,7 +120,7 @@ occasion_link = occasion_token(occasion, occurrence(occasion, moment)[0])
 status, body, _ = guest.request("/api/card", {"link": occasion_link}, headers=auth_headers)
 assert status == 200, (status, body)
 card = json.loads(body)
-assert set(card) == {"kind", "name", "theme", "language", "headline", "message", "closing", "expires"}, set(card)
+assert set(card) == {"kind", "name", "theme", "language", "headline", "message", "closing", "signature", "expires"}, set(card)
 assert card["name"] == "Gateway Pair" and b"Private label" not in body
 assert guest.request("/api/card-interest", {"link": occasion_link}, headers=auth_headers)[0] == 404
 assert guest.request("/api/card", {"link": occasion_link[1:]}, headers=auth_headers)[0] == 404

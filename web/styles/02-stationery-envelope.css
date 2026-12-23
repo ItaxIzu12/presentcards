@@ -164,6 +164,20 @@ pc-card-symbol svg {
   --inside: color-mix(in srgb, var(--card) 72%, var(--text));
   --crease: color-mix(in srgb, var(--gold) 45%, transparent);
 }
+/* Laid paper: fine ribs crossed by wider chain lines, as in handmade sheets.
+   Drawn from the text colour, so it shows on light and dark envelopes. */
+.envelope {
+  --laid:
+    repeating-linear-gradient(
+      color-mix(in srgb, var(--text) 4.5%, transparent) 0 1px,
+      transparent 1px 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--text) 3%, transparent) 0 1px,
+      transparent 1px 30px
+    );
+}
 .mail {
   position: relative;
   display: block;
@@ -180,7 +194,7 @@ pc-card-symbol svg {
 }
 .mail-back {
   inset: 0;
-  background: var(--inside);
+  background: var(--laid) var(--inside);
   border-radius: 10px;
 }
 .mail-letter {
@@ -229,13 +243,13 @@ pc-card-symbol svg {
         transparent calc(50% + 0.6px)
       )
       right bottom / 50% 46% no-repeat,
-    var(--paper);
+    var(--laid) var(--paper);
 }
 .mail-flap {
   z-index: 4;
   inset: 0 0 auto;
   height: 58%;
-  background: var(--fold);
+  background: var(--laid) var(--fold);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   border-radius: 10px 10px 0 0;
   transform-origin: 50% 0;
@@ -355,7 +369,7 @@ pc-card-symbol svg {
   0% {
     z-index: 4;
     transform: rotateX(0);
-    background: var(--fold);
+    background-color: var(--fold);
   }
   49.9% {
     z-index: 4;
@@ -366,7 +380,7 @@ pc-card-symbol svg {
   100% {
     z-index: 1;
     transform: rotateX(180deg);
-    background: var(--inside);
+    background-color: var(--inside);
   }
 }
 @keyframes letter-rise {
