@@ -1,6 +1,6 @@
 # Sealday
 
-Sealday erinnert an die Geburtstage der Menschen, die dir wichtig sind, und macht aus dem Glückwunsch eine Karte im Umschlag, die der Empfänger am Geburtstag ohne Anmeldung öffnet. Verwaltung und Geburtstagsliste sind privat, nur die Kartenlinks sind öffentlich.
+Sealday erinnert an die Geburtstage der Menschen, die dir wichtig sind, und macht aus dem Glückwunsch eine Karte im Umschlag, die der Empfänger am Geburtstag ohne Anmeldung öffnet. Auch an weitere jährliche Anlässe wie einen Hochzeitstag erinnert es, ohne Karte. Verwaltung und Geburtstagsliste sind privat, nur die Kartenlinks sind öffentlich.
 
 Das Repository heißt aus historischen Gründen noch `presentcards`, ebenso Compose-Projekt, Images und Skripte. Sichtbar für Nutzer ist nur der Name Sealday.
 
@@ -52,7 +52,7 @@ Bei jedem Push auf `main` und bei Pull Requests laufen auf GitHub:
 - ShellCheck für alle Skripte
 - Frontend-Build und `scripts/test_service_worker.mjs` für die Logik der `sw.js`
 - `test.sh`: Backend-Tests mit einer Wegwerf-Datenbank, Caddy-Konfiguration und der öffentliche Kartendienst samt Pfadsperren
-- `browser-tests/`: Anmelden, Personen, Karte, Erinnerungen, „Mein Konto“, Bedienung per Tastatur und Barrieren (axe, WCAG 2.2 AA) in Chromium und WebKit
+- `browser-tests/`: Anmelden, Personen, weitere Anlässe, Karte, Erinnerungen, „Mein Konto“, Bedienung per Tastatur und Barrieren (axe, WCAG 2.2 AA) in Chromium und WebKit
 - `scripts/test_operations.sh`: Health-Checks, Überwachung, Sicherung und Wiederherstellung mit der echten `compose.yaml`
 
 Lokal:

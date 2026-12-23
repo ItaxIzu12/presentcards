@@ -3,6 +3,7 @@ import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
 import { zoneCity } from "./dates";
 import type { NextReminder, TodayReminder } from "./types";
+import { occasionNotice, occasionTitle } from "./occasion-names";
 import { workerVersion } from "./worker-version";
 
 /**
@@ -64,7 +65,9 @@ export class Reminders {
   // Today's reminders on this device, as the server last reported them.
   today = signal<TodayReminder[]>([]);
   next = signal<NextReminder | null>(null);
-  missed = signal<{ person: number; date: string }[]>([]);
+  missed = signal<{ person: number; occasion?: number; date: string }[]>([]);
+  // False while this device's service worker would call occasions birthdays.
+  occasionsReady = signal(true);
   senderDown = signal(false);
   checkedAt = signal("");
   rescheduleFeedback = signal("");
@@ -189,8 +192,20 @@ export class Reminders {
       ["delivered", "failed"].includes(n.status),
     );
   }
-  name(id: number) {
-    return this.app.state()?.people.find((p) => p.id === id)?.name ?? "";
+  private find(n: { person: number; occasion?: number }) {
+    const person = this.app.state()?.people.find((p) => p.id === n.person);
+    const occasion = person?.occasions?.find((o) => o.id === n.occasion);
+    // An occasion this page has not loaded yet must not pass for a birthday.
+    return person && (occasion || !n.occasion) ? { person, occasion } : null;
+  }
+  /** "Lena", or "Lena, Hochzeitstag" for an occasion. */
+  name(n: { person: number; occasion?: number }) {
+    const found = this.find(n);
+    if (!found) return n.occasion ? "Anlass" : "";
+    return found.person.name + (found.occasion ? ", " + occasionTitle(found.occasion) : "");
+  }
+  hasOccasions() {
+    return !!this.app.state()?.people.some((p) => p.occasions?.length);
   }
   clock(iso: string | null) {
     return iso
@@ -210,7 +225,8 @@ export class Reminders {
         return "Neu geplant für " + at(n.dueAt) + " Uhr";
       case "due":
         return this.senderDown()
-          ? "Fällig. Der Versand steht gerade still und wird nachgeholt, solange die Karte gilt"
+          ? "Fällig. Der Versand steht gerade still und wird nachgeholt, solange " +
+              (n.occasion ? "der Tag läuft" : "die Karte gilt")
           : "Fällig, geht in der nächsten Minute raus";
       case "sending":
         return "Wird gerade versendet";
@@ -221,7 +237,9 @@ export class Reminders {
       case "failed":
         return "Versand fehlgeschlagen";
       case "expired":
-        return "Nicht mehr gesendet, die Karte ist abgelaufen";
+        return n.occasion
+          ? "Nicht mehr gesendet, der Tag ist vorbei"
+          : "Nicht mehr gesendet, die Karte ist abgelaufen";
       case "skipped":
         return "Zweite Erinnerung entfällt, ihre Stunde ist vorbei";
     }
@@ -260,8 +278,9 @@ export class Reminders {
   nextReminder() {
     const app = this.app;
     const next = this.next();
-    const person = app.state()?.people.find((p) => p.id === next?.person);
-    if (!next || !person) return null;
+    const found = next && this.find(next);
+    if (!found) return null;
+    const { person, occasion } = found;
     // A reminder in the person's local time is shown in that time zone.
     const there = next.kind === "recipient" && person.zone !== app.zone;
     const timeZone = there ? person.zone : app.zone;
@@ -278,12 +297,18 @@ export class Reminders {
       timeZone,
     });
     return {
-      name: person.name,
+      name: this.name(next),
+      notice: occasion
+        ? this.r.showName
+          ? occasionNotice(person.name, occasion)
+          : "Heute ist ein Anlass aus deiner Liste."
+        : (this.r.showName ? person.name + " hat heute" : "Heute hat jemand") +
+          " Geburtstag. Die Karte ist bereit.",
       text: date + " um " + time + " Uhr" + (there ? " in " + app.city(person) : ""),
-      when: app.when(person),
+      when: app.when({ ...person, ...occasion }),
     };
   }
-  /** People this device was never reminded of last week, e.g. after an outage. */
+  /** What this device was never reminded of last week, e.g. after an outage. */
   missedText() {
     return this.missed()
       .map((n) => {
@@ -292,7 +317,7 @@ export class Reminders {
           month: "long",
           timeZone: "UTC",
         });
-        return this.name(n.person) + " (" + day + ")";
+        return this.name(n) + " (" + day + ")";
       })
       .join(", ");
   }
@@ -300,6 +325,7 @@ export class Reminders {
     this.today.set(status.today ?? []);
     this.next.set(status.next ?? null);
     this.missed.set(status.missed ?? []);
+    this.occasionsReady.set(status.occasionsReady !== false);
     this.senderDown.set(status.senderDown === true);
     this.checkedAt.set(this.clock(status.now));
   }
@@ -320,7 +346,7 @@ export class Reminders {
           localStorage.removeItem("push");
           app.infoTitle.set("Erinnerungen deaktiviert");
           app.info.set(
-            "Dieses Gerät bekommt keine Geburtstags-Erinnerungen mehr.",
+            "Dieses Gerät bekommt keine Erinnerungen mehr.",
           );
         }
         await this.checkPush();
@@ -366,7 +392,7 @@ export class Reminders {
     const r = this.r;
     const rule =
       r.mode === "smart"
-        ? " Lebt sie in einer anderen Zeitzone, kommt zusätzlich eine um 8 Uhr bei ihr."
+        ? " Lebt die Person in einer anderen Zeitzone, kommt zusätzlich eine um 8 Uhr bei ihr."
         : r.mode === "recipient"
           ? " Es gilt die Uhrzeit am Ort der Person."
           : " Es gilt deine Uhrzeit.";
@@ -377,7 +403,7 @@ export class Reminders {
         : "Erinnerungen aktiviert",
     );
     app.info.set(
-      "Am Geburtstag einer Person bekommst du um " +
+      "An Geburtstagen und Anlässen bekommst du um " +
         r.hour +
         ":00 Uhr eine Push-Nachricht auf diesem Gerät." +
         rule +

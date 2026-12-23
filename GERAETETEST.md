@@ -38,6 +38,9 @@ Ergebnis eintragen: ok, Fehler oder nicht geprüft (bisher „keine Angabe“), 
 | 16 | Worker vor der Uhrzeit stoppen, 10 Minuten danach starten | App meldet, dass der Versand stillsteht; danach kommt die Mitteilung | keine Angabe | keine Angabe | keine Angabe |
 | 17 | Server vor der Uhrzeit neu starten | eine Mitteilung, keine doppelte | keine Angabe | keine Angabe | keine Angabe |
 | 18 | Testperson in Shanghai, Uhrzeit 20:00, Gerät in Deutschland | Mitteilung um 20:00 am Tag davor | keine Angabe | keine Angabe | keine Angabe |
+| 19 | Person mit Geburtstag und zwei Anlässen heute, Namen aus | drei getrennte Mitteilungen, bei den Anlässen „Heute ist ein Anlass aus deiner Liste.“ | keine Angabe | keine Angabe | keine Angabe |
+| 20 | Wie 19, Namen an, „Heute erneut erinnern“ | die Mitteilungen nennen Name und Anlass, keine nennt einen Anlass Geburtstag | keine Angabe | keine Angabe | keine Angabe |
+| 21 | Mitteilung zu einem Anlass antippen | die Person öffnet sich | keine Angabe | keine Angabe | keine Angabe |
 
 Zu jedem Durchlauf notieren: Datum, Gerät, Systemversion, Browserversion, Commit.
 

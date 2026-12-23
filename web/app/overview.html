@@ -1,5 +1,6 @@
 @let s = app.state()!;
-@let rows = list();
+@let rows = this.rows();
+@let today = todayOccasions();
 @let first = heroes();
 
 <!-- The envelope recipients open later, sealed, in the colours of the card. -->
@@ -69,14 +70,19 @@
   </div>
 </ng-template>
 
-<ng-template #entry let-p>
-  <li class="entry" [id]="'p' + p.id">
+<ng-template #entry let-e>
+  @let p = e.person;
+  @let o = e.occasion;
+  <li class="entry" [id]="e.key">
     <div class="entry-date">
-      <b>{{ dayOf(p) }}</b>
+      <b>{{ dayOf(e) }}</b>
       @if (!app.tab) {
-        <span>{{ weekdayOf(p) }}</span>
+        <span>{{ weekdayOf(e) }}</span>
       }
     </div>
+    @if (o) {
+      <span class="entry-mark" aria-hidden="true"><i class="calendar"></i></span>
+    } @else {
     <button
       type="button"
       [class]="'entry-card ' + p.theme"
@@ -87,17 +93,26 @@
     >
       <span class="mini-mail" aria-hidden="true"></span>
     </button>
+    }
     <div class="entry-who">
       <h3>{{ p.name }}</h3>
       <p>
-        <span>{{ app.when(p) }}</span>
+        @if (o) {
+          <span>{{ occasionTitle(o) }}</span>
+        }
+        <!-- Today's occasions already stand under "Heute" in the overview. -->
+        @if (!o || app.tab || app.query || !app.active(e)) {
+          <span>{{ app.when(e) }}</span>
+        }
         @if (p.zone !== app.zone) {
           <span>In {{ app.city(p) }} ist es {{ app.time(p) }} Uhr</span>
         }
       </p>
-      <ng-container *ngTemplateOutlet="missed; context: { $implicit: p }" />
+      @if (!o) {
+        <ng-container *ngTemplateOutlet="missed; context: { $implicit: p }" />
+      }
     </div>
-    @if (app.active(p)) {
+    @if (!o && app.active(p)) {
       <button type="button" class="entry-share" (click)="app.share(p)">
         <i class="send"></i>Teilen
       </button>
@@ -105,8 +120,8 @@
     <button
       type="button"
       class="icon"
-      (click)="app.change(p)"
-      [attr.aria-label]="p.name + ' bearbeiten'"
+      (click)="app.change(p, o?.id)"
+      [attr.aria-label]="p.name + (o ? ', ' + occasionTitle(o) : '') + ' bearbeiten'"
       title="Bearbeiten"
     >
       <i class="pencil"></i>
@@ -180,6 +195,17 @@
   <h1>Suche</h1>
 }
 
+@if (today.length) {
+  <div class="today-occasions">
+    <h2 id="today-occasions">Heute</h2>
+    <ul class="entries" aria-labelledby="today-occasions">
+      @for (e of today; track e.key) {
+        <ng-container *ngTemplateOutlet="entry; context: { $implicit: e }" />
+      }
+    </ul>
+  </div>
+}
+
 <div class="people-feed" [class.by-month]="!app.tab">
   @if (s.people.length) {
     <div class="list-tools">
@@ -237,22 +263,22 @@
           <span class="weekday" aria-hidden="true">{{ w }}</span>
         }
         @for (cell of grid.cells; track cell.day) {
-          @if (cell.people.length) {
+          @if (cell.entries.length) {
             <button
               class="cell has"
               [class.today]="cell.today"
               [style.grid-column-start]="
                 $first ? grid.offset + 1 : null
               "
-              (click)="jumpTo(cell.people[0])"
+              (click)="jumpTo(cell.entries[0])"
             >
               <span class="num">{{ cell.day }}</span>
               <span class="sr-only">{{ monthNames[app.calMonth] }}</span>
-              @for (person of cell.people; track person.id) {
+              @for (e of cell.entries; track e.key) {
                 @if (!$first) {
                   <span class="sr-only">und</span>
                 }
-                <span class="cal-name">{{ person.name }}</span>
+                <span class="cal-name" [class.occasion]="e.occasion">{{ e.person.name }}{{ e.occasion ? ", " + occasionTitle(e.occasion) : "" }}</span>
               }
             </button>
           } @else {
@@ -275,19 +301,18 @@
         @if (app.query) {
           {{ rows.length }} Treffer
         } @else {
-          {{ rows.length }}
-          {{ rows.length === 1 ? "Geburtstag" : "Geburtstage" }}
+          {{ countLabel(rows) }}
         }
       </h2>
       <ul class="entries">
-        @for (p of rows.slice(0, app.shown); track p.id) {
-          <ng-container *ngTemplateOutlet="entry; context: { $implicit: p }" />
+        @for (e of rows.slice(0, app.shown); track e.key) {
+          <ng-container *ngTemplateOutlet="entry; context: { $implicit: e }" />
         }
       </ul>
     } @else if (app.query) {
       <p class="month-empty">
-        Niemand gefunden. Prüfe die Schreibweise oder such nach einem Teil des
-        Namens.
+        Nichts gefunden. Prüfe die Schreibweise oder such nach einem Teil des
+        Namens oder Anlasses.
       </p>
     } @else {
       <p class="month-empty">
@@ -299,8 +324,8 @@
       <div class="month-group">
         <h2 [id]="'m' + g.key">{{ g.title }}</h2>
         <ul class="entries" [attr.aria-labelledby]="'m' + g.key">
-          @for (p of g.people; track p.id) {
-            <ng-container *ngTemplateOutlet="entry; context: { $implicit: p }" />
+          @for (e of g.entries; track e.key) {
+            <ng-container *ngTemplateOutlet="entry; context: { $implicit: e }" />
           }
         </ul>
       </div>

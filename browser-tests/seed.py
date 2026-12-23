@@ -16,7 +16,7 @@ from django.contrib.auth import BACKEND_SESSION_KEY, HASH_SESSION_KEY, SESSION_K
 from django.contrib.auth.models import User
 from django.utils.timezone import now
 from cards.calendar import occurrence, token
-from cards.models import Bucket, Person
+from cards.models import Bucket, Occasion, Person
 
 wanted = json.loads(sys.argv[1])
 # All tests share one IP address, so each one starts with fresh limits.
@@ -34,6 +34,10 @@ for entry in wanted.get("people", []):
     if person.headline or person.message:
         person.message_until = expiry
     person.save()
+    for item in entry.get("occasions", []):
+        when = now().astimezone(ZoneInfo("Europe/Berlin")).date() + timedelta(days=item.get("inDays", 0))
+        Occasion.objects.create(person=person, kind=item["kind"], label=item.get("label", ""),
+                                day=when.day, month=when.month)
     people.append({"name": person.name, "id": person.pk, "link": token(person, year)})
 session = import_module(settings.SESSION_ENGINE).SessionStore()
 session[SESSION_KEY] = str(user.pk)

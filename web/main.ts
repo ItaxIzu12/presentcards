@@ -6,7 +6,7 @@ import { bootstrapApplication } from "@angular/platform-browser";
 import { Admin } from "./admin";
 import { Account } from "./app/account";
 import { APP } from "./app/app-ref";
-import { isActive, whenLabel, zoneCity } from "./app/dates";
+import { isActive, whenLabel, zoneCity, type Dated } from "./app/dates";
 import { designs, suggestion } from "./app/designs";
 import { Editor } from "./app/editor";
 import { Greeting } from "./app/greeting";
@@ -108,6 +108,8 @@ export class App {
   calYear = new Date().getFullYear();
   calMonth = new Date().getMonth();
   edit: Person | null = null;
+  // The occasion the editor opens with, if one was chosen in a list.
+  editOccasion = 0;
   switchTab(i: number) {
     this.tab = i;
     this.info.set("");
@@ -126,10 +128,10 @@ export class App {
   }
 
   // People, as every screen shows them
-  active(p: Person) {
+  active(p: Dated) {
     return isActive(p, this.now());
   }
-  when(p: Person) {
+  when(p: Dated) {
     return whenLabel(p, this.now());
   }
   month(p: Person) {
@@ -159,19 +161,21 @@ export class App {
       message: "",
     };
   }
-  change(p: Person) {
+  change(p: Person, occasion = 0) {
     window.scrollTo(0, 0);
+    this.editOccasion = occasion;
     this.edit = { rotation: "fixed", ...p };
   }
   saveGreeting(p: Person) {
     return this.request("save", {
       ...p,
+      occasions: undefined, // saved on their own
       headline: p.headline?.trim() || "",
       message: p.message.trim(),
     });
   }
   remove(p: Person) {
-    if (confirm("Person und Karte löschen?"))
+    if (confirm(p.occasions?.length ? "Person, Karte und Anlässe löschen?" : "Person und Karte löschen?"))
       this.request("delete", { id: p.id });
   }
   renew(p: Person) {
@@ -254,9 +258,14 @@ export class App {
       throw Error("Keine Verbindung zu Sealday. Bitte später erneut versuchen.");
     });
     if (op === "state" && res.status === 304 && tag) return null;
-    // The own account explains its refusals, everything else stays general.
+    // These explain their refusals, everything else stays general.
+    const explained = op.startsWith("account/")
+      ? [400, 403]
+      : op.startsWith("occasions/")
+        ? [400, 409]
+        : [];
     const reason =
-      !res.ok && op.startsWith("account/") && [400, 403].includes(res.status)
+      !res.ok && explained.includes(res.status)
         ? (await res.json().catch(() => ({}))).error
         : "";
     if (!res.ok)

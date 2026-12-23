@@ -3,10 +3,19 @@ import { NgTemplateOutlet } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
 import { designName } from "./designs";
-import { calendarCells, initials, monthNames, weekdays } from "./dates";
-import type { Person } from "./types";
+import { calendarCells, initials, monthNames, weekdays, type Dated } from "./dates";
+import { occasionTitle } from "./occasion-names";
+import type { Occasion, Person } from "./types";
 
-/** Overview and calendar tabs: the people list, and the month grid above it. */
+/** One row or calendar mark: a birthday, or an occasion if one is given. */
+type Entry = Required<Pick<Person, "start" | "expires" | "zone" | "day" | "month">> & {
+  key: string;
+  year: number;
+  person: Person;
+  occasion?: Occasion;
+};
+
+/** Overview and calendar tabs: birthdays and occasions, and the month grid above it. */
 @Component({
   selector: "pc-overview",
   imports: [FormsModule, NgTemplateOutlet],
@@ -17,12 +26,16 @@ export class Overview {
   designName = designName;
   monthNames = monthNames;
   weekdays = weekdays;
+  occasionTitle = occasionTitle;
 
   /** Everyone whose card is open now, otherwise everyone on the next date. */
   heroes() {
     const app = this.app;
     if (app.tab || app.query) return [];
-    const people = this.list();
+    const people = app
+      .state()!
+      .people.slice()
+      .sort((a, b) => Date.parse(a.start!) - Date.parse(b.start!));
     const open = people.filter((p) => app.active(p));
     if (open.length) return open;
     const next = people[0];
@@ -41,28 +54,41 @@ export class Overview {
       " Geburtstag"
     );
   }
-  /** The people after the heroes, grouped by the month of their next birthday. */
+  /** The envelope belongs to birthdays, so today's occasions get their own list. */
+  todayOccasions() {
+    const app = this.app;
+    if (app.tab || app.query) return [];
+    return this.list().filter((e) => e.occasion && app.active(e));
+  }
+  /** What the list below shows: everything that is not already above it. */
+  rows() {
+    const above = new Set([
+      ...this.heroes().map((p) => "p" + p.id),
+      ...this.todayOccasions().map((e) => e.key),
+    ]);
+    return this.list().filter((e) => !above.has(e.key));
+  }
+  /** The rows grouped by month. */
   months() {
     const app = this.app;
     const year = new Date(app.now()).getFullYear();
-    const groups: { key: string; title: string; people: Person[] }[] = [];
-    for (const p of this.list().slice(this.heroes().length, app.shown)) {
-      const key = p.occurrenceYear + "-" + p.month;
+    const groups: { key: string; title: string; entries: Entry[] }[] = [];
+    for (const e of this.rows().slice(0, app.shown)) {
+      const key = e.year + "-" + e.month;
       if (groups.at(-1)?.key !== key)
         groups.push({
           key,
           title:
-            monthNames[p.month - 1] +
-            (p.occurrenceYear === year ? "" : " " + p.occurrenceYear),
-          people: [],
+            monthNames[e.month - 1] + (e.year === year ? "" : " " + e.year),
+          entries: [],
         });
-      groups.at(-1)!.people.push(p);
+      groups.at(-1)!.entries.push(e);
     }
     return groups;
   }
   // Dates come from the API's start time, so 29 February shows the day the
   // card really opens.
-  private date(p: Person, options: Intl.DateTimeFormatOptions) {
+  private date(p: Dated, options: Intl.DateTimeFormatOptions) {
     return new Date(p.start!).toLocaleDateString("de-DE", {
       timeZone: p.zone,
       ...options,
@@ -71,10 +97,10 @@ export class Overview {
   fullDate(p: Person) {
     return this.date(p, { weekday: "long", day: "numeric", month: "long" });
   }
-  weekdayOf(p: Person) {
+  weekdayOf(p: Dated) {
     return this.date(p, { weekday: "short" });
   }
-  dayOf(p: Person) {
+  dayOf(p: Entry) {
     return this.app.tab ? p.day : parseInt(this.date(p, { day: "numeric" }));
   }
   /** End of the card link in the sender's own time. */
@@ -93,17 +119,57 @@ export class Overview {
   initial(p: Person) {
     return Array.from(initials(p.name))[0] ?? "";
   }
+  private entries() {
+    return (this.app.state()?.people ?? []).flatMap((p): Entry[] => [
+      {
+        key: "p" + p.id,
+        person: p,
+        zone: p.zone,
+        day: p.day,
+        month: p.month,
+        year: p.occurrenceYear!,
+        start: p.start!,
+        expires: p.expires!,
+      },
+      ...(p.occasions ?? []).map((o) => ({
+        key: "o" + o.id,
+        person: p,
+        occasion: o,
+        zone: p.zone,
+        day: o.day,
+        month: o.month,
+        year: o.year,
+        start: o.start,
+        expires: o.expires,
+      })),
+    ]);
+  }
+  /** Birthdays and occasions, filtered and sorted for the current view. */
   list() {
     const app = this.app;
     const query = app.query.toLocaleLowerCase().trim();
-    const people = app
-      .state()!
-      .people.filter((p) => p.name.toLocaleLowerCase().includes(query));
+    const found = this.entries().filter((e) =>
+      (e.person.name + (e.occasion ? " " + occasionTitle(e.occasion) : ""))
+        .toLocaleLowerCase()
+        .includes(query),
+    );
     return app.tab
-      ? people
-          .filter((p) => query || p.month === app.calMonth + 1)
+      ? found
+          .filter((e) => query || e.month === app.calMonth + 1)
           .sort((a, b) => a.month - b.month || a.day - b.day)
-      : people.sort((a, b) => Date.parse(a.start!) - Date.parse(b.start!));
+      : found.sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+  }
+
+  /** "3 Geburtstage, 1 Anlass" */
+  countLabel(rows: Entry[]) {
+    const occasions = rows.filter((e) => e.occasion).length;
+    const birthdays = rows.length - occasions;
+    return [
+      birthdays && birthdays + (birthdays === 1 ? " Geburtstag" : " Geburtstage"),
+      occasions && occasions + (occasions === 1 ? " Anlass" : " Anlässe"),
+    ]
+      .filter(Boolean)
+      .join(", ");
   }
 
   // Calendar month view.
@@ -112,12 +178,7 @@ export class Overview {
   }
   calendarCells() {
     const app = this.app;
-    return calendarCells(
-      app.calYear,
-      app.calMonth,
-      app.now(),
-      app.state()?.people ?? [],
-    );
+    return calendarCells(app.calYear, app.calMonth, app.now(), this.entries());
   }
   shiftMonth(step: number) {
     const app = this.app;
@@ -140,8 +201,8 @@ export class Overview {
     );
   }
 
-  // Lists show 8 people at a time; "Weitere anzeigen" adds the next 8.
-  showMore(rows: Person[]) {
+  // Lists show 8 entries at a time; "Weitere anzeigen" adds the next 8.
+  showMore(rows: Entry[]) {
     const app = this.app;
     const first = rows[app.shown];
     app.shown += app.pageSize;
@@ -149,18 +210,18 @@ export class Overview {
     if (first)
       setTimeout(() =>
         document
-          .querySelector<HTMLElement>("#p" + first.id + " button")
+          .querySelector<HTMLElement>("#" + first.key + " button")
           ?.focus(),
       );
   }
-  jumpTo(p: Person) {
+  jumpTo(e: Entry) {
     const app = this.app;
-    const index = this.list().findIndex((q) => q.id === p.id);
+    const index = this.list().findIndex((other) => other.key === e.key);
     if (index >= app.shown)
       app.shown = Math.ceil((index + 1) / app.pageSize) * app.pageSize;
     setTimeout(() =>
       document
-        .getElementById("p" + p.id)
+        .getElementById(e.key)
         ?.scrollIntoView({ behavior: "smooth", block: "center" }),
     );
   }
