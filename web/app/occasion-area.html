@@ -1,4 +1,3 @@
-@let people = app.state()!.people;
 @let next = coming();
 
 <!-- The envelope the recipient opens later, with the trim of its collection. -->
@@ -14,7 +13,7 @@
 
 <ng-template #actions let-c>
   @if (active(c)) {
-    <button type="button" class="entry-share" [attr.aria-label]="'Karte teilen: ' + c.person.name" (click)="share(c)">
+    <button type="button" class="entry-share" [attr.aria-label]="'Karte teilen: ' + c.name" (click)="share(c)">
       <i class="send"></i>Teilen
     </button>
   }
@@ -22,7 +21,7 @@
     type="button"
     class="icon"
     title="Bearbeiten"
-    [attr.aria-label]="c.person.name + ', ' + title(c.occasion) + ' bearbeiten'"
+    [attr.aria-label]="c.name + ', ' + title(c.occasion) + ' bearbeiten'"
     (click)="edit(c)"
   >
     <i class="pencil"></i>
@@ -35,13 +34,13 @@
       type="button"
       [class]="'entry-card ' + c.occasion.theme"
       aria-haspopup="dialog"
-      [attr.aria-label]="'Vorschau: ' + c.person.name + ', ' + title(c.occasion)"
+      [attr.aria-label]="'Vorschau: ' + c.name + ', ' + title(c.occasion)"
       (click)="preview(c)"
     >
       <span class="mini-mail" aria-hidden="true"></span>
     </button>
     <div class="entry-who">
-      <h3>{{ cardOf(c.person, c.occasion).name }}</h3>
+      <h3>{{ cardOf(c).name }}</h3>
       <p><span>{{ written(c.occasion) ? "Text steht" : "Noch ohne eigenen Text" }}</span></p>
     </div>
     <ng-container *ngTemplateOutlet="actions; context: { $implicit: c }" />
@@ -50,7 +49,7 @@
 
 <div class="heading">
   <h1>Anlässe</h1>
-  @if (people.length && (next.length || past().length)) {
+  @if (next.length || past().length) {
     <button type="button" aria-label="Anlass hinzufügen" title="Anlass hinzufügen" (click)="addNext()">
       <i class="plus"></i><span>Anlass hinzufügen</span>
     </button>
@@ -68,13 +67,7 @@
   </div>
 }
 
-@if (!people.length) {
-  <div class="occasions-empty">
-    <h2>Eine Karte braucht jemanden, der sie bekommt</h2>
-    <p>Trag zuerst eine Person ein. Danach wählst du hier den Anlass.</p>
-    <button type="button" (click)="app.create()"><i class="plus"></i>Person hinzufügen</button>
-  </div>
-} @else if (!next.length && !past().length) {
+@if (!next.length && !past().length) {
   <div class="occasions-empty">
     <h2>Wofür möchtest du eine Karte schreiben?</h2>
     <p>
@@ -116,13 +109,13 @@
               type="button"
               [class]="'event-mail envelope ' + c.occasion.theme + ' ' + trim(c.occasion)"
               aria-haspopup="dialog"
-              [attr.aria-label]="'Vorschau: ' + c.person.name + ', ' + e.title"
+              [attr.aria-label]="'Vorschau: ' + c.name + ', ' + e.title"
               (click)="preview(c)"
             >
               <ng-container *ngTemplateOutlet="mail; context: { $implicit: c }" />
             </button>
             <div class="event-who">
-              <h3>{{ cardOf(c.person, c.occasion).name }}</h3>
+              <h3>{{ cardOf(c).name }}</h3>
               <p>{{ written(c.occasion) ? "Text steht" : "Noch ohne eigenen Text" }}</p>
             </div>
             <ng-container *ngTemplateOutlet="actions; context: { $implicit: c }" />
@@ -130,7 +123,7 @@
         }
       </ul>
       }
-      @if (repeatable(e) && e.cards.length < people.length) {
+      @if (repeatable(e)) {
         <button type="button" class="light" (click)="add(e.kind, e)">
           <i class="plus"></i>Noch eine Karte zu {{ e.title }}
         </button>
@@ -159,14 +152,14 @@
         @for (c of e.cards; track c.occasion.id) {
           <li class="entry">
             <div class="entry-who">
-              <h3>{{ c.person.name }}</h3>
+              <h3>{{ c.name }}</h3>
               <p><span>{{ e.title }}</span><span>{{ date(c, { dateStyle: "long" }) }}</span></p>
             </div>
             <button
               type="button"
               class="icon"
               title="Löschen"
-              [attr.aria-label]="c.person.name + ', ' + e.title + ' löschen'"
+              [attr.aria-label]="c.name + ', ' + e.title + ' löschen'"
               (click)="remove(c)"
             >
               <i class="trash-2"></i>
@@ -183,14 +176,14 @@
     <div class="sheet-head">
       <div>
         <small>{{ title(c.occasion) }}, {{ date(c, { day: "numeric", month: "long" }) }}</small>
-        <h2 id="occasion-preview-title">{{ c.person.name }}</h2>
+        <h2 id="occasion-preview-title">{{ c.name }}</h2>
       </div>
       <button type="button" class="icon close" aria-label="Schließen" title="Schließen" (click)="closePreview()">
         <i class="x"></i>
       </button>
     </div>
     <div class="sheet-body" tabindex="0" role="region" aria-label="Karte">
-      <article pcGreeting [p]="cardOf(c.person, c.occasion)"></article>
+      <article pcGreeting [p]="cardOf(c)"></article>
     </div>
     <pc-toast></pc-toast>
     <div class="sheet-actions">

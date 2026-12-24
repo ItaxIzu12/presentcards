@@ -119,6 +119,13 @@ button.kind i {
 .occasion-date.with-year {
   grid-template-columns: 1fr 2fr 1.2fr;
 }
+.occasion-recipient {
+  margin-top: 24px;
+}
+.occasion-recipient .mode-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  margin-top: 12px;
+}
 .occasion-designs {
   margin-top: 32px;
   padding-top: 28px;

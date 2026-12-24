@@ -72,7 +72,7 @@
 
 <ng-template #entry let-e>
   @let p = e.person;
-  @let o = e.occasion;
+  @let o = e.card?.occasion;
   <li class="entry" [id]="e.key">
     <div class="entry-date">
       <b>{{ dayOf(e) }}</b>
@@ -84,7 +84,7 @@
       <button
         type="button"
         [class]="'entry-card ' + o.theme"
-        [attr.aria-label]="'Unter Anlässe ansehen: ' + p.name + ', ' + occasionTitle(o)"
+        [attr.aria-label]="'Unter Anlässe ansehen: ' + e.name + ', ' + occasionTitle(o)"
         title="Unter Anlässe ansehen"
         (click)="app.showOccasion(o.id)"
       >
@@ -95,7 +95,7 @@
       type="button"
       [class]="'entry-card ' + p.theme"
       aria-haspopup="dialog"
-      [attr.aria-label]="'Vorschau: ' + p.name + ', Motiv ' + designName(p.theme)"
+      [attr.aria-label]="'Vorschau: ' + e.name + ', Motiv ' + designName(p.theme)"
       [title]="'Vorschau, Motiv ' + designName(p.theme)"
       (click)="app.preview(p)"
     >
@@ -103,14 +103,14 @@
     </button>
     }
     <div class="entry-who">
-      <h3>{{ p.name }}</h3>
+      <h3>{{ e.name }}</h3>
       <p>
         @if (o) {
           <span>{{ occasionTitle(o) }}</span>
         }
         <span>{{ app.when(e) }}</span>
-        @if (p.zone !== app.zone) {
-          <span>In {{ app.city(p) }} ist es {{ app.time(p) }} Uhr</span>
+        @if (e.zone !== app.zone) {
+          <span>In {{ app.city(e) }} ist es {{ app.time(e) }} Uhr</span>
         }
       </p>
       @if (!o) {
@@ -126,7 +126,7 @@
       type="button"
       class="icon"
       (click)="edit(e)"
-      [attr.aria-label]="p.name + (o ? ', ' + occasionTitle(o) : '') + ' bearbeiten'"
+      [attr.aria-label]="e.name + (o ? ', ' + occasionTitle(o) : '') + ' bearbeiten'"
       title="Bearbeiten"
     >
       <i class="pencil"></i>
@@ -148,7 +148,7 @@
       <i class="plus"></i><span>Person hinzufügen</span>
     </button>
   </div>
-} @else if (!s.people.length) {
+} @else if (!s.people.length && !app.query) {
   <div class="next">
     <div class="next-text">
       <h1>Wem möchtest du als Erstes gratulieren?</h1>
@@ -223,7 +223,7 @@
 }
 
 <div class="people-feed" [class.by-month]="!app.tab">
-  @if (s.people.length) {
+  @if (s.people.length || s.occasions?.length) {
     <div class="list-tools">
       <label class="find"
         ><i class="search"></i
@@ -231,9 +231,11 @@
           aria-label="Person suchen"
           type="search"
           [placeholder]="
-            s.people.length === 1
-              ? 'Person suchen'
-              : s.people.length + ' Personen durchsuchen'
+            s.people.length > 1
+              ? s.people.length + ' Personen durchsuchen'
+              : s.people.length
+                ? 'Person suchen'
+                : 'Anlass suchen'
           "
           [(ngModel)]="app.query"
           (ngModelChange)="app.resetShown()"
@@ -294,7 +296,7 @@
                 @if (!$first) {
                   <span class="sr-only">und</span>
                 }
-                <span class="cal-name" [class.occasion]="e.occasion">{{ e.person.name }}{{ e.occasion ? ", " + occasionTitle(e.occasion) : "" }}</span>
+                <span class="cal-name" [class.occasion]="e.card">{{ e.name }}{{ e.card ? ", " + occasionTitle(e.card.occasion) : "" }}</span>
               }
             </button>
           } @else {

@@ -34,8 +34,14 @@ class Occasion(m.Model):
     calendar.py knows when it takes place. Day and month are always filled;
     for a movable holiday they hold the date it had when it was saved, which
     only a previous release still reads. The label never leaves the account.
+
+    The card goes either to a saved person, whose name and time zone count, or
+    to a recipient of its own (a family, a team). Then the account, the name
+    and the time zone are here. The database refuses anything in between.
     """
-    person = m.ForeignKey(Person, on_delete=m.CASCADE)
+    person = m.ForeignKey(Person, null=True, on_delete=m.CASCADE)
+    account = m.ForeignKey(User, null=True, on_delete=m.CASCADE)  # only without a person
+    own_zone = m.CharField(max_length=64, blank=True, default="", db_default="")  # only without a person
     kind = m.CharField(max_length=12)  # see KINDS in occasions.py
     label = m.CharField(max_length=60, blank=True, default="")  # custom and milestone
     day = m.PositiveSmallIntegerField()
@@ -43,10 +49,12 @@ class Occasion(m.Model):
     # Everything below came later: database defaults keep the previous release working.
     year = m.PositiveSmallIntegerField(null=True)  # only for an event that happens once
     region = m.CharField(max_length=2, blank=True, default="", db_default="")  # only for Father's Day
-    # The card. Empty means: the person's name, the first design, the standard text.
+    # The card. Empty means: the person's name, the first design, the standard
+    # text. Without a person the recipient is never empty.
     recipient = m.CharField(max_length=80, blank=True, default="", db_default="")
     theme = m.CharField(max_length=20, blank=True, default="", db_default="")
     language = m.CharField(max_length=2, default="de", db_default="de")
+    plural = m.BooleanField(default=False, db_default=False)  # German texts say "ihr" instead of "du"
     headline = m.CharField(max_length=90, blank=True, default="", db_default="")
     message = m.CharField(max_length=1200, blank=True, default="", db_default="")
     closing = m.CharField(max_length=60, blank=True, default="", db_default="")
@@ -54,13 +62,29 @@ class Occasion(m.Model):
     message_until = m.DateTimeField(null=True)
     salt = m.UUIDField(null=True, default=uuid.uuid4)
 
+    class Meta:
+        constraints = [m.CheckConstraint(
+            name="cards_occasion_one_recipient",
+            condition=m.Q(person__isnull=False, account=None, own_zone="")
+            | (m.Q(person=None, account__isnull=False) & ~m.Q(own_zone="") & ~m.Q(recipient="")))]
+
+    @classmethod
+    def of(cls, user):
+        """Everything this account entered, with and without a person."""
+        return cls.objects.filter(m.Q(person__owner=user) | m.Q(account=user)).select_related("person")
+
     @property
     def zone(self):
-        return self.person.zone
+        return self.person.zone if self.person else self.own_zone
 
     @property
     def owner_id(self):
-        return self.person.owner_id
+        return self.person.owner_id if self.person else self.account_id
+
+    @property
+    def name(self):
+        """What the account calls the recipient. On the card "recipient" comes first."""
+        return self.person.name if self.person else self.recipient
 
 
 class Signer(m.Model):

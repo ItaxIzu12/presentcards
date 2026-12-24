@@ -101,8 +101,8 @@ def state(r):
         versions = (versions, cursor.fetchone()[0])
         cursor.execute("""
             SELECT string_agg(o.id::text || ':' || o.xmin::text, ',' ORDER BY o.id)
-            FROM cards_occasion o JOIN cards_person p ON p.id = o.person_id
-            WHERE p.owner_id = %s
+            FROM cards_occasion o LEFT JOIN cards_person p ON p.id = o.person_id
+            WHERE COALESCE(p.owner_id, o.account_id) = %s
         """, [r.user.pk])
         versions = (*versions, cursor.fetchone()[0])
         cursor.execute("""
@@ -114,8 +114,8 @@ def state(r):
         cursor.execute("""
             SELECT string_agg(s.id::text || ':' || s.xmin::text, ',' ORDER BY s.id)
             FROM cards_signer s LEFT JOIN cards_occasion o ON o.id = s.occasion_id
-            JOIN cards_person p ON p.id = COALESCE(s.person_id, o.person_id)
-            WHERE p.owner_id = %s
+            LEFT JOIN cards_person p ON p.id = COALESCE(s.person_id, o.person_id)
+            WHERE COALESCE(p.owner_id, o.account_id) = %s
         """, [r.user.pk])
         versions = (*versions, cursor.fetchone()[0])
     if not r.META.get("CSRF_COOKIE"):
@@ -135,18 +135,21 @@ def state(r):
             return HttpResponseNotModified(headers={"ETag": supplied})
     summary = summaries(r.user, t)
     people = [show(p, t, True, summary) for p in people_of(r.user)]
+    own = occasions.without_person(r.user, t)
     # The next occurrence, message and link can change without a database write.
     until = int(t.timestamp()) + 900
-    for person in people:
-        for item in (person, *(o for o in person["occasions"] if not o["past"])):
-            until = min(until, int(datetime.fromisoformat(item["expires"]).timestamp()))
-    response = state_data(r, people)
+    dated = [*people, *(o for o in (*own, *(o for p in people for o in p["occasions"])) if not o["past"])]
+    for item in dated:
+        until = min(until, int(datetime.fromisoformat(item["expires"]).timestamp()))
+    response = state_data(r, people, own)
     response["ETag"] = tag(until)
     return response
 
 
-def state_data(r, people=None, **extra):
+def state_data(r, people=None, own=None, **extra):
     t = now()
+    if own is None:
+        own = occasions.without_person(r.user, t) if r.user.is_authenticated else []
     return JsonResponse(
         dict(
             csrf=get_token(r),
@@ -163,6 +166,8 @@ def state_data(r, people=None, **extra):
             ]
             if r.user.is_authenticated
             else [],
+            # Those of a person are with the person.
+            occasions=own,
         )
     )
 

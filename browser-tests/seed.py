@@ -26,6 +26,25 @@ Bucket.objects.all().delete()
 password = "Erfundenes-Testpasswort-" + uuid.uuid4().hex[:8]
 make = User.objects.create_superuser if wanted.get("admin") else User.objects.create_user
 user = make("test-" + uuid.uuid4().hex[:10], password=password)
+
+
+def occasion_for(item, **whose):
+    """One occasion of a person, or of the account for a recipient of its own. Returns its link."""
+    when = now().astimezone(ZoneInfo("Europe/Berlin")).date() + timedelta(days=item.get("inDays", 0))
+    kind = item["kind"]
+    # Holidays have their own date, one-time events a year.
+    day, month = FIXED.get(kind, (when.day, when.month))
+    text = {k: item.get(k, "") for k in ("recipient", "headline", "message", "closing", "signature")}
+    occasion = Occasion(**whose, kind=kind, label=item.get("label", ""), day=day, month=month,
+                        year=when.year if KINDS[kind][0] == "once" or item.get("once") else None,
+                        region="de" if kind == "fathersday" else "", language=item.get("language", "de"),
+                        theme=item.get("theme", KINDS[kind][1][0]), **text)
+    current = occurrence(occasion, now())
+    occasion.message_until = current[2] if current and any(text.values()) else None
+    occasion.save()
+    return occasion_token(occasion, current[0]) if current else ""
+
+
 people = []
 for entry in wanted.get("people", []):
     day = now().astimezone(ZoneInfo("Europe/Berlin")).date() + timedelta(days=entry.get("inDays", 0))
@@ -43,26 +62,14 @@ for entry in wanted.get("people", []):
     senders.store(person, signers)
     if entry.get("early"):
         EarlyReminder.objects.create(person=person, days=entry["early"])
-    links = []
-    for item in entry.get("occasions", []):
-        when = now().astimezone(ZoneInfo("Europe/Berlin")).date() + timedelta(days=item.get("inDays", 0))
-        kind = item["kind"]
-        # Holidays have their own date, one-time events a year.
-        day, month = FIXED.get(kind, (when.day, when.month))
-        text = {k: item.get(k, "") for k in ("recipient", "headline", "message", "closing", "signature")}
-        occasion = Occasion(person=person, kind=kind, label=item.get("label", ""), day=day, month=month,
-                            year=when.year if KINDS[kind][0] == "once" or item.get("once") else None,
-                            region="de" if kind == "fathersday" else "", language=item.get("language", "de"),
-                            theme=item.get("theme", KINDS[kind][1][0]), **text)
-        current = occurrence(occasion, now())
-        occasion.message_until = current[2] if current and any(text.values()) else None
-        occasion.save()
-        links.append(occasion_token(occasion, current[0]) if current else "")
+    links = [occasion_for(item, person=person) for item in entry.get("occasions", [])]
     people.append({"name": person.name, "id": person.pk, "link": token(person, year), "occasions": links})
+own = [occasion_for(item, account=user, own_zone=item.get("zone", "Europe/Berlin"))
+       for item in wanted.get("occasions", [])]
 session = import_module(settings.SESSION_ENGINE).SessionStore()
 session[SESSION_KEY] = str(user.pk)
 session[BACKEND_SESSION_KEY] = "django.contrib.auth.backends.ModelBackend"
 session[HASH_SESSION_KEY] = user.get_session_auth_hash()
 session.create()
 print(json.dumps({"username": user.username, "password": password,
-                  "session": session.session_key, "people": people}))
+                  "session": session.session_key, "people": people, "occasions": own}))

@@ -129,6 +129,8 @@ class IsolationTests(TestCase):
         for person in filter(None, (self.person, own)):
             yield "save", {**fields, "person": person.pk, "id": self.occasion.pk}
         yield "save", {**fields, "person": self.person.pk}
+        # Taking it over by giving it a recipient of its own.
+        yield "save", {**fields, "zone": "UTC", "recipient": "X", "id": self.occasion.pk}
 
     def test_strangers_cannot_reach_occasions(self):
         own = Person.objects.create(owner=self.stranger, name="Ben", day=1, month=1, zone="UTC", theme="onyx")

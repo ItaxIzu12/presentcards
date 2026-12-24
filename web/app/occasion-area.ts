@@ -5,13 +5,11 @@ import { inline, sealOf, lastDay, lastHour, zoneCity } from "./dates";
 import { Greeting } from "./greeting";
 import { categories, kindOf, kinds, occasionDesign, type OccasionKind } from "./occasion-cards";
 import { draftOf, newOccasion } from "./occasion-editor";
-import { cardOf, events, occasionTitle, type Event } from "./occasion-names";
+import { cardOf, events, occasionTitle, type Addressed, type Event } from "./occasion-names";
 import { Toast } from "./toast";
 import type { Occasion } from "./types";
 
-type Entry = Event["cards"][number];
-
-/** The occasions area: one event after the other, with a card for each person. */
+/** The occasions area: one event after the other, with a card for each recipient. */
 @Component({
   selector: "pc-occasion-area",
   imports: [Greeting, NgTemplateOutlet, Toast],
@@ -25,7 +23,7 @@ export class OccasionArea implements OnInit {
   /** The chosen category, or "" for all of them. */
   category = signal("");
 
-  private all = computed(() => events(this.app.state()?.people ?? []));
+  private all = computed(() => events(this.app.state()));
   /** Only categories that hold something are worth a filter. */
   used = computed(() =>
     categories.filter((c) => this.all().some((e) => kindOf(e.kind).category === c.id)),
@@ -58,10 +56,10 @@ export class OccasionArea implements OnInit {
   kindsIn(category: string) {
     return kinds.filter((k) => k.category === category);
   }
-  dated(c: Entry) {
-    return { ...c.occasion, zone: c.person.zone };
+  dated(c: Addressed) {
+    return { ...c.occasion, zone: c.zone };
   }
-  active(c: Entry) {
+  active(c: Addressed) {
     return !c.occasion.past && this.app.active(this.dated(c));
   }
   /** "Morgen ist Weihnachten" */
@@ -70,13 +68,13 @@ export class OccasionArea implements OnInit {
     if (e.cards[0].occasion.label) return when + ": " + e.title;
     return when.startsWith("Noch") ? e.title + ", " + inline(when) : when + " ist " + e.title;
   }
-  date(c: Entry, options: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) {
-    return new Date(c.occasion.start).toLocaleDateString("de-DE", { timeZone: c.person.zone, ...options });
+  date(c: Addressed, options: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) {
+    return new Date(c.occasion.start).toLocaleDateString("de-DE", { timeZone: c.zone, ...options });
   }
-  opening(c: Entry) {
+  opening(c: Addressed) {
     const hour = lastHour(this.dated(c));
     // A time only means something with its place.
-    const place = c.person.zone === this.app.zone ? "" : " (Ortszeit " + zoneCity(c.person.zone) + ")";
+    const place = c.zone === this.app.zone ? "" : " (Ortszeit " + zoneCity(c.zone) + ")";
     const last = lastDay(this.dated(c)) + (hour && ", " + hour + place);
     if (this.active(c)) return "Der Kartenlink gilt bis " + last + ".";
     const first = this.date(c, { day: "numeric", month: "long" });
@@ -85,8 +83,8 @@ export class OccasionArea implements OnInit {
   written(o: Occasion) {
     return !!(o.headline || o.message);
   }
-  initial(c: Entry) {
-    return sealOf(cardOf(c.person, c.occasion).name);
+  initial(c: Addressed) {
+    return sealOf(cardOf(c).name);
   }
   trim(o: Occasion) {
     return "trim-" + occasionDesign(o.theme).trim;
@@ -99,9 +97,10 @@ export class OccasionArea implements OnInit {
   // Actions
   add(kind: OccasionKind, e?: Event) {
     const people = this.app.state()?.people ?? [];
-    const taken = new Set(e?.cards.map((c) => c.person.id));
-    const person = people.find((p) => !taken.has(p.id)) ?? people[0];
-    this.app.occasionDraft.set(newOccasion(kind, person.id!));
+    const taken = new Set(e?.cards.map((c) => c.person?.id));
+    // Nobody left, or nobody saved at all: a recipient of its own.
+    const person = people.find((p) => !taken.has(p.id));
+    this.app.occasionDraft.set(newOccasion(kind, person?.id ?? null, this.app.zone));
     window.scrollTo(0, 0);
   }
   /** The occasion most people add next: the holiday ahead that is not there yet. */
@@ -109,22 +108,22 @@ export class OccasionArea implements OnInit {
     const has = (kind: string) => this.all().some((e) => e.kind === kind);
     this.add(has("christmas") ? "wedding" : "christmas");
   }
-  edit(c: Entry) {
+  edit(c: Addressed) {
     this.closePreview();
-    this.app.occasionDraft.set(draftOf(c.person, c.occasion));
+    this.app.occasionDraft.set(draftOf(c));
     window.scrollTo(0, 0);
   }
-  share(c: Entry) {
+  share(c: Addressed) {
     return this.app.share(c.occasion, false);
   }
-  async remove(c: Entry) {
-    if (!confirm(`„${occasionTitle(c.occasion)}“ von ${c.person.name} und die Karte dazu löschen?`)) return;
+  async remove(c: Addressed) {
+    if (!confirm(`„${occasionTitle(c.occasion)}“ für ${c.name} und die Karte dazu löschen?`)) return;
     if (await this.app.request("occasions/delete", { id: c.occasion.id })) {
       this.closePreview();
       this.app.info.set("Anlass gelöscht.");
     }
   }
-  async renew(c: Entry) {
+  async renew(c: Addressed) {
     if (!confirm("Bisherigen Link ungültig machen?")) return;
     if (await this.app.request("occasions/renew", { id: c.occasion.id }))
       this.app.info.set("Der alte Link ist ungültig.");
@@ -136,7 +135,7 @@ export class OccasionArea implements OnInit {
   previewed = computed(() =>
     this.all().flatMap((e) => e.cards).find((c) => c.occasion.id === this.previewId()) ?? null,
   );
-  preview(c: Entry) {
+  preview(c: Addressed) {
     this.previewId.set(c.occasion.id);
     this.app.previewOpen.set(true);
     const dialog = this.dialog()?.nativeElement;

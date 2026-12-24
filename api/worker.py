@@ -155,8 +155,10 @@ def topic(n, p):
 
 def payload(n, p, d, again, end):
     # "x" lets the service worker drop a push that arrives after the card expired.
+    # An occasion without a person has "0" there. Service workers want a number
+    # and go by "o" for every occasion.
     person = p if isinstance(p, Person) else p.person
-    data = {"id": str(person.pk), "y": n.year, "k": n.kind, "r": receipt(n), "x": int(end.timestamp())}
+    data = {"id": str(person.pk if person else 0), "y": n.year, "k": n.kind, "r": receipt(n), "x": int(end.timestamp())}
     if isinstance(p, Occasion):
         data["o"] = str(p.pk)
         if p.kind in PUBLIC:
@@ -169,7 +171,7 @@ def payload(n, p, d, again, end):
         # The date, not "in 7 days": the push may arrive later than planned.
         data["e"] = birthday(p, n.year).isoformat()
     if d.keys.get("showName") is True:
-        data["name"] = person.name
+        data["name"] = p.name if isinstance(p, Occasion) else person.name
         if isinstance(p, Occasion):
             # What the occasion is about is as private as the name.
             data["w"] = p.kind

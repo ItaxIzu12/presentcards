@@ -88,6 +88,12 @@ for (const colorScheme of ["light", "dark"] as const)
       await check(page, "Leere Übersicht");
       await page.getByRole("button", { name: "Anlässe", exact: true }).click();
       await check(page, "Anlässe ohne Personen");
+      await page.getByRole("button", { name: "Weihnachten" }).click();
+      await page.getByLabel("Name auf der Karte").fill("Familie Beispiel");
+      await page.getByRole("button", { name: "Alle Zeitzonen anzeigen" }).click();
+      await check(page, "Anlass ohne Person im Editor");
+      page.once("dialog", (d) => d.accept());
+      await page.getByRole("button", { name: "Zurück" }).click();
       await page.getByRole("button", { name: "Mein Konto" }).click();
       await page.getByRole("button", { name: "Konto löschen" }).click();
       await check(page, "Konto löschen");
@@ -199,4 +205,7 @@ test("Alle Bereiche passen auf 320 Pixel", async ({ page }) => {
   await page.getByRole("button", { name: "Zurück" }).click();
   await page.getByRole("button", { name: /Donaudampf.* bearbeiten/ }).click();
   await fits("Anlass im Editor");
+  await page.getByRole("radio", { name: /Anderer Empfänger/ }).check();
+  await page.getByLabel("Name auf der Karte").fill("Familie von Hohenstein-Rautenberg-Donaudampfschifffahrt");
+  await fits("Anlass ohne Person im Editor");
 });

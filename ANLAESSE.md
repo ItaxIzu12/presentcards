@@ -1,10 +1,31 @@
 # Anlässe
 
-Stand: 23.12.2026. Anlässe haben einen eigenen Bereich mit eigenen Karten, Texten und Motiven. Umgesetzt auf dem Branch `feature/occasion-area`, noch nicht installiert. Heiligabend und Silvester kamen am 24.12.2026 dazu. Der ursprüngliche Entwurf der Stufe 2 steht unten, soweit er die Datenbank und die Erinnerungen erklärt.
+Stand: 23.12.2026. Anlässe haben einen eigenen Bereich mit eigenen Karten, Texten und Motiven. Umgesetzt auf dem Branch `feature/occasion-area`, noch nicht installiert. Heiligabend und Silvester sowie Empfänger ohne gespeicherte Person kamen am 24.12.2026 dazu. Der ursprüngliche Entwurf der Stufe 2 steht unten, soweit er die Datenbank und die Erinnerungen erklärt.
+
+## Empfänger
+
+Jede Karte geht an genau einen von zwei Empfängern. Der Editor fragt „Für wen?“:
+
+| | Gespeicherte Person | Anderer Empfänger |
+|---|---|---|
+| Beispiel | Lena aus der Geburtstagsliste | Familie Müller, Lena & Tom, Team |
+| Name | von der Person, für diese Karte änderbar („Mama“) | frei eingegeben, Pflicht |
+| Zeitzone | von der Person | eigenes Feld, vorbelegt mit der des Geräts |
+| Gehört zu | Person, wird mit ihr gelöscht | Konto |
+| Grenze | 10 je Person | 50 je Konto |
+| In der Datenbank | `person`, `account` und `own_zone` leer | `account`, `own_zone` und `recipient`, `person` leer |
+
+- Die Prüfregel `cards_occasion_one_recipient` lehnt jede Mischung ab. Name und Zeitzone der Person stehen nie doppelt.
+- `occasions/save` nimmt entweder `person` oder `zone`, mit `zone` ist `recipient` Pflicht. `/api/state` und der Export liefern Anlässe ohne Person in einer eigenen Liste `occasions` neben `people`.
+- Beim Ändern lässt sich die Art des Empfängers wechseln. Der Link bleibt gültig, wenn Name auf der Karte und Datum gleich bleiben. Ändert sich nur die Zeitzone, plant Sealday noch nicht gesendete Erinnerungen neu.
+- Es entsteht kein Eintrag in der Geburtstagsliste.
+- „Name auf der Karte“ übernimmt den Namen der gewählten Person. Gespeichert wird nur ein abweichender Name (`recipient`), sonst folgt die Karte der Person. Personendaten, Zeitzone und Erinnerungen ändern sich dadurch nicht. Ein leeres Feld bedeutet wieder den Namen der Person.
+
+Migration `0017` ergänzt die Spalten und die Prüfregel, `0018` das Mitlöschen in der Datenbank, `0019` die Anrede. Vorhandene Anlässe, ihre Personen und ihre Links bleiben unverändert.
 
 ## Arten, Datum und Gültigkeit
 
-Vom Betreiber bestätigt am 23.12.2026. Gerechnet wird in der Zeitzone der Person. Jeder Link endet wie beim Geburtstag um 00:01 Uhr nach dem letzten Tag, nur Silvester endet um 01:00 Uhr am Neujahrstag.
+Vom Betreiber bestätigt am 23.12.2026. Gerechnet wird in der Zeitzone des Empfängers. Jeder Link endet wie beim Geburtstag um 00:01 Uhr nach dem letzten Tag, nur Silvester endet um 01:00 Uhr am Neujahrstag.
 
 | Art | Datum | Kartenlink gilt |
 |---|---|---|
@@ -25,6 +46,7 @@ Das Geburtstagsfenster ist unverändert. Die Regeln stehen in `calendar.py` (`CA
 
 ## Texte
 
+- **Anrede:** Auf Deutsch gibt es Standardtexte und Vorlagen für eine Person („du“) und für mehrere („ihr“, `web/occasion-texts-plural.ts`). Die Karte merkt sich die Wahl (`plural`), damit auch der Standardtext stimmt, wenn der eigene Text abgelaufen ist. Vorbelegt ist „ihr“ bei einem Empfänger ohne gespeicherte Person, sonst „du“. Beim Umschalten folgen Vorlagen, eigener Text bleibt stehen. Hochzeit, Hochzeitstag und Jahrestag haben keine Auswahl, Englisch braucht keine.
 - `web/occasion-texts.ts`: Vorlagen je Art und Sprache (Deutsch, Englisch) mit Tonlagen und Beziehungen, je drei Varianten und Vorschlägen für den Abschluss.
 - `web/app/occasion-cards.ts`: Standardtexte, falls der Absender ein Feld leer lässt, und die Zeile auf dem Umschlag. Diese Datei lädt auch die Kartenseite.
 - `scripts/check_wishes.py` lässt keinen Geburtstagstext bei anderen Anlässen zu.
@@ -46,11 +68,10 @@ Geprobt mit `0e5d55f` gegen das neue Schema: Der vorige Stand sendet Geburtstage
 - Neue Arten heißen in der Oberfläche „Anlass“.
 - Heiligabend und Silvester, geprobt mit `92ee6d2`: Karten öffnen sich und Erinnerungen kommen, mit neutralem Text. Silvesterlinks enden dort schon um 00:01 Uhr. Beide Anlässe lassen sich dort löschen, aber nicht bearbeiten. Die alte Oberfläche kennt ihre Farben und Zeichnungen nicht (aus dem Code abgeleitet, nicht im Browser geprobt).
 - Abgelaufene Texte löscht erst wieder der neue Stand.
+- Empfänger ohne Person, geprobt mit `cedef78`: Der vorige Stand zeigt sie nicht, erinnert nicht an sie, und ihre Links öffnen sich nicht. Sie bleiben gespeichert und sind nach dem nächsten Update wieder da. Anlässe von Personen und Geburtstage laufen weiter, Konten lassen sich löschen. Der Export von dort enthält sie nicht.
 
 ## Grenzen
 
-- Ein Paar wird bei einer Person eingetragen, der gemeinsame Name steht im Feld „Name auf der Karte“.
-- „Name auf der Karte“ übernimmt den Namen der gewählten Person und lässt sich danach ändern. Gespeichert wird nur ein abweichender Name (`recipient`), sonst bleibt das Feld in der Datenbank leer und die Karte folgt der Person. Personendaten, Zeitzone und Erinnerungen ändern sich dadurch nicht. Ein leeres Feld bedeutet wieder den Namen der Person.
 - Kein Vorlauf für Anlässe, keine Jahreszahl wie „10. Hochzeitstag“.
 - Feiertage nur für Deutschland, Österreich und die Schweiz.
 

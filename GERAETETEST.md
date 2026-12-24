@@ -47,6 +47,7 @@ Ergebnis eintragen: ok, Fehler oder nicht geprüft (bisher „keine Angabe“), 
 | 25 | Karte eines Anlasses teilen und auf einem anderen Handy über mobile Daten öffnen | Umschlag und Karte des Anlasses, in der gewählten Sprache, ohne Geburtstagstext | keine Angabe | keine Angabe | keine Angabe |
 | 26 | Silvester eintragen, das Handy am 31. Dezember vor der eingestellten Uhrzeit ausschalten und zwischen 00:00 und 01:00 Uhr wieder einschalten | eine Mitteilung „Deine Silvesterkarten sind bereit.“, um Mitternacht keine weitere | keine Angabe | keine Angabe | keine Angabe |
 | 27 | Silvesterkarte am 1. Januar um 00:30 Uhr und nach 01:00 Uhr öffnen | um 00:30 Uhr geht sie auf, danach nicht mehr | keine Angabe | keine Angabe | keine Angabe |
+| 28 | Eigenen Anlass heute für „Familie Müller“ ohne gespeicherte Person, Namen an, „Heute erneut erinnern“ und die Mitteilung antippen | die Mitteilung nennt „Familie Müller“ und den Anlass, ein Tipp öffnet die Karte | keine Angabe | keine Angabe | keine Angabe |
 
 Zu jedem Durchlauf notieren: Datum, Gerät, Systemversion, Browserversion, Commit.
 

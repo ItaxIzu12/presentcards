@@ -1,64 +1,73 @@
 import { Component, Input, OnInit, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
-import { daysIn, monthNames } from "./dates";
+import { daysIn, monthNames, zoneCity } from "./dates";
 import { Greeting } from "./greeting";
 import { Library } from "./library";
 import { Senders } from "./senders";
 import { copySenders, finished, sendersReady } from "./signers";
-import { categories, kindOf, kinds, occasionDesigns, type Language, type OccasionKind } from "./occasion-cards";
-import { occasionTitle, openingText } from "./occasion-names";
+import { categories, kindOf, kinds, occasionDesigns, wordingOf, type Language, type OccasionKind } from "./occasion-cards";
+import { addressed, occasionTitle, openingText, type Addressed } from "./occasion-names";
 import { OccasionMotif } from "./symbols";
-import type { Card, Occasion, Person } from "./types";
+import type { Card, Occasion } from "./types";
+import { ZoneField } from "./zone-field";
 import { occasionTexts } from "../occasion-texts";
+import { pluralTexts } from "../occasion-texts-plural";
 
 type Text = { headline: string; message: string; closing: string };
 export type OccasionDraft = Pick<
   Occasion,
-  "kind" | "label" | "day" | "month" | "region" | "recipient" | "theme" | "language" | "headline" | "message" | "closing" | "senders"
+  "kind" | "label" | "day" | "month" | "region" | "recipient" | "theme" | "language" | "plural" | "headline" | "message" | "closing" | "senders"
 > & {
   id?: number;
-  person: number;
+  person: number | null; // null: a recipient of its own, with this name and time zone
+  zone: string;
   year: number | null; // only for something that happens once
   occurrence?: number; // the card this was opened for
 };
 
 const pair = (t: { headline: string; message: string }) => t.headline.trim() + "\n" + t.message.trim();
-const everyText = Object.values(occasionTexts).flatMap((languages) => Object.values(languages));
+const everyText = [...Object.values(occasionTexts).flatMap((languages) => Object.values(languages)), ...Object.values(pluralTexts)];
 /** Every template there is, to tell them from words someone wrote. */
 const templates = new Set(everyText.flatMap((set) => set.topics.flatMap((t) => t.groups.flatMap((g) => g.texts.map(pair)))));
 const closings = new Set(everyText.flatMap((set) => set.closings));
 
 /** A new occasion with a matching design and text already in place. */
-export function newOccasion(kind: OccasionKind, person: number): OccasionDraft {
+export function newOccasion(kind: OccasionKind, person: number | null, zone: string): OccasionDraft {
   const today = new Date();
+  // Without a saved person it is mostly a family or a team.
+  const plural = person === null;
   const d: OccasionDraft = {
-    person, kind, label: "", day: today.getDate(), month: today.getMonth() + 1,
+    person, zone, kind, label: "", day: today.getDate(), month: today.getMonth() + 1,
     year: kindOf(kind).dates === "once" ? today.getFullYear() : null,
-    region: kind === "fathersday" ? "de" : "", recipient: "", language: "de",
+    region: kind === "fathersday" ? "de" : "", recipient: "", language: "de", plural,
     theme: kindOf(kind).designs[0], headline: "", message: "", closing: "", senders: [],
   };
-  return Object.assign(d, suggestion(kind, "de"));
+  return Object.assign(d, suggestion(d));
 }
-export function draftOf(person: Person, o: Occasion): OccasionDraft {
+export function draftOf({ person, zone, occasion: o }: Addressed): OccasionDraft {
   return {
-    id: o.id, person: person.id!, kind: o.kind, label: o.label, day: o.day, month: o.month,
+    id: o.id, person: person?.id ?? null, zone, kind: o.kind, label: o.label, day: o.day, month: o.month,
     year: o.once ? o.year : null, region: o.region, recipient: o.recipient, theme: o.theme,
-    language: o.language, headline: o.headline, message: o.message, closing: o.closing,
+    language: o.language, plural: o.plural, headline: o.headline, message: o.message, closing: o.closing,
     senders: copySenders(o.senders),
     // After an event that is over, a new date makes it a new card.
     ...(o.past ? {} : { occurrence: o.year }),
   };
 }
-function suggestion(kind: OccasionKind, language: Language): Text {
-  const set = occasionTexts[kind][language];
+type Wanted = Pick<OccasionDraft, "kind" | "language" | "plural">;
+function textsFor({ kind, language, plural }: Wanted) {
+  return (plural && language === "de" && pluralTexts[kind]) || occasionTexts[kind][language];
+}
+function suggestion(d: Wanted): Text {
+  const set = textsFor(d);
   return { ...set.topics[0].groups[0].texts[0], closing: set.closings[0] };
 }
 
 /** Adding or editing an occasion: who, what, when, and the card for it. */
 @Component({
   selector: "pc-occasion-editor",
-  imports: [FormsModule, Greeting, Library, OccasionMotif, Senders],
+  imports: [FormsModule, Greeting, Library, OccasionMotif, Senders, ZoneField],
   templateUrl: "occasion-editor.html",
 })
 export class OccasionEditor implements OnInit {
@@ -67,6 +76,7 @@ export class OccasionEditor implements OnInit {
   categories = categories;
   monthNames = monthNames;
   openingText = openingText;
+  zoneCity = zoneCity;
   busy = signal(false);
   years = Array.from({ length: 6 }, (_, i) => new Date().getFullYear() + i);
   private opened = "";
@@ -87,6 +97,30 @@ export class OccasionEditor implements OnInit {
     this.d.person = id;
     this.d.recipient = this.person()?.name ?? "";
   }
+  // Either a saved person or a recipient of its own, never both. What was
+  // entered for the other choice waits here until the form closes.
+  private aside: Pick<OccasionDraft, "person" | "recipient" | "plural"> | null = null;
+  pickSource(own: boolean) {
+    const d = this.d;
+    if (own === (d.person === null)) return;
+    const { person, recipient, plural } = d;
+    const before = this.aside;
+    this.aside = { person, recipient, plural };
+    if (before) {
+      Object.assign(d, { ...before, plural });
+      this.pickPlural(before.plural);
+    }
+    else if (!own) {
+      this.pickPerson(this.people()[0].id!);
+      this.pickPlural(false);
+    }
+    else {
+      // A name already made up for this card fits, the person's does not.
+      if (recipient.trim() === this.person()?.name) d.recipient = "";
+      d.person = null;
+      this.pickPlural(true);
+    }
+  }
   kindsIn(category: string) {
     return kinds.filter((k) => k.category === category);
   }
@@ -97,7 +131,19 @@ export class OccasionEditor implements OnInit {
     return occasionDesigns.filter((x) => this.kind().designs.includes(x.id));
   }
   texts() {
-    return occasionTexts[this.d.kind][this.d.language];
+    return textsFor(this.d);
+  }
+  wording() {
+    return wordingOf(this.d.kind, this.d.language, this.d.plural);
+  }
+  /** Couples are always two, and English has one word for both. */
+  addressable() {
+    return this.d.language === "de" && !!this.kind().plural;
+  }
+  pickPlural(plural: boolean) {
+    if (plural === this.d.plural) return;
+    this.d.plural = plural;
+    if (this.addressable()) this.follow(plural ? "Eine Person" : "Mehrere");
   }
   card(): Card {
     return { ...this.d, name: this.d.recipient.trim() || this.person()?.name || "" };
@@ -120,10 +166,10 @@ export class OccasionEditor implements OnInit {
   }
   /** "Donnerstag, 24. Dezember 2026", for a holiday that is already saved. */
   savedDate() {
-    const person = this.person();
-    const o = person?.occasions?.find((x) => x.id === this.d.id);
-    if (!person || !o || o.kind !== this.d.kind || o.region !== this.d.region) return "";
-    return new Date(o.start).toLocaleDateString("de-DE", { dateStyle: "full", timeZone: person.zone });
+    const saved = addressed(this.app.state()).find((c) => c.occasion.id === this.d.id);
+    const o = saved?.occasion;
+    if (!o || o.kind !== this.d.kind || o.region !== this.d.region) return "";
+    return new Date(o.start).toLocaleDateString("de-DE", { dateStyle: "full", timeZone: saved.zone });
   }
 
   // Changing the occasion or the language. Templates follow on their own,
@@ -169,7 +215,7 @@ export class OccasionEditor implements OnInit {
   useSuggestion() {
     const { headline, message, closing } = this.d;
     const own = this.ownText();
-    Object.assign(this.d, suggestion(this.d.kind, this.d.language));
+    Object.assign(this.d, suggestion(this.d));
     this.previous = own ? { headline, message, closing } : null;
     this.question.set(null);
   }
@@ -184,12 +230,19 @@ export class OccasionEditor implements OnInit {
   }
 
   ready() {
-    return !!this.person() && (!this.labelled() || !!this.d.label.trim()) && sendersReady(this.d.senders);
+    const { person, recipient, zone } = this.d;
+    const addressed = person === null ? !!recipient.trim() && !!zone.trim() : !!this.person();
+    return addressed && (!this.labelled() || !!this.d.label.trim()) && sendersReady(this.d.senders);
   }
   async save() {
     if (this.busy() || !this.ready()) return;
     this.busy.set(true);
-    const ok = await this.app.request("occasions/save", { ...this.d, senders: finished(this.d.senders) });
+    const { person, zone, ...rest } = this.d;
+    const ok = await this.app.request("occasions/save", {
+      ...rest,
+      ...(person === null ? { zone } : { person }),
+      senders: finished(this.d.senders),
+    });
     this.busy.set(false);
     if (!ok) return;
     this.leave();

@@ -2,7 +2,7 @@ import { Component, Input } from "@angular/core";
 import { layoutOf } from "./designs";
 import { otherScript } from "./dates";
 import { ink } from "./ink";
-import { kindOf, occasionDesign } from "./occasion-cards";
+import { occasionDesign, wordingOf } from "./occasion-cards";
 import { Scene } from "./scene";
 import { CardSymbol, Motif } from "./symbols";
 import type { Card, Sender } from "./types";
@@ -45,7 +45,7 @@ export class Greeting {
   /** Stands in for every part of the card the sender left empty. */
   wording() {
     return this.p.kind
-      ? kindOf(this.p.kind).wording[this.p.language ?? "de"]
+      ? wordingOf(this.p.kind, this.p.language, this.p.plural)
       : {
           headline: "Alles Liebe zum Geburtstag",
           message:

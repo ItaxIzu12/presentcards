@@ -20,7 +20,22 @@ export const DRAWING = (() => {
   return name + " " + points(12, (i) => [380 + i * 110, 760 - 60 * Math.sin(i / 4)]);
 })();
 
+type WantedOccasion = {
+  kind: string;
+  label?: string;
+  inDays?: number;
+  once?: boolean;
+  theme?: string;
+  language?: "de" | "en";
+  recipient?: string;
+  headline?: string;
+  message?: string;
+  closing?: string;
+  signature?: string;
+  zone?: string; // only without a person
+};
 type Wanted = {
+  occasions?: WantedOccasion[]; // for recipients without a person
   admin?: boolean;
   people?: {
     name: string;
@@ -32,19 +47,7 @@ type Wanted = {
     signature?: string;
     senders?: Sender[];
     early?: 3 | 7 | 14;
-    occasions?: {
-      kind: string;
-      label?: string;
-      inDays?: number;
-      once?: boolean;
-      theme?: string;
-      language?: "de" | "en";
-      recipient?: string;
-      headline?: string;
-      message?: string;
-      closing?: string;
-      signature?: string;
-    }[];
+    occasions?: WantedOccasion[];
   }[];
 };
 export type Account = {
@@ -52,6 +55,7 @@ export type Account = {
   password: string;
   session: string;
   people: { name: string; id: number; link: string; occasions: string[] }[];
+  occasions: string[];
 };
 
 const script = readFileSync(join(__dirname, "..", "seed.py"), "utf8");

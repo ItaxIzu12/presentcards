@@ -98,7 +98,7 @@ class CardTests(Base):
                           (berlin(2026, 12, 27), 200), (berlin(2026, 12, 27, 0, 1), 404)):
             self.assertEqual(self.open(t, o["link"]).status_code, status, t)
         self.assertEqual(self.open(berlin(2026, 12, 25), o["link"]).json(), dict(
-            kind="christmas", name="Lena & Tom", expires="2026-12-27T00:01:00+01:00",
+            kind="christmas", name="Lena & Tom", plural=False, expires="2026-12-27T00:01:00+01:00",
             senders=[dict(name="Anna", style="vibes", drawing="")],
             **{k: v for k, v in self.TEXT.items() if k != "recipient"}))
         self.assertFalse(CardEvent.objects.exists())
@@ -106,7 +106,7 @@ class CardTests(Base):
     def test_private_label_never_leaves_the_account(self):
         o = self.only(self.save(berlin(2027, 1, 2), kind="custom", label="Todestag von Opa", day=3, month=1))
         card = self.open(berlin(2027, 1, 3), o["link"])
-        self.assertEqual(set(card.json()), {"kind", "theme", "language", "headline", "message", "closing",
+        self.assertEqual(set(card.json()), {"kind", "theme", "language", "plural", "headline", "message", "closing",
                                             "signature", "senders", "name", "expires"})
         self.assertNotIn("Opa", card.content.decode())
         self.assertEqual((card.json()["name"], card.json()["theme"]), ("Lena", "horizon"))

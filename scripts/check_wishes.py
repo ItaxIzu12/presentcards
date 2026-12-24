@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Check the card texts in web/wishes.ts and web/occasion-texts.ts for measurable rules.
+"""Check the card texts in web/wishes.ts and web/occasion-texts*.ts for measurable rules.
 
 Runs in CI. Fails on texts that are too long, exclamation marks, stock
 phrases flagged by the humanizer review, duplicates, and too many messages
 that open with "Ich wünsche". Birthday wording has no place in the texts
-of other occasions.
+of other occasions, and texts for several recipients never say "du".
 """
 import re
 import sys
@@ -12,7 +12,8 @@ from collections import Counter
 from pathlib import Path
 
 WEB = Path(__file__).resolve().parent.parent / "web"
-SOURCES = ("wishes.ts", "occasion-texts.ts")
+PLURAL = "occasion-texts-plural.ts"
+SOURCES = ("wishes.ts", "occasion-texts.ts", PLURAL)
 STRING = r'"((?:[^"\\]|\\.)*)"'
 PAIR = re.compile(r"\[\s*" + STRING + r"\s*,\s*" + STRING + r"\s*,?\s*\]")
 GROUP = re.compile(r"group\(\s*" + STRING)
@@ -63,6 +64,11 @@ def main() -> int:
         for headline, message in PAIR.findall(others):
             if word.lower() in (headline + message).lower():
                 errors.append(f"„{headline}“: Geburtstagstext bei einem anderen Anlass")
+
+    singular = re.compile(r"\b(du|dir|dich|dein(e[mnrs]?)?)\b", re.I)
+    for headline, message in PAIR.findall((WEB / PLURAL).read_text(encoding="utf-8")):
+        if singular.search(headline + " " + message):
+            errors.append(f"„{headline}“: „du“ in einem Text für mehrere Empfänger")
 
     openings = sum(1 for _, m in pairs if m.startswith(("Ich wünsche", "I wish")))
     limit = int(len(pairs) * MAX_ICH_WUENSCHE_SHARE)

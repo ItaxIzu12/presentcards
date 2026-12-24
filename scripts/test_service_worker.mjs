@@ -79,6 +79,12 @@ test("occasions have neutral texts and their own tag", async () => {
   assert.deepEqual([tag, data], ["sealday-o9-2027-local", "o9"]);
 });
 
+test("an occasion without a person names its recipient and opens its card", async () => {
+  const { body, data } = (await push(payload({ id: "0", o: "9", w: "custom", l: "Sommerfest", name: "Familie Müller" }))).shown[0];
+  assert.deepEqual([body, data], ["Heute bei Familie Müller: Sommerfest", "o9"]);
+  assert.equal((await push(payload({ id: "0", o: "9", w: "custom" }))).shown[0].body, "Heute ist ein Anlass aus deiner Liste.");
+});
+
 test("each occasion has its own title, holidays share one notification", async () => {
   const show = async (extra) => (await push(payload({ o: "9", ...extra }))).shown[0];
   assert.equal((await show({ w: "wedding", name: "Lena" })).title, "Hochzeitstag");

@@ -1,0 +1,50 @@
+<div class="combo">
+  <label for="zone-input">{{ label }}</label>
+  <div class="combo-box">
+    <input
+      id="zone-input"
+      name="zone"
+      required
+      autocomplete="off"
+      role="combobox"
+      aria-autocomplete="list"
+      aria-controls="zone-list"
+      [attr.aria-expanded]="zoneOpen"
+      [attr.aria-activedescendant]="
+        zoneOpen ? 'zone-opt-' + zoneActive : null
+      "
+      [(ngModel)]="p.zone"
+      (input)="zoneQuery = p.zone; zoneOpen = true; zoneActive = 0"
+      (keydown)="zoneKey($event)"
+      (blur)="zoneOpen = false"
+    /><button
+      type="button"
+      class="combo-toggle"
+      tabindex="-1"
+      aria-label="Alle Zeitzonen anzeigen"
+      [attr.aria-expanded]="zoneOpen"
+      (mousedown)="$event.preventDefault()"
+      (click)="toggleZones()"
+    >
+      <i class="chevron-down"></i>
+    </button>
+  </div>
+  @if (zoneOpen) {
+    <ul id="zone-list" class="combo-list" role="listbox" aria-label="Zeitzonen">
+      @for (z of zoneMatches(); track z; let i = $index) {
+        <li
+          role="option"
+          [id]="'zone-opt-' + i"
+          [attr.aria-selected]="z === p.zone"
+          [class.active]="i === zoneActive"
+          (mousedown)="$event.preventDefault(); pickZone(z)"
+        >
+          <span>{{ zoneCity(z) }}</span><small>{{ zoneRegion(z) }}</small
+          >@if (z === p.zone) {<i class="check"></i>}
+        </li>
+      } @empty {
+        <li class="combo-empty">Keine passende Zeitzone</li>
+      }
+    </ul>
+  }
+</div>
