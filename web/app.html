@@ -98,8 +98,8 @@
     @if (previewPerson(); as p) {
       <div class="sheet-head">
         <div>
-          <small>{{ when(p) }} · {{ p.day }}. {{ month(p) }}</small>
           <h2 id="preview-title">{{ p.name }}</h2>
+          <p>Geburtstag am {{ birthday(p) }}</p>
         </div>
         <button
           type="button"
@@ -111,6 +111,10 @@
           <i class="x"></i>
         </button>
       </div>
+      @let card = status(p);
+      <p class="card-status" [attr.data-state]="card.state">
+        <b>{{ card.title }}</b><span>{{ card.detail }}</span>
+      </p>
       <!-- Focusable, so a long card also scrolls with the keyboard in Safari. -->
       <div class="sheet-body" tabindex="0" role="region" aria-label="Karte">
         <article pcGreeting [p]="p"></article>
@@ -122,15 +126,14 @@
             <i class="send"></i>Karte teilen
           </button>
         }
-        <button type="button" class="light" (click)="editFromPreview(p)">
-          <i class="pencil"></i>Bearbeiten
+        <button type="button" [class.light]="active(p)" (click)="editFromPreview(p)">
+          <i class="pencil"></i>{{ active(p) ? "Bearbeiten" : "Karte bearbeiten" }}
         </button>
-        <button type="button" class="light" (click)="renew(p)">
-          <i class="refresh-cw"></i>Link erneuern
-        </button>
-        <button type="button" class="light danger" (click)="remove(p)">
-          <i class="trash-2"></i>Löschen
-        </button>
+        <pc-card-options
+          [deleteText]="p.occasions?.length ? 'Person, Karte und Anlässe' : 'Person und Karte'"
+          (renew)="renew(p)"
+          (remove)="remove(p)"
+        ></pc-card-options>
       </div>
     }
   </dialog>

@@ -76,10 +76,10 @@ test("Eine Zeichnung lässt sich ergänzen, zurücknehmen, neu beginnen und entf
   await page.getByRole("button", { name: "Neu zeichnen" }).click();
   await expect(line).toHaveAttribute("d", "");
   // Leaving without saving keeps the card as it was.
-  await page.getByRole("button", { name: "Zurück", exact: true }).click();
+  page.on("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Abbrechen", exact: true }).click();
   await edit(page, id);
   await expect(line).toHaveAttribute("d", saved!);
-  page.on("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Ben entfernen" }).click();
   await expect(preview(page)).toHaveCount(0);
   await save(page);

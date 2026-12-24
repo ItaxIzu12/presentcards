@@ -17,7 +17,7 @@
   @if (app.active(p) && (p.reminder?.status === "failed" || p.reminder?.status === "retry")) {
     <p class="reminder-missed">
       <i class="bell-off"></i>
-      {{ p.reminder?.status === "retry" ? "Erinnerung wird erneut versucht." : "Erinnerung nicht zugestellt." }}
+      {{ p.reminder?.status === "retry" ? "Erinnerung wird erneut versucht." : "Erinnerung konnte nicht verschickt werden." }}
       <button type="button" class="text-link" (click)="app.switchTab(2)">Erinnerungen prüfen</button>
     </p>
   }
@@ -136,10 +136,7 @@
 
 @if (app.tab) {
   <div class="heading">
-    <div>
-      <small>Monatsansicht</small>
-      <h1>Kalender</h1>
-    </div>
+    <h1>Kalender</h1>
     <button
       title="Person hinzufügen"
       (click)="app.create()"
@@ -154,13 +151,16 @@
       <h1>Wem möchtest du als Erstes gratulieren?</h1>
       <div class="next-facts">
         <p>
-          Trag Name, Tag und Monat ein. Sealday erinnert dich und legt die
-          Karte bereit.
+          Trag einen Geburtstag ein. Sealday erinnert dich an dem Tag, und
+          die Karte dazu liegt schon bereit.
         </p>
       </div>
       <div class="next-actions">
         <button type="button" (click)="app.create()">
           <i class="plus"></i>Person hinzufügen
+        </button>
+        <button type="button" class="light" (click)="app.switchTab(5)">
+          <i class="calendar-heart"></i>Karte zu einem Anlass
         </button>
       </div>
     </div>
@@ -198,6 +198,17 @@
   </ul>
 } @else {
   <h1>Suche</h1>
+}
+
+@if (!app.tab && !app.query && app.silent() && (s.people.length || ahead.length)) {
+  <div class="reminder-nudge">
+    <i class="bell-off"></i>
+    <p>Auf diesem Gerät meldet sich Sealday noch nicht, wenn es so weit ist.</p>
+    <div>
+      <button type="button" class="light" (click)="app.switchTab(2)">Jetzt einrichten</button>
+      <button type="button" class="text-link" (click)="app.staySilent()">Hier nicht</button>
+    </div>
+  </div>
 }
 
 @if (ahead.length) {

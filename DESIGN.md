@@ -43,6 +43,22 @@ Je Sammlung gibt es zwei Motive, die nur dort erscheinen, beim Jahreswechsel vie
 
 Ein neues Motiv braucht einen Eintrag in `occasions.py` und `occasion-cards.ts`, Farben, eine Zeichnung in `web/app/artwork/` und einen Aufbau (`layouts` in `designs.ts`). `scripts/check_designs.py` prüft das.
 
+## Editoren
+
+Beide Editoren sind eine eigene Ansicht, kein Dialog. Neue Einträge beginnen ohne Datum, damit keines gespeichert wird, das niemand gewählt hat. Gibt es den Tag im neuen Monat nicht, fragt das Formular neu, statt ihn zu verschieben.
+
+- **Geburtstag:** Name, Geburtstag und Zeitzone genügen. Glückwunsch und Unterschrift, Kartenmotiv und Erinnerung sind eingeklappt und nennen in der Zeile, was gerade gilt. Bei einer bestehenden Person ist der Glückwunsch offen.
+- **Anlass:** Anlass, Datum, Empfänger, Sprache und Anrede, Kartenmotiv, Glückwunsch, Unterschrift, Vorschau. Bei Feiertagen steht das nächste Datum schon vor dem Speichern da, berechnet vom Server. Die Frage, ob ein eigener Text noch passt, erscheint neben der Auswahl, die sie ausgelöst hat.
+- Speichern und Abbrechen bleiben unten sichtbar. Ist Speichern gesperrt, steht daneben, was fehlt. Wer mit Änderungen geht, wird gefragt.
+
+## Vorschau einer Karte
+
+Unter dem Namen steht, was die Karte gerade kann: noch verschlossen mit Zeitpunkt, geöffnet mit Restzeit oder abgelaufen. Danach richtet sich die Hauptaktion, erst „Karte bearbeiten“, dann „Karte teilen“. „Link erneuern“ und „Löschen“ liegen unter „Weitere Optionen“ und fragen nach.
+
+## Erinnerungen
+
+Der nächste Termin und der Text der Benachrichtigung sind getrennt. Der Termin kommt vom Server und gilt für die gespeicherten Einstellungen. Bei ungespeicherten Änderungen steht das dabei. Die Vorschau darunter zeigt den Wortlaut und folgt der Namenswahl sofort.
+
 ## Öffentliche Karten
 
 Die öffentliche Kartenansicht hat eine eigene Freigabeliste in `web/Caddyfile.public`. Jede neue Datei, die eine Karte braucht, etwa eine Textur, muss dort eingetragen und in `scripts/test_public_gateway.py` geprüft werden. Verwaltungsrouten sind dort nicht freigegeben.

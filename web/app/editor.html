@@ -1,236 +1,184 @@
-<form
-  #entry="ngForm"
-  class="editor"
-  (ngSubmit)="entry.valid && validDate(p) && app.saveGreeting(p)"
->
+<form #entry="ngForm" class="editor" (ngSubmit)="save()">
   <div class="editor-fields">
-  <div class="form-head">
-    <div>
-      <small>Person &amp; Karte</small>
-      <h1>{{ p.id ? "Karte bearbeiten" : "Person hinzufügen" }}</h1>
-    </div>
-    <button
-      type="button"
-      class="icon close"
-      aria-label="Schließen"
-      title="Schließen"
-      (click)="app.back()"
-    >
-      <i class="x"></i>
-    </button>
-  </div>
-  <label
-    >Name<input
-      name="name"
-      required
-      maxlength="80"
-      [(ngModel)]="p.name"
-  /></label>
-  <div class="pair">
-    <label
-      >Tag<input
-        name="day"
-        required
-        type="number"
-        min="1"
-        max="31"
-        [(ngModel)]="p.day"
-    /></label>
-    <label
-      >Monat<input
-        name="month"
-        required
-        type="number"
-        min="1"
-        max="12"
-        [(ngModel)]="p.month"
-    /></label>
-  </div>
-  <button
-    type="button"
-    class="light pick-date"
-    [attr.aria-expanded]="datePicker"
-    aria-controls="date-picker"
-    (click)="datePicker = !datePicker"
-  >
-    <i class="calendar"></i
-    >{{ datePicker ? "Auswahl schließen" : "Tag und Monat auswählen" }}
-  </button>
-  @if (datePicker) {
-    <div class="date-picker" id="date-picker">
-      <div class="picker-head">
-        <span>Tag und Monat</span>
-        <button
-      type="button"
-      class="icon close"
-      aria-label="Auswahl schließen"
-      title="Auswahl schließen"
-      (click)="datePicker = false"
-    >
-      <i class="x"></i>
-    </button>
-      </div>
-      <div class="picker-months" role="group" aria-label="Monat">
-        @for (name of shortMonths; track name) {
-          <button
-            type="button"
-            [attr.aria-pressed]="p.month === $index + 1"
-            [title]="monthNames[$index]"
-            (click)="pickMonth(p, $index + 1)"
-          >
-            {{ name }}
-          </button>
-        }
-      </div>
-      <div class="picker-days" role="group" aria-label="Tag">
-        @for (d of daysIn(p.month); track d) {
-          <button
-            type="button"
-            [attr.aria-pressed]="p.day === d"
-            [attr.aria-label]="d + '. ' + monthNames[p.month - 1]"
-            (click)="pickDay(p, d)"
-          >
-            {{ d }}
-          </button>
-        }
-      </div>
-    </div>
-  }
-  @if (p.day && p.month && !validDate(p)) {
-    <p role="alert">Diesen Tag gibt es im gewählten Monat nicht.</p>
-  }
-  <pc-zone-field [p]="p" label="Zeitzone der Person"></pc-zone-field>
-  <label
-    >Vorher erinnern<select
-      name="early"
-      aria-describedby="early-hint"
-      [(ngModel)]="p.early"
-    >
-      <option [ngValue]="0">Nein</option>
-      @for (days of earlyDays; track days) {
-        <option [ngValue]="days">{{ days }} Tage vorher</option>
-      }
-    </select></label
-  >
-  <p class="field-hint" id="early-hint">
-    Zum Beispiel, um ein Geschenk zu besorgen. Am Geburtstag erinnert Sealday
-    dich trotzdem.
-  </p>
-  <div class="picker">
-    <fieldset>
-      <legend>Kartenwahl</legend>
-      <label class="mode"
-        >Jährliche Auswahl
-        <select
-          name="rotation"
-          [ngModel]="p.rotation"
-          (ngModelChange)="rotate(p, $event)"
-        >
-          <option value="luxury2">Luxuskollektion · 7 Motive</option>
-          <option value="all2">Alle Karten · 12 Motive</option>
-          <option value="fixed">Immer diese Karte</option>
-          @if (p.rotation === "luxury" || p.rotation === "all") {
-            <option [value]="p.rotation">
-              Bisherige
-              {{ p.rotation === "luxury" ? "Luxuskollektion · 4" : "Auswahl · 9" }}
-              Motive
-            </option>
-          }
-        </select></label
-      >
-      @if (p.rotation !== "fixed") {
-        <p>
-          Wähle die Karte für den nächsten Geburtstag. Danach wechselt
-          das Motiv jedes Jahr.
-        </p>
-        <ol class="timeline" aria-label="Deine nächsten drei Karten">
-          @for (id of upcoming(p); track id) {
-            <li>
-              <span [class]="'dot ' + id"></span
-              ><span>{{
-                $first
-                  ? "Nächste Karte"
-                  : $index === 1
-                    ? "Ein Jahr später"
-                    : "Zwei Jahre später"
-              }}</span
-              ><b>{{ designName(id) }}</b>
-            </li>
-          }
-        </ol>
-      }
-      <p>Der Name erscheint automatisch auf der Karte.</p>
-      <div class="gallery">
-        @for (design of choices(p); track design.id) {
-          <label [class]="'tile ' + design.id">
-            <input
-              type="radio"
-              name="theme"
-              [(ngModel)]="p.theme"
-              [value]="design.id"
-              [attr.aria-label]="design.title"
-            />
-            <span class="sample" aria-hidden="true"
-              ><pc-scene [theme]="design.id" crop></pc-scene
-            ></span>
-            <span class="caption"
-              >{{ design.title }}
-              @if (p.theme === design.id) {
-                <i class="check" aria-hidden="true"></i>
-              }
-            </span>
-          </label>
-        }
-      </div>
-    </fieldset>
-  </div>
-  <div class="writing">
-    <h3>Dein Glückwunsch</h3>
-    <p>
-      Schreib selbst oder wähle eine Vorlage. Der Name steht automatisch
-      unter der Überschrift.
-    </p>
-    <pc-library [p]="p" (apply)="applyWish($event)"></pc-library>
-    @if (previous) {
-      <button class="light undo" type="button" (click)="undoWish(p)">
-        Vorigen Entwurf wiederherstellen
+    <div class="form-head">
+      <h1 #title tabindex="-1">{{ p.id ? "Geburtstag bearbeiten" : "Person hinzufügen" }}</h1>
+      <button type="button" class="icon close" aria-label="Schließen" title="Schließen" (click)="close()">
+        <i class="x"></i>
       </button>
+    </div>
+    @if (!p.id) {
+      <p class="lead">Name und Geburtstag genügen. Alles andere kannst du später ergänzen.</p>
     }
     <label
-      >Überschrift<input
-        name="headline"
-        maxlength="90"
-        placeholder="Alles Liebe zum Geburtstag"
-        [(ngModel)]="p.headline"
+      >Name<input
+        name="name"
+        required
+        maxlength="80"
+        autocomplete="off"
+        [(ngModel)]="p.name"
     /></label>
-    <label
-      >Persönliche Nachricht<textarea
-        name="message"
-        rows="6"
-        placeholder="Was möchtest du diesem Menschen sagen?"
-        maxlength="1200"
-        [(ngModel)]="p.message"
-      ></textarea>
-    </label>
-    <div class="counter">{{ p.message.length }} / 1.200 Zeichen</div>
-    <pc-senders [list]="p.senders!"></pc-senders>
-    <p>
-      Leere Felder verwenden den Standardgruß, ohne Unterschrift. Texte
-      und Unterschriften löscht Sealday nach dem Geburtstag.
+    <fieldset class="date-fields" [attr.aria-describedby]="leapDay() ? 'leap-hint' : null">
+      <legend>Geburtstag</legend>
+      <div class="occasion-date">
+        <label
+          >Tag<select name="day" [(ngModel)]="p.day">
+            <option [ngValue]="0" disabled>–</option>
+            @for (day of daysIn(p.month); track day) {
+              <option [ngValue]="day">{{ day }}</option>
+            }
+          </select></label
+        >
+        <label
+          >Monat<select name="month" [(ngModel)]="p.month" (ngModelChange)="keepDay(p)">
+            <option [ngValue]="0" disabled>Wählen</option>
+            @for (name of monthNames; track name) {
+              <option [ngValue]="$index + 1">{{ name }}</option>
+            }
+          </select></label
+        >
+      </div>
+      @if (leapDay()) {
+        <p class="field-hint" id="leap-hint">In Jahren ohne 29. Februar gilt der 28. Februar.</p>
+      }
+    </fieldset>
+    <pc-zone-field [p]="p" label="Zeitzone der Person"></pc-zone-field>
+    <p class="field-hint">
+      Die Karte öffnet sich am Geburtstag um 00:00 Uhr an diesem Ort und
+      schließt, wenn der Tag dort vorbei ist.
     </p>
-  </div>
+
+    <div class="folds">
+      <h2>{{ p.id ? "Karte und Erinnerung" : "Wenn du möchtest" }}</h2>
+      <details class="fold" [open]="writing">
+        <summary>
+          <span><b>Glückwunsch und Unterschrift</b><small>{{ textSummary() }}</small></span>
+        </summary>
+        <pc-library [p]="p" (apply)="applyWish($event)"></pc-library>
+        @if (previous) {
+          <button class="light undo" type="button" (click)="undoWish(p)">
+            Vorigen Entwurf wiederherstellen
+          </button>
+        }
+        <label
+          >Überschrift<input
+            name="headline"
+            maxlength="90"
+            placeholder="Alles Liebe zum Geburtstag"
+            [(ngModel)]="p.headline"
+        /></label>
+        <label
+          >Persönliche Nachricht<textarea
+            name="message"
+            rows="6"
+            placeholder="Was möchtest du diesem Menschen sagen?"
+            maxlength="1200"
+            [(ngModel)]="p.message"
+          ></textarea>
+        </label>
+        <div class="counter">{{ p.message.length }} / 1.200 Zeichen</div>
+        <pc-senders [list]="p.senders!"></pc-senders>
+        <p class="field-hint">
+          Bleibt ein Feld leer, steht dort der Standardgruß. Nach dem Geburtstag
+          löscht Sealday Text und Unterschriften.
+        </p>
+      </details>
+      <details class="fold" #designs (toggle)="choosing = designs.open">
+        <summary>
+          <span><b>Kartenmotiv</b><small>{{ designSummary() }}</small></span>
+        </summary>
+        @if (choosing) {
+        <fieldset>
+          <legend class="sr-only">Motiv für den nächsten Geburtstag</legend>
+          <label class="mode"
+            >In den Jahren danach<select
+              name="rotation"
+              [ngModel]="p.rotation"
+              (ngModelChange)="rotate(p, $event)"
+            >
+              <option value="luxury2">Jedes Jahr ein anderes von 7 Motiven</option>
+              <option value="all2">Jedes Jahr ein anderes von 12 Motiven</option>
+              <option value="fixed">Immer dasselbe Motiv</option>
+              @if (p.rotation === "luxury" || p.rotation === "all") {
+                <option [value]="p.rotation">
+                  Bisherige Auswahl mit {{ p.rotation === "luxury" ? "4" : "9" }} Motiven
+                </option>
+              }
+            </select></label
+          >
+          @if (p.rotation !== "fixed") {
+            <ol class="timeline" aria-label="Die nächsten drei Karten">
+              @for (id of upcoming(p); track id) {
+                <li>
+                  <span [class]="'dot ' + id"></span
+                  ><span>{{
+                    $first
+                      ? "Nächste Karte"
+                      : $index === 1
+                        ? "Ein Jahr später"
+                        : "Zwei Jahre später"
+                  }}</span
+                  ><b>{{ designName(id) }}</b>
+                </li>
+              }
+            </ol>
+          }
+          <div class="gallery">
+            @for (design of choices(p); track design.id) {
+              <label [class]="'tile ' + design.id">
+                <input
+                  type="radio"
+                  name="theme"
+                  [(ngModel)]="p.theme"
+                  [value]="design.id"
+                  [attr.aria-label]="design.title"
+                />
+                <span class="sample" aria-hidden="true"
+                  ><pc-scene [theme]="design.id" crop></pc-scene
+                ></span>
+                <span class="caption"
+                  >{{ design.title }}
+                  @if (p.theme === design.id) {
+                    <i class="check" aria-hidden="true"></i>
+                  }
+                </span>
+              </label>
+            }
+          </div>
+        </fieldset>
+        }
+      </details>
+      <details class="fold">
+        <summary>
+          <span><b>Erinnerung</b><small>{{ reminderSummary() }}</small></span>
+        </summary>
+        <label
+          >Vorher erinnern<select
+            name="early"
+            aria-describedby="early-hint"
+            [(ngModel)]="p.early"
+          >
+            <option [ngValue]="0">Nein</option>
+            @for (days of earlyDays; track days) {
+              <option [ngValue]="days">{{ days }} Tage vorher</option>
+            }
+          </select></label
+        >
+        <p class="field-hint" id="early-hint">
+          Zum Beispiel, um ein Geschenk zu besorgen. Am Geburtstag erinnert Sealday
+          dich trotzdem. Die Uhrzeit stellst du unter „Erinnerungen“ ein.
+        </p>
+      </details>
+    </div>
   </div>
   <div class="editor-preview">
-    <small
-      >Vorschau · {{ designName(p.theme) }} ·
-      {{ fallLabel(p.theme) }}</small
-    >
+    <h2>Vorschau</h2>
     <article pcGreeting [p]="p"></article>
   </div>
   <div class="actions">
-    <button [disabled]="!entry.valid || !validDate(p) || !sendersReady(p.senders)">Speichern</button
-    ><button type="button" class="light" (click)="app.back()">
-      Zurück
-    </button>
+    <button [disabled]="!!missing()" [attr.aria-describedby]="missing() ? 'missing' : null">Speichern</button
+    ><button type="button" class="light" (click)="close()">Abbrechen</button>
+    @if (missing(); as text) {
+      <p class="missing-hint" id="missing">{{ text }}</p>
+    }
   </div>
 </form>

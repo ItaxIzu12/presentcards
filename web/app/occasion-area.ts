@@ -2,6 +2,7 @@ import { Component, ElementRef, OnInit, computed, effect, inject, signal, untrac
 import { NgTemplateOutlet } from "@angular/common";
 import { APP } from "./app-ref";
 import { inline, sealOf, lastDay, lastHour, zoneCity } from "./dates";
+import { CardOptions } from "./card-options";
 import { Greeting } from "./greeting";
 import { categories, kindOf, kinds, occasionDesign, type OccasionKind } from "./occasion-cards";
 import { draftOf, newOccasion } from "./occasion-editor";
@@ -12,7 +13,7 @@ import type { Occasion } from "./types";
 /** The occasions area: one event after the other, with a card for each recipient. */
 @Component({
   selector: "pc-occasion-area",
-  imports: [Greeting, NgTemplateOutlet, Toast],
+  imports: [CardOptions, Greeting, NgTemplateOutlet, Toast],
   templateUrl: "occasion-area.html",
 })
 export class OccasionArea implements OnInit {
@@ -119,14 +120,14 @@ export class OccasionArea implements OnInit {
     return this.app.share(c.occasion, false);
   }
   async remove(c: Addressed) {
-    if (!confirm(`„${occasionTitle(c.occasion)}“ für ${c.name} und die Karte dazu löschen?`)) return;
+    if (!confirm(`„${occasionTitle(c.occasion)}“ für ${c.name} und die Karte dazu löschen? Das lässt sich nicht rückgängig machen.`)) return;
     if (await this.app.request("occasions/delete", { id: c.occasion.id })) {
       this.closePreview();
       this.app.info.set("Anlass gelöscht.");
     }
   }
   async renew(c: Addressed) {
-    if (!confirm("Bisherigen Link ungültig machen?")) return;
+    if (!confirm("Link erneuern? Der bisherige Kartenlink funktioniert danach nicht mehr.")) return;
     if (await this.app.request("occasions/renew", { id: c.occasion.id }))
       this.app.info.set("Der alte Link ist ungültig.");
   }

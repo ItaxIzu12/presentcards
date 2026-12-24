@@ -1,22 +1,32 @@
+<div class="welcome" [class.invited]="app.invite">
+<div class="welcome-text">
+  <h1>{{ app.invite ? "Willkommen bei Sealday" : "Für die Menschen, die dir wichtig sind." }}</h1>
+  <p>
+    @if (app.invite) {
+      Leg dir ein Konto an und trag den ersten Geburtstag ein. Sealday erinnert
+      dich, und du verschickst eine Karte mit deinen eigenen Worten.
+    } @else {
+      Sealday erinnert dich an Geburtstage und besondere Tage. Aus deinen
+      Worten wird eine Karte im Umschlag, die sich erst am richtigen Tag
+      öffnen lässt.
+    }
+  </p>
+  <div class="next-mail envelope blank bordeaux" aria-hidden="true">
+    <span class="mail">
+      <span class="mail-back"></span>
+      <span class="mail-pocket"></span>
+      <span class="mail-flap"></span>
+      <span class="mail-seal">S</span>
+    </span>
+  </div>
+</div>
 @if (app.invite) {
   <form
     class="login"
     #signup="ngForm"
     (ngSubmit)="signup.valid && register()"
   >
-    <img
-      class="login-mark"
-      src="/logo.svg"
-      width="56"
-      height="56"
-      alt=""
-    />
-    <small>Einladung</small>
-    <h1>Willkommen bei Sealday.</h1>
-    <p>
-      Leg dir ein Konto an. Danach trägst du die Geburtstage ein, an die
-      du erinnert werden möchtest.
-    </p>
+    <h2>Konto anlegen</h2>
     <label
       >Benutzername<input
         autocomplete="username"
@@ -63,19 +73,7 @@
     #login="ngForm"
     (ngSubmit)="login.valid && signIn()"
   >
-    <img
-      class="login-mark"
-      src="/logo.svg"
-      width="56"
-      height="56"
-      alt=""
-    />
-    <small>Dein Geburtstagskalender</small>
-    <h1>Geburtstage im Blick</h1>
-    <p>
-      Sealday erinnert dich rechtzeitig und macht aus deinem Glückwunsch
-      eine Karte im Umschlag, die man öffnen kann.
-    </p>
+    <h2>Anmelden</h2>
     <label
       >Benutzername<input
         autocomplete="username"
@@ -91,10 +89,11 @@
         required
         [(ngModel)]="password" /></label
     ><button [disabled]="!login.valid">Anmelden</button>
-    <small>Für die Statistik zählen wir an den Push-Dienst übergebene Erinnerungen sowie geteilte und geöffnete Karten, je Karte einmal. Die Zähler speichern keine Namen, Nachrichten oder Empfänger.</small>
+    <small class="stat-note">Für die Statistik zählen wir an den Push-Dienst übergebene Erinnerungen sowie geteilte und geöffnete Karten, je Karte einmal. Die Zähler speichern keine Namen, Nachrichten oder Empfänger.</small>
     <small class="legal-links">
       <a href="/datenschutz.html">Datenschutz</a> ·
       <a href="/impressum.html">Impressum</a>
     </small>
   </form>
 }
+</div>

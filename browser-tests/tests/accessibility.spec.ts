@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { CARDS, DRAWING, expect, seed, signIn, test } from "./sealday";
+import { CARDS, DRAWING, expect, seed, signIn, test, unfold } from "./sealday";
 
 async function check(page: Page, screen: string) {
   // Measure the settled page: colours are wrong halfway through a fade.
@@ -43,7 +43,9 @@ for (const colorScheme of ["light", "dark"] as const)
       await check(page, "Übersicht");
       await page.getByRole("button", { name: "Vorschau: Lena Beispiel" }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
+      await page.getByRole("button", { name: "Weitere Optionen" }).click();
       await check(page, "Vorschau");
+      await page.keyboard.press("Escape");
       await page.keyboard.press("Escape");
       await page.getByRole("button", { name: "Kalender" }).click();
       await check(page, "Kalender");
@@ -53,7 +55,7 @@ for (const colorScheme of ["light", "dark"] as const)
       await page.getByText("Textvorlagen", { exact: true }).click();
       await check(page, "Anlass im Editor");
       page.once("dialog", (d) => d.accept());
-      await page.getByRole("button", { name: "Zurück" }).click();
+      await page.getByRole("button", { name: "Abbrechen" }).click();
       await page.getByRole("button", { name: "Anlässe", exact: true }).click();
       await check(page, "Anlässe");
       await page.getByRole("button", { name: /^Vorschau: Lena Beispiel, Hochzeitstag/ }).click();
@@ -65,10 +67,10 @@ for (const colorScheme of ["light", "dark"] as const)
       const account = seed({ admin: true, people: [{ name: "Lena Beispiel", theme: "champagne" }] });
       await signIn(page, account);
       await page.getByRole("button", { name: "Person hinzufügen" }).first().click();
+      for (const part of ["Glückwunsch und Unterschrift", "Kartenmotiv", "Erinnerung"]) await unfold(page, part);
       await page.getByText("Textvorlagen", { exact: true }).click();
-      await page.getByRole("button", { name: "Tag und Monat auswählen" }).click();
       await check(page, "Editor");
-      await page.getByRole("button", { name: "Zurück" }).click();
+      await page.getByRole("button", { name: "Abbrechen" }).click();
       await page.getByRole("button", { name: "Erinnerungen", exact: true }).click();
       await expect(page.getByRole("heading", { level: 1, name: "Erinnerungen" })).toBeVisible();
       await check(page, "Erinnerungen");
@@ -93,7 +95,7 @@ for (const colorScheme of ["light", "dark"] as const)
       await page.getByRole("button", { name: "Alle Zeitzonen anzeigen" }).click();
       await check(page, "Anlass ohne Person im Editor");
       page.once("dialog", (d) => d.accept());
-      await page.getByRole("button", { name: "Zurück" }).click();
+      await page.getByRole("button", { name: "Abbrechen" }).click();
       await page.getByRole("button", { name: "Mein Konto" }).click();
       await page.getByRole("button", { name: "Konto löschen" }).click();
       await check(page, "Konto löschen");
@@ -202,7 +204,7 @@ test("Alle Bereiche passen auf 320 Pixel", async ({ page }) => {
   await page.getByRole("button", { name: "Kalender" }).click();
   await page.getByRole("button", { name: "Person hinzufügen" }).first().click();
   await fits("Editor");
-  await page.getByRole("button", { name: "Zurück" }).click();
+  await page.getByRole("button", { name: "Abbrechen" }).click();
   await page.getByRole("button", { name: /Donaudampf.* bearbeiten/ }).click();
   await fits("Anlass im Editor");
   await page.getByRole("radio", { name: /Individueller Empfänger/ }).check();

@@ -59,6 +59,11 @@ export function daysIn(month: number) {
   );
 }
 
+/** Fewer days in the new month: better to ask again than to move a birthday. */
+export function keepDay(p: Pick<Person, "day" | "month">) {
+  if (p.day > daysIn(p.month).length) p.day = 0;
+}
+
 /** What a birthday and an occasion have in common. */
 export type Dated = Pick<Person, "start" | "expires" | "zone">;
 

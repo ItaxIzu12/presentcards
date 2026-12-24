@@ -82,6 +82,24 @@ class WindowTests(SimpleTestCase):
         self.assertTrue(all(name.endswith(("2027local", "2027recipient")) for name in topics), topics)
 
 
+class NextDateTests(SimpleTestCase):
+    """The form names the next day of a holiday before anything is saved."""
+
+    def days(self, *t):
+        return {(h["kind"], h["region"]): h["date"] for h in occasions.holidays(datetime(*t, tzinfo=ZoneInfo("UTC")))}
+
+    def test_every_holiday_that_can_be_chosen_has_its_next_day(self):
+        days = self.days(2026, 12, 20)
+        self.assertEqual(days, {
+            ("holyeve", ""): "2026-12-24", ("christmas", ""): "2026-12-25", ("silvester", ""): "2026-12-31",
+            ("mothersday", ""): "2027-05-09", ("fathersday", "de"): "2027-05-06",
+            ("fathersday", "at"): "2027-06-13", ("fathersday", "ch"): "2027-06-06"})
+
+    def test_a_holiday_moves_on_once_its_card_is_over(self):
+        self.assertEqual(self.days(2026, 12, 26)["christmas", ""], "2026-12-25")
+        self.assertEqual(self.days(2026, 12, 28)["christmas", ""], "2027-12-25")
+
+
 @patch.dict("os.environ", ENV)
 class HolidayCardTests(cards.CardTests):
     def test_new_years_eve_card_ends_at_one(self):

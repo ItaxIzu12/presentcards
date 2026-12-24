@@ -33,8 +33,7 @@
 }
 /* A selection is tint and accent ink; a filled accent is kept for the one
    primary action per screen (and for today in the calendar). */
-.hour-chips button[aria-pressed="true"],
-.date-picker button[aria-pressed="true"] {
+.hour-chips button[aria-pressed="true"] {
   background: var(--tint);
   border-color: var(--primary);
   color: var(--primary);

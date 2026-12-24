@@ -88,26 +88,23 @@ export function layoutOf(theme: string): Layout {
   return layouts[theme] ?? "top";
 }
 
-/** What drifts across the page once a birthday card is open, and its name. */
-const falls: Record<string, [Fall, string]> = {
-  onyx: ["glint", "Funken"],
-  bordeaux: ["leaf", "Weinlaub"],
-  champagne: ["bubble", "Perlen"],
-  marble: ["paper", "Konfetti"],
-  pearl: ["bubble", "Perlen"],
-  jade: ["leaf", "Blätter"],
-  rose: ["petal", "Blütenblätter"],
-  night: ["glint", "Sterne"],
-  sage: ["leaf", "Blätter"],
-  alpine: ["paper", "Konfetti"],
-  sea: ["paper", "Konfetti"],
-  deco: ["glint", "Funken"],
+/** What drifts across the page once a birthday card is open. */
+const falls: Record<string, Fall> = {
+  onyx: "glint",
+  bordeaux: "leaf",
+  champagne: "bubble",
+  marble: "paper",
+  pearl: "bubble",
+  jade: "leaf",
+  rose: "petal",
+  night: "glint",
+  sage: "leaf",
+  alpine: "paper",
+  sea: "paper",
+  deco: "glint",
 };
 export function birthdayFall(theme: string): Fall {
-  return falls[theme]?.[0] ?? "paper";
-}
-export function fallLabel(theme: string) {
-  return falls[theme]?.[1] ?? "Konfetti";
+  return falls[theme] ?? "paper";
 }
 
 export function designName(id: string) {

@@ -90,6 +90,23 @@ export async function signIn(page: Page, account: Account) {
   await expect(page.getByRole("button", { name: "Abmelden" })).toBeVisible();
 }
 
+/** Open one of the optional parts of the birthday editor. */
+export async function unfold(page: Page, part: string) {
+  const fold = page.locator("details.fold").filter({ has: page.getByText(part, { exact: true }) });
+  if (!(await fold.evaluate((e) => (e as HTMLDetailsElement).open))) await fold.locator("summary").first().click();
+}
+/** Rare actions on a card are in the menu of its preview. */
+export async function cardOption(page: Page, name: string) {
+  await page.getByRole("dialog").getByRole("button", { name: "Weitere Optionen" }).click();
+  await page.getByRole("dialog").getByRole("button", { name }).click();
+}
+/** Name and birthday, all a new person needs. */
+export async function newPerson(page: Page, name: string, day = "14", month = "März") {
+  await page.getByLabel("Name", { exact: true }).fill(name);
+  await page.getByRole("combobox", { name: "Tag" }).selectOption(day);
+  await page.getByRole("combobox", { name: "Monat" }).selectOption({ label: month });
+}
+
 export const test = base.extend<{ problems: string[]; allowed: RegExp[] }>({
   // Answers a test provokes on purpose, for example a refused password.
   allowed: async ({}, use) => use([]),

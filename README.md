@@ -50,6 +50,7 @@ Migrationen laufen beim Start automatisch im Dienst `migrate`. Ein Wechsel des S
 Bei jedem Push auf `main` und bei Pull Requests laufen auf GitHub:
 
 - `scripts/check_wishes.py` prüft die Kartentexte: Länge, keine Ausrufezeichen, keine Floskeln, wenige Anfänge mit „Ich wünsche“
+- `web/check-notices.mjs` vergleicht bei jedem Build die Vorschau der Benachrichtigung (`web/app/notice.ts`) mit dem, was `sw.js` anzeigt.
 - `web/check-texts.mjs` prüft bei jedem Build, dass Standardtexte und Vorlagen in allen Kombinationen aus Anlass, Sprache, Anrede und Absender stimmen.
 - ShellCheck für alle Skripte
 - Frontend-Build und `scripts/test_service_worker.mjs` für die Logik der `sw.js`

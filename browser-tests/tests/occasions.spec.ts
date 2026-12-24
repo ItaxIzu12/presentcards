@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { CARDS, expect, seed, signIn, test } from "./sealday";
+import { CARDS, cardOption, expect, seed, signIn, test } from "./sealday";
 
 const kind = (page: Page) => page.getByRole("combobox", { name: "Anlass", exact: true });
 const card = (page: Page) => page.locator(".editor-preview article");
@@ -15,12 +15,14 @@ test("Anlass anlegen: Karte und Text passen und wechseln mit dem Anlass", async 
   await expect(card(page)).toContainText("Frohe Weihnachten");
   await expect(page.getByLabel("Tag", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Der Link gilt am 25. und 26. Dezember.")).toBeVisible();
+  // The date is there before anything is saved.
+  await expect(page.getByText(/^\S+, 25\. Dezember \d{4}$/)).toBeVisible();
 
   await kind(page).selectOption({ label: "Muttertag" });
   await expect(card(page)).toHaveClass(/\bpeony\b/);
   await expect(card(page)).toContainText("Muttertag");
   await expect(card(page)).not.toContainText("Weihnacht");
-  await expect(page.getByRole("group", { name: "Karte", exact: true }).getByRole("radio")).toHaveCount(2);
+  await expect(page.getByRole("group", { name: "Kartenmotiv", exact: true }).getByRole("radio")).toHaveCount(2);
   await expect(page.getByText("Das Datum wechselt jedes Jahr.")).toBeVisible();
 
   await page.getByRole("combobox", { name: "Sprache der Karte" }).selectOption({ label: "Englisch" });
@@ -78,7 +80,7 @@ test("Name auf der Karte folgt der Person und lässt sich anpassen", async ({ pa
   await edit.click();
   await expect(name).toHaveValue("Tomasz Muster");
   page.once("dialog", () => { throw Error("Nichts geändert, also keine Rückfrage."); });
-  await page.getByRole("button", { name: "Zurück" }).click();
+  await page.getByRole("button", { name: "Abbrechen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Anlässe" })).toBeVisible();
 });
 
@@ -108,7 +110,7 @@ test("Eine Karte für eine Familie, ganz ohne Geburtstagskontakt", async ({ page
   await expect(name).toHaveValue("Familie Müller");
   await expect(zone).toHaveValue("Asia/Tokyo");
   // Nothing changed: an unexpected question would be dismissed and keep the form open.
-  await page.getByRole("button", { name: "Zurück" }).click();
+  await page.getByRole("button", { name: "Abbrechen" }).click();
 
   // Overview, search and calendar know it as well.
   await page.getByRole("button", { name: "Übersicht" }).click();
@@ -117,11 +119,11 @@ test("Eine Karte für eine Familie, ganz ohne Geburtstagskontakt", async ({ page
   await expect(page.getByRole("heading", { name: "1 Treffer" })).toBeVisible();
   await page.getByRole("button", { name: "Familie Müller, Weihnachten bearbeiten" }).click();
   await expect(name).toHaveValue("Familie Müller");
-  await page.getByRole("button", { name: "Zurück" }).click();
+  await page.getByRole("button", { name: "Abbrechen" }).click();
   await area(page);
   await page.getByRole("button", { name: /^Vorschau: Familie Müller/ }).click();
   page.once("dialog", (d) => d.accept());
-  await page.getByRole("dialog").getByRole("button", { name: "Löschen" }).click();
+  await cardOption(page, "Löschen");
   await expect(page.getByRole("status")).toContainText("Anlass gelöscht");
 });
 
@@ -436,10 +438,10 @@ test("Eigener Text bleibt, bis man sich entscheidet", async ({ page }) => {
 
   // Leaving with unsaved changes asks first.
   page.once("dialog", (d) => d.dismiss());
-  await page.getByRole("button", { name: "Zurück" }).click();
+  await page.getByRole("button", { name: "Abbrechen" }).click();
   await expect(message).toBeVisible();
   page.once("dialog", (d) => d.accept());
-  await page.getByRole("button", { name: "Zurück" }).click();
+  await page.getByRole("button", { name: "Abbrechen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Anlässe" })).toBeVisible();
 });
 
@@ -454,7 +456,9 @@ test("Eigener Anlass: Bezeichnung, einmaliges Datum, Textvorlage, Löschen", asy
   await page.getByRole("combobox", { name: "Jahr" }).selectOption(String(new Date().getFullYear() + 1));
   await page.getByRole("combobox", { name: "Tag" }).selectOption("31");
   await page.getByRole("combobox", { name: "Monat" }).selectOption({ label: "Februar" });
-  await expect(page.getByRole("combobox", { name: "Tag" })).toHaveValue(/2[89]/);
+  // No 31st in February: the day is asked for again.
+  await expect(save).toHaveAccessibleDescription("Es fehlt noch: Datum.");
+  await page.getByRole("combobox", { name: "Tag" }).selectOption("28");
   await page.getByText("Textvorlagen", { exact: true }).click();
   await page.getByRole("combobox", { name: "Thema" }).selectOption({ label: "Beileid" });
   await page.getByRole("button", { name: "Variante 1 übernehmen" }).click();
@@ -465,7 +469,7 @@ test("Eigener Anlass: Bezeichnung, einmaliges Datum, Textvorlage, Löschen", asy
   await page.getByRole("button", { name: /^Vorschau: Lena/ }).click();
   await expect(page.getByRole("dialog").locator("article")).not.toContainText("Umzug nach Wien");
   page.once("dialog", (d) => d.accept());
-  await page.getByRole("dialog").getByRole("button", { name: "Löschen" }).click();
+  await cardOption(page, "Löschen");
   await expect(page.getByRole("status")).toContainText("Anlass gelöscht");
   await expect(page.getByRole("heading", { name: /Wofür/ })).toBeVisible();
 });
@@ -505,7 +509,7 @@ test("Übersicht fasst Anlässe zusammen, Suche und Kalender finden sie", async 
   await expect(page.getByRole("button", { name: /Mira Beispiel und Mira Beispiel, Hochzeitstag/ })).toBeVisible();
   await page.getByRole("button", { name: "Mira Beispiel, Hochzeitstag bearbeiten" }).click();
   await expect(kind(page)).toHaveValue("wedding");
-  await page.getByRole("button", { name: "Zurück" }).click();
+  await page.getByRole("button", { name: "Abbrechen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Kalender" })).toBeVisible();
   await page.getByRole("button", { name: "Übersicht" }).click();
   await brief.getByRole("button", { name: /Hochzeitstag/ }).click();
@@ -557,7 +561,7 @@ test("Ein erneuerter Link macht den alten ungültig", async ({ page, allowed }) 
   await area(page);
   await page.getByRole("button", { name: /^Vorschau: Mira/ }).click();
   page.once("dialog", (d) => d.accept());
-  await page.getByRole("button", { name: "Link erneuern" }).click();
+  await cardOption(page, "Link erneuern");
   await expect(page.getByRole("status")).toContainText("Der alte Link ist ungültig");
   await page.goto(CARDS + "/#c/" + account.people[0].occasions[0]);
   await expect(page.getByRole("alert")).toContainText("gerade nicht verfügbar");
