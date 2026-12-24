@@ -1,6 +1,6 @@
 # Sealday
 
-Sealday erinnert an die Geburtstage der Menschen, die dir wichtig sind, und macht aus dem Glückwunsch eine Karte im Umschlag, die der Empfänger am Geburtstag ohne Anmeldung öffnet. Für Heiligabend, Weihnachten, Silvester, Neujahr, Hochzeiten, Hochzeitstage, Muttertag, Vatertag und eigene Anlässe gibt es einen eigenen Bereich mit eigenen Karten, Texten und Erinnerungen, auf Deutsch und Englisch. Karten lassen sich von mehreren Absendern unterschreiben, in Handschrift oder selbst gezeichnet. Auf Wunsch kommt eine zusätzliche Erinnerung einige Tage vor dem Geburtstag. Verwaltung und Geburtstagsliste sind privat, nur die Kartenlinks sind öffentlich.
+Sealday erinnert an die Geburtstage der Menschen, die dir wichtig sind, und macht aus dem Glückwunsch eine Karte im Umschlag, die der Empfänger am Geburtstag ohne Anmeldung öffnet. Für Heiligabend, Weihnachten, Silvester und den Jahreswechsel, Hochzeiten, Hochzeitstage, Muttertag, Vatertag und eigene Anlässe gibt es einen eigenen Bereich mit eigenen Karten, Texten und Erinnerungen, auf Deutsch und Englisch. Karten lassen sich von mehreren Absendern unterschreiben, in Handschrift oder selbst gezeichnet. Auf Wunsch kommt eine zusätzliche Erinnerung einige Tage vor dem Geburtstag. Verwaltung und Geburtstagsliste sind privat, nur die Kartenlinks sind öffentlich.
 
 Das Repository heißt aus historischen Gründen noch `presentcards`, ebenso Compose-Projekt, Images und Skripte. Sichtbar für Nutzer ist nur der Name Sealday.
 

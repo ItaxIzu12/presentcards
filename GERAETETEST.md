@@ -43,9 +43,9 @@ Ergebnis eintragen: ok, Fehler oder nicht geprüft (bisher „keine Angabe“), 
 | 21 | Mitteilung zu einem Anlass antippen | die Karte im Bereich „Anlässe“ öffnet sich | keine Angabe | keine Angabe | keine Angabe |
 | 22 | Bei einer Person mit Geburtstag in 3 Tagen vor der eingestellten Uhrzeit „3 Tage vorher“ wählen, auf einem Gerät Namen aus, auf dem anderen an | Mitteilung zur Uhrzeit mit dem Datum des Geburtstags, Name nur auf dem zweiten Gerät, nie „heute“ | keine Angabe | keine Angabe | keine Angabe |
 | 23 | „7 Tage vorher“ bei einer Person mit Geburtstag in 3 Tagen wählen | heute keine Mitteilung, am Geburtstag wie gewohnt | keine Angabe | keine Angabe | keine Angabe |
-| 24 | Drei Personen mit Weihnachten, am 24. Dezember | eine Mitteilung „Heute ist Heiligabend.“, ein Tipp öffnet den Bereich „Anlässe“ | keine Angabe | keine Angabe | keine Angabe |
+| 24 | Drei Personen mit Weihnachten, am 25. Dezember | eine Mitteilung „Heute ist Weihnachten.“, am 24. Dezember keine, ein Tipp öffnet den Bereich „Anlässe“ | keine Angabe | keine Angabe | keine Angabe |
 | 25 | Karte eines Anlasses teilen und auf einem anderen Handy über mobile Daten öffnen | Umschlag und Karte des Anlasses, in der gewählten Sprache, ohne Geburtstagstext | keine Angabe | keine Angabe | keine Angabe |
-| 26 | Silvester eintragen, das Handy am 31. Dezember vor der eingestellten Uhrzeit ausschalten und zwischen 00:00 und 01:00 Uhr wieder einschalten | eine Mitteilung „Deine Silvesterkarten sind bereit.“, um Mitternacht keine weitere | keine Angabe | keine Angabe | keine Angabe |
+| 26 | Silvester eintragen, das Handy am 31. Dezember vor der eingestellten Uhrzeit ausschalten und zwischen 00:00 und 01:00 Uhr wieder einschalten | eine Mitteilung „Deine Karten zu Silvester und zum neuen Jahr sind bereit.“, um Mitternacht keine weitere | keine Angabe | keine Angabe | keine Angabe |
 | 27 | Silvesterkarte am 1. Januar um 00:30 Uhr und nach 01:00 Uhr öffnen | um 00:30 Uhr geht sie auf, danach nicht mehr | keine Angabe | keine Angabe | keine Angabe |
 | 28 | Eigenen Anlass heute für „Familie Müller“ ohne gespeicherte Person, Namen an, „Heute erneut erinnern“ und die Mitteilung antippen | die Mitteilung nennt „Familie Müller“ und den Anlass, ein Tipp öffnet die Karte | keine Angabe | keine Angabe | keine Angabe |
 

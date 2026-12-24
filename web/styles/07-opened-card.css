@@ -476,6 +476,25 @@
   border: 1.4px solid var(--gold);
   animation-name: drift-up;
 }
+/* Christmas Eve: warm lights that rise. */
+.fall-ember .bit {
+  top: auto;
+  bottom: -24px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f6c877;
+  box-shadow: 0 0 9px 3px #f0a94e80;
+  animation-name: drift-up;
+}
+/* The turn of the year: sparks that rain down and burn out. */
+.fall-spark .bit {
+  width: 3px;
+  height: 20px;
+  border-radius: 3px;
+  background: linear-gradient(transparent, #f2c46d 60%, #fff6de);
+  animation-name: spark-out;
+}
 .rose .bit {
   --gold: #d8636f;
 }
@@ -494,6 +513,20 @@
   100% {
     opacity: 0;
     transform: translate(var(--sway), 104vh) rotate(calc(var(--turn) + 300deg)) rotateY(420deg);
+  }
+}
+@keyframes spark-out {
+  0% {
+    opacity: 0;
+    transform: translateY(-10vh);
+  }
+  12%,
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--sway) / 4), 76vh) scaleY(0.4);
   }
 }
 @keyframes drift-up {

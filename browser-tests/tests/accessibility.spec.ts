@@ -118,7 +118,7 @@ for (const colorScheme of ["light", "dark"] as const)
 // Every occasion design: contrast, headline and envelope on the card page.
 const themes = {
   holyeve: ["candlelight", "parcel"], christmas: ["fir", "starlight"],
-  silvester: ["sparkler", "fireworks"], newyear: ["midnight", "firstlight"],
+  silvester: ["sparkler", "fireworks", "midnight", "firstlight"], newyear: ["midnight", "firstlight"],
   marriage: ["wreath", "rings"],
   wedding: ["rosewood", "lantern"], mothersday: ["peony", "oak"], custom: ["horizon", "paperboat"],
 };
@@ -126,7 +126,7 @@ for (const [kind, designs] of Object.entries(themes))
   test("Anlasskarte ohne Barrieren: " + kind, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const [i, theme] of designs.entries()) {
-      const language = i ? "en" : "de";
+      const language = i % 2 ? "en" : "de";
       // Holidays are not open today, so the answer of the server is invented.
       await page.route("**/api/card", (r) => r.fulfill({
         json: { name: "Mira", kind, theme, language, headline: "", message: "", closing: "", signature: "Anna, Ben",

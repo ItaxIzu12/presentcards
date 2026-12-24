@@ -11,7 +11,7 @@ export function occasionTitle(o: Pick<Occasion, "kind" | "label">) {
 /** When the link can be opened. The rule itself is in calendar.py (CARD_DAYS, GRACE). */
 export function openingText(kind: OccasionKind) {
   if (kind === "holyeve") return "Der Link gilt nur am 24. Dezember.";
-  if (kind === "christmas") return "Der Link gilt vom 24. bis 26. Dezember.";
+  if (kind === "christmas") return "Der Link gilt am 25. und 26. Dezember.";
   if (kind === "silvester")
     return "Der Link gilt am 31. Dezember und bis 01:00 Uhr am Neujahrstag, in der Zeitzone des Empfängers.";
   if (kind === "newyear") return "Der Link gilt vom 1. bis 6. Januar.";
@@ -68,9 +68,9 @@ export function occasionNotice(name: string, o: Occasion) {
     case "holyeve":
       return "Heute ist Heiligabend. Deine Karten für heute sind bereit.";
     case "christmas":
-      return "Heute ist Heiligabend. Deine Weihnachtskarten sind bereit.";
+      return "Heute ist Weihnachten. Deine Weihnachtskarten sind bereit.";
     case "silvester":
-      return "Deine Silvesterkarten sind bereit.";
+      return "Deine Karten zu Silvester und zum neuen Jahr sind bereit.";
     case "newyear":
       return "Das neue Jahr ist da. Deine Neujahrskarten sind bereit.";
     case "mothersday":

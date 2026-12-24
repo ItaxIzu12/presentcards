@@ -65,8 +65,8 @@ const newyearTeam = group(
     "Auf spannende Aufgaben, kurze Besprechungen und genug Urlaub. Ich freue mich darauf, weiter mit dir zu arbeiten.",
   ],
   [
-    "Willkommen zurück im Januar",
-    "Das Postfach ist voll, der Kaffee ist heiß. Lass es langsam angehen.",
+    "Einen ruhigen Start in den Januar",
+    "Das Postfach wartet, der Kaffee auch. Lass es im neuen Jahr langsam angehen.",
   ],
   [
     "Auf ein weiteres Jahr",
@@ -167,7 +167,7 @@ const newyearQuietEn = group(
   "After a hard year",
   [
     "To an easier year",
-    "The last one asked a lot of you. I hope the new one is kinder, and I'm here when you need me.",
+    "The old one asked a lot of you. I hope the new one is kinder, and I'm here when you need me.",
   ],
   [
     "A quiet New Year's note",
@@ -261,7 +261,7 @@ const newyearLove = group(
   "Partnerschaft",
   [
     "Noch ein Jahr mit dir",
-    "Ich habe nur einen Wunsch für dieses Jahr, und der steht wahrscheinlich gerade in der Küche.",
+    "Ich habe nur einen Wunsch für das neue Jahr, und der steht wahrscheinlich gerade in der Küche.",
   ],
   [
     "Um Mitternacht und danach",
@@ -281,7 +281,7 @@ const newyearElegant = group(
   ],
   [
     "Mit den besten Wünschen für das neue Jahr",
-    "Ich bin dankbar für das, was wir im vergangenen Jahr geteilt haben, und freue mich auf das kommende.",
+    "Ich bin dankbar für das, was wir in den letzten zwölf Monaten geteilt haben, und freue mich auf die nächsten.",
   ],
   [
     "Für ein gutes Jahr",
@@ -432,7 +432,7 @@ const newyearElegantEn = group(
   ],
   [
     "With best wishes for the new year",
-    "I'm grateful for what we shared last year, and I look forward to the next one.",
+    "I'm grateful for what we shared these past twelve months, and I look forward to the next ones.",
   ],
   ["To a good year", "Good health first. Everything else can take its time."],
 );
@@ -473,6 +473,52 @@ const some = (tone: string, ...texts: Group["texts"]): Group => ({
   tone,
   texts,
 });
+
+/**
+ * Greetings for the new year, part of New Year's Eve. The card opens on
+ * 31 December, so none of them says "this year" when it means the new one.
+ */
+const newYearGroups = [
+  ...from("Neujahr").groups,
+  newyearElegant,
+  newyearLove,
+  newyearTeam,
+  newyearQuiet,
+];
+const newYearGroupsEn = [
+    group(
+      "Warm",
+      [
+        "Happy New Year",
+        "I hope the new year leaves you more time for the things that usually get squeezed out. I'd be glad to share some of it with you.",
+      ],
+      [
+        "Here's to your year",
+        "Nobody knows what the next twelve months will bring. I'm looking forward to hearing about them from you.",
+      ],
+      [
+        "A good start to you",
+        "More of what you enjoy, less of what just has to get done. That's what I wish you for the new year.",
+      ],
+    ),
+    group(
+      "Light-hearted",
+      [
+        "My one resolution",
+        "To have dinner with you more often. I finally picked one I can keep.",
+      ],
+      [
+        "New calendar, same friends",
+        "Mine is still empty, so choose a weekend before the dentist does.",
+      ],
+      [
+        "Twelve fresh months",
+        "May your free weekends outnumber your good intentions. I have an idea for the first one.",
+      ],
+    ),
+    newyearElegantEn,
+    newyearQuietEn,
+];
 
 export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
   holyeve: {
@@ -552,7 +598,7 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
                 "Ich bin heute Abend woanders und trotzdem bei euch. Trinkt ein Glas für mich mit.",
               ],
               [
-                "Frohe Weihnachten aus der Ferne",
+                "Heiligabend aus der Ferne",
                 "Die Strecke zwischen uns ist heute länger als sonst. Diese Karte war schneller als ich.",
               ],
             ),
@@ -677,7 +723,7 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
               ],
               [
                 "Thinking of you this Christmas",
-                "When you light the candles tonight, picture me at the table for a minute. I'd love to hear how your year has been.",
+                "When you sit down to eat together, picture me at the table for a minute. I'd love to hear how your year has been.",
               ],
               [
                 "A Christmas note for you",
@@ -807,8 +853,9 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
             ),
           ],
         },
+        { name: "Neues Jahr", groups: newYearGroups },
       ],
-      closings: ["Feier schön", "Von Herzen", "Bis nächstes Jahr"],
+      closings: ["Feier schön", "Von Herzen", "Bis nächstes Jahr", "Auf ein gutes Jahr"],
     },
     en: {
       topics: [
@@ -877,66 +924,18 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
             ),
           ],
         },
+        { name: "The new year", groups: newYearGroupsEn },
       ],
-      closings: ["Have a great night", "With love", "See you next year"],
+      closings: ["Have a great night", "With love", "See you next year", "To a good year"],
     },
   },
   newyear: {
     de: {
-      topics: [
-        {
-          name: "Neujahr",
-          groups: [
-            ...from("Neujahr").groups,
-            newyearElegant,
-            newyearLove,
-            newyearTeam,
-            newyearQuiet,
-          ],
-        },
-      ],
+      topics: [{ name: "Neujahr", groups: newYearGroups }],
       closings: ["Auf ein gutes Jahr", "Von Herzen", "Bis bald"],
     },
     en: {
-      topics: [
-        {
-          name: "New Year",
-          groups: [
-            group(
-              "Warm",
-              [
-                "Happy New Year",
-                "I hope this year leaves you more time for the things that usually get squeezed out. I'd be glad to share some of it with you.",
-              ],
-              [
-                "Here's to your year",
-                "Nobody knows what the next twelve months will bring. I'm looking forward to hearing about them from you.",
-              ],
-              [
-                "A good start to you",
-                "More of what you enjoy, less of what just has to get done. That's what I wish you for this year.",
-              ],
-            ),
-            group(
-              "Light-hearted",
-              [
-                "My one resolution",
-                "To have dinner with you more often. I finally picked one I can keep.",
-              ],
-              [
-                "New calendar, same friends",
-                "Mine is still empty, so choose a weekend before the dentist does.",
-              ],
-              [
-                "Twelve fresh months",
-                "May your free weekends outnumber your good intentions. I have an idea for the first one.",
-              ],
-            ),
-            newyearElegantEn,
-            newyearQuietEn,
-          ],
-        },
-      ],
+      topics: [{ name: "New Year", groups: newYearGroupsEn }],
       closings: ["To a good year", "With love", "See you soon"],
     },
   },

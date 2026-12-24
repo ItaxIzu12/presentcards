@@ -92,6 +92,7 @@ test("each occasion has its own title, holidays share one notification", async (
   assert.doesNotMatch((await show({ w: "marriage", name: "Lena" })).body, /Geburtstag/);
   const [first, second] = [await show({ w: "christmas", g: 1 }), await show({ o: "10", w: "christmas", g: 1 })];
   assert.deepEqual([first.title, first.tag, first.data], ["Weihnachten", "sealday-christmas-2027-local", "occasions"]);
+  assert.match(first.body, /^Heute ist Weihnachten\./);
   assert.equal(first.tag, second.tag);
   assert.equal((await show({ w: "constructor", g: 1 })).title, "Sealday");
   const titles = [];
@@ -102,7 +103,7 @@ test("each occasion has its own title, holidays share one notification", async (
 test("a New Year's Eve reminder may arrive until 1:00 and never says today", async () => {
   const night = payload({ o: "9", w: "silvester", g: 1, x: NOW / 1000 + 1 });
   const { shown } = await push(night);
-  assert.equal(shown[0].body, "Deine Silvesterkarten sind bereit.");
+  assert.equal(shown[0].body, "Deine Karten zu Silvester und zum neuen Jahr sind bereit.");
   assert.equal(shown[0].tag, "sealday-silvester-2027-local");
   assert.equal((await push(payload({ o: "9", w: "silvester", g: 1, x: NOW / 1000 }))).shown.length, 0);
 });

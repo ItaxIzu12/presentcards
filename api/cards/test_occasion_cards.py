@@ -36,7 +36,7 @@ class DateTests(SimpleTestCase):
 
     def test_how_long_cards_are_open(self):
         for o, start, end in (
-                (item("christmas", 24, 12), (2026, 12, 24), (2026, 12, 27)),
+                (item("christmas", 25, 12), (2026, 12, 25), (2026, 12, 27)),
                 (item("newyear", 1, 1), (2027, 1, 1), (2027, 1, 7)),
                 (item("marriage", 12, 6, 2027), (2027, 6, 12), (2027, 6, 19)),
                 (item("marriage", 26, 3, 2027), (2027, 3, 26), (2027, 4, 2)),  # the clock changes on the 28th
@@ -93,8 +93,8 @@ class CardTests(Base):
 
     def test_card_opens_only_in_its_window(self):
         o = self.only(self.save(berlin(2026, 12, 1), kind="christmas", **self.TEXT))
-        self.assertEqual((o["day"], o["month"], o["year"], o["once"], o["past"]), (24, 12, 2026, False, False))
-        for t, status in ((berlin(2026, 12, 23, 23, 59), 404), (berlin(2026, 12, 24), 200),
+        self.assertEqual((o["day"], o["month"], o["year"], o["once"], o["past"]), (25, 12, 2026, False, False))
+        for t, status in ((berlin(2026, 12, 24, 23, 59), 404), (berlin(2026, 12, 25), 200),
                           (berlin(2026, 12, 27), 200), (berlin(2026, 12, 27, 0, 1), 404)):
             self.assertEqual(self.open(t, o["link"]).status_code, status, t)
         self.assertEqual(self.open(berlin(2026, 12, 25), o["link"]).json(), dict(
@@ -123,7 +123,7 @@ class CardTests(Base):
         self.assertEqual(self.open(t, o["link"], "card-interest").status_code, 404)
 
     def test_link_ends_with_renewal_new_date_name_and_account(self):
-        t = berlin(2026, 12, 24, 9)
+        t = berlin(2026, 12, 25, 9)
         o = self.only(self.save(t, kind="christmas"))
         same = self.only(self.save(t, id=o["id"], kind="christmas", headline="Neu"))
         self.assertEqual(same["link"], o["link"])
@@ -138,7 +138,7 @@ class CardTests(Base):
         self.assertEqual(post(self.client, "/api/card", link=renewed["link"]).status_code, 404)
 
     def test_name_on_the_card_is_only_kept_when_it_differs(self):
-        t = berlin(2026, 12, 24, 9)
+        t = berlin(2026, 12, 25, 9)
         person = Person.objects.filter(pk=self.person.pk)
         before = person.values().get()
         # The form is filled with the person's name: nothing to store twice.
@@ -202,6 +202,8 @@ class CardTests(Base):
     def test_every_kind_has_its_own_designs(self):
         t = berlin(2027, 1, 10)
         for kind, (dates, themes) in occasions.KINDS.items():
+            if kind in occasions.RETIRED:
+                continue  # see test_holidays.py
             Occasion.objects.all().delete()
             fields = dict(kind=kind, day=12, month=6, year=2027, label="Etwas" if kind in occasions.LABELLED else "")
             for theme in {x for _, y in occasions.KINDS.values() for x in y} | {"onyx"}:
@@ -239,12 +241,12 @@ class HolidayReminderTests(Base):
         self.add("christmas", 24, 12, person=ben)
         self.device.keys["showName"] = True
         self.device.save()
-        push = self.run_at(berlin(2026, 12, 24, 7))
+        push = self.run_at(berlin(2026, 12, 25, 7))
         sent = self.sent(push)
         self.assertEqual([(p["w"], p["g"], "name" in p) for p in sent], [("christmas", 1, False)] * 2)
         self.assertEqual({c.kwargs["headers"]["Topic"] for c in push.call_args_list}, {"sealdaygchristmas2026local"})
         self.assertEqual(OccasionNotice.objects.filter(status="delivered").count(), 2)
-        self.assertFalse(self.run_at(berlin(2026, 12, 25, 7)).called)
+        self.assertFalse(self.run_at(berlin(2026, 12, 26, 7)).called)
 
     def test_public_holiday_may_be_named_without_a_name(self):
         self.add("mothersday", 1, 1)

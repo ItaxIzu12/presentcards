@@ -68,6 +68,8 @@ Umgesetzt am 23.12.2026 auf Wunsch des Betreibers. Regeln, Aufbau und Rückweg: 
 
 **Empfänger:** Seit dem 24.12.2026 geht eine Anlasskarte an eine gespeicherte Person oder an einen eigenen Empfänger ohne Geburtstagseintrag, etwa eine Familie. Der vorige Stand (geprobt mit `cedef78`) zeigt Anlässe ohne Person nicht und erinnert nicht an sie, sie bleiben aber gespeichert.
 
+**Feiertage:** Am 24.12.2026 neu geregelt: Weihnachten gilt am 25. und 26. Dezember, Neujahr ist Teil von „Silvester und Jahreswechsel“. Vorhandene Neujahrskarten und ihre Links bleiben ([ANLAESSE.md](ANLAESSE.md), Abschnitt „Übergang“).
+
 **Absender:** Umgesetzt am 24.12.2026: bis zu sechs Absender je Karte, drei Handschriften oder selbst gezeichnet. Gemeinsames Unterschreiben über Einladungslinks ist vorbereitet, aber nicht umgesetzt ([ARCHITEKTUR.md](ARCHITEKTUR.md), Abschnitt 9). Nach einem Rückweg zeigt der vorige Stand nur die Namen. Gezeichnete Unterschriften abgelaufener Karten löscht erst wieder der neue Stand.
 
 ## Stufe 5: Größerer Nutzerkreis

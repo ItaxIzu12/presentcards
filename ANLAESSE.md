@@ -1,6 +1,6 @@
 # Anlässe
 
-Stand: 23.12.2026. Anlässe haben einen eigenen Bereich mit eigenen Karten, Texten und Motiven. Umgesetzt auf dem Branch `feature/occasion-area`, noch nicht installiert. Heiligabend und Silvester sowie Empfänger ohne gespeicherte Person kamen am 24.12.2026 dazu. Der ursprüngliche Entwurf der Stufe 2 steht unten, soweit er die Datenbank und die Erinnerungen erklärt.
+Stand: 24.12.2026. Anlässe haben einen eigenen Bereich mit eigenen Karten, Texten und Motiven. Umgesetzt auf dem Branch `feature/occasion-area`, noch nicht installiert. Heiligabend und Silvester sowie Empfänger ohne gespeicherte Person kamen am 24.12.2026 dazu. Der ursprüngliche Entwurf der Stufe 2 steht unten, soweit er die Datenbank und die Erinnerungen erklärt.
 
 ## Empfänger
 
@@ -25,14 +25,14 @@ Migration `0017` ergänzt die Spalten und die Prüfregel, `0018` das Mitlöschen
 
 ## Arten, Datum und Gültigkeit
 
-Vom Betreiber bestätigt am 23.12.2026. Gerechnet wird in der Zeitzone des Empfängers. Jeder Link endet wie beim Geburtstag um 00:01 Uhr nach dem letzten Tag, nur Silvester endet um 01:00 Uhr am Neujahrstag.
+Vom Betreiber bestätigt am 23.12.2026. Gerechnet wird in der Zeitzone des Empfängers. Jeder Link endet wie beim Geburtstag um 00:01 Uhr nach dem letzten Tag, nur Silvester endet um 01:00 Uhr am Neujahrstag. Die Regeln für Heiligabend, Weihnachten und den Jahreswechsel hat der Betreiber am 24.12.2026 neu festgelegt.
 
 | Art | Datum | Kartenlink gilt |
 |---|---|---|
 | Heiligabend | 24. Dezember | nur am Tag |
-| Weihnachten | 24. Dezember | 24. bis 26. Dezember |
-| Silvester | 31. Dezember | 31. Dezember, 00:00 Uhr bis 1. Januar, 01:00 Uhr, also 25 Stunden |
-| Neujahr | 1. Januar | 1. bis 6. Januar |
+| Weihnachten | 25. Dezember | 25. und 26. Dezember |
+| Silvester und Jahreswechsel | 31. Dezember | 31. Dezember, 00:00 Uhr bis 1. Januar, 01:00 Uhr, also 25 Stunden |
+| Neujahr, nur vorhandene Karten | 1. Januar | 1. bis 6. Januar |
 | Hochzeit | einmal, mit Jahr | ab dem Tag 7 Tage |
 | Hochzeitstag, Jahrestag, Namenstag | jedes Jahr | nur am Tag |
 | Muttertag | zweiter Sonntag im Mai | nur am Tag |
@@ -40,9 +40,17 @@ Vom Betreiber bestätigt am 23.12.2026. Gerechnet wird in der Zeitzone des Empf�
 | Meilenstein | einmal, mit Jahr | nur am Tag |
 | Eigener Anlass | jedes Jahr oder einmal | nur am Tag |
 
-Das Geburtstagsfenster ist unverändert. Die Regeln stehen in `calendar.py` (`CARD_DAYS`, `GRACE`, `day_in`, `card_window`), die Arten in `occasions.py` (`KINDS`). Erinnert wird immer am ersten Tag.
+Das Geburtstagsfenster ist unverändert. Die Regeln stehen in `calendar.py` (`FIXED`, `CARD_DAYS`, `GRACE`, `day_in`, `card_window`), die Arten in `occasions.py` (`KINDS`). Erinnert wird immer am ersten Tag. Bei festen Feiertagen zählt nur die Regel, nicht der gespeicherte Tag.
 
-**Silvester** gehört bis 01:00 Uhr am Neujahrstag zum alten Jahr: gleicher Link, gleicher Text. Danach löscht der Worker die Texte, und der Anlass zeigt auf das nächste Jahr. Geplant wird die Erinnerung nur für Silvester selbst, nie für die Stunde nach Mitternacht (`latest_hour`). Die Stunde dient allein dem Nachholen, wenn das Gerät aus war oder ein Versuch fehlschlug. Heiligabend und Weihnachten sind zwei Anlässe mit eigener Mitteilung. Wer beide einträgt, bekommt am 24. Dezember zwei.
+**Silvester** gehört bis 01:00 Uhr am Neujahrstag zum alten Jahr: gleicher Link, gleicher Text. Danach löscht der Worker die Texte, und der Anlass zeigt auf das nächste Jahr. Geplant wird die Erinnerung nur für Silvester selbst, nie für die Stunde nach Mitternacht (`latest_hour`). Die Stunde dient allein dem Nachholen, wenn das Gerät aus war oder ein Versuch fehlschlug. Heiligabend und Weihnachten sind zwei Anlässe mit eigener Mitteilung am 24. und am 25. Dezember.
+
+### Übergang
+
+- **Neujahr** lässt sich nicht mehr neu anlegen (`RETIRED` in `occasions.py`). Neujahrsgrüße stehen als Thema „Neues Jahr“ bei „Silvester und Jahreswechsel“, dort gibt es auch die Motive Mitternacht und Erster Morgen.
+- Vorhandene Neujahrskarten bleiben, wie sie sind: 1. bis 6. Januar, gleicher Link, gleicher Text, gleiche Unterschriften, eigene Erinnerung am 1. Januar. Sie lassen sich ändern und löschen. Nichts wird automatisch umgewandelt.
+- Im Editor lässt sich eine Neujahrskarte auf „Silvester und Jahreswechsel“ umstellen. Text, Motiv und Unterschriften bleiben, der bisherige Link wird ungültig, weil die Karte dann für einen anderen Tag gilt. Der Editor sagt das vorher.
+- Vorhandene **Weihnachtskarten** mit dem gespeicherten 24. Dezember gelten jetzt ab dem 25. Dezember. Link und Text bleiben, auch nach dem Bearbeiten. Ein schon geteilter Link öffnet sich also einen Tag später als vorher. Eine am 24. Dezember schon gesendete Erinnerung kommt nicht noch einmal.
+- Es gibt keine Migration, in der Datenbank ändert sich nichts.
 
 ## Texte
 
@@ -68,6 +76,7 @@ Geprobt mit `0e5d55f` gegen das neue Schema: Der vorige Stand sendet Geburtstage
 - Neue Arten heißen in der Oberfläche „Anlass“.
 - Heiligabend und Silvester, geprobt mit `92ee6d2`: Karten öffnen sich und Erinnerungen kommen, mit neutralem Text. Silvesterlinks enden dort schon um 00:01 Uhr. Beide Anlässe lassen sich dort löschen, aber nicht bearbeiten. Die alte Oberfläche kennt ihre Farben und Zeichnungen nicht (aus dem Code abgeleitet, nicht im Browser geprobt).
 - Abgelaufene Texte löscht erst wieder der neue Stand.
+- Neue Feiertagsregeln, geprobt mit `d17e945`: Der vorige Stand zeigt und verschickt alles weiter. Weihnachten richtet sich dort wieder nach dem gespeicherten Tag, neu angelegte Karten gelten also bis 28. Dezember, 00:01 Uhr. Silvesterkarten mit Mitternacht oder Erster Morgen öffnen sich, beim Bearbeiten fällt das Motiv auf Wunderkerze zurück (aus dem Code abgeleitet).
 - Empfänger ohne Person, geprobt mit `cedef78`: Der vorige Stand zeigt sie nicht, erinnert nicht an sie, und ihre Links öffnen sich nicht. Sie bleiben gespeichert und sind nach dem nächsten Update wieder da. Anlässe von Personen und Geburtstage laufen weiter, Konten lassen sich löschen. Der Export von dort enthält sie nicht.
 
 ## Grenzen

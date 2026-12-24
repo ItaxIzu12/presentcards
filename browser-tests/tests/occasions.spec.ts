@@ -14,7 +14,7 @@ test("Anlass anlegen: Karte und Text passen und wechseln mit dem Anlass", async 
   await expect(card(page)).toHaveClass(/\bfir\b/);
   await expect(card(page)).toContainText("Frohe Weihnachten");
   await expect(page.getByLabel("Tag", { exact: true })).toHaveCount(0);
-  await expect(page.getByText("Der Link gilt vom 24. bis 26. Dezember.")).toBeVisible();
+  await expect(page.getByText("Der Link gilt am 25. und 26. Dezember.")).toBeVisible();
 
   await kind(page).selectOption({ label: "Muttertag" });
   await expect(card(page)).toHaveClass(/\bpeony\b/);
@@ -366,23 +366,53 @@ test("Ein erneuerter Link macht den alten ungültig", async ({ page, allowed }) 
   await expect(page.getByRole("alert")).toContainText("gerade nicht verfügbar");
 });
 
-test("Heiligabend und Silvester: eigene Karten, Texte und Gültigkeit", async ({ page }) => {
+test("Heiligabend, Weihnachten und Silvester: eigene Karten, Texte und Gültigkeit", async ({ page }) => {
   await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5 }] }));
   await area(page);
-  await page.getByRole("button", { name: "Silvester" }).click();
+  await expect(page.getByRole("button", { name: "Neujahr" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Silvester und Jahreswechsel" }).click();
   await expect(card(page)).toHaveClass(/\bsparkler\b/);
   await expect(card(page)).toContainText("Guten Rutsch");
   await expect(page.getByText(/am 31\. Dezember und bis 01:00 Uhr am Neujahrstag/)).toBeVisible();
-  await kind(page).selectOption({ label: "Neujahr" });
-  await expect(card(page)).toHaveClass(/\bmidnight\b/);
+  await expect(kind(page).locator("option", { hasText: "Neujahr" })).toHaveCount(0);
+  await page.getByText("Textvorlagen", { exact: true }).click();
+  await expect(page.locator(".occasion-editor")).toContainText("Neues Jahr");
+  await kind(page).selectOption({ label: "Weihnachten" });
+  await expect(card(page)).toHaveClass(/\bfir\b/);
   await expect(card(page)).not.toContainText("Rutsch");
-  await expect(page.getByText("Der Link gilt vom 1. bis 6. Januar.")).toBeVisible();
+  await expect(page.getByText("Der Link gilt am 25. und 26. Dezember.")).toBeVisible();
   await kind(page).selectOption({ label: "Heiligabend" });
   await expect(card(page)).toHaveClass(/\bcandlelight\b/);
   await expect(card(page)).toContainText("Heiligabend");
   await expect(page.getByText("Der Link gilt nur am 24. Dezember.")).toBeVisible();
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByRole("heading", { name: /Heiligabend$/ })).toBeVisible();
+});
+
+test("Eine Neujahrskarte bleibt und lässt sich umstellen", async ({ page }) => {
+  await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5,
+    occasions: [{ kind: "newyear", theme: "firstlight", headline: "Auf uns", message: "Bis bald am See." }] }] }));
+  await area(page);
+  await expect(page.getByRole("button", { name: /Noch eine Karte/ })).toHaveCount(0);
+  const saved = async () => page.evaluate(async () => (await (await fetch("/api/state")).json()).people[0].occasions[0]);
+  const before = await saved();
+  const edit = page.getByRole("button", { name: /^Lena Beispiel, .* bearbeiten$/ });
+  await edit.click();
+  await expect(kind(page).locator("option:checked")).toHaveText("Neujahr");
+  await expect(page.getByText(/Neujahr gehört jetzt zu/)).toBeVisible();
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByRole("status")).toContainText("Anlass gespeichert");
+  expect((await saved()).link).toBe(before.link);
+  await edit.click();
+  await page.getByRole("button", { name: "Auf Silvester und Jahreswechsel umstellen" }).click();
+  await expect(page.getByText(/bisherige Kartenlink ungültig/)).toBeVisible();
+  await expect(card(page)).toContainText("Bis bald am See.");
+  await expect(card(page)).toHaveClass(/\bfirstlight\b/);
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByRole("heading", { name: /Silvester/ })).toBeVisible();
+  const after = await saved();
+  expect([after.kind, after.message, after.theme]).toEqual(["silvester", "Bis bald am See.", "firstlight"]);
+  expect(after.link).not.toBe(before.link);
 });
 
 // The dates are invented in the answer of the server, the clock in the browser.

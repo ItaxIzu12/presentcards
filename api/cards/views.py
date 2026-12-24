@@ -124,7 +124,7 @@ def state(r):
                 statistics.allowed(r.user), r.META.get("CSRF_COOKIE"), versions)
 
     def tag(until):
-        signature = salted_hmac("state-v1", repr((identity, until)), algorithm="sha256")
+        signature = salted_hmac("state-v2", repr((identity, until)), algorithm="sha256")
         return f'"{until}-{signature.hexdigest()}"'
 
     supplied = r.headers.get("If-None-Match", "")

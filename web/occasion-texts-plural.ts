@@ -300,7 +300,7 @@ export const pluralTexts: Partial<Record<OccasionKind, TextSet>> = {
       },
       { name: "Neues Jahr", groups: newYear },
     ],
-    closings: ["Feiert schön", "Von Herzen", "Bis nächstes Jahr"],
+    closings: ["Feiert schön", "Von Herzen", "Bis nächstes Jahr", "Auf ein gutes Jahr"],
   },
   newyear: {
     topics: [{ name: "Neujahr", groups: newYear }],

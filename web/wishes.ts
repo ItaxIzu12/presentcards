@@ -644,7 +644,7 @@ export const occasions: Occasion[] = [
         ],
         [
           "Zum Fest an dich gedacht",
-          "Wenn bei dir heute Abend die Kerzen brennen, stell dir vor, dass ich kurz mit am Tisch sitze. Ich wünsche dir ruhige Feiertage und einen guten Übergang ins neue Jahr.",
+          "Wenn bei dir an den Feiertagen die Kerzen brennen, stell dir vor, dass ich kurz mit am Tisch sitze. Ich wünsche dir ruhige Feiertage und einen guten Übergang ins neue Jahr.",
         ],
       ),
       group(
@@ -659,7 +659,7 @@ export const occasions: Occasion[] = [
         ],
         [
           "Frohe Weihnachten, ihr Lieben",
-          "Ich hoffe, bei euch riecht es schon nach Zimt und von den Plätzchen ist bis zum Fest noch etwas übrig. Habt ruhige Tage mit gutem Essen und langen Gesprächen.",
+          "Ich hoffe, bei euch riecht es nach Zimt und von den Plätzchen ist noch etwas übrig. Habt ruhige Tage mit gutem Essen und langen Gesprächen.",
         ],
       ),
       group(
@@ -673,8 +673,8 @@ export const occasions: Occasion[] = [
           "Am Ende eines Jahres merke ich, wem ich am meisten verdanke. Du gehörst dazu. Ich wünsche dir ein friedliches Fest und einen leichten Start ins neue Jahr.",
         ],
         [
-          "Ein Licht für dich",
-          "Am Ende des Jahres denke ich an die Menschen, die mir wichtig sind, also auch an dich. Frohe Weihnachten.",
+          "Am Ende des Jahres",
+          "Zu Weihnachten denke ich an die Menschen, die mir wichtig sind, also auch an dich. Hab ein frohes Fest.",
         ],
       ),
     ],
@@ -686,22 +686,22 @@ export const occasions: Occasion[] = [
         "Herzlich",
         [
           "Frohes neues Jahr",
-          "Hoffentlich findest du dieses Jahr oft Zeit für das, was im Alltag zu kurz kommt. Ein paar dieser Stunden würde ich sehr gern mit dir verbringen.",
+          "Hoffentlich findest du im neuen Jahr oft Zeit für das, was im Alltag zu kurz kommt. Ein paar dieser Stunden würde ich sehr gern mit dir verbringen.",
         ],
         [
           "Auf das neue Jahr",
-          "Ich weiß nicht, was das Jahr uns bringt. Aber ich weiß, dass ich mich darauf freue, dir davon zu erzählen und zu hören, wie es dir geht.",
+          "Ich weiß nicht, was das neue Jahr uns bringt. Aber ich weiß, dass ich mich darauf freue, dir davon zu erzählen und zu hören, wie es dir geht.",
         ],
         [
-          "Alles Gute für dein Jahr",
-          "Für dieses Jahr: öfter tun, worauf du Lust hast, und seltener, was nur erledigt werden muss. Auf ein gutes Jahr für dich.",
+          "Alles Gute für dein neues Jahr",
+          "Für die nächsten zwölf Monate: öfter tun, worauf du Lust hast, und seltener, was nur erledigt werden muss. Auf ein gutes Jahr für dich.",
         ],
       ),
       group(
         "Humorvoll",
         [
           "Mein guter Vorsatz",
-          "Dieses Jahr möchte ich öfter mit dir essen gehen. Endlich mal ein Vorsatz, den ich bestimmt einhalte.",
+          "Im neuen Jahr möchte ich öfter mit dir essen gehen. Endlich mal ein Vorsatz, den ich bestimmt einhalte.",
         ],
         [
           "Auf uns",
@@ -709,7 +709,7 @@ export const occasions: Occasion[] = [
         ],
         [
           "Neues Jahr, alte Freundschaft",
-          "Ich habe mir vorgenommen, dieses Jahr pünktlicher zu sein. Falls das bis Februar hält, lade ich dich zum Essen ein. Falls nicht, auch.",
+          "Ich habe mir vorgenommen, im neuen Jahr pünktlicher zu sein. Falls das bis Februar hält, lade ich dich zum Essen ein. Falls nicht, auch.",
         ],
       ),
     ],
