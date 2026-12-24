@@ -72,6 +72,8 @@ export class OccasionEditor implements OnInit {
   private opened = "";
 
   ngOnInit() {
+    // Without a name of its own the card shows the person's, so the field does too.
+    this.d.recipient ||= this.person()?.name ?? "";
     this.opened = JSON.stringify(this.d);
   }
   people() {
@@ -79,6 +81,11 @@ export class OccasionEditor implements OnInit {
   }
   person() {
     return this.people().find((p) => p.id === this.d.person);
+  }
+  /** The name follows the person. Changing it afterwards only concerns this card. */
+  pickPerson(id: number) {
+    this.d.person = id;
+    this.d.recipient = this.person()?.name ?? "";
   }
   kindsIn(category: string) {
     return kinds.filter((k) => k.category === category);
