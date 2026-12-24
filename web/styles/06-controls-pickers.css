@@ -17,8 +17,7 @@ nav button > i {
 /* Dialog headers: title left, a 40px close button in the top right corner,
    pulled out by 8px so its icon lines up with the content edge. */
 .form-head,
-.sheet-head,
-.picker-head {
+.sheet-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -80,40 +79,6 @@ button.close > i {
 .sheet-actions {
   gap: 8px;
   padding: 16px 24px calc(24px + env(safe-area-inset-bottom));
-}
-
-/* Day and month picker */
-.date-picker {
-  padding: 16px;
-}
-.picker-head {
-  align-items: center;
-  margin: 0 0 12px;
-  font-size: 14px;
-  font-weight: 500;
-}
-.picker-head button.close {
-  margin: -10px -10px -10px 0;
-}
-.date-picker .picker-head button.close {
-  background: transparent;
-  color: var(--muted);
-}
-.date-picker .picker-head button.close:hover {
-  background: var(--tint);
-  color: var(--primary);
-}
-.picker-months,
-.picker-days {
-  gap: 8px;
-}
-.picker-months {
-  padding-bottom: 16px;
-  margin-bottom: 16px;
-}
-.pick-date {
-  min-height: 44px;
-  padding: 8px 16px 8px 12px;
 }
 
 /* Time zone combobox */
@@ -228,24 +193,6 @@ button.combo-toggle[aria-expanded="true"] i {
   }
   .sheet-actions {
     padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
-  }
-  .date-picker {
-    padding: 12px;
-  }
-  .picker-months,
-  .picker-days {
-    gap: 6px;
-  }
-  .picker-months {
-    padding-bottom: 12px;
-    margin-bottom: 12px;
-  }
-}
-/* The days are not aligned to weekdays, so narrow phones get fewer columns
-   instead of days below 44px. */
-@media (max-width: 440px) {
-  .picker-days {
-    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
   }
 }
 

@@ -6,7 +6,9 @@ import { bootstrapApplication } from "@angular/platform-browser";
 import { Admin } from "./admin";
 import { Account } from "./app/account";
 import { APP } from "./app/app-ref";
-import { isActive, whenLabel, zoneCity, type Dated } from "./app/dates";
+import { CardOptions } from "./app/card-options";
+import { cardStatus } from "./app/card-status";
+import { inline, isActive, monthNames, whenLabel, zoneCity, type Dated } from "./app/dates";
 import { designs, suggestion } from "./app/designs";
 import { Editor } from "./app/editor";
 import { Greeting } from "./app/greeting";
@@ -22,7 +24,7 @@ import { workerVersion } from "./app/worker-version";
 
 @Component({
   selector: "pc-root",
-  imports: [Account, Admin, Editor, Greeting, OccasionArea, OccasionEditor, Overview, Reminders, SignIn, Toast],
+  imports: [Account, Admin, CardOptions, Editor, Greeting, OccasionArea, OccasionEditor, Overview, Reminders, SignIn, Toast],
   templateUrl: "app.html",
   providers: [{ provide: APP, useExisting: forwardRef(() => App) }],
 })
@@ -100,6 +102,19 @@ export class App {
     this.error.set("");
   }
 
+  /**
+   * Whether to point at the reminders: this device has none, and nobody has
+   * said that it should stay that way.
+   */
+  silent = signal(this.isSilent());
+  private isSilent() {
+    return !localStorage.getItem("push") && !localStorage.getItem("no-push");
+  }
+  staySilent() {
+    localStorage.setItem("no-push", "1");
+    this.silent.set(false);
+  }
+
   // Navigation. View state lives here so it survives the editor and
   // switching between overview and calendar.
   // 3 is the account administration, 4 the own account.
@@ -126,6 +141,7 @@ export class App {
   }
   switchTab(i: number) {
     this.tab = i;
+    this.silent.set(this.isSilent());
     history.replaceState(null, "", i === 5 ? "/#occasions" : "/");
     this.info.set("");
     this.error.set("");
@@ -138,8 +154,14 @@ export class App {
     this.shown = this.pageSize;
   }
   back() {
+    if (this.edit) this.settle();
     this.edit = null;
     window.scrollTo(0, 0);
+  }
+
+  /** An editor has closed, and with it the focused element: go on at the content. */
+  settle() {
+    setTimeout(() => document.getElementById("content")?.focus({ preventScroll: true }));
   }
 
   // People, as every screen shows them
@@ -149,10 +171,12 @@ export class App {
   when(p: Dated) {
     return whenLabel(p, this.now());
   }
-  month(p: Person) {
-    return new Date(2000, p.month - 1, 1)
-      .toLocaleDateString("de-DE", { month: "short" })
-      .replace(".", "");
+  /** "15. März, in 6 Tagen" */
+  birthday(p: Person) {
+    return p.day + ". " + monthNames[p.month - 1] + ", " + inline(this.when(p));
+  }
+  status(p: Dated) {
+    return cardStatus(p, this.now(), this.zone);
   }
   city(p: Pick<Person, "zone">) {
     return zoneCity(p.zone);
@@ -168,8 +192,9 @@ export class App {
     window.scrollTo(0, 0);
     this.edit = {
       name: "",
-      day: 1,
-      month: 1,
+      // Nothing preset: a date nobody chose must not be saved.
+      day: 0,
+      month: 0,
       zone: this.zone,
       theme: suggestion(this.state()?.people ?? []),
       rotation: "luxury2",
@@ -182,8 +207,8 @@ export class App {
     window.scrollTo(0, 0);
     this.edit = { rotation: "fixed", ...p, senders: copySenders(p.senders) };
   }
-  saveGreeting(p: Person) {
-    return this.request("save", {
+  async saveGreeting(p: Person) {
+    const saved = await this.request("save", {
       ...p,
       occasions: undefined, // saved on their own
       headline: p.headline?.trim() || "",
@@ -191,13 +216,14 @@ export class App {
       senders: finished(p.senders),
       signature: undefined, // follows from the senders
     });
+    if (saved && !p.id) this.info.set(p.name.trim() + " ist eingetragen.");
   }
   remove(p: Person) {
-    if (confirm(p.occasions?.length ? "Person, Karte und Anlässe löschen?" : "Person und Karte löschen?"))
+    if (confirm(p.name + (p.occasions?.length ? " mit Karte und allen Anlässen löschen?" : " mit Karte löschen?") + " Das lässt sich nicht rückgängig machen."))
       this.request("delete", { id: p.id });
   }
   renew(p: Person) {
-    if (confirm("Bisherigen Link ungültig machen?"))
+    if (confirm("Link erneuern? Der bisherige Kartenlink funktioniert danach nicht mehr."))
       this.request("revoke", { id: p.id });
   }
   /** Birthdays are counted by design, occasions are not part of the statistics. */
@@ -334,7 +360,7 @@ export class App {
   }
   /** The account is gone on the server: forget it on this device as well. */
   async accountDeleted() {
-    for (const key of ["push", "hour", "mode"]) localStorage.removeItem(key);
+    for (const key of ["push", "no-push", "hour", "mode"]) localStorage.removeItem(key);
     try {
       const reg = await navigator.serviceWorker?.getRegistration();
       await (await reg?.pushManager?.getSubscription())?.unsubscribe();

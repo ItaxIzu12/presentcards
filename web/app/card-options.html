@@ -1,0 +1,27 @@
+<div class="card-options">
+  @if (open()) {
+    <div class="options-menu" id="card-options" role="group" aria-label="Weitere Optionen">
+      @if (renewable) {
+        <button type="button" (click)="pick('renew')">
+          <i class="refresh-cw"></i
+          ><span>Link erneuern<small>Der bisherige Link öffnet die Karte dann nicht mehr.</small></span>
+        </button>
+      }
+      <button type="button" class="danger" (click)="pick('remove')">
+        <i class="trash-2"></i><span>Löschen<small>{{ deleteText }}</small></span>
+      </button>
+    </div>
+  }
+  <button
+    #button
+    type="button"
+    class="light icon"
+    aria-label="Weitere Optionen"
+    title="Weitere Optionen"
+    aria-controls="card-options"
+    [attr.aria-expanded]="open()"
+    (click)="open.set(!open())"
+  >
+    <i class="ellipsis"></i>
+  </button>
+</div>

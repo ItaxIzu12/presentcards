@@ -1,9 +1,11 @@
 import { Component, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
-import { zoneCity } from "./dates";
+import { inline, zoneCity } from "./dates";
+import { longDay, noticeOf } from "./notice";
+import { kindOf } from "./occasion-cards";
+import { addressed, occasionTitle, type Addressed } from "./occasion-names";
 import type { NextReminder, Person, TodayReminder } from "./types";
-import { addressed, occasionNotice, occasionTitle, type Addressed } from "./occasion-names";
 import { workerVersion } from "./worker-version";
 
 /** A birthday, or an occasion with its recipient. */
@@ -28,9 +30,14 @@ export class ReminderSettings {
       this.showName !== this.savedShowName
     );
   }
+  discard() {
+    this.hour = this.savedHour;
+    this.mode = this.savedMode;
+    this.showName = this.savedShowName;
+  }
 }
 
-/** The reminders tab: push status, hour, time zone rule and a notice preview. */
+/** The reminders tab: status, next reminder, settings and what the notification will say. */
 @Component({
   selector: "pc-reminders",
   imports: [FormsModule],
@@ -45,18 +52,18 @@ export class Reminders {
   reminderModes = [
     {
       id: "smart",
-      title: "Meine Zeit plus Ortszeit",
-      text: "Lebt die Person in einer anderen Zeitzone, kommt eine zweite Erinnerung um 8 Uhr bei ihr, wenn das mehr als eine Stunde später ist.",
+      title: "Meine Uhrzeit, dazu 8 Uhr bei der Person",
+      text: "Lebt jemand in einer anderen Zeitzone und ist es dort später 8 Uhr, erinnert dich Sealday dann noch einmal.",
     },
     {
       id: "local",
       title: "Meine Ortszeit",
-      text: "Eine Erinnerung zur gewählten Uhrzeit in deiner Zeitzone.",
+      text: "Eine Erinnerung, wenn es bei dir so spät ist.",
     },
     {
       id: "recipient",
       title: "Ortszeit der Person",
-      text: "Eine Erinnerung zur gewählten Uhrzeit am Ort des Geburtstagskindes.",
+      text: "Eine Erinnerung, wenn es bei der Person so spät ist. Bei dir kann das nachts sein.",
     },
   ];
   // Reminder status on this device, read from the browser.
@@ -92,7 +99,8 @@ export class Reminders {
       return this.pushState.set("unsupported");
     if (Notification.permission === "denied")
       return this.pushState.set("denied");
-    this.pushState.set("checking");
+    // Checking again leaves the page as it is until there is an answer.
+    if (this.pushState() !== "on") this.pushState.set("checking");
     const r = this.r;
     try {
       const reg = await navigator.serviceWorker.getRegistration();
@@ -216,25 +224,6 @@ export class Reminders {
   hasEarly() {
     return !!this.app.state()?.people.some((p) => p.early);
   }
-  /** "15. März" */
-  private longDay(date: string) {
-    return new Date(date + "T12:00:00Z").toLocaleDateString("de-DE", {
-      day: "numeric",
-      month: "long",
-      timeZone: "UTC",
-    });
-  }
-  /** The notification text for the preview, as in sw.js. */
-  private noticeText(next: NextReminder, { name, occasion }: Found) {
-    const named = this.r.showName;
-    if (next.date)
-      return named
-        ? name + " hat am " + this.longDay(next.date) + " Geburtstag."
-        : "Am " + this.longDay(next.date) + " hat jemand aus deiner Liste Geburtstag.";
-    if (occasion)
-      return occasionNotice(named ? name : "", occasion);
-    return (named ? name + " hat heute" : "Heute hat jemand") + " Geburtstag. Die Karte ist bereit.";
-  }
   clock(iso: string | null) {
     return iso
       ? new Date(iso).toLocaleTimeString("de-DE", {
@@ -302,39 +291,77 @@ export class Reminders {
       ? " · Ortszeit der Person"
       : "";
   }
-  /** The server's next reminder for this device, worded for the preview. */
+  /**
+   * The reminder this device gets next, as the server plans it with the saved
+   * settings. When it comes is one thing, what the notification says another:
+   * that is notice().
+   */
   nextReminder() {
     const app = this.app;
     const next = this.next();
     const found = next && this.find(next);
     if (!found) return null;
-    const { zone, occasion } = found;
-    // A reminder in the recipient's local time is shown in that time zone.
-    const there = next.kind === "recipient" && zone !== app.zone;
-    const timeZone = there ? zone : app.zone;
     const at = new Date(next.at);
-    const date = at.toLocaleDateString("de-DE", {
-      weekday: "short",
-      day: "numeric",
-      month: "long",
-      timeZone,
-    });
-    const time = at.toLocaleTimeString("de-DE", {
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone,
-    });
+    const there = next.kind === "recipient" && found.zone !== app.zone;
     return {
       name: this.name(next),
-      notice: this.noticeText(next, found),
-      text: date + " um " + time + " Uhr" + (there ? " in " + app.city(found) : ""),
-      when: app.when({ ...found, ...occasion, zone }),
+      about: this.about(next, found),
+      date: this.moment(at, there ? found.zone : app.zone),
+      place: there
+        ? "Ortszeit in " + app.city(found) + ". Bei dir ist es dann " + this.moment(at, app.zone) + "."
+        : "Deine Ortszeit",
     };
+  }
+  /** "Freitag, 25. Dezember, 07:00 Uhr", with the year if it is another one. */
+  private moment(at: Date, timeZone: string) {
+    const year = (d: Date) => d.toLocaleDateString("de-DE", { timeZone, year: "numeric" });
+    const day = at.toLocaleDateString("de-DE", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      ...(year(at) === year(new Date(this.app.now())) ? {} : { year: "numeric" }),
+      timeZone,
+    });
+    return day + ", " + at.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone }) + " Uhr";
+  }
+  /** "Lena hat morgen Geburtstag.", "Übermorgen ist Weihnachten." */
+  private about(next: NextReminder, found: Found) {
+    const { name, zone, occasion } = found;
+    if (next.date) return name + " hat am " + longDay(next.date) + " Geburtstag.";
+    const day = { ...found, ...occasion, zone };
+    // Once today's reminder is out, the next one is about another year.
+    const when = Date.parse(next.at) < Date.parse(day.expires!) ? this.app.when(day) : "";
+    if (!occasion) return name + " hat " + (when ? inline(when) + " " : "") + "Geburtstag.";
+    const title = occasionTitle(occasion);
+    if (occasion.label) return title + (when ? ", " + inline(when) : "") + ". Karte für " + name + ".";
+    const holiday = kindOf(occasion.kind).short ?? title;
+    return (when ? when + " ist " + holiday : holiday) + ". " + (this.shared(next) ?? "Karte für " + name) + ".";
+  }
+  /** A holiday sends one notification for all of its cards. */
+  private shared(next: NextReminder) {
+    const all = addressed(this.app.state());
+    const kind = all.find((c) => c.occasion.id === next.occasion)?.occasion.kind;
+    const count = all.filter((c) => c.occasion.kind === kind).length;
+    return kind && kindOf(kind).dates === "fixed" && count > 1 ? count + " Karten" : null;
+  }
+  /**
+   * What the notification says. Follows the choice about names at once, and
+   * shows an example while nothing is planned.
+   */
+  notice() {
+    const next = this.next();
+    const found = next ? this.find(next) : undefined;
+    const someone = found ?? this.app.state()?.people[0] ?? { name: "Lena" };
+    return noticeOf({
+      name: this.r.showName ? someone.name : "",
+      occasion: found?.occasion,
+      date: found && next?.date,
+    });
   }
   /** What this device was never reminded of last week, e.g. after an outage. */
   missedText() {
     return this.missed()
-      .map((n) => this.name(n) + " (" + this.longDay(n.date) + ")")
+      .map((n) => this.name(n) + " (" + longDay(n.date) + ")")
       .join(", ");
   }
   private apply(status: any) {
@@ -424,7 +451,7 @@ export class Reminders {
         r.hour +
         ":00 Uhr eine Push-Nachricht auf diesem Gerät." +
         rule +
-        (next ? " Als Nächstes: " + next.name + ", " + next.text + "." : ""),
+        (next ? " Als Nächstes: " + next.name + ", " + next.date + "." : ""),
     );
   }
 }

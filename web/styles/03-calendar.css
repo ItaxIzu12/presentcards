@@ -123,57 +123,6 @@ button.cell.has:hover:not(:disabled) {
   }
 }
 
-/* Editor: optional day and month picker next to the typed fields. */
-.pick-date {
-  margin-top: 12px;
-  min-height: 44px;
-  padding: 8px 12px;
-}
-.date-picker {
-  margin-top: 12px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--bg);
-}
-.picker-months,
-.picker-days {
-  display: grid;
-  gap: 4px;
-}
-.picker-months {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  padding-bottom: 12px;
-  margin-bottom: 12px;
-  border-bottom: 1px solid var(--line);
-}
-.picker-days {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-}
-.date-picker button {
-  min-height: 44px;
-  padding: 4px;
-  background: var(--paper);
-  border-color: var(--line);
-  color: var(--ink);
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-.date-picker button[aria-pressed="true"] {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--on);
-  font-weight: 500;
-}
-@media (max-width: 760px) {
-  .picker-months {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .date-picker {
-    padding: 12px;
-  }
-}
-
 .x {
   --icon: url(/x.svg);
 }

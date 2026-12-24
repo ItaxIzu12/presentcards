@@ -100,6 +100,21 @@ def show(o, t):
                 link=occasion_token(o, year) if now_or_next else "")
 
 
+def holidays(t):
+    """The next day of every holiday, so that the form can name it before anything is saved.
+
+    Counted in UTC, as there is no recipient yet. Once saved, an occasion
+    shows its own date in the recipient's time zone.
+    """
+    kinds = [(kind, region) for kind in PUBLIC if kind not in RETIRED
+             for region in (REGIONS if kind == "fathersday" else ("",))]
+    dates = []
+    for kind, region in kinds:
+        o = Occasion(kind=kind, region=region, own_zone="UTC", day=1, month=1)
+        dates.append(dict(kind=kind, region=region, date=day_in(o, occurrence(o, t)[0]).isoformat()))
+    return dates
+
+
 def without_person(user, t):
     """The account's occasions for recipients of their own, as shown to the owner."""
     rows = Occasion.objects.filter(account=user).order_by("month", "day", "pk").prefetch_related("signers")

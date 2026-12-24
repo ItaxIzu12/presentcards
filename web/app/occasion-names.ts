@@ -81,28 +81,3 @@ export function events(state: State | null): Event[] {
     event.cards.sort((a, b) => a.name.localeCompare(b.name, "de"));
   return [...found.values()].sort((a, b) => a.key.localeCompare(b.key));
 }
-
-/** The notification on the phone, worded like occasionText() in sw.js. */
-export function occasionNotice(name: string, o: Occasion) {
-  const ready = name ? "Die Karte für " + name + " ist bereit." : "Die Karte ist bereit.";
-  switch (o.kind) {
-    case "holyeve":
-      return "Heute ist Heiligabend. Deine Karten für heute sind bereit.";
-    case "christmas":
-      return "Heute ist Weihnachten. Deine Weihnachtskarten sind bereit.";
-    case "silvester":
-      return "Deine Karten zu Silvester und zum neuen Jahr sind bereit.";
-    case "newyear":
-      return "Das neue Jahr ist da. Deine Neujahrskarten sind bereit.";
-    case "mothersday":
-      return "Heute ist Muttertag. " + ready;
-    case "fathersday":
-      return "Heute ist Vatertag. " + ready;
-  }
-  if (!name) return "Heute ist ein Anlass aus deiner Liste.";
-  if (o.label) return "Heute bei " + name + ": " + o.label;
-  return (
-    "Heute ist " + (o.kind === "marriage" ? "die " : "der ") + occasionTitle(o) + " von " + name +
-    ". Die Karte ist bereit."
-  );
-}

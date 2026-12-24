@@ -113,6 +113,7 @@ pc-ink-pad,
 pc-occasion-area,
 pc-occasion-editor,
 pc-zone-field,
+pc-card-options,
 pc-toast {
   display: contents;
 }
@@ -409,10 +410,6 @@ form > p,
 }
 .login h1 {
   font-size: 32px;
-}
-.login-mark {
-  display: block;
-  margin-bottom: 24px;
 }
 .login > button {
   width: 100%;

@@ -90,5 +90,6 @@ export type State = {
   key: string;
   people: Person[];
   occasions?: Occasion[]; // for recipients without a person
+  holidays?: { kind: OccasionKind; region: string; date: string }[]; // the next day of each
   publicCardOrigin?: string;
 };

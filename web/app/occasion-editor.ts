@@ -1,4 +1,5 @@
-import { Component, Input, OnInit, inject, signal } from "@angular/core";
+import { AfterViewInit, Component, ElementRef, HostListener, Input, OnInit, inject, signal, viewChild } from "@angular/core";
+import { NgTemplateOutlet } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
 import { daysIn, monthNames, zoneCity } from "./dates";
@@ -41,10 +42,10 @@ const closings = new Set(everyText.flatMap((set) => set.closings));
 
 /** A new occasion with a matching design and text already in place. */
 export function newOccasion(kind: OccasionKind, person: number | null, zone: string): OccasionDraft {
-  const today = new Date();
   const d: OccasionDraft = {
-    person, zone, kind, label: "", day: today.getDate(), month: today.getMonth() + 1,
-    year: kindOf(kind).dates === "once" ? today.getFullYear() : null,
+    // No date preset: one that nobody chose must not be saved.
+    person, zone, kind, label: "", day: 0, month: 0,
+    year: kindOf(kind).dates === "once" ? new Date().getFullYear() : null,
     region: kind === "fathersday" ? "de" : "", recipient: "", language: "de",
     plural: false, formal: false, we: false,
     theme: kindOf(kind).designs[0], headline: "", message: "", closing: "", senders: [],
@@ -73,10 +74,10 @@ function suggestion(d: OccasionDraft): Text {
 /** Adding or editing an occasion: who, what, when, and the card for it. */
 @Component({
   selector: "pc-occasion-editor",
-  imports: [FormsModule, Greeting, Library, Scene, Senders, ZoneField],
+  imports: [FormsModule, NgTemplateOutlet, Greeting, Library, Scene, Senders, ZoneField],
   templateUrl: "occasion-editor.html",
 })
-export class OccasionEditor implements OnInit {
+export class OccasionEditor implements OnInit, AfterViewInit {
   app = inject(APP);
   @Input({ required: true }) d!: OccasionDraft;
   categories = categories;
@@ -103,6 +104,10 @@ export class OccasionEditor implements OnInit {
     else this.suggestVoice();
     this.opened = JSON.stringify(this.d);
     this.saved = this.d.id ? this.d.kind : null;
+  }
+  private title = viewChild<ElementRef<HTMLElement>>("title");
+  ngAfterViewInit() {
+    this.title()?.nativeElement.focus({ preventScroll: true });
   }
   people() {
     return this.app.state()?.people ?? [];
@@ -213,15 +218,24 @@ export class OccasionEditor implements OnInit {
     const { year, month } = this.d;
     return year ? daysIn(month).slice(0, new Date(year, month, 0).getDate()) : daysIn(month);
   }
+  /** A day the new month does not have is asked for again instead of moved. */
   fitDay() {
-    this.d.day = Math.min(this.d.day, this.days().length);
+    if (this.d.day > this.days().length) this.d.day = 0;
   }
   repeat(once: boolean) {
     this.d.year = once ? new Date().getFullYear() : null;
     this.fitDay();
   }
-  /** "Donnerstag, 24. Dezember 2026", for a holiday that is already saved. */
-  savedDate() {
+  /** "Freitag, 25. Dezember 2026": the next day of a holiday, calculated by the server. */
+  holiday() {
+    const { kind, region } = this.d;
+    const next = this.app.state()?.holidays?.find((h) => h.kind === kind && h.region === region);
+    return (
+      this.savedDate() ||
+      (next ? new Date(next.date + "T12:00:00Z").toLocaleDateString("de-DE", { dateStyle: "full", timeZone: "UTC" }) : "")
+    );
+  }
+  private savedDate() {
     const saved = addressed(this.app.state()).find((c) => c.occasion.id === this.d.id);
     const o = saved?.occasion;
     if (!o || o.kind !== this.d.kind || o.region !== this.d.region) return "";
@@ -231,7 +245,10 @@ export class OccasionEditor implements OnInit {
   // Changing the occasion or the language. Templates follow on their own,
   // words someone wrote stay until they decide.
   question = signal<string | null>(null);
-  private follow(before: string) {
+  /** The question appears next to what was changed, not somewhere off the screen. */
+  askedAt = signal<"kind" | "voice">("kind");
+  private follow(before: string, at: "kind" | "voice" = "voice") {
+    this.askedAt.set(at);
     const d = this.d;
     if (!this.kind().designs.includes(d.theme)) d.theme = this.kind().designs[0];
     if (!this.ownText()) this.useSuggestion();
@@ -240,7 +257,10 @@ export class OccasionEditor implements OnInit {
   pickKind(kind: OccasionKind) {
     const d = this.d;
     const before = occasionTitle(d);
+    const hadDate = this.chosenDate();
     d.kind = kind;
+    // The date of a holiday says nothing about when a wedding was.
+    if (!hadDate && this.chosenDate()) d.day = d.month = 0;
     const dates = this.kind().dates;
     if (dates === "once") d.year ??= new Date().getFullYear();
     else if (dates !== "either") d.year = null;
@@ -248,7 +268,7 @@ export class OccasionEditor implements OnInit {
     d.region = kind === "fathersday" ? "de" : "";
     // Cards for the new year fit the turn of the year as they are.
     if (this.converting()) return this.question.set(null);
-    this.follow(before);
+    this.follow(before, "kind");
   }
   /** A card from when New Year's Day was an occasion of its own, being moved. */
   converting() {
@@ -293,13 +313,22 @@ export class OccasionEditor implements OnInit {
     this.previous = null;
   }
 
-  ready() {
-    const { person, recipient, zone } = this.d;
-    const addressed = person === null ? !!recipient.trim() && !!zone.trim() : !!this.person();
-    return addressed && (!this.labelled() || !!this.d.label.trim()) && sendersReady(this.d.senders);
+  /** What still keeps the occasion from being saved, in words. */
+  missing() {
+    const { person, recipient, zone, label, day, month, senders } = this.d;
+    const own = person === null;
+    const gaps = [
+      this.labelled() && !label.trim() && "Bezeichnung",
+      this.chosenDate() && !(day && month) && "Datum",
+      !own && !this.person() && "Person",
+      own && !recipient.trim() && "Name auf der Karte",
+      own && !zone.trim() && "Zeitzone",
+      !sendersReady(senders) && "Name zur Unterschrift",
+    ].filter((gap) => !!gap);
+    return gaps.length ? "Es fehlt noch: " + gaps.join(", ") + "." : "";
   }
   async save() {
-    if (this.busy() || !this.ready()) return;
+    if (this.busy() || this.missing()) return;
     this.busy.set(true);
     const { person, zone, ...rest } = this.d;
     const ok = await this.app.request("occasions/save", {
@@ -312,12 +341,19 @@ export class OccasionEditor implements OnInit {
     this.leave();
     this.app.info.set("Anlass gespeichert.");
   }
+  private changed() {
+    return JSON.stringify(this.d) !== this.opened;
+  }
+  @HostListener("window:beforeunload", ["$event"])
+  keep(event: Event) {
+    if (this.changed()) event.preventDefault();
+  }
   close() {
-    const changed = JSON.stringify(this.d) !== this.opened;
-    if (!changed || confirm("Änderungen an diesem Anlass verwerfen?")) this.leave();
+    if (!this.changed() || confirm("Änderungen an diesem Anlass verwerfen?")) this.leave();
   }
   private leave() {
     this.app.occasionDraft.set(null);
+    this.app.settle();
     window.scrollTo(0, 0);
   }
 }

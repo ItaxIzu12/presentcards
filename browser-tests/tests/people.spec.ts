@@ -1,19 +1,25 @@
-import { expect, seed, signIn, test } from "./sealday";
+import { cardOption, expect, newPerson, seed, signIn, test, unfold } from "./sealday";
 
 test("Person anlegen, bearbeiten und löschen", async ({ page }) => {
   await signIn(page, seed());
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Wem möchtest du");
   await page.getByRole("button", { name: "Person hinzufügen" }).click();
-  await page.getByLabel("Name", { exact: true }).fill("Aylin Beispiel");
-  await page.getByLabel("Monat", { exact: true }).fill("2");
-  await page.getByLabel("Tag", { exact: true }).fill("30");
-  await expect(page.getByRole("alert")).toContainText("Diesen Tag gibt es");
+  await expect(page.getByRole("heading", { level: 1, name: "Person hinzufügen" })).toBeFocused();
+  // No date is preset, and the form says what it still needs.
   const save = page.getByRole("button", { name: "Speichern" });
   await expect(save).toBeDisabled();
-  await page.getByLabel("Tag", { exact: true }).fill("29");
+  await expect(save).toHaveAccessibleDescription("Es fehlt noch: Name, Geburtstag.");
+  await newPerson(page, "Aylin Beispiel", "30", "März");
+  await expect(save).toBeEnabled();
+  // February has no 30th: the day is asked for again, not moved.
+  await page.getByRole("combobox", { name: "Monat" }).selectOption({ label: "Februar" });
+  await expect(save).toHaveAccessibleDescription("Es fehlt noch: Geburtstag.");
+  await page.getByRole("combobox", { name: "Tag" }).selectOption("29");
+  await expect(page.getByText("In Jahren ohne 29. Februar gilt der 28. Februar.")).toBeVisible();
+  await unfold(page, "Glückwunsch und Unterschrift");
   await page.getByLabel("Persönliche Nachricht").fill("Alles Gute, Aylin.");
   await save.click();
-  await expect(page.getByRole("status")).toContainText("Änderungen gespeichert");
+  await expect(page.getByRole("status")).toContainText("Aylin Beispiel ist eingetragen.");
   await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Aylin Beispiel");
 
@@ -25,7 +31,7 @@ test("Person anlegen, bearbeiten und löschen", async ({ page }) => {
 
   await page.getByRole("button", { name: "Vorschau: Aylin Muster" }).click();
   page.once("dialog", (d) => d.accept());
-  await page.getByRole("dialog").getByRole("button", { name: "Löschen" }).click();
+  await cardOption(page, "Löschen");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Wem möchtest du");
 });
 
@@ -54,4 +60,57 @@ test("Karte teilen kopiert den öffentlichen Link", async ({ page }) => {
   expect(await page.evaluate(() => (window as any).copied)).toBe(
     "https://localhost:18444/#c/" + account.people[0].link,
   );
+});
+
+test("Editor fragt nach, bevor Eingaben verloren gehen", async ({ page }) => {
+  await signIn(page, seed());
+  await page.getByRole("button", { name: "Person hinzufügen" }).click();
+  await page.getByLabel("Name", { exact: true }).fill("Aylin Beispiel");
+  page.once("dialog", (d) => d.dismiss());
+  await page.getByRole("button", { name: "Abbrechen" }).click();
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Aylin Beispiel");
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Abbrechen" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Wem möchtest du");
+  await expect(page.locator("#content")).toBeFocused();
+});
+
+test("Vorschau zeigt, was die Karte gerade kann", async ({ page }) => {
+  await signIn(page, seed({ people: [{ name: "Lena Beispiel" }, { name: "Tomasz Muster", inDays: 9, zone: "Asia/Tokyo" }] }));
+  const sheet = page.getByRole("dialog");
+  await page.getByRole("button", { name: "Vorschau: Lena Beispiel" }).click();
+  await expect(sheet).toContainText(/Jetzt geöffnet, noch \d+ (Stunden?|Minuten?)/);
+  await expect(sheet.getByRole("button", { name: "Karte teilen" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Löschen" })).toHaveCount(0);
+  // Escape closes the menu first, then the card.
+  const menu = sheet.getByRole("button", { name: "Weitere Optionen" });
+  await menu.click();
+  await expect(sheet.getByRole("button", { name: "Löschen" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(sheet.getByRole("button", { name: "Löschen" })).toHaveCount(0);
+  await expect(menu).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+
+  await page.goto("about:blank");
+  const state = page.waitForResponse("**/api/state");
+  await page.goto("/");
+  const tomasz = (await (await state).json()).people.find((p: { name: string }) => p.name === "Tomasz Muster");
+  await page.goto("about:blank");
+  await page.goto("/#person/" + tomasz.id);
+  await expect(sheet).toContainText("Noch verschlossen");
+  await expect(sheet).toContainText(/In Tokyo: \d+\. \S+, 00:00 Uhr\./);
+  await expect(sheet.getByRole("button", { name: "Karte teilen" })).toHaveCount(0);
+  await expect(sheet.getByRole("button", { name: "Karte bearbeiten" })).toBeVisible();
+});
+
+test("Hinweis auf Erinnerungen lässt sich auf diesem Gerät abstellen", async ({ page }) => {
+  await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5 }] }));
+  const hint = page.getByText("Auf diesem Gerät meldet sich Sealday noch nicht", { exact: false });
+  await expect(hint).toBeVisible();
+  await page.getByRole("button", { name: "Hier nicht" }).click();
+  await expect(hint).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Abmelden" })).toBeVisible();
+  await expect(hint).toHaveCount(0);
 });

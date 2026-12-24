@@ -120,6 +120,7 @@ Behoben heißt: im Code auf `main`. Auf dem GEEKOM läuft seit dem 23.12.2026 ei
 
 | Teil | Zustand | Umgang |
 |---|---|---|
+| Wortlaut der Benachrichtigung in `sw.js` und `notice.ts` | doppelt | Ein Service Worker kann keine Module der Seite nutzen. `web/check-notices.mjs` vergleicht beide bei jedem Build |
 | Motivzyklen in `calendar.py` und `designs.ts` | doppelt | `scripts/check_designs.py` vergleicht sie in der CI, keine Zusammenlegung nötig |
 | `worker.due()` | nur noch von Tests benutzt | Tests auf `plan()` umstellen, Funktion entfernen |
 | `action()` in `views.py` | ein Verteiler für sehr verschiedene Aufgaben | nicht weiter wachsen lassen, neue Bereiche in eigene Module |

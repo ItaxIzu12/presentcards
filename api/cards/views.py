@@ -168,6 +168,7 @@ def state_data(r, people=None, own=None, **extra):
             else [],
             # Those of a person are with the person.
             occasions=own,
+            holidays=occasions.holidays(t) if r.user.is_authenticated else [],
         )
     )
 

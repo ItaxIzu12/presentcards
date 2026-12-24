@@ -1,8 +1,8 @@
 @let s = app.state()!;
+@let ps = pushState();
 <div class="settings reminders">
   <small>Auf diesem Gerät</small>
   <h1>Erinnerungen</h1>
-  @let ps = pushState();
   <div class="push-status" [attr.data-state]="ps" aria-live="polite">
     <span class="status-icon"
       ><i [class]="ps === 'on' ? 'bell' : 'bell-off'"></i
@@ -36,8 +36,10 @@
               : ps === "denied"
                 ? "Erlaube Benachrichtigungen für Sealday in den Einstellungen deines Browsers oder Geräts."
                 : ps === "unsupported"
-                  ? "Dieser Browser unterstützt keine Push-Mitteilungen. Verwende einen unterstützten Browser; auf dem iPhone öffne die installierte Home-Bildschirm-App."
-                  : "Aktiviere Push, damit du keinen Geburtstag verpasst."
+                  ? "Auf dem iPhone: Leg Sealday über „Teilen“ auf den Home-Bildschirm und öffne es von dort. Sonst hilft ein anderer Browser."
+                  : ps === "checking"
+                    ? "Einen Moment."
+                    : "Schalte sie ein, und Sealday meldet sich an Geburtstagen und Anlässen."
         }}
       </p>
     </div>
@@ -47,106 +49,97 @@
         [disabled]="pushBusy()"
         (click)="push(false)"
       >
-        {{ pushBusy() ? "Wird deaktiviert …" : "Deaktivieren" }}
+        {{ pushBusy() ? "Bitte warten …" : "Deaktivieren" }}
       </button>
     } @else if (ps === "off") {
       <button [disabled]="pushBusy()" (click)="push(true)">
         <i class="bell"></i>Aktivieren
       </button>
+    } @else if (ps === "error") {
+      <button class="light" (click)="checkPush()" [disabled]="pushBusy()">
+        Erneut prüfen
+      </button>
     }
   </div>
 
   @if (ps === "on") {
-    <div class="reminder-block today-reminders">
-      <h3 class="with-value">
-        Heute<span>{{ checkedAt() ? "Stand " + checkedAt() + " Uhr" : "" }}</span>
-      </h3>
-      @if (today().length) {
-        <ul>
-          @for (n of today(); track n.person + "-" + n.occasion + n.kind) {
-            <li [attr.data-status]="n.status">
-              <strong>{{ name(n) }}{{ kindLabel(n) }}</strong>
-              <span>{{ statusText(n) }}</span>
-              @if (statusDetail(n); as detail) {
-                <small>{{ detail }}</small>
-              }
-            </li>
-          }
-        </ul>
-      } @else {
-        <p class="hint">Heute gibt es in deiner Liste keinen Geburtstag und keinen Anlass.</p>
-      }
-      @if (missed().length) {
-        <p class="hint">
-          Nicht erinnert: {{ missedText() }}. Der Versand hat nicht geklappt,
-          und der Tag ist inzwischen vorbei.
-        </p>
-      }
-      @if (!occasionsReady() && hasOccasions()) {
-        <p class="hint">
-          An Anlässe erinnert dieses Gerät noch nicht. Schließe Sealday ganz und
-          öffne es noch einmal.
-        </p>
-      }
-      @if (!earlyReady() && hasEarly()) {
-        <p class="hint">
-          Vor einem Geburtstag erinnert dieses Gerät noch nicht. Schließe
-          Sealday ganz und öffne es noch einmal.
-        </p>
-      }
-      <div class="actions">
-        <button class="light" (click)="checkPush()" [disabled]="pushBusy()">
-          Status aktualisieren
-        </button>
-        @if (canReschedule()) {
-          <button class="light" (click)="reschedule()" [disabled]="pushBusy()">
-            Heute erneut erinnern
-          </button>
+    @if (senderDown()) {
+      <p class="form-error">
+        <i class="circle-alert"></i>
+        Der Versand steht gerade still. Fällige Erinnerungen werden nachgeholt,
+        solange ihr Tag läuft.
+      </p>
+    }
+    @if (!occasionsReady() && hasOccasions()) {
+      <p class="hint notice-gap">
+        An Anlässe erinnert dieses Gerät noch nicht. Schließe Sealday ganz und
+        öffne es noch einmal.
+      </p>
+    }
+    @if (!earlyReady() && hasEarly()) {
+      <p class="hint notice-gap">
+        Vor einem Geburtstag erinnert dieses Gerät noch nicht. Schließe
+        Sealday ganz und öffne es noch einmal.
+      </p>
+    }
+    @if (today().length || missed().length) {
+      <div class="reminder-block today-reminders">
+        <h3>Heute</h3>
+        @if (today().length) {
+          <ul>
+            @for (n of today(); track n.person + "-" + n.occasion + n.kind) {
+              <li [attr.data-status]="n.status">
+                <strong>{{ name(n) }}{{ kindLabel(n) }}</strong>
+                <span>{{ statusText(n) }}</span>
+                @if (statusDetail(n); as detail) {
+                  <small>{{ detail }}</small>
+                }
+              </li>
+            }
+          </ul>
         }
+        @if (missed().length) {
+          <p class="hint">
+            Nicht erinnert: {{ missedText() }}. Der Versand hat nicht geklappt,
+            und der Tag ist inzwischen vorbei.
+          </p>
+        }
+        @if (canReschedule()) {
+          <div class="actions">
+            <button class="light" (click)="reschedule()" [disabled]="pushBusy()">
+              Heute erneut erinnern
+            </button>
+          </div>
+        }
+        <p class="save-note" role="status">{{ rescheduleFeedback() }}</p>
       </div>
-      <p class="save-note" role="status">{{ rescheduleFeedback() }}</p>
-      @if (today().length) {
+    }
+    <div class="reminder-block" role="group" aria-labelledby="next-label">
+      <h3 id="next-label">Nächste Erinnerung</h3>
+      @if (nextReminder(); as next) {
+        <div class="next-reminder">
+          <strong>{{ next.about }}</strong>
+          <span>{{ next.date }}</span>
+          <small>{{ next.place }}</small>
+          <p>
+            <i class="bell"></i>{{ senderDown() ? "Geplant, der Versand steht gerade still" : "Geplant" }}
+          </p>
+        </div>
+        @if (r.reminderDirty()) {
+          <p class="hint after">
+            Dieser Termin gilt noch mit deinen gespeicherten Einstellungen. Den
+            neuen siehst du nach dem Speichern.
+          </p>
+        }
+      } @else {
         <p class="hint">
-          „Übergeben“ heißt: Der Push-Dienst von Apple, Google oder Mozilla hat
-          die Nachricht angenommen. Wann das Gerät sie anzeigt, entscheidet es
-          selbst. Ist es aus oder offline, soll der Push-Dienst sie bis zum Ende
-          des Tages aufbewahren. Garantiert ist das nicht.
+          Noch nichts geplant. Sobald ein Geburtstag oder Anlass eingetragen
+          ist, steht hier der Termin.
         </p>
       }
     </div>
   }
 
-  @if (ps === "error" || s.isAdmin) {
-  <div class="actions">
-    @if (ps === "error") {
-      <button
-        class="light"
-        (click)="checkPush()"
-        [disabled]="pushBusy()"
-      >
-        Erneut prüfen
-      </button>
-    }
-    @if (s.isAdmin) {
-    <button
-      (click)="testPush()"
-      [disabled]="pushBusy() || ps !== 'on'"
-    >
-      {{
-        pushBusy() ? "Bitte warten …" : "Testbenachrichtigung senden"
-      }}
-    </button>
-    }
-  </div>
-  }
-  @if (s.isAdmin) {
-  <p class="save-note" role="status">{{ pushTestFeedback() }}</p>
-  <p class="hint">Der Test geht nur an dieses Gerät.</p>
-  }
-  <p class="hint">
-    Kommt nichts an? Prüfe die Mitteilungs- und
-    Energiespareinstellungen deines Geräts.
-  </p>
   <div class="reminder-block">
     <h3 id="hour-label" class="with-value">
       Uhrzeit<span>{{ r.hour }}:00 Uhr</span>
@@ -181,8 +174,11 @@
   </div>
 
   <div class="reminder-block">
-    <h3 id="mode-label">Zeitzone</h3>
-    <p class="hint">Deine Zeitzone ist {{ zoneCity(app.zone) }}.</p>
+    <h3 id="mode-label">Wessen Uhrzeit gilt?</h3>
+    <p class="hint">
+      Dein Gerät steht auf {{ zoneCity(app.zone) }}. Auf Reisen übernimmt
+      Sealday die neue Zeitzone, sobald du die App öffnest.
+    </p>
     <div class="mode-list" role="radiogroup" aria-labelledby="mode-label">
       @for (m of reminderModes; track m.id) {
         <label class="mode-option" [class.selected]="r.mode === m.id">
@@ -199,19 +195,70 @@
         </label>
       }
     </div>
+  </div>
+
+  <div class="reminder-block">
+    <h3>Auf dem Sperrbildschirm</h3>
+    <label class="mode-option" [class.selected]="r.showName">
+      <input type="checkbox" [(ngModel)]="r.showName" [disabled]="pushBusy() || ps === 'checking'" />
+      <span>
+        <strong>Namen in Benachrichtigungen anzeigen</strong>
+        <small>Wer dein Gerät in der Hand hat, kann dann Namen und Bezeichnungen von Anlässen lesen.</small>
+      </span>
+    </label>
+  </div>
+
+  @let example = notice();
+  <div class="reminder-block">
+    <h3>Vorschau der Benachrichtigung</h3>
+    <p class="hint">So liest du sie in dem Moment, in dem sie ankommt.</p>
+    <div class="notice-preview" role="group" aria-label="Vorschau der Benachrichtigung">
+      <img src="/192.png" alt="" width="40" height="40" />
+      <div>
+        <strong>{{ example.title }}</strong>
+        <p>{{ example.body }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions save-reminders">
+    <button
+      (click)="push(true)"
+      [disabled]="pushBusy() || ps === 'checking' || ps === 'denied' || ps === 'unsupported' || (ps === 'on' && !r.reminderDirty())"
+    >
+      {{ ps === "on" ? "Änderungen speichern" : "Aktivieren und speichern" }}
+    </button>
+    @if (ps === "on" && r.reminderDirty()) {
+      <button type="button" class="light" (click)="r.discard()">Verwerfen</button>
+      <span class="unsaved">Nicht gespeichert</span>
+    }
+  </div>
+
+  @if (s.isAdmin) {
+    <div class="reminder-block">
+      <h3>Testbenachrichtigung</h3>
+      <p class="hint">Der Test geht nur an dieses Gerät.</p>
+      <button type="button" class="light" (click)="testPush()" [disabled]="pushBusy() || ps !== 'on'">
+        {{ pushBusy() ? "Bitte warten …" : "Testbenachrichtigung senden" }}
+      </button>
+      <p class="save-note" role="status">{{ pushTestFeedback() }}</p>
+    </div>
+  }
+
+  <div class="reminder-block reminder-help">
+    <h3>Hilfe</h3>
     <details class="how">
       <summary>So funktionieren Erinnerungen</summary>
       <ul>
         <li>
           Am Geburtstag schickt Sealday eine Push-Nachricht an
-          dieses Gerät. Ein Tipp darauf öffnet die Person, von dort
-          teilst du den Kartenlink.
+          dieses Gerät. Ein Tipp darauf öffnet die Karte, von dort
+          teilst du den Link.
         </li>
         <li>
-          An Anlässe wie Weihnachten oder einen Hochzeitstag erinnert Sealday
-          zur gleichen Uhrzeit. Für alle Karten zu Heiligabend,
-          Weihnachten oder Silvester kommt je Anlass eine gemeinsame
-          Nachricht.
+          An Anlässe erinnert Sealday zur gleichen Uhrzeit. Für alle Karten zu
+          Heiligabend, Weihnachten oder Silvester kommt je Anlass eine
+          gemeinsame Nachricht.
         </li>
         <li>
           Bei jeder Person kannst du unter „Vorher erinnern“ eine zusätzliche
@@ -219,15 +266,12 @@
           kommt immer zu deiner Uhrzeit.
         </li>
         <li>
-          Die Uhrzeit gilt für jede Person in deiner Liste. Die
-          Einstellung gilt nur für dieses Gerät; auf einem anderen
-          Gerät aktivierst du Erinnerungen dort.
+          Uhrzeit und Zeitzone gelten für alle Personen, aber nur auf diesem
+          Gerät. Auf einem anderen Gerät schaltest du Erinnerungen dort ein.
         </li>
         <li>
-          Bei „Meine Zeit plus Ortszeit“ kommt die zweite
-          Erinnerung nur, wenn 8 Uhr bei der Person mehr als eine
-          Stunde nach deiner Uhrzeit liegt, damit du ihr zum
-          Tagesbeginn gratulieren kannst.
+          Die zweite Erinnerung um 8 Uhr bei der Person kommt nur, wenn das
+          mehr als eine Stunde nach deiner Uhrzeit liegt.
         </li>
         <li>
           Lebt die Person weit östlich von dir, kann ihre Karte schon
@@ -240,50 +284,35 @@
           sind. Ist die heutige schon raus, plant „Heute erneut erinnern“ sie
           zur neuen Uhrzeit noch einmal.
         </li>
-        <li>
-          Nach einer Änderung an Uhrzeit oder Zeitzone auf
-          „Änderungen speichern“ tippen, sonst bleibt die alte
-          Einstellung aktiv.
-        </li>
       </ul>
     </details>
-  </div>
-
-  <div class="reminder-block">
-    <label class="mode-option" [class.selected]="r.showName">
-      <input type="checkbox" [(ngModel)]="r.showName" [disabled]="pushBusy() || ps === 'checking'" />
-      <span>
-        <strong>Namen in Benachrichtigungen anzeigen</strong>
-        <small>Namen und Bezeichnungen von Anlässen können auch auf dem Sperrbildschirm dieses Geräts sichtbar sein.</small>
-      </span>
-    </label>
-  </div>
-  @let next = ps === "on" ? nextReminder() : null;
-  @if (next) {
-    <div class="reminder-block">
-      <h3>Nächste Erinnerung</h3>
-      <div class="notice-preview" aria-label="Beispiel der nächsten Benachrichtigung">
-        <img src="/192.png" alt="" width="40" height="40" />
-        <div>
-          <div class="notice-top">
-            <strong>Sealday</strong><span>{{ next.text }}</span>
-          </div>
-          <p>{{ next.notice }}</p>
-          <small>{{ next.name }} · {{ next.when }}</small>
+    <details class="how">
+      <summary>Es kommt keine Erinnerung an</summary>
+      <ul>
+        <li>
+          Prüfe in den Einstellungen deines Geräts, ob Mitteilungen für
+          Sealday erlaubt sind und kein Energiesparmodus sie zurückhält.
+        </li>
+        <li>
+          „Übergeben“ heißt: Der Push-Dienst von Apple, Google oder Mozilla hat
+          die Nachricht angenommen. Wann das Gerät sie anzeigt, entscheidet es
+          selbst.
+        </li>
+        <li>
+          Ist das Gerät aus oder offline, soll der Push-Dienst die Nachricht
+          bis zum Ende des Tages aufbewahren. Garantiert ist das nicht.
+        </li>
+      </ul>
+      @if (ps === "on") {
+        <div class="actions">
+          <button type="button" class="light" (click)="checkPush()" [disabled]="pushBusy()">
+            Status aktualisieren
+          </button>
+          @if (checkedAt()) {
+            <small>Stand {{ checkedAt() }} Uhr</small>
+          }
         </div>
-      </div>
-    </div>
-  }
-
-  <div class="actions">
-    <button
-      (click)="push(true)"
-      [disabled]="pushBusy() || ps === 'checking' || ps === 'denied' || ps === 'unsupported'"
-    >
-      {{ ps === "on" ? "Änderungen speichern" : "Aktivieren und speichern" }}
-    </button>
-    @if (ps === "on" && r.reminderDirty()) {
-      <span class="unsaved">Nicht gespeichert</span>
-    }
+      }
+    </details>
   </div>
 </div>

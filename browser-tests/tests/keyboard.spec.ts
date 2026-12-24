@@ -35,6 +35,10 @@ test("Anmelden und Person anlegen ohne Maus", async ({ page }) => {
   await page.keyboard.press("Enter");
   await tabTo(page, page.getByLabel("Name", { exact: true }));
   await page.keyboard.type("Paul Beispiel");
+  await tabTo(page, page.getByRole("combobox", { name: "Tag" }));
+  await page.getByRole("combobox", { name: "Tag" }).selectOption("14");
+  await tabTo(page, page.getByRole("combobox", { name: "Monat" }));
+  await page.getByRole("combobox", { name: "Monat" }).selectOption({ label: "März" });
   const zone = page.getByRole("combobox", { name: "Zeitzone der Person" });
   await tabTo(page, zone);
   await page.keyboard.press("ControlOrMeta+a");
