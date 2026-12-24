@@ -32,272 +32,272 @@ const christmasTeam = group(
   "Kollegial",
   [
     "Frohe Weihnachten aus dem Team",
-    "Danke für ein Jahr, in dem ich gern mit dir gearbeitet habe. Klapp den Rechner zu und lass ihn bis Januar zu.",
+    "Danke für die schöne Zusammenarbeit in diesem Jahr. Genieß die freien Tage und erhol dich gut.",
   ],
   [
     "Schöne Feiertage",
-    "Alles, was jetzt noch offen ist, darf es bis zum neuen Jahr bleiben. Genieß die freien Tage.",
+    "Ich wünsche dir ein paar entspannte Tage mit deiner Familie. Wir sehen uns im neuen Jahr.",
   ],
   [
-    "Zum Jahresende",
-    "Vielen Dank für die gute Zusammenarbeit. Ich wünsche dir und den Menschen, die dir nahestehen, ein ruhiges Fest.",
+    "Frohes Fest und guten Rutsch",
+    "Vielen Dank für dieses Jahr. Lass die Arbeit jetzt mal liegen und mach es dir gemütlich.",
   ],
 );
 const christmasQuiet = group(
   "Nach einem schweren Jahr",
   [
-    "Ein stiller Weihnachtsgruß",
-    "Weihnachten kann schwer sein, wenn jemand oder etwas fehlt. Ich denke an dich. Wenn du nicht allein sein möchtest, ruf mich an.",
+    "Ich denke an dich",
+    "Dieses Weihnachten ist bestimmt nicht einfach für dich. Fühl dich fest gedrückt. Ich bin für dich da, auch an den Feiertagen.",
   ],
   [
-    "An Weihnachten bei dir",
-    "In Gedanken jedenfalls. Du musst nicht in Stimmung sein und nichts vorbereiten.",
+    "Ein lieber Weihnachtsgruß",
+    "Ich hoffe, du hast trotz allem ein paar schöne Stunden. Wenn du reden möchtest, ruf mich jederzeit an.",
   ],
   [
-    "Ruhige Tage für dich",
-    "Ich hoffe, zwischen den Feiertagen findest du etwas, das dir guttut, und wenn es nur ein Spaziergang ist.",
+    "Ruhige Weihnachten für dich",
+    "Es war ein schweres Jahr. Ich wünsche dir viel Kraft und liebe Menschen um dich.",
   ],
 );
 const newyearQuiet = group(
   "Nach einem schweren Jahr",
   [
-    "Auf ein leichteres Jahr",
-    "Das alte hat dir viel abverlangt. Ich hoffe, das neue geht sanfter mit dir um, und ich bin da, wenn du mich brauchst.",
+    "Alles Liebe fürs neue Jahr",
+    "Das letzte Jahr war schwer genug. Ich wünsche dir von Herzen, dass jetzt bessere Zeiten kommen.",
   ],
   [
-    "Ein leiser Neujahrsgruß",
-    "Keine Vorsätze, keine großen Pläne. Ich wünsche dir für den Anfang nur ein paar gute Tage hintereinander.",
+    "Ich denke an dich",
+    "Für das neue Jahr wünsche ich dir ganz viel Kraft und Zuversicht. Du bist nicht allein.",
   ],
   [
-    "Schritt für Schritt",
-    "Ein neuer Kalender macht nicht alles neu. Aber du gehst nicht allein hinein.",
+    "Auf ein besseres Jahr",
+    "Ich drücke dir ganz fest die Daumen, dass es wieder bergauf geht. Wenn du mich brauchst, bin ich da.",
   ],
 );
 const newyearTeam = group(
   "Kollegial",
   [
-    "Ein gutes neues Jahr",
-    "Auf spannende Aufgaben, kurze Besprechungen und genug Urlaub. Ich freue mich darauf, weiter mit dir zu arbeiten.",
+    "Frohes neues Jahr",
+    "Auf ein gutes Jahr und weiterhin so gute Zusammenarbeit. Komm gut rein.",
   ],
   [
-    "Einen ruhigen Start in den Januar",
-    "Das Postfach wartet, der Kaffee auch. Lass es im neuen Jahr langsam angehen.",
+    "Alles Gute fürs neue Jahr",
+    "Hoffentlich hattest du schöne freie Tage. Dir einen guten Start in den Januar.",
   ],
   [
-    "Auf ein weiteres Jahr",
-    "Danke für die gute Zusammenarbeit in den letzten Monaten. Für die nächsten zwölf wünsche ich dir Gesundheit und ruhige Freitage.",
+    "Ein gesundes neues Jahr",
+    "Viel Glück, Erfolg und Gesundheit für dich. Ich freue mich auf das nächste Jahr mit dir im Team.",
   ],
 );
 const grandparents = group(
   "Großeltern",
   [
-    "Auch für dich ist heute",
-    "Du hast schon die nächste Generation mit großgezogen und tust so, als wäre das nichts. Danke dafür.",
+    "Alles Liebe für dich",
+    "Du bist einfach die beste Unterstützung, die man sich wünschen kann. Danke, dass es dich gibt.",
   ],
   [
-    "Für dich, von deinem Enkelkind",
-    "Bei dir darf ich so lange sitzen bleiben, wie ich will. Hab einen schönen Tag.",
+    "Ich hab dich lieb",
+    "Danke für alles, was du für mich tust. Ich freue mich, wenn ich dich bald wieder besuche.",
   ],
   [
-    "Ein Gruß an dich",
-    "Ich denke heute an dich und freue mich auf den nächsten Besuch. Den Kuchen bringe diesmal ich mit.",
+    "Liebe Grüße an dich",
+    "Ich denke heute an dich und drück dich ganz fest. Bleib gesund.",
   ],
 );
 const chosenFamily = group(
   "Wie ein Elternteil",
   [
-    "Weil du da bist",
-    "Du müsstest dich nicht um mich kümmern, und du tust es trotzdem. Deshalb bekommst du heute auch eine Karte.",
+    "Danke, dass es dich gibt",
+    "Du bist wie ein Elternteil für mich. Ich bin so froh, dass du in meinem Leben bist.",
   ],
   [
-    "Danke, dass du mich aufgenommen hast",
-    "In deiner Familie fühle ich mich willkommen. Das liegt vor allem an dir.",
+    "Danke für alles",
+    "Du hast mich immer behandelt wie dein eigenes Kind. Das werde ich dir nie vergessen.",
   ],
   [
     "Heute auch für dich",
-    "Familie ist, wer nachfragt, ob man gut angekommen ist. Danke, dass du das tust.",
+    "Du gehörst für mich einfach zur Familie. Ich hab dich sehr lieb.",
   ],
 );
 const christmasTeamEn = group(
   "For colleagues",
   [
-    "Happy holidays from the team",
-    "Thank you for a year I've enjoyed working with you. Close the laptop and leave it closed until January.",
+    "Happy Christmas from the team",
+    "Thank you for all your hard work this year. Enjoy the time off and have a good rest.",
   ],
   [
-    "Enjoy the break",
-    "Whatever is still open can stay open until the new year. Have a restful few days.",
+    "Happy holidays",
+    "Have a lovely break with your family. See you in the new year.",
   ],
   [
-    "At the end of the year",
-    "Thank you for working together so well. I wish you and the people close to you a peaceful holiday.",
+    "Merry Christmas and a happy new year",
+    "It's been great working with you this year. Now switch off and enjoy yourself.",
   ],
 );
 const christmasQuietEn = group(
   "After a hard year",
   [
-    "A quiet Christmas note",
-    "Christmas can be hard when someone or something is missing. I'm thinking of you. If you'd rather not be alone, call me.",
+    "Thinking of you",
+    "I know Christmas won't be easy this year. Sending you a big hug. I'm here if you need me.",
   ],
   [
-    "With you this Christmas",
-    "In my thoughts, at least. You don't have to be in the mood or prepare anything.",
+    "Sending you love this Christmas",
+    "I hope you get to have some nice moments in spite of everything. Call me any time you want to talk.",
   ],
   [
-    "Gentle days to you",
-    "I hope you find something in these days that does you good, even if it's only a walk.",
+    "Take care this Christmas",
+    "It's been a tough year. I'm wishing you strength and good people around you.",
   ],
 );
 const newyearQuietEn = group(
   "After a hard year",
   [
-    "To an easier year",
-    "The old one asked a lot of you. I hope the new one is kinder, and I'm here when you need me.",
+    "Wishing you a better year",
+    "Last year was hard enough. I really hope things get easier for you now.",
   ],
   [
-    "A quiet New Year's note",
-    "No resolutions, no big plans. Just a few good days in a row, to begin with.",
+    "Thinking of you",
+    "I hope the new year brings you strength and a bit of hope. You're not alone.",
   ],
   [
-    "One step at a time",
-    "A new calendar doesn't make everything new. But you're not walking into it alone.",
+    "Here's to brighter days",
+    "I'm keeping my fingers crossed for you. If you need me, I'm here.",
   ],
 );
 const grandparentsEn = group(
   "For grandparents",
   [
-    "Today is for you too",
-    "You helped raise the next generation as well, and you act as if it were nothing. Thank you.",
+    "Lots of love to you",
+    "You're the best support anyone could ask for. Thank you for everything.",
   ],
   [
-    "From your grandchild",
-    "At your place I can stay at the table as long as I like. Have a lovely day.",
+    "I love you",
+    "Thank you for all you do for me. I can't wait to come and see you again.",
   ],
   [
-    "A note for you",
-    "I'm thinking of you today and looking forward to my next visit. This time I'll bring the cake.",
+    "Thinking of you today",
+    "Sending you a big hug. Take care of yourself and stay well.",
   ],
 );
 
 const christmasLove = group(
   "Partnerschaft",
   [
+    "Frohe Weihnachten, mein Schatz",
+    "Mit dir ist Weihnachten am schönsten. Ich freue mich auf ein paar gemütliche Tage zu zweit.",
+  ],
+  [
     "Frohe Weihnachten, mein Herz",
-    "Das Schönste an den Feiertagen ist, dass du nicht wegmusst. Lass uns lange liegen bleiben.",
+    "Mein schönstes Geschenk habe ich schon, nämlich dich. Ich liebe dich.",
   ],
   [
-    "Für dich unterm Baum",
-    "Ich habe lange überlegt, was ich dir schenke. Diese Karte ist der ehrliche Teil: Ich liebe dich.",
-  ],
-  [
-    "Weihnachten mit dir",
-    "Von mir aus darf es regnen, der Braten zu dunkel werden und der Baum schief stehen. Hauptsache, wir sind zu zweit.",
+    "Alles Liebe zu Weihnachten",
+    "Hauptsache, wir sind zusammen. Mehr brauche ich nicht unterm Baum.",
   ],
 );
 
 const christmasPlain = group(
   "Schlicht",
   [
-    "Frohe Weihnachten für dich",
-    "Ruhige Tage, gutes Essen, und niemand hetzt dich.",
+    "Frohe Weihnachten",
+    "Hab schöne Feiertage und komm gut ins neue Jahr.",
   ],
   [
-    "Ein kurzer Gruß zum Fest",
-    "Ich denke an dich. Komm gut durch die Feiertage.",
+    "Schöne Feiertage",
+    "Liebe Grüße und eine schöne Weihnachtszeit für dich.",
   ],
   [
     "Gesegnete Weihnachten",
-    "Ich wünsche dir Frieden in diesen Tagen und Menschen, die bei dir sind.",
+    "Ich wünsche dir ein frohes und friedliches Fest.",
   ],
 );
 
 const newyearLove = group(
   "Partnerschaft",
   [
-    "Noch ein Jahr mit dir",
-    "Ich habe nur einen Wunsch für das neue Jahr, und der steht wahrscheinlich gerade in der Küche.",
+    "Frohes neues Jahr, mein Schatz",
+    "Ich freue mich auf alles, was wir dieses Jahr zusammen erleben. Ich liebe dich.",
   ],
   [
-    "Um Mitternacht und danach",
-    "Der erste Mensch, dem ich ein gutes neues Jahr wünsche, bist du. Der letzte heute Abend auch.",
+    "Auf unser neues Jahr",
+    "Mit dir kann das Jahr nur gut werden. Einen dicken Kuss für dich.",
   ],
   [
-    "Auf unser Jahr",
-    "Lass uns etwas planen, auf das wir uns bis zum Sommer freuen können. Und ein paar Wochenenden, an denen wir gar nichts planen.",
+    "Happy New Year, mein Herz",
+    "Lass uns ganz viel Schönes machen dieses Jahr. Hauptsache, wir zwei.",
   ],
 );
 
 const newyearElegant = group(
   "Elegant",
   [
-    "Zum Jahreswechsel",
-    "Auf zwölf Monate mit guten Nachrichten, verlässlichen Menschen und genug Zeit für beides.",
+    "Ein frohes und gesundes neues Jahr",
+    "Alles Gute, viel Glück und Zufriedenheit für dich und deine Familie.",
   ],
   [
-    "Mit den besten Wünschen für das neue Jahr",
-    "Ich bin dankbar für das, was wir in den letzten zwölf Monaten geteilt haben, und freue mich auf die nächsten.",
+    "Die besten Wünsche zum neuen Jahr",
+    "Möge dir das neue Jahr Gesundheit, Glück und Erfolg bringen.",
   ],
   [
-    "Für ein gutes Jahr",
-    "Gesundheit zuerst. Alles Weitere darf sich in Ruhe ergeben.",
+    "Alles Gute zum Jahreswechsel",
+    "Für das neue Jahr wünsche ich dir von Herzen nur das Beste.",
   ],
 );
 
 const anniversaryPlain = group(
   "Schlicht",
-  ["Unser Tag", "Ich habe daran gedacht. Und an dich sowieso."],
+  ["Alles Liebe zum Jahrestag", "Schön, dass wir uns haben."],
   [
-    "Alles Liebe zum Jahrestag",
-    "Ich bin gern mit dir zusammen. Heute genauso wie am Anfang.",
+    "Happy Jahrestag",
+    "Ich liebe dich. Auf viele weitere Jahre.",
   ],
-  ["Für dich", "Auf uns, ohne viele Worte. Du weißt schon."],
+  ["Auf uns", "Ich bin so froh, dass ich dich habe."],
 );
 
 const inLaws = group(
   "Schwiegereltern",
   [
-    "Heute auch an dich",
-    "Du hast mich aufgenommen, ohne lange zu fragen. Danke für deine Herzlichkeit.",
-  ],
-  [
-    "Ein Dankeschön von mir",
-    "Den Menschen, mit dem ich lebe, hast du großgezogen. Das ist dir gut gelungen.",
-  ],
-  [
     "Alles Liebe für dich",
-    "Ich bin nicht dein Kind, aber ich habe dich gern in meinem Leben. Hab einen schönen Tag.",
+    "Danke, dass du mich so herzlich in die Familie aufgenommen hast. Hab einen schönen Tag.",
+  ],
+  [
+    "Danke für alles",
+    "Ich fühle mich bei dir immer willkommen. Das ist etwas ganz Besonderes für mich.",
+  ],
+  [
+    "Ein lieber Gruß an dich",
+    "Bessere Schwiegereltern könnte ich mir nicht wünschen. Lass dich heute verwöhnen.",
   ],
 );
 
 const milestoneHumour = group(
   "Mit Humor",
   [
-    "Na also",
-    "Ich habe nie gezweifelt. Gut, einmal kurz, aber da hattest du selbst Zweifel.",
+    "Na endlich",
+    "Glückwunsch. Ich wusste doch, dass du das schaffst.",
   ],
   [
-    "Applaus für dich",
-    "Stell dir hier bitte eine Blaskapelle vor. Für eine echte hat das Budget nicht gereicht.",
+    "Du hast es echt durchgezogen",
+    "Respekt. Jetzt gibst du aber einen aus, oder?",
   ],
   [
-    "Das wäre geschafft",
-    "Du darfst jetzt mindestens eine Woche lang bei jeder Gelegenheit davon erzählen. Ich höre bei jeder zu.",
+    "Geschafft",
+    "Ab heute darfst du ein paar Wochen lang angeben. Du hast es dir verdient.",
   ],
 );
 
 const namedayFamily = group(
   "Familie",
   [
+    "Alles Liebe zum Namenstag",
+    "Ich hab dich lieb und denke heute an dich. Lass es dir gut gehen.",
+  ],
+  [
+    "Herzlichen Glückwunsch zum Namenstag",
+    "Fühl dich ganz fest gedrückt. Ich hoffe, wir sehen uns bald.",
+  ],
+  [
     "Alles Gute zu deinem Namenstag",
-    "Ein kleiner Anlass, dir zu schreiben, dass ich dich lieb habe. Lass es dir gut gehen.",
-  ],
-  [
-    "Ein Gruß zum Namenstag",
-    "Du trägst einen schönen Namen, und er passt zu dir. Hab einen guten Tag.",
-  ],
-  [
-    "Heute feiern wir deinen Namen",
-    "Mit Kaffee, Kuchen oder nur mit dieser Karte. Ich drücke dich.",
+    "Gönn dir heute ein Stück Kuchen. Ganz liebe Grüße an dich.",
   ],
 );
 
@@ -305,57 +305,57 @@ const christmasLoveEn = group(
   "For your partner",
   [
     "Merry Christmas, my love",
-    "The best thing about the holidays is that you don't have to leave. Let's sleep in.",
+    "Christmas is always best with you. I can't wait for a few cosy days, just us.",
   ],
   [
-    "Under the tree, for you",
-    "I thought for a long time about what to give you. This card is the honest part: I love you.",
+    "Happy Christmas, darling",
+    "I've already got the best present, and that's you. I love you.",
   ],
   [
-    "Christmas with you",
-    "It can rain, the roast can burn and the tree can lean. I'll be happy as long as it's the two of us.",
+    "All my love this Christmas",
+    "As long as we're together, I don't need anything under the tree.",
   ],
 );
 
 const christmasPlainEn = group(
   "Short and simple",
-  ["Merry Christmas to you", "Quiet days, good food and nobody rushing you."],
+  ["Merry Christmas", "Have a lovely time and a happy new year."],
   [
-    "A short note for Christmas",
-    "I'm thinking of you. Take good care of yourself.",
+    "Season's greetings",
+    "Enjoy the holidays and take care.",
   ],
   [
-    "Peace at Christmas",
-    "I hope you have people around you, and a little calm.",
+    "Wishing you a blessed Christmas",
+    "Peace and joy to you and your family.",
   ],
 );
 
 const newyearElegantEn = group(
   "Elegant",
   [
-    "At the turn of the year",
-    "To twelve months of good news, people you can rely on, and enough time for both.",
+    "A happy and healthy new year",
+    "All the best to you and your family for the year ahead.",
   ],
   [
-    "With best wishes for the new year",
-    "I'm grateful for what we shared these past twelve months, and I look forward to the next ones.",
+    "Best wishes for the new year",
+    "May it bring you health, happiness and success.",
   ],
-  ["To a good year", "Good health first. Everything else can take its time."],
+  ["Warmest wishes for the year ahead", "I wish you nothing but the best."],
 );
 
 const milestoneHumourEn = group(
   "Light-hearted",
   [
-    "Well, there you go",
-    "I never doubted you. Fine, once, but you were doubting yourself at the time.",
+    "At last",
+    "Congratulations. I always knew you could do it.",
   ],
   [
-    "A round of applause",
-    "Please imagine a brass band here. The budget didn't stretch to a real one.",
+    "You actually did it",
+    "Well done you. So the drinks are on you, right?",
   ],
   [
-    "That's that done",
-    "You may now bring it up at every opportunity for at least a week. I'll listen every time.",
+    "Nailed it",
+    "You're allowed to brag about this for at least a month. You've earned it.",
   ],
 );
 
@@ -375,30 +375,30 @@ const newYearGroupsEn = [
       "Warm",
       [
         "Happy New Year",
-        "I hope the new year leaves you more time for the things that usually get squeezed out. I'd be glad to share some of it with you.",
+        "Wishing you health, happiness and lots of good times. Hope to see you soon.",
       ],
       [
-        "Here's to your year",
-        "Nobody knows what the next twelve months will bring. I'm looking forward to hearing about them from you.",
+        "Happy New Year to you",
+        "All the best to you and your family. Let's hope it's a good one.",
       ],
       [
-        "A good start to you",
-        "More of what you enjoy, less of what just has to get done. That's what I wish you for the new year.",
+        "Have a great new year",
+        "I hope this is a really good year for you. Take care, and let's catch up soon.",
       ],
     ),
     group(
       "Light-hearted",
       [
-        "My one resolution",
-        "To have dinner with you more often. I finally picked one I can keep.",
+        "Happy New Year from me",
+        "My resolutions never make it past January. But I do mean it about seeing you more often.",
       ],
       [
-        "New calendar, same friends",
-        "Mine is still empty, so choose a weekend before the dentist does.",
+        "New year, same old us",
+        "Here's to plenty of days off, not much stress and no hangovers.",
       ],
       [
-        "Twelve fresh months",
-        "May your free weekends outnumber your good intentions. I have an idea for the first one.",
+        "Cheers to the new year",
+        "If it turns out to be a bad one, at least we'll have each other to moan to.",
       ],
     ),
     newyearElegantEn,
@@ -415,91 +415,91 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
             group(
               "Herzlich",
               [
-                "Einen schönen Heiligabend",
-                "Ich hoffe, bei dir brennt ein Licht, es riecht nach etwas Gutem und niemand schaut mehr auf die Uhr.",
+                "Schönen Heiligabend",
+                "Mach es dir gemütlich und genieß den Abend mit deinen Lieben. Frohe Weihnachten.",
               ],
               [
-                "Heute Abend denke ich an dich",
-                "Wo auch immer du gerade sitzt: Ich schicke dir eine Umarmung und freue mich, bald von dir zu hören.",
+                "Frohe Weihnachten zum Heiligabend",
+                "Ich denke heute an dich und drück dich ganz fest. Hab einen schönen Abend.",
               ],
               [
-                "Für dich zum Heiligen Abend",
-                "Der Einkauf ist erledigt oder eben nicht. Ab jetzt zählt nur noch, wer bei dir am Tisch sitzt.",
+                "Alles Liebe zum Heiligen Abend",
+                "Ich hoffe, du kannst den Abend richtig genießen, mit gutem Essen und lieben Menschen.",
               ],
             ),
             group(
               "Elegant",
               [
-                "Zum Heiligen Abend",
-                "Möge es heute Abend still werden, sobald die Kerzen brennen. Ich wünsche dir Stunden, an die du gern zurückdenkst.",
+                "Einen besinnlichen Heiligabend",
+                "Dir und deiner Familie wünsche ich ein friedliches und frohes Weihnachtsfest.",
               ],
               [
-                "Mit herzlichen Grüßen zum Heiligabend",
-                "Danke für deine Freundschaft in diesem Jahr. Dir und allen, die heute bei dir sind, einen friedlichen Abend.",
+                "Herzliche Grüße zum Heiligen Abend",
+                "Danke für deine Freundschaft. Ich wünsche dir einen ruhigen Abend und gesegnete Weihnachten.",
               ],
               [
-                "Ein Licht für dich",
-                "An diesem Abend gehen meine Gedanken zu den Menschen, die mir nahe sind. Eine Kerze brennt auch für dich.",
+                "Frohe und gesegnete Weihnachten",
+                "Möge dieser Abend dir und deinen Lieben Freude und Frieden bringen.",
               ],
             ),
             group(
               "Humorvoll",
               [
-                "Die Geschenke sind verpackt",
-                "Bei meinen sieht man, dass ich es selbst gemacht habe. Dir einen Abend mit weniger Klebeband.",
+                "Ho, ho, ho",
+                "Ich hoffe, du warst brav. Falls nicht, frohe Weihnachten trotzdem.",
               ],
               [
-                "Kurzer Gruß vor der Bescherung",
-                "Falls Socken dabei sind: überrascht schauen, danke sagen, anziehen. Hab einen schönen Abend.",
+                "Frohe Bescherung",
+                "Freu dich auch über die Socken. Hab einen schönen Heiligabend.",
               ],
               [
-                "Kartoffelsalat oder Gans",
-                "Was auch immer bei dir auf den Tisch kommt, nimm dir zweimal. Heute zählt niemand mit.",
+                "Lass es dir schmecken",
+                "Kalorien zählen heute nicht. Schönen Heiligabend und iss für mich mit.",
               ],
             ),
             group(
               "Partnerschaft",
               [
-                "Mein schönstes Geschenk",
-                "Du sitzt heute Abend neben mir, mehr steht nicht auf meinem Wunschzettel.",
+                "Frohe Weihnachten, mein Schatz",
+                "Ich freue mich auf den Abend mit dir. Du bist mein schönstes Geschenk.",
               ],
               [
-                "Heiligabend mit dir",
-                "Lass uns das Licht ausmachen, nur die Kerzen brennen lassen und nirgendwo mehr hinmüssen.",
+                "Für dich zum Heiligabend",
+                "Kerzen an, Handy aus, und dann nur noch wir zwei. Ich liebe dich.",
               ],
               [
-                "Für dich, bevor es klingelt",
-                "Bevor heute alle etwas von uns wollen: Ich liebe dich. Den Rest sage ich dir nachher.",
+                "Ich liebe dich",
+                "Bevor gleich der ganze Trubel losgeht, wollte ich dir das noch sagen. Frohe Weihnachten, mein Herz.",
               ],
             ),
             group(
               "Aus der Ferne",
               [
                 "Heute wäre ich gern bei dir",
-                "Stell mir in Gedanken einen Teller hin. Ich rufe später an und möchte wissen, wie dein Abend war.",
+                "Schade, dass wir nicht zusammen feiern können. Ich rufe dich später an. Frohe Weihnachten.",
               ],
               [
-                "Ein Gruß an deinen Tisch",
-                "Ich bin heute woanders und denke trotzdem an dich. Trink ein Glas für mich mit.",
+                "Frohe Weihnachten aus der Ferne",
+                "Ich vermisse dich heute besonders. Hab trotzdem einen schönen Abend und lass dich drücken.",
               ],
               [
-                "Ein Gruß über die Entfernung",
-                "Heute liegen ein paar Kilometer zu viel zwischen uns. Das holen wir nach, sobald du Zeit hast.",
+                "Liebe Weihnachtsgrüße",
+                "Auch wenn ich heute nicht dabei bin, denke ich an dich. Wir sehen uns hoffentlich ganz bald.",
               ],
             ),
             group(
               "Nach einem schweren Jahr",
               [
-                "Ein stiller Gruß zum Heiligen Abend",
-                "Dieser Abend kann wehtun, wenn ein Platz leer bleibt. Ich denke an dich und bin erreichbar, auch spät.",
+                "Ich denke heute an dich",
+                "Der Heiligabend ist dieses Mal bestimmt schwer für dich. Fühl dich umarmt. Du kannst mich jederzeit anrufen.",
               ],
               [
-                "Du musst heute nichts",
-                "Kein Baum, kein Festessen, keine gute Laune. Mach es dir so, wie es für dich geht.",
+                "Ein lieber Gruß zum Heiligabend",
+                "Du musst heute nicht in Weihnachtsstimmung sein. Mach einfach das, was dir guttut.",
               ],
               [
-                "Heute Abend bei dir",
-                "In Gedanken sitze ich neben dir. Wenn du reden magst oder zusammen schweigen, ruf an.",
+                "Du bist nicht allein",
+                "Wenn du heute reden magst oder Gesellschaft brauchst, melde dich bei mir. Ich bin da.",
               ],
             ),
           ],
@@ -515,61 +515,61 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
             group(
               "Warm",
               [
-                "A lovely Christmas Eve to you",
-                "I hope there's a candle burning, something good in the oven and no reason left to look at the clock.",
+                "Merry Christmas Eve",
+                "Have a lovely, cosy evening with your family. Merry Christmas.",
               ],
               [
                 "Thinking of you tonight",
-                "Wherever you're sitting this evening, I'm sending you a hug and hoping to hear from you soon.",
+                "Sending you a big Christmas hug. Hope to see you soon.",
               ],
               [
-                "For you on Christmas Eve",
-                "The shopping is done, or it isn't. From now on it only matters who is at your table.",
+                "Happy Christmas Eve",
+                "I hope you have a great evening with good food and your favourite people.",
               ],
             ),
             group(
               "Elegant",
               [
-                "On this quiet evening",
-                "May the house grow still once the candles are lit. I wish you hours you'll be glad to remember.",
+                "A peaceful Christmas Eve to you",
+                "Wishing you and your family a calm evening and a very happy Christmas.",
               ],
               [
-                "With warm wishes for Christmas Eve",
-                "Thank you for your friendship this year. A peaceful evening to you and everyone with you.",
+                "Warm wishes on Christmas Eve",
+                "Thank you for being such a good friend. Have a wonderful Christmas.",
               ],
               [
-                "A light for you",
-                "Tonight my thoughts go to the people I'm close to. One of these candles is for you.",
+                "A blessed Christmas to you",
+                "May this evening bring you and your family joy and peace.",
               ],
             ),
             group(
               "Light-hearted",
               [
-                "The presents are wrapped",
-                "You can tell I did mine myself. Here's to an evening with less sticky tape.",
+                "Ho ho ho",
+                "I hope you've been good this year. If not, merry Christmas anyway.",
               ],
               [
-                "A quick note before the unwrapping",
-                "If it's socks, look surprised, say thank you and put them on. Have a lovely evening.",
+                "Time for presents",
+                "Be nice about the socks. Have a great Christmas Eve.",
               ],
               [
-                "Second helpings allowed",
-                "Whatever is on the table tonight, take some more. Nobody is counting.",
+                "Calories don't count tonight",
+                "Enjoy your dinner and have some for me too. Merry Christmas.",
               ],
             ),
             group(
               "After a hard year",
               [
-                "A quiet note for Christmas Eve",
-                "This evening can hurt when a chair stays empty. I'm thinking of you, and you can call me, even late.",
+                "Thinking of you tonight",
+                "I know this evening is going to be hard. Sending you a hug. You can call me any time.",
               ],
               [
-                "Nothing is expected of you tonight",
-                "No tree, no big dinner, no good mood required. Do the evening your way.",
+                "A little note for Christmas Eve",
+                "You don't have to feel festive. Just do whatever feels right for you.",
               ],
               [
-                "With you this evening",
-                "In my thoughts I'm right next to you. If you'd like to talk, or just not be alone, call me.",
+                "You're not alone",
+                "If you want to talk or would like some company tonight, just let me know.",
               ],
             ),
           ],
@@ -603,31 +603,31 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
             group(
               "Warm",
               [
-                "Merry Christmas",
-                "I hope the next few days are slow ones, with good food, someone to laugh with and nothing on the list that can't wait.",
+                "Merry Christmas to you and your family",
+                "Have a wonderful time, eat well and get some rest.",
               ],
               [
-                "Thinking of you this Christmas",
-                "When you sit down to eat together, picture me at the table for a minute. I'd love to hear how your year has been.",
+                "Happy Christmas",
+                "I'm thinking of you. Enjoy the holidays and take it easy.",
               ],
               [
-                "A Christmas note for you",
-                "I hope there's a comfortable chair, a second helping and no reason to get up early.",
+                "Merry Christmas, with love",
+                "I hope you have a lovely few days with your family. See you in the new year.",
               ],
             ),
             group(
               "Elegant",
               [
-                "Season's greetings",
-                "Wishing you quiet hours, warm light and the company of people you're glad to see. Thank you for being part of my year.",
+                "Season's greetings to you",
+                "Wishing you a peaceful Christmas and all the best for the new year.",
               ],
               [
-                "With warm wishes for Christmas",
-                "As the year comes to an end, I think of the people who made it better. You are one of them.",
+                "Warmest wishes this Christmas",
+                "Health, happiness and a good start to the new year for you and your family.",
               ],
               [
-                "Peace and rest this Christmas",
-                "I hope these days bring you some calm, and that the new year begins gently for you.",
+                "Wishing you a joyful Christmas",
+                "Thank you for this past year. I hope you have a wonderful time.",
               ],
             ),
             christmasLoveEn,
@@ -650,90 +650,90 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
               "Herzlich",
               [
                 "Guten Rutsch",
-                "Hab heute Abend Menschen um dich, die du magst, und genug zu essen bis Mitternacht. Wir hören uns im neuen Jahr.",
+                "Hab einen tollen Abend und komm gut ins neue Jahr. Wir hören uns.",
               ],
               [
-                "Auf den letzten Abend im Jahr",
-                "Ich stoße heute auch auf dich an. Schön, dass es dich in meinem Jahr gab.",
+                "Einen guten Rutsch ins neue Jahr",
+                "Danke für ein schönes Jahr mit dir. Ich stoße heute auf dich an.",
               ],
               [
-                "Komm gut hinüber",
-                "Was dieses Jahr gut war, nimm mit. Den Rest darfst du heute Nacht stehen lassen.",
+                "Komm gut rüber",
+                "Hab einen tollen Silvesterabend, und für das neue Jahr nur das Beste.",
               ],
             ),
             group(
               "Elegant",
               [
-                "Ein Glas auf dich",
-                "Zum Ausklang des Jahres danke ich dir für gute Gespräche und deine Verlässlichkeit. Auf einen schönen Abend.",
+                "Einen schönen Jahreswechsel",
+                "Ich wünsche dir einen festlichen Abend und ein gesundes, glückliches neues Jahr.",
               ],
               [
-                "Die letzten Stunden des Jahres",
-                "Mögen sie dir leicht werden, in guter Gesellschaft und mit einem Blick in den Himmel um zwölf.",
+                "Die besten Wünsche zum Jahreswechsel",
+                "Alles Gute für dich und deine Familie. Kommt gut ins neue Jahr.",
               ],
               [
-                "Zum Jahresausklang",
-                "Ein Jahr geht zu Ende, und ich bin froh, dass wir uns kennen. Hab einen festlichen Abend.",
+                "Alles Gute zu Silvester",
+                "Auf einen schönen Ausklang und einen guten Start ins neue Jahr.",
               ],
             ),
             group(
               "Humorvoll",
               [
-                "Zehn, neun, acht",
-                "Den Rest zählst du heute Nacht selbst. Ich verlasse mich darauf, dass du wach bleibst.",
+                "Guten Rutsch, aber fall nicht hin",
+                "Feier schön und trink nicht zu viel. Oder doch, ist ja nur einmal im Jahr.",
               ],
               [
-                "Letzte Warnung vor dem neuen Jahr",
-                "Gute Vorsätze gelten erst ab morgen. Der Nachtisch heute zählt noch zum alten Jahr.",
+                "Prost",
+                "Auf das alte Jahr, auf das neue Jahr und auf uns. Lass es krachen.",
               ],
               [
-                "Raclette mit Aussicht",
-                "Möge dein Pfännchen immer gut gefüllt sein und der Nachbar mit den Raketen gut zielen.",
+                "Dinner for One",
+                "Hoffentlich nicht bei dir. Hab einen lustigen Abend und viel Raclette.",
               ],
             ),
             group(
               "Partnerschaft",
               [
-                "Um zwölf gehörst du mir",
-                "Egal, wo wir feiern und wer alles da ist. Den ersten Kuss im neuen Jahr habe ich schon verplant.",
+                "Guten Rutsch, mein Schatz",
+                "Ich freue mich auf Mitternacht und auf den ersten Kuss im neuen Jahr.",
               ],
               [
-                "Der letzte Abend mit dir in diesem Jahr",
-                "Der nächste ist zum Glück schon morgen. Ich liebe dich.",
+                "Auf unser nächstes Jahr",
+                "Danke für das letzte Jahr mit dir. Ich liebe dich.",
               ],
               [
-                "Tanzt du mit mir hinein",
-                "Von mir aus im Wohnzimmer, auf Socken und zu viel zu lauter Musik.",
+                "Mit dir ins neue Jahr",
+                "Einen schöneren Start kann ich mir nicht vorstellen. Ich liebe dich.",
               ],
             ),
             group(
               "Kollegial",
               [
-                "Feierabend für dieses Jahr",
-                "Danke für die gute Zusammenarbeit. Komm gut ins neue Jahr, wir sehen uns ausgeschlafen wieder.",
+                "Guten Rutsch",
+                "Danke für die gute Zusammenarbeit. Erhol dich gut, wir sehen uns im Januar.",
               ],
               [
-                "Das Jahr ist abgehakt",
-                "Was heute noch offen ist, läuft bis Januar nicht weg. Hab einen schönen Silvesterabend.",
+                "Einen guten Start ins neue Jahr",
+                "Schalt mal richtig ab und feier schön. Bis nächstes Jahr.",
               ],
               [
                 "Guten Rutsch aus dem Team",
-                "Auf ruhige Feiertage bis zum Schluss und einen Start ohne volles Postfach.",
+                "Einen schönen Silvesterabend für dich und alles Gute für das neue Jahr.",
               ],
             ),
             group(
               "Nach einem schweren Jahr",
               [
-                "Dieses Jahr darf jetzt gehen",
-                "Es war viel. Du musst heute nicht feiern und um Mitternacht auch nicht mehr wach sein.",
+                "Ich denke an dich",
+                "Das war kein leichtes Jahr für dich. Ich hoffe so sehr, dass das nächste besser wird.",
               ],
               [
-                "Ein leiser Gruß an Silvester",
-                "Wenn es draußen laut wird, denke ich an dich. Ruf an, wenn du Gesellschaft möchtest.",
+                "Ein lieber Gruß zu Silvester",
+                "Wenn dir heute nicht nach Feiern ist, ist das völlig in Ordnung. Ruf gern an, wenn du magst.",
               ],
               [
-                "Du hast es bis hierher geschafft",
-                "Das ist für dieses Jahr genug. Ich gehe mit dir ins nächste.",
+                "Alles Liebe für dich",
+                "Ich wünsche dir viel Kraft und einen guten Start in ein leichteres Jahr. Fühl dich gedrückt.",
               ],
             ),
           ],
@@ -750,61 +750,61 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
             group(
               "Warm",
               [
-                "Here's to tonight",
-                "I hope you spend it with people you like and enough food to last until midnight. Talk to you next year.",
+                "Happy New Year",
+                "Have a great night and a good start to the new year. Talk soon.",
               ],
               [
-                "To the last evening of the year",
-                "I'm raising a glass to you as well. I'm glad you were part of my year.",
+                "Cheers to you",
+                "Thank you for a lovely year. I'll be raising a glass to you tonight.",
               ],
               [
-                "See you on the other side",
-                "Take along whatever was good about this year. The rest can stay behind tonight.",
+                "Have a great New Year's Eve",
+                "Enjoy the party and all the best for the new year.",
               ],
             ),
             group(
               "Elegant",
               [
-                "A glass to you",
-                "As the year draws to a close, thank you for good conversations and for being someone I can count on.",
+                "Best wishes for the new year",
+                "Have a wonderful evening and a happy, healthy year ahead.",
               ],
               [
-                "The last hours of the year",
-                "May they be easy ones, in good company, with a look up at the sky at twelve.",
+                "A happy new year to you",
+                "All the best to you and your family as the new year begins.",
               ],
               [
-                "As the year ends",
-                "I'm glad we know each other. Have a wonderful evening and a gentle start tomorrow.",
+                "Wishing you a good start",
+                "Here's to a lovely evening and an even better new year.",
               ],
             ),
             group(
               "Light-hearted",
               [
-                "Ten, nine, eight",
-                "You'll have to count the rest yourself tonight. I'm relying on you to stay awake.",
+                "Happy New Year in advance",
+                "Don't drink too much tonight. Or do, it's only once a year.",
               ],
               [
-                "Final call for this year",
-                "Resolutions don't start until tomorrow. Tonight's dessert still belongs to the old year.",
+                "Cheers",
+                "To the old year, the new year and to us. Have a brilliant night.",
               ],
               [
-                "Staying up late on purpose",
-                "If you're asleep by eleven, I won't tell anyone. The year will manage the last hour alone.",
+                "See you next year",
+                "I've waited twelve months to say that. Have fun tonight.",
               ],
             ),
             group(
               "After a hard year",
               [
-                "This year may go now",
-                "It was a lot. You don't have to celebrate tonight, or still be awake at midnight.",
+                "Thinking of you",
+                "It's been a hard year for you. I really hope the next one is better.",
               ],
               [
-                "A quiet note on New Year's Eve",
-                "When it gets loud outside, I'll be thinking of you. Call me if you'd like some company.",
+                "Sending you love tonight",
+                "It's fine if you don't feel like celebrating. Call me if you'd like to talk.",
               ],
               [
-                "You made it this far",
-                "That's enough for one year. I'll walk into the next one with you.",
+                "Take care of yourself",
+                "I'm wishing you strength and a much easier new year. Big hug.",
               ],
             ),
           ],
@@ -833,46 +833,46 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
             group(
               "Herzlich",
               [
-                "Alles Liebe zu deiner Hochzeit",
-                "Heute dreht sich alles um euch zwei, und ich freue mich besonders für dich. Genieß den Tag, das Planen ist vorbei.",
+                "Alles Liebe zur Hochzeit",
+                "Ich freue mich so für dich. Genieß jede Minute, heute ist dein großer Tag.",
               ],
               [
-                "Für dich, an diesem Tag",
-                "Falls dir zwischendurch alles zu viel wird: tief durchatmen, etwas essen, weitertanzen. Ich drücke dich.",
+                "Herzlichen Glückwunsch zur Hochzeit",
+                "Für eure gemeinsame Zukunft wünsche ich dir und deinem Lieblingsmenschen alles Glück der Welt.",
               ],
               [
-                "Ich freue mich für dich",
-                "Du heiratest den Menschen, mit dem du am liebsten zusammen bist. Mehr kann ich dir gar nicht wünschen.",
+                "Du heiratest",
+                "Ich freue mich riesig mit dir. Feier schön und lass dich von allen hochleben.",
               ],
             ),
             group(
               "Elegant",
               [
-                "Zu deiner Hochzeit",
-                "Auf ein Zuhause, in dem du gehört wirst, und auf jemanden, der auch nach vielen Jahren noch neugierig auf dich ist.",
+                "Alles Gute zur Hochzeit",
+                "Von Herzen wünsche ich dir eine glückliche Ehe voller Liebe und Vertrauen.",
               ],
               [
-                "Zur Hochzeit alles Gute",
-                "Ich wünsche dir für diesen Weg Geduld an den schweren Tagen und Leichtigkeit an allen anderen.",
+                "Die besten Wünsche zu deiner Hochzeit",
+                "Mögen viele glückliche gemeinsame Jahre vor euch liegen.",
               ],
               [
-                "Mit herzlichen Glückwünschen",
-                "Du hast dich entschieden, und ich gratuliere dir von Herzen. Grüß bitte auch den Menschen an deiner Seite von mir.",
+                "Herzliche Glückwünsche",
+                "Für deinen neuen Lebensabschnitt alles Liebe und Gute. Liebe Grüße auch an deine bessere Hälfte.",
               ],
             ),
             group(
               "Familie",
               [
-                "An deinem Hochzeitstag, von der Familie",
-                "Ich habe mir für dich immer jemanden gewünscht, bei dem du zu Hause bist. Schön, dass du diesen Menschen gefunden hast.",
+                "Alles Liebe zu deinem großen Tag",
+                "Ich bin so stolz auf dich und freue mich von Herzen für euch beide. Hab dich lieb.",
               ],
               [
-                "Du heiratest",
-                "Ich übe seit Wochen, heute nicht zu weinen. Es sieht nicht gut aus. Ich hab dich lieb.",
+                "Unser Schatz heiratet",
+                "Ich brauche heute viele Taschentücher. Ich hab dich lieb und wünsche dir alles Glück der Welt.",
               ],
               [
-                "Unsere Familie wird größer",
-                "Du bringst heute jemanden mit, der ab jetzt dazugehört. Ich freue mich auf euch beide am Tisch.",
+                "Herzlichen Glückwunsch, ihr zwei",
+                "Wie schön, dass unsere Familie größer wird. Ich freue mich mit dir und drück euch ganz fest.",
               ],
             ),
           ],
@@ -888,31 +888,31 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
             group(
               "Warm",
               [
-                "I'm so happy for you",
-                "The planning is over, so enjoy the day. You're marrying the person you most like being with, and that makes me very glad.",
+                "Congratulations on your wedding",
+                "I'm so happy for you. Enjoy every minute of your big day.",
               ],
               [
-                "On your big day",
-                "If it all gets a bit much, breathe, eat something, and go back to dancing. I'm thinking of you.",
+                "Congratulations",
+                "Wishing you a lifetime of love and happiness. Have an amazing day.",
               ],
               [
-                "To someone who feels like home",
-                "I always hoped you would find someone who feels like home. I'm so glad you did.",
+                "You're getting married",
+                "I'm so excited for you. Have the best day ever.",
               ],
             ),
             group(
               "Elegant",
               [
-                "Congratulations on your wedding",
-                "To a home where you are heard, and to someone who stays curious about you for many years to come.",
+                "With all good wishes on your wedding day",
+                "I wish you a long and happy marriage, full of love and laughter.",
               ],
               [
-                "With my warmest congratulations",
-                "Patience for the hard days, lightness for all the others. That's what I hope this marriage brings you.",
+                "Warmest congratulations",
+                "I hope you have many happy years ahead of you.",
               ],
               [
-                "My best wishes for your marriage",
-                "I couldn't be happier for you. Please give my regards to the person at your side.",
+                "Best wishes for your future together",
+                "All my love to you, and please give my best to your other half.",
               ],
             ),
           ],
@@ -930,31 +930,31 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
             group(
               "Herzlich",
               [
-                "Alles Liebe zu deinem Hochzeitstag",
-                "Ein weiteres gemeinsames Jahr, und ich freue mich mit dir darüber. Macht euch heute einen schönen Abend.",
+                "Alles Liebe zum Hochzeitstag",
+                "Schon wieder ein Jahr. Ich freue mich mit dir und wünsche euch einen schönen Abend zu zweit.",
               ],
               [
-                "Heute vor ein paar Jahren",
-                "Du hast damals Ja gesagt, und ich hoffe, du bist heute noch genauso froh darüber.",
+                "Herzlichen Glückwunsch zum Hochzeitstag",
+                "Auf viele weitere glückliche Jahre. Ich wünsche dir und deinem Schatz einen tollen Tag.",
               ],
               [
-                "Ein Gruß zum Hochzeitstag",
-                "Nimm dir heute Zeit für den Menschen, den du geheiratet hast. Alles andere hat bis morgen Pause.",
+                "Liebe Grüße zum Hochzeitstag",
+                "Ich denke heute an dich. Schön, dass ihr zwei euch habt.",
               ],
             ),
             group(
               "Romantisch",
               [
-                "Ich würde wieder Ja sagen",
-                "Heute, morgen und an jedem Tag, an dem du mich fragst.",
+                "Alles Liebe zu unserem Hochzeitstag",
+                "Ich würde dich sofort wieder heiraten. Ich liebe dich.",
               ],
               [
-                "Für dich, zu unserem Tag",
-                "Mit dir ist aus vielen kleinen Tagen ein gemeinsames Leben geworden. Ich bin froh, dass es deins und meins ist.",
+                "Für dich, mein Schatz",
+                "Danke für jedes Jahr an deiner Seite. Du bist die Liebe meines Lebens.",
               ],
               [
-                "Noch immer du",
-                "Wenn die Tür aufgeht und du nach Hause kommst, freue ich mich. Daran hat sich nichts geändert.",
+                "Auf uns, mein Herz",
+                "Verheiratet mit dir zu sein ist das Schönste, was es gibt. Alles Liebe zum Hochzeitstag.",
               ],
             ),
           ],
@@ -970,31 +970,31 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
             group(
               "Warm",
               [
-                "Happy anniversary to you",
-                "Another year, and I'm just as happy for you as on the day itself. Have a lovely evening together.",
+                "Happy anniversary",
+                "Another year already. I'm so happy for you. Have a lovely evening together.",
               ],
               [
-                "On your wedding anniversary",
-                "Take today off from everything that can wait, and spend it with the person you married.",
+                "Happy wedding anniversary to you",
+                "I hope you have a lovely day and many more happy years.",
               ],
               [
-                "Still a good decision",
-                "You said yes back then. I hope you're every bit as glad about it today.",
+                "Congratulations on your anniversary",
+                "It's so nice that you have each other. Have a wonderful day.",
               ],
             ),
             group(
               "Romantic",
               [
-                "I'd say yes again",
-                "Today, tomorrow and on any day you ask me.",
+                "Happy anniversary, my love",
+                "I'd marry you again tomorrow. I love you.",
               ],
               [
-                "For you, on our day",
-                "A lot of small days with you have turned into a life. I'm happy that it's ours.",
+                "To my favourite person",
+                "Thank you for every year by your side. You're the love of my life.",
               ],
               [
-                "Still you",
-                "I'm glad every time the door opens and you're home. That hasn't changed.",
+                "Here's to us",
+                "Being married to you is the best thing there is. Happy anniversary.",
               ],
             ),
           ],
@@ -1014,16 +1014,16 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
             group(
               "Von Freunden",
               [
+                "Herzlichen Glückwunsch zum Jahrestag",
+                "Schön, dass ihr zwei euch gefunden habt. Ich wünsche dir einen tollen Tag.",
+              ],
+              [
                 "Alles Liebe zu deinem Jahrestag",
-                "Ich freue mich, dass du jemanden hast, mit dem dir auch der Alltag gefällt. Macht euch heute einen schönen Tag.",
+                "Wie die Zeit vergeht. Mach dir mit deinem Schatz einen schönen Abend.",
               ],
               [
-                "Heute ist euer Datum",
-                "Falls du es vergessen hast: Dafür schreibe ich dir. Noch ist Zeit für Blumen.",
-              ],
-              [
-                "Ein Jahr mehr zu zweit",
-                "Auf jeden Abend, an dem du gern nach Hause kommst. Ich wünsche dir noch viele davon.",
+                "Auf euch zwei",
+                "Alles Gute zum Jahrestag für dich und deinen Lieblingsmenschen.",
               ],
             ),
           ],
@@ -1039,31 +1039,31 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
             group(
               "Romantic",
               [
+                "Happy anniversary, darling",
+                "I'm so happy with you. Here's to us and everything still to come.",
+              ],
+              [
                 "Another year with you",
-                "I still want to tell you first when something happens, the big things and the silly ones.",
+                "And I'm already looking forward to the next one. I love you.",
               ],
               [
-                "To us",
-                "Whatever we end up doing today, I'm happy as long as you're there.",
-              ],
-              [
-                "Happy anniversary, love",
-                "You make ordinary evenings the part of the day I look forward to.",
+                "I'd choose you every time",
+                "Thank you for every single day with you. Happy anniversary.",
               ],
             ),
             group(
               "From friends",
               [
-                "A note for your anniversary",
-                "I'm glad you have someone who makes everyday life better. Have a lovely day together.",
+                "Congratulations on your anniversary",
+                "I'm so glad you found each other. Have a lovely day.",
               ],
               [
-                "In case you forgot",
-                "Today is the day. There's still time to buy flowers.",
+                "Happy anniversary to you",
+                "Time flies. Have a great evening together.",
               ],
               [
-                "One more year together",
-                "To every evening you look forward to going home. I hope there are many more.",
+                "Happy anniversary with love",
+                "All the best to you and your favourite person.",
               ],
             ),
           ],
@@ -1082,15 +1082,15 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
               "Herzlich",
               [
                 "Alles Liebe zum Muttertag",
-                "Heute sollst du dich um nichts kümmern müssen. Sag mir, worauf du Lust hast, und lass mich den Rest machen.",
+                "Danke, dass du immer für mich da bist. Ich hab dich ganz doll lieb.",
+              ],
+              [
+                "Für die beste Mama der Welt",
+                "Danke für alles, was du für mich gemacht hast und immer noch machst. Fühl dich fest gedrückt.",
               ],
               [
                 "Danke, Mama",
-                "Für alles, was du getan hast, ohne ein Wort darüber zu verlieren. Ich habe mehr davon bemerkt, als du denkst.",
-              ],
-              [
-                "Für dich, Mama",
-                "Dein Rat ist mir wichtig, auch wenn ich ihn nicht immer gleich befolge. Schön, dass ich dich fragen kann.",
+                "Ich sage es viel zu selten: Du bist toll, und ich bin froh, dass ich dich habe.",
               ],
             ),
             some("Dankbar", ...parents[0].texts),
@@ -1116,30 +1116,30 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
               "Warm",
               [
                 "Happy Mother's Day",
-                "You shouldn't have to look after anything today. Tell me what you feel like doing and leave the rest to me.",
+                "Thank you for always being there for me. I love you so much.",
+              ],
+              [
+                "To the best mum in the world",
+                "Thank you for everything you've done for me and still do. Big hug.",
               ],
               [
                 "Thank you, Mum",
-                "For everything you did without ever mentioning it. I noticed more than you think.",
-              ],
-              [
-                "For you, Mum",
-                "I value your advice, even when it takes me a while to follow it. I'm glad I can always ask you.",
+                "I don't say it often enough: you're wonderful, and I'm so lucky to have you.",
               ],
             ),
             group(
               "Light-hearted",
               [
-                "On Mother's Day",
-                "Yes, I have a jacket. Yes, I've eaten. And yes, I'll text you when I get there. Thank you for asking.",
+                "Happy Mother's Day, Mum",
+                "Yes, I'm eating properly. Yes, I've got a coat. Love you.",
               ],
               [
-                "To the head of the kitchen",
-                "I'm cooking today. You may sit down, and you may have opinions.",
+                "You put up with me",
+                "That alone deserves flowers. Thank you, Mum.",
               ],
               [
-                "You said you don't need anything",
-                "So you're getting my time, and cake.",
+                "Day off for Mum",
+                "Put your feet up, I'll do the washing up. Just this once.",
               ],
             ),
             grandparentsEn,
@@ -1159,15 +1159,15 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
               "Herzlich",
               [
                 "Alles Liebe zum Vatertag",
-                "Ich hoffe, du hast heute Zeit für das, was du am liebsten machst. Und wenn du magst, Gesellschaft dabei.",
+                "Danke, dass ich immer auf dich zählen kann. Ich hab dich lieb, Papa.",
+              ],
+              [
+                "Für den besten Papa der Welt",
+                "Danke für alles, was du für mich tust. Mach dir heute einen schönen Tag.",
               ],
               [
                 "Danke, Papa",
-                "Du machst nicht viele Worte um das, was du für andere tust. Deshalb sage ich es heute: Ich sehe es, und ich bin dir dankbar.",
-              ],
-              [
-                "Für dich, Papa",
-                "Wenn ich nicht weiterweiß, überlege ich, was du dazu sagen würdest. Das hilft erstaunlich oft.",
+                "Ich bin stolz, dass du mein Papa bist. Genieß deinen Tag und lass dich feiern.",
               ],
             ),
             some("Dankbar", ...parents[0].texts),
@@ -1193,30 +1193,30 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
               "Warm",
               [
                 "Happy Father's Day",
-                "I hope you get to do your favourite thing today. And if you'd like company, I'm in.",
+                "Thanks for always being there when I need you. Love you, Dad.",
+              ],
+              [
+                "To the best dad in the world",
+                "Thank you for everything you do for me. Have a great day.",
               ],
               [
                 "Thank you, Dad",
-                "You never make much of what you do for other people. So I'll say it today: I see it, and I'm grateful.",
-              ],
-              [
-                "For you, Dad",
-                "When I'm stuck, I try to think what you would say. It helps surprisingly often.",
+                "I'm proud that you're my dad. Enjoy your day.",
               ],
             ),
             group(
               "Light-hearted",
               [
-                "On Father's Day",
-                "Today you're in charge of the thermostat and the route, and nobody will say a word about your jokes.",
+                "Happy Father's Day, Dad",
+                "You can fix anything, you know everything and you're always right. Well, nearly always.",
               ],
               [
-                "About all that advice",
-                "You were right more often than I admitted. Please don't quote me on it.",
+                "Dad jokes welcome",
+                "Just for today, I promise to laugh at all of them. Love you.",
               ],
               [
-                "For the family engineer",
-                "Whatever is broken can stay broken until tomorrow. Sit down.",
+                "Have a cold one on me",
+                "You've earned it, after everything I've put you through.",
               ],
             ),
             grandparentsEn,
@@ -1235,31 +1235,31 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
             group(
               "Herzlich",
               [
-                "Du hast es geschafft",
-                "Ich freue mich riesig mit dir. Feier das heute, bevor du dir das nächste Ziel suchst.",
+                "Herzlichen Glückwunsch",
+                "Du hast es geschafft, ich freue mich riesig für dich. Lass dich feiern.",
               ],
               [
-                "Ein großer Tag für dich",
-                "Dahinter steckt mehr Arbeit, als die meisten sehen. Sei heute ruhig stolz auf dich, ich bin es auch.",
+                "Ich bin so stolz auf dich",
+                "Du hast so viel dafür getan, und jetzt hat es geklappt. Genieß den Moment.",
               ],
               [
                 "Darauf stoßen wir an",
-                "Du hattest dir das vorgenommen, und jetzt ist es da. Erzähl mir alles, wenn du wieder Luft hast.",
+                "Super gemacht. Ich freue mich mit dir und bin gespannt, was als Nächstes kommt.",
               ],
             ),
             group(
               "Elegant",
               [
-                "Herzlichen Glückwunsch",
-                "Zu dem, was du erreicht hast, und zu der Ausdauer, die es gebraucht hat.",
+                "Meinen herzlichen Glückwunsch",
+                "Eine tolle Leistung. Ich gratuliere dir und wünsche dir weiterhin viel Erfolg.",
               ],
               [
-                "Zu diesem besonderen Tag",
-                "Du kannst jetzt einen Haken dahinter machen. Lass dir Zeit, bevor du die nächste Liste anfängst.",
+                "Herzliche Gratulation",
+                "Alles Gute für den neuen Abschnitt, viel Glück und Freude dabei.",
               ],
               [
-                "Mit Respekt und Freude",
-                "Ich gratuliere dir herzlich und bin gespannt, wohin dich dein Weg von hier aus führt.",
+                "Glückwunsch zu deinem Erfolg",
+                "Ich freue mich sehr für dich und wünsche dir für die Zukunft nur das Beste.",
               ],
             ),
             milestoneHumour,
@@ -1274,15 +1274,15 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
               "Herzlich",
               [
                 "Alles Gute im neuen Zuhause",
-                "Hoffentlich findest du schnell deinen Lieblingsplatz. Und bald sitzt dort der erste Besuch mit einer Tasse Kaffee.",
+                "Ich wünsche dir, dass du dich schnell wohlfühlst und viele schöne Stunden dort hast.",
               ],
               [
-                "Auf deine neuen vier Wände",
-                "Ich hoffe, die Kartons sind bald ausgepackt und du schläfst gut in der neuen Umgebung. Zur Einweihung bringe ich Brot und Salz mit.",
+                "Herzlichen Glückwunsch zum Einzug",
+                "Viel Glück und Freude in deinen neuen vier Wänden. Ich komme dich bald besuchen.",
               ],
               [
-                "Komm gut an",
-                "Neue Wege, neue Geräusche, ein neuer Lichtschalter neben der Tür. Lass dir Zeit, bis es sich nach dir anfühlt.",
+                "Willkommen in deinem neuen Heim",
+                "Endlich geschafft. Leb dich gut ein, ich freue mich für dich.",
               ],
             ),
             some("Humorvoll", home[1].texts[1], home[1].texts[2]),
@@ -1303,31 +1303,31 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
             group(
               "Warm",
               [
-                "You did it",
-                "I'm so happy for you. Celebrate this one before you go looking for the next.",
+                "Congratulations",
+                "You did it, and I'm so happy for you. Go and celebrate.",
               ],
               [
-                "A big day for you",
-                "There's more work behind this than most people will ever see. Be proud today. I am.",
+                "So proud of you",
+                "You worked so hard for this. Enjoy the moment.",
               ],
               [
-                "This calls for a toast",
-                "You set your mind on it, and here it is. Tell me everything once you've caught your breath.",
+                "Let's drink to that",
+                "Well done. I'm really pleased for you and can't wait to hear what's next.",
               ],
             ),
             group(
               "Elegant",
               [
-                "Congratulations",
-                "On what you have achieved, and on the patience it took to get here.",
+                "Many congratulations",
+                "What an achievement. I wish you every success for the future.",
               ],
               [
-                "On this special day",
-                "You can tick this one off now. Take your time before you start the next list.",
+                "Warmest congratulations to you",
+                "All the best for this new chapter.",
               ],
               [
-                "With great respect",
-                "My warmest congratulations. I look forward to seeing where you go from here.",
+                "Congratulations on your success",
+                "I'm delighted for you and wish you all the best.",
               ],
             ),
             milestoneHumourEn,
@@ -1347,30 +1347,30 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
               "Herzlich",
               [
                 "Alles Liebe zum Namenstag",
-                "Dein Name steht heute im Kalender, und ich nehme das gern als Anlass, dir zu schreiben. Hab einen schönen Tag.",
+                "Ich denke heute an dich und wünsche dir einen richtig schönen Tag.",
               ],
               [
-                "Heute ist dein Tag",
-                "Ein kleiner Gruß zu deinem Namenstag. Gönn dir etwas Gutes, am besten mit Sahne.",
+                "Alles Gute zum Namenstag",
+                "Lass es dir heute gut gehen und gönn dir was Leckeres.",
               ],
               [
-                "Ich denke an dich",
-                "Zum Namenstag wünsche ich dir einen Tag, an dem dich jemand zum Lachen bringt.",
+                "Herzliche Grüße zum Namenstag",
+                "Schön, dass es dich gibt. Hab einen tollen Tag.",
               ],
             ),
             group(
               "Elegant",
               [
-                "Zum Namenstag alles Gute",
-                "Ich wünsche dir einen Tag in angenehmer Gesellschaft und ein wenig Zeit nur für dich.",
+                "Die besten Wünsche zum Namenstag",
+                "Glück, Gesundheit und Gottes Segen für dich.",
               ],
               [
-                "Herzliche Grüße zum Namenstag",
-                "Möge dir der heutige Tag etwas Schönes bringen, mit dem du nicht gerechnet hast.",
+                "Herzlichen Glückwunsch zu deinem Namenstag",
+                "Für deinen Ehrentag wünsche ich dir alles Liebe und Gute.",
               ],
               [
-                "Zu deinem Ehrentag",
-                "Ich mag deinen Namen, und noch lieber mag ich die Person, die dazugehört. Alles Gute für dich.",
+                "Alles Gute zu deinem Ehrentag",
+                "Genieß den Tag im Kreis deiner Familie. Von Herzen alles Liebe.",
               ],
             ),
             namedayFamily,
@@ -1388,30 +1388,30 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
               "Warm",
               [
                 "Happy name day",
-                "Your name is in the calendar today, which is a good excuse to write to you. Have a lovely day.",
+                "Thinking of you today. I hope you have a really nice day.",
               ],
               [
-                "Today is your day",
-                "A small note for your name day. Treat yourself to something good.",
+                "All the best on your name day",
+                "Have a great day and treat yourself to something nice.",
               ],
               [
-                "Thinking of you today",
-                "I hope someone makes you laugh on your name day.",
+                "Lots of love on your name day",
+                "So glad to have you in my life. Enjoy your day.",
               ],
             ),
             group(
               "Elegant",
               [
                 "Best wishes on your name day",
-                "May you spend it in good company, with a little time just for yourself.",
+                "Health, happiness and all the best to you.",
               ],
               [
-                "Warm greetings on your name day",
-                "I hope today brings you something nice that you didn't see coming.",
+                "Warm wishes on your name day",
+                "I hope you have a wonderful day with your family.",
               ],
               [
-                "To you, on your name day",
-                "I've always liked your name, and the person it belongs to even more. All the best to you.",
+                "Congratulations on your name day",
+                "Wishing you a happy day and a good year.",
               ],
             ),
           ],
@@ -1430,30 +1430,30 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
               "Ruhig",
               [
                 "Ich denke an dich",
-                "Ich weiß, welcher Tag heute ist. Du musst nicht antworten, ich wollte dir nur schreiben.",
+                "Ich weiß, was heute für ein Tag ist. Fühl dich ganz fest gedrückt.",
               ],
               [
-                "Ein Gruß für dich",
-                "Heute bin ich in Gedanken bei dir. Wenn du reden möchtest, ruf mich an.",
+                "Ein lieber Gruß für dich",
+                "Ich bin heute in Gedanken bei dir. Wenn du reden magst, ruf mich an.",
               ],
               [
-                "An diesem Tag",
-                "Ich hoffe, du hast heute Menschen um dich, die dir guttun.",
+                "Alles Liebe für dich heute",
+                "Ich hoffe, du hast liebe Menschen um dich. Pass auf dich auf.",
               ],
             ),
             group(
               "Fröhlich",
               [
-                "Ein Tag zum Feiern",
-                "Ich habe mir das Datum gemerkt und freue mich mit dir. Mach dir einen schönen Tag.",
+                "Herzlichen Glückwunsch",
+                "Heute wird gefeiert. Ich freue mich mit dir und wünsche dir einen tollen Tag.",
               ],
               [
-                "Heute wird angestoßen",
-                "Auf dich und auf diesen Tag. Heb mir ein Stück Kuchen auf.",
+                "Hoch sollst du leben",
+                "Alles Gute für dich, lass dich feiern und genieß den Tag.",
               ],
               [
-                "Alles Gute für heute",
-                "Ich wünsche dir einen Tag, an den du gern zurückdenkst.",
+                "Alles Gute für dich",
+                "Hab einen wunderschönen Tag und ganz viel Spaß.",
               ],
             ),
           ],
@@ -1475,31 +1475,31 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
             group(
               "Quiet",
               [
-                "I'm thinking of you",
-                "I know what day it is. You don't have to reply, I just wanted to write.",
+                "Thinking of you",
+                "I know what day it is today. Sending you a big hug.",
               ],
               [
-                "A note for you",
-                "You're on my mind today. If you feel like talking, call me.",
+                "A little note for you",
+                "You're in my thoughts today. Call me if you'd like to talk.",
               ],
               [
-                "On this day",
-                "I hope you have people around you who do you good.",
+                "Lots of love today",
+                "I hope you have good people around you. Look after yourself.",
               ],
             ),
             group(
               "Cheerful",
               [
-                "A day to celebrate",
-                "I made a note of the date, and I'm happy for you. Have a wonderful day.",
+                "Congratulations",
+                "Time to celebrate. I'm so happy for you, have a brilliant day.",
               ],
               [
-                "Here's to today",
-                "To you, and to this day. Save me a slice of cake.",
+                "Three cheers for you",
+                "All the best. Enjoy every minute of it.",
               ],
               [
-                "All the best for today",
-                "I hope it's one you'll enjoy looking back on.",
+                "All the best to you",
+                "Have a wonderful day and lots of fun.",
               ],
             ),
           ],

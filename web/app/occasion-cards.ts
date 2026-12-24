@@ -1,3 +1,5 @@
+import type { Fall } from "./effects";
+
 // What occasion cards look and sound like without the text library. The
 // recipients' page loads this file, so it stays small and imports nothing.
 // Kinds and designs are the same as in api/cards/occasions.py, compared by
@@ -68,25 +70,26 @@ export const categories = [
 
 /**
  * One drawing each. "trim" decorates the envelope, "fall" is what drifts
- * across the page once the card is open. Both are styled in 13-occasion-cards.css.
+ * across the page once the card is open (effects.ts). The envelopes are styled in
+ * 13-occasion-cards.css.
  */
-export const occasionDesigns = [
-  { id: "candlelight", title: "Kerzenschein", symbol: "candle", trim: "ribbon", fall: "ember" },
-  { id: "parcel", title: "Rote Schleife", symbol: "star", trim: "ribbon", fall: "ember" },
-  { id: "fir", title: "Tannenzweig", symbol: "star", trim: "twine", fall: "snow" },
-  { id: "starlight", title: "Winterabend", symbol: "star", trim: "twine", fall: "snow" },
-  { id: "sparkler", title: "Wunderkerze", symbol: "spark", trim: "confetti", fall: "spark" },
-  { id: "fireworks", title: "Feuerwerk", symbol: "star", trim: "confetti", fall: "paper" },
-  { id: "midnight", title: "Mitternacht", symbol: "spark", trim: "gilt", fall: "spark" },
-  { id: "firstlight", title: "Erster Morgen", symbol: "sun", trim: "gilt", fall: "glint" },
-  { id: "wreath", title: "Blütenkranz", symbol: "flowers", trim: "border", fall: "petal" },
-  { id: "rings", title: "Zwei Ringe", symbol: "rings", trim: "border", fall: "petal" },
-  { id: "rosewood", title: "Rosenholz", symbol: "hearts", trim: "stitch", fall: "petal" },
-  { id: "lantern", title: "Lichterkette", symbol: "hearts", trim: "stitch", fall: "glint" },
-  { id: "peony", title: "Pfingstrose", symbol: "flowers", trim: "band", fall: "petal" },
-  { id: "oak", title: "Eichenlaub", symbol: "leaf", trim: "band", fall: "leaf" },
-  { id: "horizon", title: "Horizont", symbol: "sun", trim: "airmail", fall: "paper" },
-  { id: "paperboat", title: "Papierschiff", symbol: "wave", trim: "airmail", fall: "paper" },
+export const occasionDesigns: { id: string; title: string; trim: string; fall: Fall }[] = [
+  { id: "candlelight", title: "Kerzenschein", trim: "ribbon", fall: "ember" },
+  { id: "parcel", title: "Rote Schleife", trim: "ribbon", fall: "ember" },
+  { id: "fir", title: "Tannenbaum", trim: "twine", fall: "snow" },
+  { id: "starlight", title: "Winterabend", trim: "twine", fall: "snow" },
+  { id: "sparkler", title: "Wunderkerze", trim: "confetti", fall: "spark" },
+  { id: "fireworks", title: "Feuerwerk", trim: "confetti", fall: "rocket" },
+  { id: "midnight", title: "Mitternacht", trim: "gilt", fall: "rocket" },
+  { id: "firstlight", title: "Erster Morgen", trim: "gilt", fall: "glint" },
+  { id: "wreath", title: "Blütenkranz", trim: "border", fall: "petal" },
+  { id: "rings", title: "Zwei Ringe", trim: "border", fall: "petal" },
+  { id: "rosewood", title: "Rosenholz", trim: "stitch", fall: "petal" },
+  { id: "lantern", title: "Lampions", trim: "stitch", fall: "glint" },
+  { id: "peony", title: "Pfingstrose", trim: "band", fall: "petal" },
+  { id: "oak", title: "Eiche", trim: "band", fall: "leaf" },
+  { id: "horizon", title: "Horizont", trim: "airmail", fall: "paper" },
+  { id: "paperboat", title: "Papierschiff", trim: "airmail", fall: "paper" },
 ];
 
 export const kinds: Kind[] = [
@@ -98,33 +101,33 @@ export const kinds: Kind[] = [
     designs: ["candlelight", "parcel"],
     forms: {
       de: {
-        several: { message: "Ich denke heute Abend an euch und wünsche euch ein paar friedliche Stunden." },
+        several: { message: "Ich denke heute an euch. Macht es euch gemütlich und genießt den Abend." },
         formal: {
-          message: "Ich denke heute Abend an Sie und wünsche Ihnen ein paar friedliche Stunden.",
+          message: "Ich denke heute an Sie. Machen Sie es sich gemütlich und genießen Sie den Abend.",
           closing: "Mit herzlichen Grüßen",
         },
-        oneWe: { message: "Wir denken heute Abend an dich und wünschen dir ein paar friedliche Stunden." },
-        severalWe: { message: "Wir denken heute Abend an euch und wünschen euch ein paar friedliche Stunden." },
+        oneWe: { message: "Wir denken heute an dich. Mach es dir gemütlich und genieß den Abend." },
+        severalWe: { message: "Wir denken heute an euch. Macht es euch gemütlich und genießt den Abend." },
         formalWe: {
-          message: "Wir denken heute Abend an Sie und wünschen Ihnen ein paar friedliche Stunden.",
+          message: "Wir denken heute an Sie. Machen Sie es sich gemütlich und genießen Sie den Abend.",
           closing: "Mit herzlichen Grüßen",
         },
       },
       en: {
-        oneWe: { message: "We're thinking of you tonight and wish you a few peaceful hours." },
+        oneWe: { message: "We're thinking of you tonight. Have a lovely, cosy evening." },
       },
     },
     wording: {
       de: {
         envelope: "Zum Heiligen Abend für",
         headline: "Einen schönen Heiligabend",
-        message: "Ich denke heute Abend an dich und wünsche dir ein paar friedliche Stunden.",
+        message: "Ich denke heute an dich. Mach es dir gemütlich und genieß den Abend.",
         closing: "Alles Liebe",
       },
       en: {
         envelope: "A Christmas Eve card for",
         headline: "A lovely Christmas Eve to you",
-        message: "I'm thinking of you tonight and wish you a few peaceful hours.",
+        message: "I'm thinking of you tonight. Have a lovely, cosy evening.",
         closing: "With love",
       },
     },
@@ -138,30 +141,30 @@ export const kinds: Kind[] = [
     forms: {
       de: {
         several: {
-          message: "Ich wünsche euch ruhige Feiertage, gutes Essen und Menschen um euch, die ihr gern habt.",
+          message: "Ich wünsche euch schöne Feiertage, gutes Essen und eine gemütliche Zeit miteinander.",
         },
-        formal: { message: "Ich wünsche Ihnen ruhige Feiertage und Zeit mit den Menschen, die Ihnen nahestehen." },
-        oneWe: { message: "Wir wünschen dir ruhige Feiertage, gutes Essen und Menschen um dich, die du gern hast." },
+        formal: { message: "Ich wünsche Ihnen schöne Feiertage und eine gute Zeit mit Ihrer Familie." },
+        oneWe: { message: "Wir wünschen dir schöne Feiertage, gutes Essen und eine gemütliche Zeit mit deinen Liebsten." },
         severalWe: {
-          message: "Wir wünschen euch ruhige Feiertage, gutes Essen und Menschen um euch, die ihr gern habt.",
+          message: "Wir wünschen euch schöne Feiertage, gutes Essen und eine gemütliche Zeit miteinander.",
         },
-        formalWe: { message: "Wir wünschen Ihnen ruhige Feiertage und Zeit mit den Menschen, die Ihnen nahestehen." },
+        formalWe: { message: "Wir wünschen Ihnen schöne Feiertage und eine gute Zeit mit Ihrer Familie." },
       },
       en: {
-        oneWe: { message: "We wish you peaceful days, good food and the people you love around you." },
+        oneWe: { message: "We hope you have a lovely time with your family and plenty of good food." },
       },
     },
     wording: {
       de: {
         envelope: "Ein Weihnachtsgruß für",
         headline: "Frohe Weihnachten",
-        message: "Ich wünsche dir ruhige Feiertage, gutes Essen und Menschen um dich, die du gern hast.",
+        message: "Ich wünsche dir schöne Feiertage, gutes Essen und eine gemütliche Zeit mit deinen Liebsten.",
         closing: "Frohe Festtage",
       },
       en: {
         envelope: "A Christmas card for",
         headline: "Merry Christmas",
-        message: "I wish you peaceful days, good food and the people you love around you.",
+        message: "I hope you have a lovely time with your family and plenty of good food.",
         closing: "Warm wishes",
       },
     },
@@ -175,11 +178,11 @@ export const kinds: Kind[] = [
     designs: ["sparkler", "fireworks", "midnight", "firstlight"],
     forms: {
       de: {
-        several: { message: "Feiert schön und kommt gut hinüber. Alles Gute für euer neues Jahr." },
-        formal: { message: "Kommen Sie gut hinüber. Alles Gute für Ihr neues Jahr." },
-        oneWe: { message: "Feier schön und komm gut hinüber. Wir freuen uns auf das neue Jahr mit dir." },
-        severalWe: { message: "Feiert schön und kommt gut hinüber. Wir freuen uns auf das neue Jahr mit euch." },
-        formalWe: { message: "Kommen Sie gut hinüber. Wir wünschen Ihnen alles Gute für das neue Jahr." },
+        several: { message: "Feiert schön und kommt gut ins neue Jahr. Alles Liebe und viel Glück für euch." },
+        formal: { message: "Kommen Sie gut ins neue Jahr. Ich wünsche Ihnen viel Glück und Gesundheit." },
+        oneWe: { message: "Feier schön und komm gut ins neue Jahr. Wir freuen uns auf das neue Jahr mit dir." },
+        severalWe: { message: "Feiert schön und kommt gut ins neue Jahr. Wir freuen uns auf das neue Jahr mit euch." },
+        formalWe: { message: "Kommen Sie gut ins neue Jahr. Wir wünschen Ihnen viel Glück und Gesundheit." },
       },
     },
     // Read before and after midnight, so neither "tonight" nor "this year".
@@ -187,7 +190,7 @@ export const kinds: Kind[] = [
       de: {
         envelope: "Ein Silvestergruß für",
         headline: "Guten Rutsch",
-        message: "Feier schön und komm gut hinüber. Alles Gute für dein neues Jahr.",
+        message: "Feier schön und komm gut ins neue Jahr. Alles Liebe und viel Glück für dich.",
         closing: "Bis nächstes Jahr",
       },
       en: {
@@ -241,20 +244,20 @@ export const kinds: Kind[] = [
     forms: {
       de: {
         several: {
-          message: "Alles Liebe für euren gemeinsamen Lebensweg. Ich freue mich mit euch.",
+          message: "Alles Liebe und ganz viel Glück für eure gemeinsame Zukunft. Ich freue mich mit euch.",
           closing: "Alles Liebe für euch",
         },
         formal: {
-          message: "Alles Gute für Ihren gemeinsamen Lebensweg. Ich freue mich mit Ihnen.",
+          message: "Alles Gute und viel Glück für Ihre gemeinsame Zukunft. Ich freue mich mit Ihnen.",
           closing: "Mit herzlichen Glückwünschen",
         },
-        oneWe: { message: "Alles Liebe für euren gemeinsamen Lebensweg. Wir freuen uns mit dir." },
+        oneWe: { message: "Alles Liebe und ganz viel Glück für eure gemeinsame Zukunft. Wir freuen uns mit dir." },
         severalWe: {
-          message: "Alles Liebe für euren gemeinsamen Lebensweg. Wir freuen uns mit euch.",
+          message: "Alles Liebe und ganz viel Glück für eure gemeinsame Zukunft. Wir freuen uns mit euch.",
           closing: "Alles Liebe für euch",
         },
         formalWe: {
-          message: "Alles Gute für Ihren gemeinsamen Lebensweg. Wir freuen uns mit Ihnen.",
+          message: "Alles Gute und viel Glück für Ihre gemeinsame Zukunft. Wir freuen uns mit Ihnen.",
           closing: "Mit herzlichen Glückwünschen",
         },
       },
@@ -274,7 +277,7 @@ export const kinds: Kind[] = [
       de: {
         envelope: "Eine Hochzeitskarte für",
         headline: "Alles Liebe zur Hochzeit",
-        message: "Alles Liebe für euren gemeinsamen Lebensweg. Ich freue mich mit dir.",
+        message: "Alles Liebe und ganz viel Glück für eure gemeinsame Zukunft. Ich freue mich mit dir.",
         closing: "Alles Liebe für dich",
       },
       en: {
@@ -417,11 +420,11 @@ export const kinds: Kind[] = [
     designs: ["horizon", "paperboat"],
     forms: {
       de: {
-        several: { message: "Ich freue mich mit euch und wünsche euch alles Gute für das, was jetzt kommt." },
-        formal: { message: "Ich freue mich mit Ihnen und wünsche Ihnen alles Gute für das, was jetzt kommt." },
-        oneWe: { message: "Wir freuen uns mit dir und wünschen dir alles Gute für das, was jetzt kommt." },
-        severalWe: { message: "Wir freuen uns mit euch und wünschen euch alles Gute für das, was jetzt kommt." },
-        formalWe: { message: "Wir freuen uns mit Ihnen und wünschen Ihnen alles Gute für das, was jetzt kommt." },
+        several: { message: "Ich freue mich mit euch und wünsche euch weiterhin alles Gute." },
+        formal: { message: "Ich freue mich mit Ihnen und wünsche Ihnen weiterhin alles Gute." },
+        oneWe: { message: "Wir freuen uns mit dir und wünschen dir weiterhin alles Gute." },
+        severalWe: { message: "Wir freuen uns mit euch und wünschen euch weiterhin alles Gute." },
+        formalWe: { message: "Wir freuen uns mit Ihnen und wünschen Ihnen weiterhin alles Gute." },
       },
       en: {
         oneWe: { message: "We're happy for you and wish you all the best for what comes next." },
@@ -431,7 +434,7 @@ export const kinds: Kind[] = [
       de: {
         envelope: "Ein Glückwunsch für",
         headline: "Herzlichen Glückwunsch",
-        message: "Ich freue mich mit dir und wünsche dir alles Gute für das, was jetzt kommt.",
+        message: "Ich freue mich mit dir und wünsche dir weiterhin alles Gute.",
         closing: "Von Herzen",
       },
       en: {

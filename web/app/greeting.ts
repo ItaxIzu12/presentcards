@@ -2,9 +2,8 @@ import { Component, Input } from "@angular/core";
 import { layoutOf } from "./designs";
 import { otherScript } from "./dates";
 import { ink } from "./ink";
-import { occasionDesign, wordingOf } from "./occasion-cards";
+import { wordingOf } from "./occasion-cards";
 import { Scene } from "./scene";
-import { CardSymbol, Motif } from "./symbols";
 import type { Card, Sender } from "./types";
 
 /**
@@ -14,7 +13,7 @@ import type { Card, Sender } from "./types";
  */
 @Component({
   selector: "article[pcGreeting]",
-  imports: [Motif, Scene, CardSymbol],
+  imports: [Scene],
   templateUrl: "greeting.html",
   host: {
     "[class]": "'greeting ' + p.theme",
@@ -27,9 +26,6 @@ export class Greeting {
   @Input({ required: true }) p!: Card;
   layoutOf = layoutOf;
   otherScript = otherScript;
-  symbol() {
-    return this.p.kind ? occasionDesign(this.p.theme).symbol : "birthday";
-  }
   /** Unfinished rows in an editor stay away; a server without senders sends only the text. */
   signers() {
     const { senders, signature } = this.p;
@@ -49,7 +45,7 @@ export class Greeting {
       : {
           headline: "Alles Liebe zum Geburtstag",
           message:
-            "Ich denke heute an dich und wünsche dir einen Geburtstag ganz nach deinem Geschmack. Und für das neue Lebensjahr genug Zeit für alles, was dir Freude macht.",
+            "Ich denke heute an dich und wünsche dir einen wunderschönen Tag. Für dein neues Lebensjahr Gesundheit, Glück und ganz viel Freude.",
           closing: "Von Herzen",
         };
   }

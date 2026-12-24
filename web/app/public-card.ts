@@ -1,6 +1,7 @@
 import { Component, signal } from "@angular/core";
 import { birthdayFall } from "./designs";
 import { otherScript, sealOf } from "./dates";
+import { Effect, type Fall } from "./effects";
 import { Greeting } from "./greeting";
 import { kindOf, occasionDesign } from "./occasion-cards";
 import type { Card } from "./types";
@@ -11,7 +12,7 @@ import type { Card } from "./types";
  */
 @Component({
   selector: "pc-root",
-  imports: [Greeting],
+  imports: [Greeting, Effect],
   templateUrl: "public-card.html",
 })
 export class PublicCard {
@@ -24,12 +25,9 @@ export class PublicCard {
     return p.kind ? "trim-" + occasionDesign(p.theme).trim : "";
   }
   /** What drifts across the page. Nothing for a day that may be a sad one. */
-  fall(p: Card) {
+  fall(p: Card): Fall | "" {
     if (p.kind === "custom") return "";
-    return (
-      "confetti fall-" +
-      (p.kind ? occasionDesign(p.theme).fall : birthdayFall(p.theme))
-    );
+    return p.kind ? occasionDesign(p.theme).fall : birthdayFall(p.theme);
   }
   /** The words around the card, in the language of the card. */
   words(p: Card) {
@@ -51,17 +49,8 @@ export class PublicCard {
   }
   otherScript = otherScript;
   phase = signal<"closed" | "opening" | "open">("closed");
-  // A few pieces with a fixed pseudo-random spread, so every visit looks the
-  // same. They fall once and are gone.
-  confetti = Array.from({ length: 20 }, (_, i) => ({
-    x: ((i * 37 + 11) % 100) + "%",
-    delay: (2.6 + ((i * 7) % 12) * 0.12).toFixed(2) + "s",
-    duration: (3.6 + ((i * 13) % 10) * 0.2).toFixed(2) + "s",
-    y: ((i * 61 + 7) % 88) + "%",
-    turn: ((i * 53) % 360) + "deg",
-    sway: ((i * 29) % 30) - 15 + "vw",
-    kind: "bit size" + (i % 3) + " tone" + (i % 4),
-  }));
+  /** Set once the drawing has built itself up far enough. */
+  effect = signal(false);
   constructor() {
     addEventListener("hashchange", () => location.reload());
     addEventListener("pageshow", (e) => {
@@ -124,6 +113,7 @@ export class PublicCard {
   }
   /** Tapping the card shows all of it at once, for everyone in a hurry. */
   finish() {
+    document.querySelector(".guest pc-scene")?.classList.add("seen");
     document
       .querySelector(".guest .greeting")
       ?.getAnimations({ subtree: true })
@@ -132,6 +122,7 @@ export class PublicCard {
   revealCard() {
     if (this.phase() === "open") return;
     this.phase.set("open");
+    setTimeout(() => this.effect.set(true), 2000);
     window.scrollTo(0, 0);
     setTimeout(() =>
       document

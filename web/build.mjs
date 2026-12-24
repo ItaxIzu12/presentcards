@@ -29,7 +29,7 @@ const { metafile } = await build({
 });
 // Recipients must not load anything of the account side. A new module for the
 // card page is added here on purpose or not at all.
-const cardModules = ["card", "app/public-card", "app/greeting", "app/ink", "app/symbols", "app/scene", "app/designs", "app/dates", "app/occasion-cards"];
+const cardModules = ["card", "app/public-card", "app/greeting", "app/ink", "app/scene", "app/effects", "app/artwork/kit", "app/artwork/birthdays", "app/artwork/festive", "app/artwork/life", "app/designs", "app/dates", "app/occasion-cards"];
 const extra = Object.keys(metafile.outputs["dist/card.js"].inputs).filter(
   (path) =>
     path.startsWith("out/")

@@ -1,9 +1,5 @@
 @let standard = wording();
-@switch (layoutOf(p.theme)) {
-  @case ("label") { <pc-motif class="crest" [theme]="p.theme"></pc-motif> }
-  @case ("mirror") { <pc-motif class="crest" [theme]="p.theme"></pc-motif> }
-  @default { <pc-scene [theme]="p.theme"></pc-scene> }
-}
+<pc-scene [theme]="p.theme"></pc-scene>
 <small>{{ p.headline?.trim() || standard.headline }}</small>
 <h2
   [class.long]="p.name.trim().length > 10"
@@ -11,9 +7,6 @@
 >
   {{ p.name.trim() || "Deine Karte" }}
 </h2>
-<div aria-hidden="true" class="heart">
-  <pc-card-symbol [kind]="symbol()"></pc-card-symbol>
-</div>
 <p>{{ p.message.trim() || standard.message }}</p>
 <div class="card-signoff">{{ p.closing?.trim() || standard.closing }}</div>
 @let senders = signers();
@@ -36,7 +29,4 @@
       }
     }
   </div>
-}
-@if (layoutOf(p.theme) === "mirror") {
-  <pc-motif class="crest end" [theme]="p.theme"></pc-motif>
 }

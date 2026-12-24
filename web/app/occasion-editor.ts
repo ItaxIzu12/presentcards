@@ -8,7 +8,7 @@ import { Senders } from "./senders";
 import { copySenders, finished, sendersReady } from "./signers";
 import { categories, kindOf, kinds, occasionDesigns, wordingOf, type Language, type OccasionKind } from "./occasion-cards";
 import { addressed, namesSeveral, occasionTitle, openingText, severalSign, type Addressed } from "./occasion-names";
-import { OccasionMotif } from "./symbols";
+import { Scene } from "./scene";
 import type { Card, Occasion } from "./types";
 import { ZoneField } from "./zone-field";
 import { everySet, textsFor } from "../occasion-library";
@@ -73,7 +73,7 @@ function suggestion(d: OccasionDraft): Text {
 /** Adding or editing an occasion: who, what, when, and the card for it. */
 @Component({
   selector: "pc-occasion-editor",
-  imports: [FormsModule, Greeting, Library, OccasionMotif, Senders, ZoneField],
+  imports: [FormsModule, Greeting, Library, Scene, Senders, ZoneField],
   templateUrl: "occasion-editor.html",
 })
 export class OccasionEditor implements OnInit {

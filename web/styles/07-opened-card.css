@@ -111,7 +111,7 @@
   animation: card-lands 1s var(--out) both;
 }
 .guest .greeting > small {
-  animation: words-in 800ms var(--out) 0.9s both;
+  animation: words-in 900ms var(--out) 1.5s both;
 }
 .guest .greeting h2 {
   width: fit-content;
@@ -119,82 +119,79 @@
   padding: 0.2em 0.4em;
   margin: calc(8px - 0.2em) -0.4em -0.2em;
   mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 250% 100% no-repeat;
-  animation: ink 1.7s cubic-bezier(0.37, 0, 0.63, 1) 1.2s both;
-}
-.guest .greeting .heart {
-  animation: show 700ms ease-out 2.1s both;
+  animation: ink 1.7s cubic-bezier(0.37, 0, 0.63, 1) 1.9s both;
 }
 .guest .greeting > p {
-  animation: words-in 900ms var(--out) 2.3s both;
+  animation: words-in 900ms var(--out) 3s both;
 }
 .guest .greeting .card-signoff {
-  animation: words-in 800ms var(--out) 3.1s both;
+  animation: words-in 800ms var(--out) 3.7s both;
 }
 .guest .greeting .card-senders {
-  animation: words-in 900ms var(--out) 3.4s both;
-}
-.guest .greeting .crest {
-  animation: show 1.2s ease-out 0.4s both;
+  animation: words-in 900ms var(--out) 4s both;
 }
 
-/* What each drawing does. Named after the movement, used by scene.html. */
-.guest pc-scene :is(.rise, .launch, .loop, .grow, .sway, .lit, .slide, .drop, .sail, .hand, .tilt) {
+/* scene.ts sets .seen as soon as enough of the drawing is on the screen. */
+.guest pc-scene:not(.seen) :is(.act, .act > *) {
+  animation-play-state: paused !important;
+}
+/* How the parts of a drawing come in. artwork/kit.ts names the movement of
+   each part and sets --at, its second in the sequence. */
+.guest pc-scene .act {
+  --ease: var(--out);
   transform-box: view-box;
+  transform-origin: var(--o, 0 0);
+  animation: act-show var(--for, 1.1s) var(--ease) var(--at) both;
 }
-.guest pc-scene .rise {
-  animation: scene-rise 1.5s var(--out) calc(0.15s + var(--d, 0) * 0.13s) both;
+.guest pc-scene .act.rise {
+  animation-name: act-rise;
+  animation-duration: var(--for, 1.7s);
 }
-.guest pc-scene .rise.late {
-  animation-duration: 2.6s;
-  animation-delay: 0.5s;
+.guest pc-scene .act.drop {
+  animation-name: act-drop;
+  animation-duration: 950ms;
+  animation-timing-function: linear;
 }
-.guest pc-scene .grow {
-  transform-origin: 0 0;
-  animation: scene-grow 1.1s var(--out) calc(0.3s + var(--d, 0) * 0.07s) both;
+.guest pc-scene .act.grow {
+  animation-name: act-grow;
 }
-.guest pc-scene .grow.late {
-  animation-delay: calc(1.9s + var(--d, 0) * 0.14s);
+.guest pc-scene .act.open {
+  animation-name: act-open;
+  animation-duration: 1.3s;
 }
-.guest pc-scene .sway {
-  transform-origin: 0 0;
-  animation: scene-sway 2.8s ease-out calc(0.2s + var(--d, 0) * 0.09s) both;
+.guest pc-scene .act.stand {
+  animation-name: act-stand;
+  animation-duration: var(--for, 1.2s);
 }
-/* A rocket climbs, its trail stays behind and fades. */
-.guest pc-scene .launch {
-  transform-origin: 0 100%;
-  animation: scene-launch 2s cubic-bezier(0.2, 0.7, 0.3, 1) calc(0.4s + var(--d, 0) * 0.35s) both;
+.guest pc-scene .act.hang {
+  animation-name: act-hang;
+  animation-duration: 3s;
+  animation-timing-function: ease-out;
 }
-.guest pc-scene .grow.burst {
-  animation-delay: calc(1.3s + var(--d, 0) * 0.35s);
+.guest pc-scene .act.lit {
+  animation-name: act-lit;
+  animation-duration: 900ms;
+  animation-timing-function: linear;
 }
-/* A bow is pulled tight from its knot. */
-.guest pc-scene .loop {
-  transform-origin: 0 0;
-  animation: scene-loop 1.5s var(--both) calc(0.5s + var(--d, 0) * 0.16s) both;
+.guest pc-scene .act.burst {
+  animation-name: act-burst;
+  animation-duration: 1.6s;
 }
-.guest pc-scene .lit {
-  animation: show 900ms ease-out calc(1.4s + var(--d, 0) * 0.22s) both;
+.guest pc-scene .act.flash {
+  animation-name: act-flash;
+  animation-duration: 1.8s;
+  animation-timing-function: linear;
 }
-.guest pc-scene .drop {
-  animation: scene-drop 1.3s var(--out) 0.1s both;
+.guest pc-scene .act.from {
+  animation-name: act-from;
+  animation-duration: var(--for, 1.9s);
 }
-.guest pc-scene .slide {
-  animation: scene-slide 1.7s var(--both) 0.3s both;
-  --from: -46px;
+.guest pc-scene .act.draw {
+  animation: none;
 }
-.guest pc-scene .slide.back {
-  --from: 70px;
-}
-.guest pc-scene .sail {
-  animation: scene-sail 3.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s both;
-}
-.guest pc-scene .hand {
-  transform-origin: 0 0;
-  animation: scene-hand 1.6s cubic-bezier(0.5, 0, 0.3, 1) 0.5s both;
-}
-.guest pc-scene .tilt {
-  transform-origin: 0 0;
-  animation: scene-tilt 1.3s var(--both) 0.4s both;
+.guest pc-scene .act.draw > * {
+  stroke-dasharray: 1 1;
+  animation: act-draw 1.6s var(--both) var(--at) both;
 }
 
 @keyframes laid-down {
@@ -327,240 +324,154 @@
     mask-position: 0 0;
   }
 }
-@keyframes scene-rise {
+@keyframes act-show {
   from {
     opacity: 0;
-    transform: translateY(46px);
   }
 }
-@keyframes scene-drop {
+@keyframes act-rise {
   from {
     opacity: 0;
-    transform: translateY(-40px);
+    transform: translateY(var(--y, 60px));
   }
-}
-@keyframes scene-grow {
-  from {
-    opacity: 0;
-    transform: scale(0.35) rotate(-14deg);
-  }
-}
-@keyframes scene-launch {
-  from {
-    opacity: 0;
-    transform: translateY(150px) scaleY(0.2);
-  }
-  40% {
+  35% {
     opacity: 1;
   }
 }
-@keyframes scene-loop {
-  from {
-    opacity: 0;
-    transform: scale(0.2, 0.7);
-  }
-  70% {
-    transform: scale(1.06, 1.04);
-  }
-}
-@keyframes scene-sway {
+/* Lands, gives a little, and lies still. */
+@keyframes act-drop {
   0% {
     opacity: 0;
-    transform: rotate(9deg);
+    transform: translateY(-190px);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
   }
   25% {
     opacity: 1;
   }
-  45% {
-    transform: rotate(-4deg);
+  58% {
+    transform: none;
+    animation-timing-function: ease-out;
   }
-  75% {
-    transform: rotate(1.6deg);
+  74% {
+    transform: translateY(-7px);
+    animation-timing-function: ease-in;
   }
-}
-@keyframes scene-slide {
-  from {
-    opacity: 0;
-    transform: translateX(var(--from));
-  }
-}
-@keyframes scene-sail {
-  0% {
-    transform: translate(-300px, 6px) rotate(-4deg);
-  }
-  60% {
-    transform: translate(-24px, -3px) rotate(3deg);
-  }
-}
-@keyframes scene-hand {
-  from {
-    transform: rotate(-66deg);
-  }
-}
-@keyframes scene-tilt {
-  from {
-    opacity: 0;
-    transform: rotate(var(--turn));
-  }
-}
-
-/* What drifts across the page, once. The shape comes from the design. */
-.confetti {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  overflow: hidden;
-  pointer-events: none;
-}
-.bit {
-  position: absolute;
-  top: -24px;
-  left: var(--x);
-  width: 10px;
-  height: 10px;
-  opacity: 0;
-  background: var(--gold);
-  animation: drift-down var(--duration) var(--delay) cubic-bezier(0.3, 0.4, 0.6, 1) both;
-}
-.tone1 {
-  background: color-mix(in srgb, var(--gold) 60%, #fff);
-}
-.tone2 {
-  background: color-mix(in srgb, var(--gold) 70%, var(--text));
-}
-.tone3 {
-  background: color-mix(in srgb, var(--gold) 80%, var(--card));
-}
-.size1 {
-  scale: 0.72;
-}
-.size2 {
-  scale: 1.2;
-}
-.fall-snow .bit {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--card) 16%, transparent);
-}
-.fall-glint .bit {
-  width: 14px;
-  height: 14px;
-  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
-  animation-name: glint-out;
-  top: var(--y);
-}
-.fall-petal .bit {
-  width: 13px;
-  height: 16px;
-  border-radius: 80% 10% 80% 20%;
-}
-.fall-leaf .bit {
-  width: 10px;
-  height: 19px;
-  border-radius: 0 100%;
-}
-.fall-paper .bit {
-  width: 6px;
-  height: 14px;
-  border-radius: 1px;
-}
-.fall-bubble .bit {
-  top: auto;
-  bottom: -24px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #fff6;
-  border: 1.4px solid var(--gold);
-  animation-name: drift-up;
-}
-/* Christmas Eve: warm lights that rise. */
-.fall-ember .bit {
-  top: auto;
-  bottom: -24px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #f6c877;
-  box-shadow: 0 0 9px 3px #f0a94e80;
-  animation-name: drift-up;
-}
-/* The turn of the year: sparks that rain down and burn out. */
-.fall-spark .bit {
-  width: 3px;
-  height: 20px;
-  border-radius: 3px;
-  background: linear-gradient(transparent, #f2c46d 60%, #fff6de);
-  animation-name: spark-out;
-}
-.rose .bit {
-  --gold: #d8636f;
-}
-:is(.wreath, .marble) .bit {
-  --gold: #e9d9c3;
-}
-@keyframes drift-down {
-  0% {
-    opacity: 0;
+  100% {
     transform: none;
   }
-  8%,
-  75% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--sway), 104vh) rotate(calc(var(--turn) + 300deg)) rotateY(420deg);
-  }
 }
-@keyframes spark-out {
-  0% {
+@keyframes act-grow {
+  from {
     opacity: 0;
-    transform: translateY(-10vh);
-  }
-  12%,
-  45% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(var(--sway) / 4), 76vh) scaleY(0.4);
-  }
-}
-@keyframes drift-up {
-  0% {
-    opacity: 0;
-    transform: none;
-  }
-  10%,
-  60% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(var(--sway) / 3), -96vh);
-  }
-}
-/* Sparks do not fall: they light up in place, one after the other. */
-@keyframes glint-out {
-  0%,
-  100% {
-    opacity: 0;
-    transform: scale(0.2);
+    transform: scale(0.1) rotate(-18deg);
   }
   30% {
     opacity: 1;
-    transform: scale(1.15) rotate(20deg);
-  }
-  60% {
-    opacity: 0.7;
-    transform: scale(0.8);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .confetti {
-    display: none;
+@keyframes act-open {
+  from {
+    opacity: 0;
+    transform: scale(0.16, 0.4) rotate(-26deg);
   }
+  25% {
+    opacity: 1;
+  }
+}
+@keyframes act-stand {
+  from {
+    opacity: 0;
+    transform: scale(0.8, 0);
+  }
+  12% {
+    opacity: 1;
+  }
+}
+@keyframes act-hang {
+  0% {
+    opacity: 0;
+    transform: rotate(22deg) scale(0.6);
+  }
+  14% {
+    opacity: 1;
+  }
+  26% {
+    transform: rotate(-11deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+  74% {
+    transform: rotate(-2.5deg);
+  }
+}
+/* A flame or a lamp catches, flickers once and stays. */
+@keyframes act-lit {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  45% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes act-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.04);
+  }
+  12% {
+    opacity: 1;
+  }
+}
+@keyframes act-flash {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  70% {
+    opacity: 0.5;
+    transform: scale(0.7) rotate(20deg);
+  }
+}
+@keyframes act-from {
+  from {
+    opacity: 0;
+    transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--r, 0deg));
+  }
+  20% {
+    opacity: 1;
+  }
+}
+@keyframes act-draw {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  4% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* What crosses the page, once: drawn by effects.ts, which removes it again. */
+.effect {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }

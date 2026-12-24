@@ -63,20 +63,8 @@
             </p>
           </div>
         </aside>
-        @if (fall(p); as pieces) {
-        <div [class]="pieces + ' ' + p.theme" aria-hidden="true">
-          @for (bit of confetti; track $index) {
-            <span
-              [class]="bit.kind"
-              [style.--x]="bit.x"
-              [style.--y]="bit.y"
-              [style.--delay]="bit.delay"
-              [style.--duration]="bit.duration"
-              [style.--turn]="bit.turn"
-              [style.--sway]="bit.sway"
-            ></span>
-          }
-        </div>
+        @if (effect() && fall(p); as kind) {
+          <canvas [class]="'effect ' + p.theme" [pcEffect]="kind" aria-hidden="true"></canvas>
         }
       }
     } @else if (!error()) {

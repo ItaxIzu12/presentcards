@@ -18,14 +18,14 @@ import { Greeting } from "./greeting";
 import { Library } from "./library";
 import { Senders } from "./senders";
 import { sendersReady } from "./signers";
-import { Motif } from "./symbols";
+import { Scene } from "./scene";
 import type { Person } from "./types";
 import { ZoneField } from "./zone-field";
 
 /** Adding or editing a person: date, time zone, card design and greeting. */
 @Component({
   selector: "pc-editor",
-  imports: [FormsModule, Greeting, Library, Motif, Senders, ZoneField],
+  imports: [FormsModule, Greeting, Library, Scene, Senders, ZoneField],
   templateUrl: "editor.html",
 })
 export class Editor {
