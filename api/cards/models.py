@@ -63,6 +63,22 @@ class Occasion(m.Model):
         return self.person.owner_id
 
 
+class Signer(m.Model):
+    """One sender on a birthday card or on the card of an occasion, see senders.py."""
+    person = m.ForeignKey(Person, null=True, on_delete=m.CASCADE, related_name="signers")
+    occasion = m.ForeignKey(Occasion, null=True, on_delete=m.CASCADE, related_name="signers")
+    position = m.PositiveSmallIntegerField()
+    name = m.CharField(max_length=60)
+    style = m.CharField(max_length=12)
+    drawing = m.CharField(max_length=1400, blank=True, default="")
+
+    class Meta:
+        ordering = ["position", "pk"]
+        constraints = [m.CheckConstraint(
+            name="cards_signer_one_card",
+            condition=m.Q(person__isnull=False, occasion=None) | m.Q(person=None, occasion__isnull=False))]
+
+
 class EarlyReminder(m.Model):
     """An extra reminder some days before the birthday. No row means none.
 

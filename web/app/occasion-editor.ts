@@ -4,6 +4,8 @@ import { APP } from "./app-ref";
 import { daysIn, monthNames } from "./dates";
 import { Greeting } from "./greeting";
 import { Library } from "./library";
+import { Senders } from "./senders";
+import { copySenders, finished, sendersReady } from "./signers";
 import { categories, kindOf, kinds, occasionDesigns, type Language, type OccasionKind } from "./occasion-cards";
 import { occasionTitle, openingText } from "./occasion-names";
 import { OccasionMotif } from "./symbols";
@@ -13,7 +15,7 @@ import { occasionTexts } from "../occasion-texts";
 type Text = { headline: string; message: string; closing: string };
 export type OccasionDraft = Pick<
   Occasion,
-  "kind" | "label" | "day" | "month" | "region" | "recipient" | "theme" | "language" | "headline" | "message" | "closing" | "signature"
+  "kind" | "label" | "day" | "month" | "region" | "recipient" | "theme" | "language" | "headline" | "message" | "closing" | "senders"
 > & {
   id?: number;
   person: number;
@@ -34,7 +36,7 @@ export function newOccasion(kind: OccasionKind, person: number): OccasionDraft {
     person, kind, label: "", day: today.getDate(), month: today.getMonth() + 1,
     year: kindOf(kind).dates === "once" ? today.getFullYear() : null,
     region: kind === "fathersday" ? "de" : "", recipient: "", language: "de",
-    theme: kindOf(kind).designs[0], headline: "", message: "", closing: "", signature: "",
+    theme: kindOf(kind).designs[0], headline: "", message: "", closing: "", senders: [],
   };
   return Object.assign(d, suggestion(kind, "de"));
 }
@@ -43,7 +45,7 @@ export function draftOf(person: Person, o: Occasion): OccasionDraft {
     id: o.id, person: person.id!, kind: o.kind, label: o.label, day: o.day, month: o.month,
     year: o.once ? o.year : null, region: o.region, recipient: o.recipient, theme: o.theme,
     language: o.language, headline: o.headline, message: o.message, closing: o.closing,
-    signature: o.signature,
+    senders: copySenders(o.senders),
     // After an event that is over, a new date makes it a new card.
     ...(o.past ? {} : { occurrence: o.year }),
   };
@@ -56,7 +58,7 @@ function suggestion(kind: OccasionKind, language: Language): Text {
 /** Adding or editing an occasion: who, what, when, and the card for it. */
 @Component({
   selector: "pc-occasion-editor",
-  imports: [FormsModule, Greeting, Library, OccasionMotif],
+  imports: [FormsModule, Greeting, Library, OccasionMotif, Senders],
   templateUrl: "occasion-editor.html",
 })
 export class OccasionEditor implements OnInit {
@@ -175,12 +177,12 @@ export class OccasionEditor implements OnInit {
   }
 
   ready() {
-    return !!this.person() && (!this.labelled() || !!this.d.label.trim());
+    return !!this.person() && (!this.labelled() || !!this.d.label.trim()) && sendersReady(this.d.senders);
   }
   async save() {
     if (this.busy() || !this.ready()) return;
     this.busy.set(true);
-    const ok = await this.app.request("occasions/save", this.d);
+    const ok = await this.app.request("occasions/save", { ...this.d, senders: finished(this.d.senders) });
     this.busy.set(false);
     if (!ok) return;
     this.leave();

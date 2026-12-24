@@ -1,0 +1,17 @@
+<div class="ink-pad">
+  <svg #sheet [attr.viewBox]="box" role="img" [attr.aria-label]="label">
+    <path class="baseline" d="M120 740H1880" />
+    <path class="line" [attr.d]="path()" />
+    <path #live class="line" />
+  </svg>
+  @if (!strokes.length) {
+    <span aria-hidden="true">Hier mit Finger, Maus oder Stift schreiben</span>
+  }
+</div>
+<div class="ink-tools">
+  <button type="button" class="light" [disabled]="!strokes.length" (click)="undo()">Rückgängig</button>
+  <button type="button" class="light" [disabled]="!strokes.length" (click)="clear()">Neu zeichnen</button>
+</div>
+<p class="field-hint" aria-live="polite">
+  @if (full) { Dieser Strich passte nicht mehr dazu. Zeichne die Unterschrift mit weniger Strichen neu. }
+</p>

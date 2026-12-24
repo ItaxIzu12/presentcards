@@ -12,7 +12,7 @@ Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginn
 | 1 | Nutzer verwalten ihr Konto selbst, Tests schützen das Frontend | keine erwartet | in Arbeit |
 | 2 | Weitere Anlässe mit Erinnerung | 0009 und 0010, nur neue Tabellen | erledigt, abgenommen am 23.12.2026 |
 | 3 | Persönlicher Kontext: Notizen, Vorlauf, Rückblick | 0011 und 0012 für den Vorlauf, nur neue Tabellen | in Arbeit |
-| 4 | Eigener Bereich „Anlässe“ mit Karten, Unterschrift | 0013 und 0014, nur neue Spalten | umgesetzt, noch nicht installiert |
+| 4 | Eigener Bereich „Anlässe“ mit Karten, Unterschriften mehrerer Absender | 0013 und 0014 nur neue Spalten, 0015 und 0016 eine neue Tabelle | umgesetzt, noch nicht installiert |
 | 5 | Bereit für Nutzer außerhalb des Bekanntenkreises | offen | nur nach Entscheidung |
 
 ## Stufe 0: Stabiler Stand
@@ -65,6 +65,8 @@ Entwurf, Reihenfolge und Entscheidungen: [PERSOENLICHER-KONTEXT.md](PERSOENLICHE
 Umgesetzt am 23.12.2026 auf Wunsch des Betreibers. Regeln, Aufbau und Rückweg: [ANLAESSE.md](ANLAESSE.md). Geburtstagskarten bleiben unverändert auf ihr Fenster begrenzt.
 
 **Rückweg:** Voriger Commit, neue Images, die Spalten aus 0013 bleiben (geprobt mit `0e5d55f`). Der vorige Stand kennt keine Anlasskarten: Deren Links öffnen sich dort nicht. Er erinnert auch an einmalige Termine jedes Jahr und nimmt für Muttertag und Vatertag das zuletzt gespeicherte Datum.
+
+**Absender:** Umgesetzt am 24.12.2026: bis zu sechs Absender je Karte, drei Handschriften oder selbst gezeichnet. Gemeinsames Unterschreiben über Einladungslinks ist vorbereitet, aber nicht umgesetzt ([ARCHITEKTUR.md](ARCHITEKTUR.md), Abschnitt 9). Nach einem Rückweg zeigt der vorige Stand nur die Namen. Gezeichnete Unterschriften abgelaufener Karten löscht erst wieder der neue Stand.
 
 ## Stufe 5: Größerer Nutzerkreis
 

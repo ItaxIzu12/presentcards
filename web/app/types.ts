@@ -1,6 +1,12 @@
 import type { Language, OccasionKind } from "./occasion-cards";
 
 export type Rotation = "fixed" | "luxury" | "all" | "luxury2" | "all2";
+/** One signature on a card. A drawn one is stored as lines, see ink.ts. */
+export type Sender = {
+  name: string;
+  style: "vibes" | "caveat" | "sacramento" | "drawn";
+  drawing: string; // only for "drawn"
+};
 /** What is printed on a card. A card without a kind is a birthday card. */
 export type Card = {
   name: string;
@@ -8,7 +14,8 @@ export type Card = {
   headline?: string;
   message: string;
   closing?: string;
-  signature?: string; // the sender's own name, only if they write one
+  signature?: string; // all names as plain text, for older versions
+  senders?: Sender[];
   kind?: OccasionKind;
   language?: Language;
   expires?: string;
@@ -41,6 +48,7 @@ export type Person = {
   headline?: string;
   message: string;
   signature?: string;
+  senders?: Sender[];
   start?: string;
   expires?: string;
   link?: string;

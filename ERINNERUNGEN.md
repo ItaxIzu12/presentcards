@@ -245,7 +245,7 @@ Hat die alte Version noch keine `healthcheck.py`, zeigt Docker ihre Dienste dana
 
 ### Was das Update an den Daten ändert
 
-Die Migrationen ergänzen nur Spalten, Tabellen und Indizes. `0008_notice_lifecycle` ordnet vorhandene Erinnerungen ein: übergeben bleibt übergeben, wartende Wiederholungen bleiben wartend, alle anderen gelten als fehlgeschlagen. Nichts davon wird nachträglich gesendet. `0009_occasions` und `0010_occasion_cascade` legen zwei neue Tabellen an und ändern keine vorhandene, `0011_early_reminder` und `0012_early_cascade` ebenso. `0013_occasion_cards` und `0014_signature` ergänzen Spalten für die Karten.
+Die Migrationen ergänzen nur Spalten, Tabellen und Indizes. `0008_notice_lifecycle` ordnet vorhandene Erinnerungen ein: übergeben bleibt übergeben, wartende Wiederholungen bleiben wartend, alle anderen gelten als fehlgeschlagen. Nichts davon wird nachträglich gesendet. `0009_occasions` und `0010_occasion_cascade` legen zwei neue Tabellen an und ändern keine vorhandene, `0011_early_reminder` und `0012_early_cascade` ebenso. `0013_occasion_cards` und `0014_signature` ergänzen Spalten für die Karten. `0015_signer` und `0016_signer_cascade` legen eine neue Tabelle für Absender an.
 
 Versionen vor `0007_phase_one` haben die Übergabe noch nicht festgehalten. Kommt der Server von einem solchen Stand, zeigt die App eine heute schon gesendete Erinnerung bis zum Ende des Tages als fehlgeschlagen an. An einem Tag ohne Geburtstag fällt das nicht auf.
 

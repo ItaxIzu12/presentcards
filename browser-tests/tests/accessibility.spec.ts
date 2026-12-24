@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { CARDS, expect, seed, signIn, test } from "./sealday";
+import { CARDS, DRAWING, expect, seed, signIn, test } from "./sealday";
 
 async function check(page: Page, screen: string) {
   // Measure the settled page: colours are wrong halfway through a fade.
@@ -121,7 +121,8 @@ for (const [kind, designs] of Object.entries(themes))
       const language = i ? "en" : "de";
       // Holidays are not open today, so the answer of the server is invented.
       await page.route("**/api/card", (r) => r.fulfill({
-        json: { name: "Mira", kind, theme, language, headline: "", message: "", closing: "", signature: "Anna" },
+        json: { name: "Mira", kind, theme, language, headline: "", message: "", closing: "", signature: "Anna, Ben",
+          senders: [{ name: "Anna", style: "drawn", drawing: DRAWING }, { name: "Ben", style: "caveat", drawing: "" }] },
       }));
       await page.goto("about:blank");
       await page.goto(CARDS + "/#c/o1.2026." + "a".repeat(64));
@@ -144,7 +145,12 @@ for (const half of [birthday.slice(0, 6), birthday.slice(6)])
     await page.setViewportSize({ width: 320, height: 568 });
     for (const theme of half) {
       await page.route("**/api/card", (r) => r.fulfill({
-        json: { name: "Maximiliane-Friederike von Hohenstein", theme, headline: "", message: "Bis heute Abend. ".repeat(40), closing: "", signature: "Deine Großtante Hannelore" },
+        json: { name: "Maximiliane-Friederike von Hohenstein", theme, headline: "", message: "Bis heute Abend. ".repeat(40), closing: "", signature: "Deine Großtante Hannelore",
+          senders: [
+            { name: "Deine Großtante Hannelore von Hohenstein-Rautenberg", style: "vibes", drawing: "" },
+            { name: "Donaudampfschifffahrtsgesellschaftskapitän", style: "sacramento", drawing: "" },
+            { name: "Ben", style: "drawn", drawing: DRAWING }, { name: "Лена", style: "caveat", drawing: "" },
+          ] },
       }));
       await page.goto("about:blank");
       await page.goto(CARDS + "/#c/1.2026." + "a".repeat(64));
@@ -157,11 +163,11 @@ for (const half of [birthday.slice(0, 6), birthday.slice(6)])
       // The card clips its drawing, so text that is too wide would be cut off.
       const cut = await card.evaluate((el) => {
         const box = el.getBoundingClientRect();
-        return [...el.querySelectorAll(":scope > small, :scope > h2, :scope > p")]
+        return [...el.querySelectorAll(":scope > small, :scope > h2, :scope > p, .card-signature")]
           .filter((e) => {
             const b = e.getBoundingClientRect();
-            return b.left < box.left || b.right > box.right || b.bottom > box.bottom || e.scrollWidth > e.clientWidth + 2;
-          }).map((e) => e.tagName);
+            return b.left < box.left || b.right > box.right || b.bottom > box.bottom || (!e.matches(".card-signature") && e.scrollWidth > e.clientWidth + 2);
+          }).map((e) => e.tagName + " " + e.textContent);
       });
       expect.soft(cut, "Karte " + theme + ": abgeschnittener Text").toEqual([]);
       await page.unroute("**/api/card");

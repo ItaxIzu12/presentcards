@@ -14,7 +14,7 @@ from django.test import Client, TestCase
 from django.utils.timezone import now
 
 from . import public_urls, views
-from .models import CardEvent, Device, EarlyNotice, EarlyReminder, Invite, Notice, Occasion, OccasionNotice, Person
+from .models import CardEvent, Device, EarlyNotice, EarlyReminder, Invite, Notice, Occasion, OccasionNotice, Person, Signer
 from .test_own_account import post, rows
 
 PASSWORD = "Victim-Unique-Long-Passphrase-61!"
@@ -55,6 +55,8 @@ class IsolationTests(TestCase):
             person=self.person, kind="custom", label="Geheimer Anlass", day=t.day, month=t.month)
         OccasionNotice.objects.create(device=self.device, occasion=self.occasion, year=t.year, kind="local",
                                       status="failed", due_at=t)
+        for card in (dict(person=self.person), dict(occasion=self.occasion)):
+            Signer.objects.create(position=0, name="Geheime Anna", style="drawn", drawing="AAAA", **card)
         early = EarlyReminder.objects.create(person=self.person, days=7)
         EarlyNotice.objects.create(device=self.device, early=early, year=t.year, kind="early", status="failed", due_at=t)
         CardEvent.objects.create(person=self.person, year=t.year, kind="shared")
@@ -77,7 +79,8 @@ class IsolationTests(TestCase):
 
     def attacks(self):
         """Every operation, aimed at the victim's person and device: (data, status)."""
-        person = {"id": self.person.pk, "name": "X", "day": 1, "month": 1, "zone": "UTC", "theme": "onyx", "early": 3}
+        person = {"id": self.person.pk, "name": "X", "day": 1, "month": 1, "zone": "UTC", "theme": "onyx", "early": 3,
+                  "senders": [{"name": "X", "style": "caveat"}]}
         endpoint = {"endpoint": self.device.endpoint}
         forged = {"link": f"{self.person.pk}.{self.year}.{'0' * 64}"}
         return {
@@ -120,7 +123,7 @@ class IsolationTests(TestCase):
 
     def occasion_attacks(self, own=None):
         """Occasions aimed at the victim, also mixed with an own person."""
-        fields = dict(kind="wedding", day=1, month=1)
+        fields = dict(kind="wedding", day=1, month=1, senders=[dict(name="X", style="caveat")])
         yield "delete", {"id": self.occasion.pk}
         yield "renew", {"id": self.occasion.pk}
         for person in filter(None, (self.person, own)):

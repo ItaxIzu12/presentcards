@@ -23,6 +23,7 @@ from django.views.decorators.http import require_POST
 
 from .calendar import MOVABLE, card_window, day_in, occasion_token, occurrence
 from .models import Occasion, OccasionNotice, Person
+from . import senders
 
 # Designs per occasion, the first one is the default. Same lists as in
 # web/app/occasion-cards.ts, compared by scripts/check_designs.py.
@@ -57,7 +58,7 @@ LANGUAGES = ("de", "en")
 LIMIT = 10
 CARD = {"recipient": 80, "headline": 90, "message": 1200, "closing": 60, "signature": 60}
 FIELDS = {"person", "id", "kind", "label", "day", "month", "year", "region", "occurrence",
-          "theme", "language", *CARD}
+          "theme", "language", "senders", *CARD}
 
 
 def problem(text, status=400):
@@ -69,7 +70,8 @@ def card(o, t):
     fresh = o.message_until is not None and o.message_until > t
     return dict(kind=o.kind, theme=o.theme or KINDS[o.kind][1][0], language=o.language,
                 headline=o.headline if fresh else "", message=o.message if fresh else "",
-                closing=o.closing if fresh else "", signature=o.signature if fresh else "")
+                closing=o.closing if fresh else "", signature=o.signature if fresh else "",
+                senders=senders.show(o, fresh))
 
 
 def show(o, t):
@@ -151,6 +153,9 @@ def cleaned(data):
     for name, limit in CARD.items():
         if name in data:
             fields[name] = text(data[name], limit, lines=name == "message")
+    if (signers := senders.wanted(data)) is not None:
+        fields["senders"] = signers
+        fields["signature"] = senders.summary(fields["senders"])
     return fields
 
 
@@ -199,6 +204,7 @@ def change(request, operation):
 @sensitive_variables("fields")
 def save(user, person_id, occasion_id, fields, opened=None):
     t = now()
+    signers = fields.pop("senders", None)
     with transaction.atomic():
         # Locked, so parallel requests cannot pass the limit together.
         person = Person.objects.select_for_update().get(pk=person_id, owner=user)
@@ -227,6 +233,7 @@ def save(user, person_id, occasion_id, fields, opened=None):
         written = occasion.headline or occasion.message or occasion.closing or occasion.signature
         occasion.message_until = current[2] if written else None
         occasion.save()
+        senders.store(occasion, signers)
         if moved and occasion_id is not None:
             # A new date starts with an empty history, as for birthdays.
             OccasionNotice.objects.filter(occasion=occasion, year__gte=current[0]).delete()

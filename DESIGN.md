@@ -4,7 +4,7 @@ Die Verwaltung nutzt eine ruhige, eigenständige Oberfläche mit festen Farben s
 
 ## Logo und Schrift
 
-Das Zeichen in `web/public/logo.svg` ist ein Wachssiegel in Burgunder mit einem S. Es wird als Marke und Browsericon verwendet; `192.png` und `512.png` sind die passenden App-Icons. DM Sans bleibt die lokal ausgelieferte Schrift der Verwaltung. Fraunces steht im Schriftzug „Sealday“, auf den Siegeln und auf den Karten, Great Vibes nur auf den Karten. Es werden keine externen Schriftanbieter kontaktiert.
+Das Zeichen in `web/public/logo.svg` ist ein Wachssiegel in Burgunder mit einem S. Es wird als Marke und Browsericon verwendet; `192.png` und `512.png` sind die passenden App-Icons. DM Sans bleibt die lokal ausgelieferte Schrift der Verwaltung. Fraunces steht im Schriftzug „Sealday“, auf den Siegeln und auf den Karten, Great Vibes nur auf den Karten. Caveat und Sacramento stehen für Unterschriften zur Wahl. Der Empfänger lädt sie nur, wenn seine Karte sie braucht. Es werden keine externen Schriftanbieter kontaktiert.
 
 ## Responsive Darstellung
 
@@ -73,11 +73,11 @@ Die Anordnung gehört zum Motiv, deshalb zeigt die Vorschau genau, was der Empf�
 1. Vorfreude: Der Umschlag liegt da, das Siegel fängt einmal Licht.
 2. Enthüllung: Das Siegel bricht, die Klappe dreht sich und zeigt das Futter.
 3. Überraschung: Der Brief steigt heraus, der Umschlag fällt weg, aus dem Brief wird die Karte. Das dauert bis hier 3,4 Sekunden.
-4. Emotion: Das Bild erwacht (Fenster gehen an, der Zeiger springt auf zwölf, Blüten gehen auf), dann Überschrift, Name, Worte und Unterschrift. Nach rund vier weiteren Sekunden ist alles lesbar. Was fällt, fällt einmal und passt zum Motiv (`birthdayFall()`). Beim eigenen Anlass fällt nichts.
+4. Emotion: Das Bild erwacht (Fenster gehen an, der Zeiger springt auf zwölf, Blüten gehen auf), dann Überschrift, Name, Worte und Unterschriften. Nach rund vier weiteren Sekunden ist alles lesbar. Was fällt, fällt einmal und passt zum Motiv (`birthdayFall()`). Beim eigenen Anlass fällt nichts.
 
 Ein zweiter Tipp überspringt das Öffnen, ein Tipp auf die Karte zeigt sofort alles. Nichts läuft in einer Schleife, bewegt werden nur Position, Drehung und Deckkraft, dazu die Maske des Namens. Bei reduzierter Bewegung erscheint die Karte sofort und ohne Animation.
 
-Eine Unterschrift steht in der Schreibschrift unter dem Abschluss, andere Schriftsysteme in Fraunces.
+Unterschriften stehen unter dem Abschluss, immer in der Schriftfarbe des Motivs und an derselben Kante wie der Text. Zur Wahl stehen „Festlich“ (Great Vibes), „Locker“ (Caveat), „Feiner Füller“ (Sacramento) und „Selbst zeichnen“. Andere Schriftsysteme erscheinen in Fraunces. Eine Zeichnung wird auf ihre Linien zugeschnitten und auf eine einheitliche Größe gebracht. Jede Linie liegt doppelt und leicht versetzt, so wird sie je nach Richtung dicker oder dünner wie bei einer Feder. Ab zwei Absendern stehen die Unterschriften kleiner nebeneinander.
 
 Sealday erscheint auf der Kartenseite nur als kleiner grauer Schriftzug über der Karte und in der Zeile darunter, nie auf der Karte selbst und ohne Logo.
 

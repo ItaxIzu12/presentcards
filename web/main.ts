@@ -15,6 +15,7 @@ import { OccasionEditor, type OccasionDraft } from "./app/occasion-editor";
 import { Overview } from "./app/overview";
 import { ReminderSettings, Reminders } from "./app/reminders";
 import { SignIn } from "./app/sign-in";
+import { copySenders, finished } from "./app/signers";
 import { Toast } from "./app/toast";
 import type { Person, State } from "./app/types";
 import { workerVersion } from "./app/worker-version";
@@ -174,11 +175,12 @@ export class App {
       rotation: "luxury2",
       early: 0,
       message: "",
+      senders: [],
     };
   }
   change(p: Person) {
     window.scrollTo(0, 0);
-    this.edit = { rotation: "fixed", ...p };
+    this.edit = { rotation: "fixed", ...p, senders: copySenders(p.senders) };
   }
   saveGreeting(p: Person) {
     return this.request("save", {
@@ -186,7 +188,8 @@ export class App {
       occasions: undefined, // saved on their own
       headline: p.headline?.trim() || "",
       message: p.message.trim(),
-      signature: p.signature?.trim() || "",
+      senders: finished(p.senders),
+      signature: undefined, // follows from the senders
     });
   }
   remove(p: Person) {

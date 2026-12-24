@@ -25,8 +25,8 @@ Das Geburtstagsfenster ist unverändert. Die Regeln stehen in `calendar.py` (`CA
 - `web/app/occasion-cards.ts`: Standardtexte, falls der Absender ein Feld leer lässt, und die Zeile auf dem Umschlag. Diese Datei lädt auch die Kartenseite.
 - `scripts/check_wishes.py` lässt keinen Geburtstagstext bei anderen Anlässen zu.
 - Wechselt der Anlass oder die Sprache, folgen Vorlagen von selbst. Text, der keiner Vorlage gleicht, bleibt stehen, und der Editor fragt: „Eigenen Text behalten“ oder „Passende Vorlage einsetzen“. Ein ersetzter Text lässt sich zurückholen.
-- Eine Unterschrift ist freiwillig und bleibt beim Wechsel des Anlasses stehen.
-- Überschrift, Nachricht, Abschluss und Unterschrift löscht der Worker, sobald der Link abgelaufen ist. Ein neues Jahr beginnt also ohne den alten Text.
+- Unterschriften sind freiwillig, von bis zu sechs Absendern, getippt oder gezeichnet ([ARCHITEKTUR.md](ARCHITEKTUR.md), Abschnitt 9). Sie bleiben beim Wechsel des Anlasses stehen.
+- Überschrift, Nachricht, Abschluss und Unterschriften löscht der Worker, sobald der Link abgelaufen ist. Ein neues Jahr beginnt also ohne den alten Text.
 
 ## Links
 

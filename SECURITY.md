@@ -19,7 +19,7 @@ Nur gleiche Herkunft, kein CORS. `GET /api/state` liefert das CSRF-Token, angeme
 | login | username, password | Sitzung öffnen |
 | register | invite, username, password | Konto mit gültiger Einladung anlegen und anmelden |
 | logout | leeres Objekt | Sitzung schließen |
-| save | name, day, month, zone, theme, optional rotation, headline, message, signature, early (0, 3, 7 oder 14), id, occurrenceYear | hinzufügen oder bearbeiten |
+| save | name, day, month, zone, theme, optional rotation, headline, message, senders (name, style, drawing), signature (nur ältere Versionen), early (0, 3, 7 oder 14), id, occurrenceYear | hinzufügen oder bearbeiten |
 | delete, revoke | id | Kontakt löschen oder Link ersetzen |
 | card | link | öffentlicher Abruf ohne Konto |
 | card-interest | link | Empfänger möchte Sealday auch nutzen, zählt einmal je Karte und Jahr |
@@ -31,7 +31,7 @@ Nur gleiche Herkunft, kein CORS. `GET /api/state` liefert das CSRF-Token, angeme
 | push-reschedule | endpoint | heutige übergebene oder fehlgeschlagene Erinnerungen neu planen |
 | push-test | endpoint | Testmitteilung an das eigene Gerät, nur Superuser |
 | push-receipt | r (signiertes Token) | Empfangsbestätigung des Service Workers, ohne Sitzung und CSRF |
-| occasions/save | person, kind, label, day, month, year, region, theme, language, recipient, headline, message, closing, signature, optional id und occurrence | Anlass einer eigenen Person mit seiner Karte anlegen oder ändern, höchstens 10 je Person |
+| occasions/save | person, kind, label, day, month, year, region, theme, language, recipient, headline, message, closing, senders, signature (nur ältere Versionen), optional id und occurrence | Anlass einer eigenen Person mit seiner Karte anlegen oder ändern, höchstens 10 je Person |
 | occasions/delete | id | eigenen Anlass löschen |
 | occasions/renew | id | neuen Kartenlink für einen eigenen Anlass, der alte wird ungültig |
 | account/password | currentPassword, password | eigenes Passwort ändern, beendet alle anderen Sitzungen |

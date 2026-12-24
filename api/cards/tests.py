@@ -348,7 +348,7 @@ class PublicCardsTests(TestCase):
         with patch("cards.views.now", return_value=datetime(2027, 3, 15, 12, tzinfo=timezone.utc)):
             result = self.post("/api/card", {"link": token(self.person, 2027)})
         self.assertEqual(result.status_code, 200)
-        self.assertEqual(set(result.json()), {"name", "theme", "headline", "message", "signature", "expires"})
+        self.assertEqual(set(result.json()), {"name", "theme", "headline", "message", "signature", "senders", "expires"})
         self.assertNotIn("sessionid", result.cookies)
         self.assertEqual(result.json()["message"], "Just for you")
 

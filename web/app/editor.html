@@ -263,20 +263,10 @@
       ></textarea>
     </label>
     <div class="counter">{{ p.message.length }} / 1.200 Zeichen</div>
-    <label
-      >Unterschrift<input
-        name="signature"
-        maxlength="60"
-        placeholder="Deine Anna"
-        aria-describedby="signature-hint"
-        [(ngModel)]="p.signature"
-    /></label>
-    <p class="field-hint" id="signature-hint">
-      Freiwillig. Steht als letzte Zeile auf der Karte.
-    </p>
+    <pc-senders [list]="p.senders!"></pc-senders>
     <p>
-      Leere Felder verwenden den Standardgruß, ohne Unterschrift. Deine Texte
-      werden nach dem Geburtstag gelöscht.
+      Leere Felder verwenden den Standardgruß, ohne Unterschrift. Texte
+      und Unterschriften löscht Sealday nach dem Geburtstag.
     </p>
   </div>
   </div>
@@ -288,7 +278,7 @@
     <article pcGreeting [p]="p"></article>
   </div>
   <div class="actions">
-    <button [disabled]="!entry.valid || !validDate(p)">Speichern</button
+    <button [disabled]="!entry.valid || !validDate(p) || !sendersReady(p.senders)">Speichern</button
     ><button type="button" class="light" (click)="app.back()">
       Zurück
     </button>

@@ -20,6 +20,7 @@ from django.db.models import F, Q
 from django.utils.timezone import now
 from pywebpush import WebPushException, webpush
 
+from cards import senders
 from cards.calendar import MOVABLE, birthday
 from cards.early import DAYS
 from cards.models import (Bucket, Device, EarlyNotice, EarlyReminder, Notice, Occasion, OccasionNotice, Person,
@@ -332,6 +333,7 @@ def tick(starting=False):
     # A previous release, after a rollback, clears the text but does not know the signature.
     for model in (Person, Occasion):
         model.objects.filter(message_until=None).exclude(signature="").update(signature="")
+    senders.forget()
     Bucket.objects.filter(minute__lt=int(t.timestamp()) // 60 - 2).delete()
     Session.objects.filter(expire_date__lt=t).delete()
     for model, _ in TABLES.values():
