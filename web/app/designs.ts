@@ -1,3 +1,4 @@
+import type { Fall } from "./effects";
 import type { Person, Rotation } from "./types";
 
 // Yearly cycles, same order as api/cards/calendar.py. The first edition
@@ -49,60 +50,50 @@ export const designs = [
 ];
 
 /**
- * How a card is composed, styled in 14-card-details.css. The drawing hangs
- * from the upper edge, lies along the lower one, sits in a corner, grows up
- * the side or arches over the words. "label" and "mirror" use the small motif.
+ * Where the drawing sits, styled in 14-card-details.css: above the words,
+ * below them, up one side, around them, or hanging over a paper label.
  */
-export type Layout =
-  | "hang"
-  | "foot"
-  | "corner"
-  | "base"
-  | "side"
-  | "side-end"
-  | "arch"
-  | "label"
-  | "mirror";
+export type Layout = "top" | "foot" | "side" | "arch" | "label";
 const layouts: Record<string, Layout> = {
-  onyx: "hang",
+  onyx: "top",
   bordeaux: "label",
   champagne: "foot",
-  marble: "mirror",
-  pearl: "base",
-  jade: "corner",
-  rose: "arch",
-  night: "corner",
+  marble: "top",
+  pearl: "foot",
+  jade: "top",
+  rose: "foot",
+  night: "top",
   sage: "side",
   alpine: "foot",
   sea: "foot",
-  deco: "hang",
+  deco: "top",
   candlelight: "foot",
-  parcel: "hang",
-  fir: "hang",
+  parcel: "top",
+  fir: "top",
   starlight: "foot",
-  sparkler: "hang",
+  sparkler: "top",
   fireworks: "foot",
-  midnight: "hang",
+  midnight: "top",
   firstlight: "foot",
   wreath: "arch",
-  rings: "corner",
-  rosewood: "base",
-  lantern: "hang",
-  peony: "base",
-  oak: "side-end",
+  rings: "top",
+  rosewood: "top",
+  lantern: "top",
+  peony: "foot",
+  oak: "foot",
   horizon: "foot",
   paperboat: "foot",
 };
 export function layoutOf(theme: string): Layout {
-  return layouts[theme] ?? "hang";
+  return layouts[theme] ?? "top";
 }
 
 /** What drifts across the page once a birthday card is open, and its name. */
-const falls: Record<string, [string, string]> = {
+const falls: Record<string, [Fall, string]> = {
   onyx: ["glint", "Funken"],
-  bordeaux: ["paper", "Konfetti"],
+  bordeaux: ["leaf", "Weinlaub"],
   champagne: ["bubble", "Perlen"],
-  marble: ["petal", "Blütenblätter"],
+  marble: ["paper", "Konfetti"],
   pearl: ["bubble", "Perlen"],
   jade: ["leaf", "Blätter"],
   rose: ["petal", "Blütenblätter"],
@@ -112,7 +103,7 @@ const falls: Record<string, [string, string]> = {
   sea: ["paper", "Konfetti"],
   deco: ["glint", "Funken"],
 };
-export function birthdayFall(theme: string) {
+export function birthdayFall(theme: string): Fall {
   return falls[theme]?.[0] ?? "paper";
 }
 export function fallLabel(theme: string) {

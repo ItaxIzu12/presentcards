@@ -171,9 +171,8 @@
               [attr.aria-label]="design.title"
             />
             <span class="sample" aria-hidden="true"
-              ><pc-motif [theme]="design.id"></pc-motif>
-              <span>{{ p.name.trim() || "Deine Karte" }}</span></span
-            >
+              ><pc-scene [theme]="design.id" crop></pc-scene
+            ></span>
             <span class="caption"
               >{{ design.title }}
               @if (p.theme === design.id) {

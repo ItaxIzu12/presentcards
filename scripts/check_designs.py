@@ -16,14 +16,11 @@ BACKEND = "api/cards/calendar.py"
 DESIGNS = "web/app/designs.ts"
 TYPES = "web/app/types.ts"
 EDITOR = "web/app/editor.html"
-MOTIF = "web/app/motif.html"
 STYLES = "web/styles"
 OCCASIONS = "api/cards/occasions.py"
 OCCASION_CARDS = "web/app/occasion-cards.ts"
-OCCASION_MOTIF = "web/app/occasion-motif.html"
-SCENE = "web/app/scene.html"
-# These two cards use their motif as a crest instead of a large drawing.
-CRESTS = {"bordeaux", "marble"}
+# The drawings, one entry per design.
+ARTWORK = ["web/app/artwork/birthdays.ts", "web/app/artwork/festive.ts", "web/app/artwork/life.ts"]
 
 # Stored people refer to positions in these cycles: changing one changes cards
 # that already exist. A new edition is a new cycle, added here on release.
@@ -77,7 +74,7 @@ def check_occasions(read, birthday_designs):
         if backend.get(kind) != frontend.get(kind):
             errors.append(f"Anlass „{kind}“ ist verschieden: Backend {backend.get(kind)}, Frontend {frontend.get(kind)}")
     used = {design for _, designs in backend.values() for design in designs}
-    listed = re.findall(r'\{ id: "(\w+)", title: "[^"]+", symbol:', source)
+    listed = re.findall(r'\{ id: "(\w+)", title: "[^"]+", trim:', source)
     if len(listed) != len(set(listed)) or set(listed) != used:
         errors.append(f"Motivliste in {OCCASION_CARDS} passt nicht zu den Anlässen: {sorted(set(listed) ^ used) or 'doppelter Eintrag'}")
     if shared := used & set(birthday_designs):
@@ -85,8 +82,6 @@ def check_occasions(read, birthday_designs):
     for theme in sorted(used):
         if not re.search(rf"^\.{theme} \{{[^}}]*--card:", read(STYLES), re.M):
             errors.append(f"Anlassmotiv „{theme}“ hat keine Farben in {STYLES}")
-        if f'@case ("{theme}")' not in read(OCCASION_MOTIF):
-            errors.append(f"Anlassmotiv „{theme}“ hat keine Zeichnung in {OCCASION_MOTIF}")
     return errors
 
 
@@ -95,8 +90,9 @@ def check_scenes(read, themes):
     layouts = re.search(r"const layouts[^=]*= \{(.*?)\n\};", read(DESIGNS), re.S)
     composed = set(re.findall(r"(\w+): \"", layouts[1])) if layouts else set()
     errors = [f"Motiv „{theme}“ hat keine Anordnung in {DESIGNS}" for theme in sorted(themes - composed)]
-    drawn = set(re.findall(r'@case \("(\w+)"\)', read(SCENE)))
-    return errors + [f"Motiv „{theme}“ hat kein Bild in {SCENE}" for theme in sorted(themes - drawn - CRESTS)]
+    drawn = [theme for file in ARTWORK for theme in re.findall(r"^  (\w+): \{$", read(file), re.M)]
+    errors += [f"Motiv „{theme}“ hat kein Bild in web/app/artwork" for theme in sorted(themes - set(drawn))]
+    return errors + [f"Bild „{theme}“ gibt es doppelt oder ohne Motiv" for theme in sorted({t for t in drawn if drawn.count(t) > 1 or t not in themes})]
 
 
 def frontend_cycles(source):
@@ -126,12 +122,10 @@ def check(read):
     used = {theme for cycle in backend.values() for theme in cycle}
     if len(listed) != len(set(listed)) or set(listed) != used:
         errors.append(f"Motivliste in {DESIGNS} passt nicht zu den Zyklen: {sorted(set(listed) ^ used) or 'doppelter Eintrag'}")
-    styles, motif = read(STYLES), read(MOTIF)
+    styles = read(STYLES)
     for theme in sorted(used):
         if not re.search(rf"^\.{theme} \{{[^}}]*--card:", styles, re.M):
             errors.append(f"Motiv „{theme}“ hat keine Farben in {STYLES}")
-        if f'@case ("{theme}")' not in motif:
-            errors.append(f"Motiv „{theme}“ hat keine Zeichnung in {MOTIF}")
 
     rotation = re.search(r"export type Rotation = ([^;]*);", read(TYPES))[1]
     if set(re.findall(r'"(\w+)"', rotation)) != {"fixed", *backend}:

@@ -217,9 +217,8 @@
               [attr.aria-label]="design.title"
             />
             <span class="sample" aria-hidden="true"
-              ><pc-motif occasion [theme]="design.id"></pc-motif>
-              <span>{{ card().name }}</span></span
-            >
+              ><pc-scene [theme]="design.id" crop></pc-scene
+            ></span>
             <span class="caption"
               >{{ design.title }}
               @if (d.theme === design.id) {

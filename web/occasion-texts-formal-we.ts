@@ -6,32 +6,32 @@ import { group } from "./wishes";
 const newYear = group(
   "Höflich",
   [
-    "Ein gutes neues Jahr wünschen wir Ihnen",
-    "Gesundheit, gute Nachrichten und genug Zeit für das, was Ihnen wichtig ist.",
+    "Ein frohes neues Jahr",
+    "Wir wünschen Ihnen und Ihrer Familie Gesundheit, Glück und Zufriedenheit im neuen Jahr.",
   ],
   [
-    "Auf Ihr neues Jahr, von uns allen",
-    "Wir danken Ihnen für Ihr Vertrauen und freuen uns auf die nächsten zwölf Monate mit Ihnen.",
+    "Unsere besten Wünsche für das neue Jahr",
+    "Vielen Dank für Ihr Vertrauen. Wir freuen uns auf das neue Jahr mit Ihnen.",
   ],
   [
-    "Unsere besten Wünsche zum Jahresbeginn",
-    "Möge Ihnen in diesem Jahr vieles leichtfallen. Bis hoffentlich bald.",
+    "Alles Gute zum neuen Jahr von uns",
+    "Kommen Sie gut hinein. Wir wünschen Ihnen von Herzen alles Gute.",
   ],
 );
 
 const parents = group(
   "Höflich",
   [
-    "Unser Gruß zu Ihrem Ehrentag",
-    "Wir hoffen, Sie werden heute verwöhnt und müssen keinen Finger rühren.",
+    "Herzliche Grüße zum Ehrentag von uns",
+    "Wir wünschen Ihnen einen schönen Tag. Lassen Sie sich verwöhnen.",
   ],
   [
-    "Wir danken Ihnen von Herzen",
-    "Für Ihre Herzlichkeit und für jedes Mal, bei dem noch ein Teller mehr auf dem Tisch stand.",
+    "Vielen Dank für alles",
+    "Wir fühlen uns bei Ihnen immer willkommen. Dafür danken wir Ihnen von Herzen.",
   ],
   [
-    "Alles Gute für Sie heute, von uns",
-    "Machen Sie es sich schön. Wir freuen uns auf das nächste Wiedersehen.",
+    "Alles Gute für Sie von uns allen",
+    "Genießen Sie den Tag. Wir freuen uns auf ein baldiges Wiedersehen.",
   ],
 );
 
@@ -42,16 +42,16 @@ export const formalWeTexts: Partial<Record<OccasionKind, TextSet>> = {
     group(
       "Höflich",
       [
-        "Einen schönen Heiligabend wünschen wir Ihnen",
-        "Wir hoffen, Sie haben es heute Abend warm und in guter Gesellschaft.",
+        "Einen schönen Heiligabend von uns",
+        "Wir wünschen Ihnen und Ihrer Familie ein frohes und besinnliches Weihnachtsfest.",
       ],
       [
         "Unsere Grüße zum Heiligen Abend",
-        "Wir denken heute auch an Sie. Möge es ein friedlicher Abend werden.",
+        "Genießen Sie einen gemütlichen Abend mit Ihren Lieben. Wir denken an Sie.",
       ],
       [
-        "Von uns für Sie, zum Heiligen Abend",
-        "Kommen Sie zur Ruhe. Alles andere hat Zeit bis nach den Feiertagen.",
+        "Gesegnete Weihnachten von uns allen",
+        "Möge Ihnen dieser Abend Freude und Frieden bringen. Herzliche Grüße von uns.",
       ],
     ),
   ),
@@ -61,31 +61,31 @@ export const formalWeTexts: Partial<Record<OccasionKind, TextSet>> = {
     group(
       "Höflich",
       [
-        "Frohe Weihnachten wünschen wir Ihnen",
-        "Vielen Dank für die gute Zusammenarbeit in diesem Jahr. Wir freuen uns auf das nächste mit Ihnen.",
-      ],
-      [
-        "Unsere Weihnachtsgrüße an Sie",
-        "Ihnen und Ihrer Familie erholsame Feiertage und einen ruhigen Übergang ins neue Jahr.",
+        "Frohe Weihnachten und ein gutes neues Jahr",
+        "Vielen Dank für die gute Zusammenarbeit in diesem Jahr. Wir wünschen Ihnen erholsame Feiertage.",
       ],
       [
         "Schöne Feiertage von uns allen",
-        "Wir danken Ihnen für Ihr Vertrauen und hoffen, Sie finden jetzt Zeit für das, was sonst zu kurz kommt.",
+        "Ihnen und Ihrer Familie ein frohes Fest. Wir freuen uns auf das nächste Jahr mit Ihnen.",
+      ],
+      [
+        "Unsere herzlichen Weihnachtsgrüße",
+        "Für die Feiertage wünschen wir Ihnen viel Ruhe und schöne Stunden mit Ihrer Familie.",
       ],
     ),
     group(
       "Persönlich",
       [
-        "Ein Weihnachtsgruß von uns an Sie",
-        "Schön, dass wir Sie kennen. Machen Sie es sich warm und gemütlich.",
+        "Ein frohes Weihnachtsfest von uns",
+        "Genießen Sie die freien Tage und das gute Essen. Wir denken an Sie.",
       ],
       [
-        "Danke zum Weihnachtsfest",
-        "Sie waren in diesem Jahr oft für uns da. Dafür möchten wir uns bei Ihnen bedanken.",
+        "Frohe Weihnachten für Sie",
+        "Vielen Dank für Ihre Freundlichkeit in diesem Jahr. Wir wünschen Ihnen schöne und ruhige Feiertage.",
       ],
       [
-        "Ruhige Festtage wünschen wir",
-        "Schauen Sie im neuen Jahr gern einmal bei uns vorbei, der Kaffee ist schnell gekocht.",
+        "Alles Gute zu Weihnachten von uns",
+        "Wir wünschen Ihnen ein schönes Fest und vor allem Gesundheit.",
       ],
     ),
   ),
@@ -97,16 +97,16 @@ export const formalWeTexts: Partial<Record<OccasionKind, TextSet>> = {
           group(
             "Höflich",
             [
-              "Kommen Sie gut ins neue Jahr, wünschen wir",
-              "Wir danken Ihnen für das vergangene Jahr und hoffen, Sie haben einen schönen letzten Abend.",
+              "Einen guten Rutsch ins neue Jahr",
+              "Wir wünschen Ihnen einen schönen Silvesterabend und alles Gute für das neue Jahr.",
             ],
             [
-              "Unser Gruß zum Jahresausklang",
-              "Es war gut, Sie in diesem Jahr an unserer Seite zu wissen.",
+              "Unsere besten Wünsche zum Jahreswechsel",
+              "Vielen Dank für das vergangene Jahr mit Ihnen. Kommen Sie gut und gesund ins neue.",
             ],
             [
-              "Auf Ihr Wohl, von uns allen",
-              "Wir stoßen heute auch auf Sie an. Bis bald im neuen Jahr.",
+              "Kommen Sie gut ins neue Jahr",
+              "Ihnen und Ihrer Familie viel Glück und Gesundheit. Wir freuen uns auf ein Wiedersehen.",
             ],
           ),
         ],
@@ -131,16 +131,16 @@ export const formalWeTexts: Partial<Record<OccasionKind, TextSet>> = {
     group(
       "Höflich",
       [
-        "Unseren herzlichen Glückwunsch zu Ihrer Hochzeit",
-        "Für Ihren gemeinsamen Lebensweg wünschen wir Ihnen alles Gute.",
+        "Herzlichen Glückwunsch zur Hochzeit",
+        "Für Ihre gemeinsame Zukunft wünschen wir Ihnen viel Glück und alles Gute.",
       ],
       [
-        "Zu Ihrer Hochzeit, von uns allen",
-        "Wir freuen uns mit Ihnen. Genießen Sie den Tag, und lassen Sie sich danach ruhig Zeit mit der Rückkehr in den Alltag.",
+        "Alles Gute zur Vermählung von uns",
+        "Wir gratulieren Ihnen herzlich und wünschen Ihnen viele glückliche Jahre miteinander.",
       ],
       [
-        "Unsere besten Wünsche zur Vermählung",
-        "Auf Geduld an schweren Tagen, Leichtigkeit an allen anderen und immer ein offenes Ohr füreinander.",
+        "Unsere besten Wünsche zu Ihrer Hochzeit",
+        "Genießen Sie diesen besonderen Tag. Wir freuen uns mit Ihnen.",
       ],
     ),
   ),
@@ -150,16 +150,16 @@ export const formalWeTexts: Partial<Record<OccasionKind, TextSet>> = {
     group(
       "Höflich",
       [
-        "Alles Gute zu Ihrem Hochzeitstag, von uns",
-        "Ein weiteres gemeinsames Jahr, zu dem wir Ihnen herzlich gratulieren.",
+        "Herzlichen Glückwunsch zum Hochzeitstag",
+        "Wir wünschen Ihnen einen schönen Tag und noch viele glückliche gemeinsame Jahre.",
       ],
       [
-        "Unsere Grüße zu Ihrem Hochzeitstag",
-        "Wir hoffen, Sie lassen es sich heute gut gehen, mit einem Essen, bei dem andere den Abwasch machen.",
+        "Alles Gute zu Ihrem Hochzeitstag von uns",
+        "Lassen Sie es sich gut gehen. Wir feiern in Gedanken mit.",
       ],
       [
-        "Wir gratulieren zum Hochzeitstag",
-        "Für die Jahre, die kommen, wünschen wir Ihnen Gesundheit und viel Freude aneinander.",
+        "Unsere besten Wünsche zum Hochzeitstag",
+        "Für die kommenden Jahre wünschen wir Ihnen beiden Gesundheit und viel Freude miteinander.",
       ],
     ),
   ),
@@ -169,16 +169,16 @@ export const formalWeTexts: Partial<Record<OccasionKind, TextSet>> = {
     group(
       "Höflich",
       [
-        "Alles Gute zu Ihrem Jahrestag, von uns",
-        "Wir gratulieren Ihnen herzlich und freuen uns mit Ihnen.",
+        "Herzlichen Glückwunsch zum Jahrestag",
+        "Wir freuen uns mit Ihnen und wünschen Ihnen einen schönen Tag zu zweit.",
       ],
       [
-        "Unsere Grüße zum Jahrestag",
-        "Wir hoffen, Sie haben heute Zeit füreinander und einen Grund mehr zum Anstoßen.",
+        "Alles Gute zu Ihrem Jahrestag von uns",
+        "Auf viele weitere glückliche Jahre. Wir gratulieren Ihnen von Herzen.",
       ],
       [
-        "Zum Jahrestag die besten Wünsche",
-        "Möge das nächste gemeinsame Jahr Ihnen viel Schönes bringen. Das wünschen wir Ihnen beiden.",
+        "Unsere besten Wünsche zum Jahrestag",
+        "Genießen Sie den Tag. Von uns Ihnen beiden alles Liebe und Gute.",
       ],
     ),
   ),
@@ -200,16 +200,16 @@ export const formalWeTexts: Partial<Record<OccasionKind, TextSet>> = {
           group(
             "Höflich",
             [
-              "Wir gratulieren Ihnen herzlich",
-              "Hinter diesem Erfolg steckt viel Arbeit. Wir hoffen, Sie nehmen sich Zeit zum Feiern.",
+              "Herzlichen Glückwunsch von uns",
+              "Wir gratulieren Ihnen zu diesem Erfolg und wünschen Ihnen weiterhin alles Gute.",
             ],
             [
-              "Unseren Respekt und unsere Glückwünsche",
-              "Sie haben erreicht, was Sie sich vorgenommen hatten. Wir freuen uns mit Ihnen.",
+              "Unseren herzlichen Glückwunsch",
+              "Das haben Sie sich verdient. Für Ihre weiteren Pläne wünschen wir Ihnen viel Erfolg.",
             ],
             [
-              "Zu Ihrem Erfolg, von uns allen",
-              "Sie können stolz darauf sein. Für alles Weitere drücken wir Ihnen die Daumen.",
+              "Herzliche Gratulation von uns allen",
+              "Eine beeindruckende Leistung. Wir freuen uns sehr für Sie.",
             ],
           ),
         ],
@@ -220,16 +220,16 @@ export const formalWeTexts: Partial<Record<OccasionKind, TextSet>> = {
           group(
             "Höflich",
             [
-              "Alles Gute für Ihren Ruhestand, von uns",
-              "Wir haben gern mit Ihnen gearbeitet. Schauen Sie vorbei, wenn Ihnen der Kaffee fehlt.",
+              "Alles Gute zum Ruhestand von uns",
+              "Wir wünschen Ihnen Gesundheit und viel Zeit für alles, was Ihnen Freude macht.",
             ],
             [
-              "Zum Abschied von uns allen",
-              "Vielen Dank für Ihr Wissen, Ihre Ruhe und Ihre Geduld mit uns. Sie werden uns fehlen.",
+              "Vielen Dank und alles Gute",
+              "Es war uns eine Freude, mit Ihnen zusammenzuarbeiten. Sie werden uns fehlen.",
             ],
             [
-              "Auf Ihre freie Zeit, wünschen wir",
-              "Kein Wecker, kein Postfach, keine Besprechung. Genießen Sie es.",
+              "Unsere besten Wünsche für den Ruhestand",
+              "Genießen Sie diesen neuen Lebensabschnitt. Kommen Sie uns gern einmal besuchen.",
             ],
           ),
         ],
@@ -243,16 +243,16 @@ export const formalWeTexts: Partial<Record<OccasionKind, TextSet>> = {
     group(
       "Höflich",
       [
-        "Alles Gute zu Ihrem Namenstag, von uns",
-        "Ihr Name steht heute im Kalender, und wir schreiben Ihnen gern dazu.",
+        "Alles Gute zum Namenstag von uns",
+        "Wir wünschen Ihnen einen schönen Tag, Gesundheit und Gottes Segen.",
       ],
       [
-        "Unser Gruß zu Ihrem Namenstag",
-        "Wir hoffen, der Tag bringt Ihnen eine kleine Freude, mit der Sie nicht gerechnet haben.",
+        "Herzlichen Glückwunsch zum Namenstag",
+        "Lassen Sie es sich heute gut gehen. Herzliche Grüße von uns allen.",
       ],
       [
-        "Zum Namenstag denken wir an Sie",
-        "Gönnen Sie sich heute etwas Gutes.",
+        "Unsere besten Wünsche zu Ihrem Namenstag",
+        "Wir denken heute an Sie und wünschen Ihnen von Herzen alles Gute.",
       ],
     ),
   ),
@@ -264,16 +264,16 @@ export const formalWeTexts: Partial<Record<OccasionKind, TextSet>> = {
           group(
             "Höflich",
             [
-              "Wir denken heute an Sie",
-              "Wir wissen, welcher Tag heute ist, und wollten Ihnen gern schreiben. Sie müssen nicht antworten.",
+              "Wir denken an Sie",
+              "Heute sind wir mit unseren Gedanken bei Ihnen. Wir wünschen Ihnen viel Kraft.",
             ],
             [
-              "Ein Gruß von uns an Sie",
-              "Wir hoffen, es geht Ihnen gut und der Tag wird freundlich zu Ihnen.",
+              "Herzliche Grüße von uns",
+              "Wir hoffen, es geht Ihnen gut. Haben Sie einen schönen Tag.",
             ],
             [
-              "Alles Gute für Sie, von uns allen",
-              "Auf einen Tag, an den Sie sich gern erinnern.",
+              "Alles Gute für Sie von uns",
+              "Genießen Sie Ihren besonderen Tag. Wir freuen uns mit Ihnen.",
             ],
           ),
         ],
@@ -284,16 +284,16 @@ export const formalWeTexts: Partial<Record<OccasionKind, TextSet>> = {
           group(
             "Höflich",
             [
-              "Wir danken Ihnen",
-              "Sie haben sich viel Zeit für uns genommen. Das wissen wir zu schätzen.",
+              "Vielen Dank von uns",
+              "Wir danken Ihnen herzlich für Ihre Unterstützung. Das hat uns sehr geholfen.",
             ],
             [
-              "Vielen Dank für Ihre Hilfe, von uns allen",
-              "Ohne Sie wäre es für uns deutlich schwerer geworden.",
+              "Herzlichen Dank für Ihre Hilfe",
+              "Das war sehr freundlich von Ihnen. Wir wissen das sehr zu schätzen.",
             ],
             [
-              "Unser herzliches Dankeschön an Sie",
-              "Für Ihre Mühe und dafür, dass Sie dabei immer freundlich geblieben sind.",
+              "Ein herzliches Dankeschön von uns allen",
+              "Danke, dass Sie sich so viel Zeit für uns genommen haben.",
             ],
           ),
         ],
@@ -304,16 +304,16 @@ export const formalWeTexts: Partial<Record<OccasionKind, TextSet>> = {
           group(
             "Höflich",
             [
-              "Gute Besserung wünschen wir Ihnen",
-              "Lassen Sie sich Zeit. Um alles andere kümmern wir uns gern.",
+              "Gute Besserung von uns",
+              "Wir wünschen Ihnen, dass Sie bald wieder ganz gesund sind. Erholen Sie sich gut.",
             ],
             [
-              "Werden Sie in Ruhe gesund",
-              "Wir hoffen, es geht jeden Tag ein Stück aufwärts. Wenn wir Ihnen etwas abnehmen können, melden Sie sich bitte.",
+              "Werden Sie bald wieder gesund",
+              "Nehmen Sie sich die Zeit, die Sie brauchen. Wenn wir helfen können, melden Sie sich bitte.",
             ],
             [
-              "Unsere Genesungswünsche für Sie",
-              "Ruhige Nächte, freundliche Ärzte und bald wieder Appetit.",
+              "Alles Gute und schnelle Genesung",
+              "Wir denken an Sie und wünschen Ihnen viel Kraft und Geduld.",
             ],
           ),
         ],
@@ -324,16 +324,16 @@ export const formalWeTexts: Partial<Record<OccasionKind, TextSet>> = {
           group(
             "Höflich",
             [
-              "In stiller Anteilnahme, wir alle",
-              "Unser herzliches Beileid. Wir denken an Sie und Ihre Familie.",
+              "Herzliches Beileid von uns allen",
+              "Wir sprechen Ihnen und Ihrer Familie unser tiefes Mitgefühl aus.",
             ],
             [
-              "Unser aufrichtiges Mitgefühl",
-              "Worte helfen in diesen Tagen wenig. Wir möchten Ihnen trotzdem sagen, dass wir an Sie denken.",
+              "In stiller Anteilnahme",
+              "Wir sind in Gedanken bei Ihnen und wünschen Ihnen viel Kraft in dieser schweren Zeit.",
             ],
             [
-              "Wir trauern mit Ihnen",
-              "Wenn Sie in der nächsten Zeit Hilfe brauchen, sind wir für Sie da.",
+              "Unser aufrichtiges Beileid",
+              "Es tut uns sehr leid. Wenn wir etwas für Sie tun können, lassen Sie es uns bitte wissen.",
             ],
           ),
         ],

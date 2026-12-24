@@ -7,32 +7,32 @@ import { group } from "./wishes";
 const newYear = group(
   "Herzlich",
   [
-    "Ein gutes neues Jahr von uns",
-    "Wir wünschen dir Gesundheit, freie Wochenenden und öfter mal einen Abend mit uns.",
+    "Frohes neues Jahr von uns",
+    "Wir wünschen dir Gesundheit, Glück und ganz viele schöne Momente. Hoffentlich sehen wir uns bald.",
   ],
   [
-    "Auf dein neues Jahr",
-    "Mehr von dem, was dir Freude macht. Beim Rest helfen wir, wenn du Bescheid sagst.",
+    "Ein gutes neues Jahr",
+    "Alles Liebe für dich und deine Familie von uns allen. Bleib gesund.",
   ],
   [
-    "Ein neues Jahr, und wir sind dabei",
-    "Danke für das letzte. Wir freuen uns auf alles, was du in den nächsten zwölf Monaten zu erzählen hast.",
+    "Alles Gute fürs neue Jahr von uns",
+    "Komm gut rein. Wir freuen uns, wenn wir bald zusammen anstoßen.",
   ],
 );
 
 const parents = group(
   "Herzlich",
   [
-    "Danke, von uns allen für dich",
-    "Für alles, was du getan hast, ohne ein Wort darüber zu verlieren. Wir haben mehr davon bemerkt, als du denkst.",
+    "Alles Liebe von uns für dich",
+    "Danke, dass du immer für uns da bist. Wir haben dich ganz doll lieb.",
   ],
   [
-    "Heute übernehmen wir",
-    "Setz dich hin. Wir kochen, wir räumen auf, und wir streiten uns erst danach darüber, wer was gemacht hat.",
+    "Du bist einfach toll",
+    "Danke für alles, was du für uns gemacht hast und immer noch machst. Fühl dich gedrückt.",
   ],
   [
-    "Alles Liebe für dich, von uns",
-    "Dein Rat ist uns wichtig, auch wenn wir ihn nicht immer gleich befolgen.",
+    "Danke von uns allen",
+    "Wir sagen es viel zu selten: Wir sind froh, dass wir dich haben. Mach dir heute einen schönen Tag.",
   ],
 );
 
@@ -40,31 +40,31 @@ const newYearEn = group(
   "Warm",
   [
     "Happy New Year from all of us",
-    "We wish you good health, free weekends and more evenings with us.",
+    "We wish you health, happiness and lots of good times. Hope to see you soon.",
   ],
   [
-    "To your new year",
-    "More of what you enjoy. For everything else, you know where to find us.",
+    "Best wishes for the new year from us",
+    "All the best to you and your family. Take care of yourself.",
   ],
   [
-    "A new year, and we're in it too",
-    "Thank you for the last one. We can't wait to hear what you'll have to tell us in this one.",
+    "Have a great new year, love from us",
+    "We hope it's a really good one for you. Let's all catch up soon.",
   ],
 );
 
 const parentsEn = group(
   "Warm",
   [
-    "Thank you, from all of us",
-    "For everything you did without ever mentioning it. We noticed more than you think.",
+    "With love from all of us",
+    "Thank you for always being there for us. We love you so much.",
   ],
   [
-    "Today it's our turn",
-    "Sit down. We're cooking and tidying up, and we'll only argue afterwards about who did what.",
+    "You're simply the best",
+    "Thank you for everything you've done for us and still do. Big hug from us all.",
   ],
   [
-    "With all our love today",
-    "We value your advice, even when it takes us a while to follow it.",
+    "Thank you from all of us",
+    "We don't say it often enough: we're so lucky to have you. Have a lovely day.",
   ],
 );
 
@@ -75,16 +75,16 @@ export const weTexts: Partial<Record<OccasionKind, TextSet>> = {
     group(
       "Herzlich",
       [
-        "Einen schönen Heiligabend von uns",
-        "Wir hoffen, bei dir brennt ein Licht und es riecht nach etwas Gutem. Mach es dir gemütlich.",
+        "Schönen Heiligabend von uns",
+        "Mach es dir gemütlich und genieß den Abend. Wir denken an dich.",
       ],
       [
-        "Wir denken heute Abend an dich",
-        "Wir schicken dir eine Umarmung und freuen uns, bald von dir zu hören.",
+        "Frohe Weihnachten zum Heiligabend",
+        "Wir drücken dich ganz fest und wünschen dir einen schönen Abend.",
       ],
       [
-        "Für dich zum Heiligen Abend, von uns allen",
-        "Ein Platz an unserem Tisch ist in Gedanken deiner. Hab einen friedlichen Abend.",
+        "Alles Liebe zum Heiligen Abend von uns",
+        "Lass dich reich beschenken und das Essen gut schmecken. Bis bald bei uns.",
       ],
     ),
   ),
@@ -94,31 +94,31 @@ export const weTexts: Partial<Record<OccasionKind, TextSet>> = {
     group(
       "Herzlich",
       [
-        "Frohe Weihnachten von uns",
-        "Wir hoffen, du hast ein paar Tage ohne Termine, etwas Gutes auf dem Teller und jemanden zum Lachen neben dir.",
+        "Frohe Weihnachten von uns allen",
+        "Wir wünschen dir schöne Feiertage, gutes Essen und ein bisschen Zeit zum Ausruhen.",
       ],
       [
-        "Unser Weihnachtsgruß für dich",
-        "Wir denken gerade an dich und haben schon einen Teller mehr im Schrank. Komm bald vorbei, die Plätzchen halten nicht ewig.",
+        "Frohe Weihnachten und liebe Grüße von uns",
+        "Lass es dir gut gehen und genieß die freien Tage. Wir denken an dich.",
       ],
       [
-        "Schöne Feiertage für dich",
-        "Lass es ruhig angehen. Wir denken an dich und freuen uns auf das nächste Mal am selben Tisch.",
+        "Schöne Weihnachten wünschen wir dir",
+        "Hab ein paar gemütliche Tage und komm gut ins neue Jahr. Wir freuen uns auf dich.",
       ],
     ),
     group(
       "Kollegial",
       [
-        "Frohe Weihnachten von uns aus dem Team",
-        "Danke für ein Jahr, in dem wir gern mit dir gearbeitet haben. Der Rechner bleibt jetzt zu.",
+        "Frohe Weihnachten vom ganzen Team",
+        "Danke für die schöne Zusammenarbeit in diesem Jahr. Wir wünschen dir erholsame Feiertage.",
       ],
       [
-        "Genieß die freien Tage",
-        "Wir kommen bis Januar ohne dich zurecht. Danach bitte nicht mehr.",
+        "Schöne Feiertage von uns allen",
+        "Schalt mal richtig ab. Wir freuen uns, wenn wir uns im neuen Jahr wiedersehen.",
       ],
       [
-        "Danke zum Jahresende von uns",
-        "Auf dich war Verlass, auch wenn es eng wurde. Erhol dich gut.",
+        "Frohes Fest und danke für alles",
+        "Es macht Spaß, mit dir zusammenzuarbeiten. Wir wünschen dir ein schönes Weihnachtsfest.",
       ],
     ),
   ),
@@ -131,15 +131,15 @@ export const weTexts: Partial<Record<OccasionKind, TextSet>> = {
             "Herzlich",
             [
               "Guten Rutsch von uns",
-              "Wir stoßen heute auch auf dich an. Schön, dass es dich in unserem Jahr gab.",
+              "Hab einen tollen Abend und komm gut ins neue Jahr. Wir stoßen auf dich an.",
             ],
             [
-              "Komm gut hinüber, wünschen wir",
-              "Nimm mit, was gut war, und lass den Rest hier. Wir sehen uns auf der anderen Seite.",
+              "Einen guten Rutsch wünschen wir dir",
+              "Danke für ein schönes Jahr mit dir. Wir freuen uns auf das nächste.",
             ],
             [
-              "Auf dich, zum Jahresende",
-              "Hab einen Abend mit Menschen, die du magst. Um zwölf denken wir an dich.",
+              "Komm gut rüber, liebe Grüße von uns",
+              "Wir wünschen dir einen tollen Silvesterabend und für das neue Jahr nur das Beste.",
             ],
           ),
         ],
@@ -164,31 +164,31 @@ export const weTexts: Partial<Record<OccasionKind, TextSet>> = {
     group(
       "Herzlich",
       [
-        "Alles Liebe zu deiner Hochzeit, von uns",
-        "Heute ist euer Tag, und wir freuen uns besonders für dich. Genieß jede Minute davon.",
+        "Alles Liebe zur Hochzeit von uns",
+        "Wir freuen uns so für dich. Genieß jede Minute, heute ist dein großer Tag.",
       ],
       [
-        "Wir freuen uns für dich",
-        "Du heiratest, und bei uns wird schon über die Musik diskutiert. Wir sehen uns auf der Tanzfläche.",
+        "Herzlichen Glückwunsch zur Hochzeit",
+        "Für eure gemeinsame Zukunft wünschen wir dir und deinem Lieblingsmenschen alles Glück der Welt.",
       ],
       [
-        "Für dich, von uns allen",
-        "Auf jemanden an deiner Seite, der zuhört, mitlacht und auch mal den Müll runterbringt.",
+        "Du heiratest, und wir freuen uns",
+        "Feier schön und lass dich hochleben. Wir drücken dich ganz fest.",
       ],
     ),
     group(
       "Kollegial",
       [
-        "Glückwunsch zu deiner Hochzeit, aus dem Team",
-        "Wir halten hier die Stellung. Mach dir um nichts Gedanken und bring uns ein Foto mit.",
+        "Alles Gute zur Hochzeit vom ganzen Team",
+        "Wir wünschen dir einen traumhaften Tag und schöne Flitterwochen.",
       ],
       [
-        "Heute hast du wirklich frei",
-        "Wir rufen nicht an, wir schreiben nicht, wir finden die Datei schon. Hab einen wunderbaren Tag.",
+        "Herzlichen Glückwunsch von uns allen",
+        "Genieß deine Hochzeit und denk bloß nicht an die Arbeit. Wir freuen uns mit dir.",
       ],
       [
-        "Alles Gute von uns zur Hochzeit",
-        "Für dich und euren gemeinsamen Weg die besten Wünsche. Den Kuchen danach erwarten wir trotzdem.",
+        "Die besten Wünsche aus dem Kollegenkreis",
+        "Für deine Ehe wünschen wir dir viel Glück und Liebe. Wir wollen unbedingt Fotos sehen.",
       ],
     ),
   ),
@@ -198,16 +198,16 @@ export const weTexts: Partial<Record<OccasionKind, TextSet>> = {
     group(
       "Herzlich",
       [
-        "Alles Liebe zu deinem Hochzeitstag, von uns",
-        "Ein weiteres gemeinsames Jahr, und wir freuen uns mit dir darüber.",
+        "Alles Liebe zum Hochzeitstag von uns",
+        "Schon wieder ein Jahr. Wir freuen uns mit dir und wünschen euch einen schönen Abend zu zweit.",
       ],
       [
-        "Heute denken wir an dich und dein Ja",
-        "Hoffentlich habt ihr heute einen Abend nur für euch. Wir passen gern auf alles andere auf.",
+        "Herzlichen Glückwunsch zum Hochzeitstag",
+        "Auf viele weitere glückliche Jahre. Wir drücken dich.",
       ],
       [
-        "Unser Gruß zum Hochzeitstag",
-        "Lass dich heute ausführen. Falls daraus nichts wird, kommst du zu uns, wir haben immer etwas im Kühlschrank.",
+        "Liebe Grüße von uns zum Hochzeitstag",
+        "Wir denken heute an dich. Schön, dass ihr zwei euch habt.",
       ],
     ),
   ),
@@ -217,16 +217,16 @@ export const weTexts: Partial<Record<OccasionKind, TextSet>> = {
     group(
       "Herzlich",
       [
-        "Alles Liebe zu deinem Jahrestag, von uns",
-        "Wir freuen uns, dass du jemanden hast, mit dem auch der Alltag Spaß macht.",
+        "Alles Liebe zum Jahrestag von uns",
+        "Schön, dass ihr zwei euch gefunden habt. Wir wünschen dir einen tollen Tag.",
       ],
       [
-        "Heute ist dein und euer Tag",
-        "Macht es euch schön. Wir stoßen aus der Ferne mit an.",
+        "Herzlichen Glückwunsch zum Jahrestag",
+        "Wie die Zeit vergeht. Wir freuen uns mit dir, feiert schön.",
       ],
       [
-        "Wir gratulieren dir",
-        "Wieder ein Jahr zu zweit. Uns gefällt, wie gut es dir damit geht.",
+        "Wir gratulieren zum Jahrestag",
+        "Alles Gute für dich und deinen Lieblingsmenschen. Liebe Grüße von uns.",
       ],
     ),
   ),
@@ -246,16 +246,16 @@ export const weTexts: Partial<Record<OccasionKind, TextSet>> = {
     group(
       "Herzlich",
       [
-        "Du hast es geschafft, und wir freuen uns",
-        "Feier das heute richtig. Das nächste Ziel läuft dir nicht weg, und wir auch nicht.",
+        "Herzlichen Glückwunsch von uns",
+        "Du hast es geschafft, wir freuen uns riesig für dich. Lass dich feiern.",
       ],
       [
-        "Wir sind stolz auf dich",
-        "Dahinter steckt mehr Arbeit, als die meisten sehen. Ein bisschen was davon haben wir mitbekommen.",
+        "Wir sind so stolz auf dich",
+        "Die ganze Mühe hat sich gelohnt. Wir freuen uns so für dich.",
       ],
       [
-        "Unseren Glückwunsch",
-        "Du hattest dir das vorgenommen, und jetzt ist es da. Erzähl uns alles, sobald du wieder Luft hast.",
+        "Darauf stoßen wir mit dir an",
+        "Super gemacht. Wir wussten, dass du das schaffst.",
       ],
     ),
   ),
@@ -266,15 +266,15 @@ export const weTexts: Partial<Record<OccasionKind, TextSet>> = {
       "Herzlich",
       [
         "Alles Liebe zum Namenstag von uns",
-        "Dein Name steht heute im Kalender, und wir nehmen das gern als Anlass, dir zu schreiben.",
+        "Wir denken heute an dich und wünschen dir einen richtig schönen Tag.",
       ],
       [
-        "Heute feiern wir deinen Namen mit",
-        "Er passt zu dir. Hab einen schönen Tag, am besten mit Kuchen.",
+        "Alles Gute zum Namenstag",
+        "Wir drücken dich ganz fest. Lass es dir gut gehen.",
       ],
       [
-        "Wir denken zum Namenstag an dich",
-        "Hoffentlich bringt dich heute jemand zum Lachen. Wenn nicht, ruf uns an.",
+        "Herzlichen Glückwunsch zum Namenstag",
+        "Schön, dass wir dich haben. Hab einen tollen Tag und iss ein Stück Kuchen für uns mit.",
       ],
     ),
   ),
@@ -287,30 +287,30 @@ export const weTexts: Partial<Record<OccasionKind, TextSet>> = {
             "Ruhig",
             [
               "Wir denken an dich",
-              "Wir wissen, welcher Tag heute ist. Du musst nicht antworten, wir wollten dir nur schreiben.",
+              "Wir wissen, was heute für ein Tag ist. Fühl dich ganz fest gedrückt.",
             ],
             [
-              "Ein Gruß von uns",
-              "Heute sind wir in Gedanken bei dir. Wenn du reden möchtest, ruf einen von uns an, egal wen.",
+              "Ein lieber Gruß von uns",
+              "Wir sind heute in Gedanken bei dir. Wenn du reden magst, ruf uns an.",
             ],
             [
-              "Du bist heute nicht allein",
-              "Auch wenn wir gerade nicht neben dir sitzen.",
+              "Alles Liebe für dich von uns",
+              "Pass auf dich auf. Du kannst dich jederzeit bei uns melden.",
             ],
           ),
           group(
             "Fröhlich",
             [
-              "Ein Tag zum Feiern, finden wir",
-              "Wir haben uns das Datum gemerkt und freuen uns mit dir. Mach dir einen schönen Tag.",
+              "Herzlichen Glückwunsch von uns allen",
+              "Heute wird gefeiert. Wir freuen uns mit dir und wünschen dir einen tollen Tag.",
             ],
             [
-              "Heute stoßen wir auf dich an",
-              "Heb uns ein Stück Kuchen auf. Oder besser zwei, wir sind mehrere.",
+              "Wir lassen dich hochleben",
+              "Alles Gute und ganz viel Spaß heute. Wir feiern in Gedanken mit.",
             ],
             [
-              "Alles Gute für heute, von uns allen",
-              "Auf einen Tag, an den du gern zurückdenkst.",
+              "Alles Gute für dich von uns",
+              "Hab einen wunderschönen Tag und ganz viel Spaß. Wir denken an dich.",
             ],
           ),
         ],
@@ -321,16 +321,16 @@ export const weTexts: Partial<Record<OccasionKind, TextSet>> = {
           group(
             "Persönlich",
             [
-              "Wir danken dir",
-              "Du hast dir Zeit für uns genommen, obwohl du selbst genug um die Ohren hattest. Das vergessen wir nicht.",
+              "Vielen lieben Dank von uns",
+              "Das war so lieb von dir. Wir haben uns wirklich sehr gefreut.",
             ],
             [
-              "Danke, von uns allen",
-              "Mit deiner Hilfe war es nur noch halb so schwer. Beim nächsten Mal sind wir dran.",
+              "Danke dir von uns allen",
+              "Du hast uns sehr geholfen. Du hast was gut bei uns.",
             ],
             [
-              "Das wollten wir dir noch sagen",
-              "Ohne dich hätten wir es nicht so gut hinbekommen. Danke für deine Geduld mit uns.",
+              "Ein dickes Dankeschön",
+              "Ohne dich wären wir aufgeschmissen gewesen. Wir wissen das wirklich zu schätzen.",
             ],
           ),
         ],
@@ -342,15 +342,15 @@ export const weTexts: Partial<Record<OccasionKind, TextSet>> = {
             "Einfühlsam",
             [
               "Gute Besserung von uns",
-              "Lass dir die Zeit, die dein Körper braucht. Um alles andere kümmern wir uns.",
+              "Wir denken an dich und hoffen, dass es dir bald wieder besser geht. Fühl dich gedrückt.",
             ],
             [
-              "Wir drücken dir die Daumen",
-              "Sag uns, was du brauchst: Einkauf, Suppe oder einfach Ruhe. Wir teilen uns auf.",
+              "Werd schnell wieder gesund",
+              "Ruh dich gut aus. Wenn wir etwas für dich tun können, sag Bescheid.",
             ],
             [
-              "Werd in Ruhe gesund",
-              "Du fehlst uns, aber das ist kein Grund, dich zu beeilen.",
+              "Alles Gute für dich von uns allen",
+              "Wir wünschen dir viel Kraft und drücken dir ganz fest die Daumen.",
             ],
           ),
         ],
@@ -361,16 +361,16 @@ export const weTexts: Partial<Record<OccasionKind, TextSet>> = {
           group(
             "Einfühlsam",
             [
-              "In stiller Anteilnahme, von uns allen",
-              "Uns fehlen die richtigen Worte. Wir denken an dich und sind da, wenn du nicht allein sein möchtest.",
+              "Unser herzliches Beileid",
+              "Es tut uns unendlich leid. Wir wünschen dir viel Kraft und sind für dich da.",
             ],
             [
-              "Unser tiefes Mitgefühl",
-              "Du musst nichts erklären und auf nichts antworten. Wenn du etwas brauchst, genügt ein Wort an einen von uns.",
+              "In stiller Anteilnahme",
+              "Uns fehlen die Worte. Wir denken an dich und drücken dich ganz fest.",
             ],
             [
-              "Wir sind für dich da",
-              "Heute und auch später, wenn es um dich herum wieder stiller wird.",
+              "Wir sind in Gedanken bei dir",
+              "Es tut uns so leid. Wenn du reden möchtest oder etwas brauchst, melde dich jederzeit bei uns.",
             ],
           ),
         ],
@@ -387,16 +387,16 @@ export const weTextsEn: Partial<Record<OccasionKind, TextSet>> = {
     group(
       "Warm",
       [
-        "A lovely Christmas Eve from all of us",
-        "We hope there's a candle burning at your place and nothing left on the list. We're thinking of you.",
+        "Merry Christmas Eve from all of us",
+        "Have a lovely, cosy evening. We're thinking of you.",
       ],
       [
-        "We're thinking of you tonight",
-        "There's a seat for you at our table, at least in our thoughts. Have a peaceful evening.",
+        "Thinking of you tonight",
+        "We're sending you a big Christmas hug and hope to see you soon.",
       ],
       [
-        "From our table to yours",
-        "Enjoy the quiet, or the noise, whichever you've got this year. We're sending you a hug.",
+        "Happy Christmas Eve, love from us",
+        "We hope you have a great evening with good food and your favourite people.",
       ],
     ),
   ),
@@ -407,30 +407,30 @@ export const weTextsEn: Partial<Record<OccasionKind, TextSet>> = {
       "Warm",
       [
         "Merry Christmas from all of us",
-        "We hope the next few days are slow ones, with good food and someone to laugh with. Come and see us soon.",
+        "We hope you have a wonderful time, eat well and get some rest.",
       ],
       [
-        "Our Christmas note to you",
-        "We're thinking of you and hope you get some proper rest. There's always a chair for you here.",
+        "Happy Christmas, with love from us",
+        "We're thinking of you. Enjoy the holidays and take it easy.",
       ],
       [
-        "Happy holidays, from us to you",
-        "Thank you for being part of our year. We look forward to seeing you in the next one.",
+        "Best Christmas wishes from us",
+        "Have a lovely few days. We can't wait to see you in the new year.",
       ],
     ),
     group(
       "For colleagues",
       [
+        "Merry Christmas from the whole team",
+        "Thank you for all your hard work this year. We hope you have a good rest.",
+      ],
+      [
+        "Happy holidays from all of us",
+        "Switch off and enjoy yourself. We'll see you in the new year.",
+      ],
+      [
         "Season's greetings from the team",
-        "We've enjoyed working with you this year. Now close the laptop and leave it closed.",
-      ],
-      [
-        "Enjoy your time off",
-        "We'll manage without you until January. After that, please come back.",
-      ],
-      [
-        "Thank you for this year",
-        "We could count on you, even when things got tight. Have a good rest.",
+        "It's a pleasure working with you. We wish you a very happy Christmas.",
       ],
     ),
   ),
@@ -442,16 +442,16 @@ export const weTextsEn: Partial<Record<OccasionKind, TextSet>> = {
           group(
             "Warm",
             [
-              "Here's to tonight, from all of us",
-              "We're raising a glass to you too. It was good to have you in our year.",
+              "Happy New Year from us",
+              "Have a great night and a good start to the new year. We'll be raising a glass to you.",
             ],
             [
-              "See you next year",
-              "Take the good parts with you and leave the rest behind. We'll be thinking of you at midnight.",
+              "Cheers from all of us",
+              "Thank you for a lovely year. We're looking forward to the next one.",
             ],
             [
-              "To you, as the year ends",
-              "We hope you're spending it with people you like. Save some energy for us in January.",
+              "Have a great New Year's Eve, love from us",
+              "We wish you a fun evening and all the best for the new year.",
             ],
           ),
         ],
@@ -476,16 +476,16 @@ export const weTextsEn: Partial<Record<OccasionKind, TextSet>> = {
     group(
       "Warm",
       [
-        "We're so happy for you",
-        "The planning is over, so enjoy every minute. We'll see you on the dance floor.",
+        "Congratulations on your wedding",
+        "We're so happy for you. Enjoy every minute of your big day.",
       ],
       [
-        "On your wedding day, from all of us",
-        "To someone at your side who listens, laughs along and takes the bins out now and then.",
+        "With love from all of us",
+        "We wish you a lifetime of love and happiness.",
       ],
       [
-        "With all our love on your big day",
-        "If it gets a bit much, come and find us. We'll have cake.",
+        "You're getting married",
+        "We're so excited for you. Have the best day ever, and a big hug from us.",
       ],
     ),
   ),
@@ -496,15 +496,15 @@ export const weTextsEn: Partial<Record<OccasionKind, TextSet>> = {
       "Warm",
       [
         "Happy wedding anniversary from us",
-        "Another year, and we're still just as happy for you.",
+        "Another year already. We're so happy for you. Have a lovely evening together.",
       ],
       [
-        "Thinking of you on your anniversary",
-        "We hope there's a lovely evening ahead, with nobody asking for anything.",
+        "Congratulations on your anniversary",
+        "Here's to many more happy years. Lots of love from all of us.",
       ],
       [
-        "To many more years",
-        "We're glad you have each other. Have a wonderful day.",
+        "Best anniversary wishes from us",
+        "It's so nice that you have each other. We hope you have a wonderful day.",
       ],
     ),
   ),
@@ -515,15 +515,15 @@ export const weTextsEn: Partial<Record<OccasionKind, TextSet>> = {
       "Warm",
       [
         "Happy anniversary from all of us",
-        "We're glad you have someone who makes everyday life better.",
+        "We're so glad you found each other. Have a lovely day.",
       ],
       [
-        "A toast to your day",
-        "We're joining in from a distance. Have a lovely time together.",
+        "Happy anniversary, love from us",
+        "Time flies. We hope you have a great evening together.",
       ],
       [
-        "Congratulations from us",
-        "One more year, and it suits you well.",
+        "Here's to you, from all of us",
+        "All the best to you and your favourite person on your anniversary.",
       ],
     ),
   ),
@@ -543,16 +543,16 @@ export const weTextsEn: Partial<Record<OccasionKind, TextSet>> = {
     group(
       "Warm",
       [
-        "You did it, and we're so pleased",
-        "Celebrate properly tonight. The next goal can wait, and so can we.",
-      ],
-      [
-        "We're proud of you",
-        "There's more work behind this than most people will ever see.",
-      ],
-      [
         "Congratulations from all of us",
-        "You set your mind on it, and here it is. Tell us everything once you've caught your breath.",
+        "You did it, and we're so happy for you. Go and celebrate.",
+      ],
+      [
+        "We're so proud of you",
+        "All that hard work has paid off. We hope you're celebrating.",
+      ],
+      [
+        "We'll drink to that",
+        "Well done. We're really pleased for you and can't wait to hear what's next.",
       ],
     ),
   ),
@@ -563,15 +563,15 @@ export const weTextsEn: Partial<Record<OccasionKind, TextSet>> = {
       "Warm",
       [
         "Happy name day from all of us",
-        "Your name is in the calendar today, which gives us a good excuse to write.",
+        "We're thinking of you today and hope you have a really nice day.",
       ],
       [
-        "We're celebrating your name today",
-        "It suits you. Have a lovely day, with cake if possible.",
+        "All the best on your name day from us",
+        "We hope someone spoils you today. Big hug from all of us.",
       ],
       [
-        "Thinking of you on your name day",
-        "We hope someone makes you laugh today. If not, call us.",
+        "Lots of love on your name day",
+        "We're so glad to have you in our lives. Enjoy your day.",
       ],
     ),
   ),
@@ -582,30 +582,30 @@ export const weTextsEn: Partial<Record<OccasionKind, TextSet>> = {
       "Quiet",
       [
         "We're thinking of you",
-        "We know what day it is. You don't have to reply, we just wanted to write.",
+        "We know what day it is today. Sending you a big hug.",
       ],
       [
-        "A note from all of us",
-        "You're on our minds today. If you feel like talking, call any one of us.",
+        "A little note from us",
+        "You're in our thoughts today. Call us if you'd like to talk.",
       ],
       [
-        "You're not alone today",
-        "Even if we can't be sitting next to you right now.",
+        "Lots of love today from all of us",
+        "Look after yourself. You can get in touch with us any time.",
       ],
     ),
     group(
       "Cheerful",
       [
-        "A day to celebrate, we think",
-        "We made a note of the date, and we're happy for you. Have a wonderful day.",
+        "Congratulations from us",
+        "Time to celebrate. We're so happy for you, have a brilliant day.",
       ],
       [
-        "We're raising a glass to you",
-        "Save us a slice of cake. Better make it two, there are a few of us.",
+        "Three cheers for you from all of us",
+        "We hope you have a fantastic day. Enjoy it.",
       ],
       [
-        "All the best for today, from us",
-        "We hope you'll enjoy looking back on it.",
+        "All the best to you from us",
+        "Have a wonderful day and lots of fun. We're thinking of you.",
       ],
     ),
   ),

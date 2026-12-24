@@ -30,18 +30,18 @@ Der Bereich ordnet nach Ereignis statt nach Person: Weihnachten steht einmal da,
 
 Je Sammlung gibt es zwei Motive, die nur dort erscheinen, beim Jahreswechsel vier. Der Ablauf beim Öffnen ist derselbe wie beim Geburtstag. Eigen sind Farben, Bild, Aufbau, Schrift des Namens, Umschlag mit Futter und Verzierung, und das, was nach dem Öffnen fällt.
 
-| Sammlung | Motive | Umschlag | Fällt |
+| Sammlung | Motive | Umschlag | Zieht einmal über die Seite |
 |---|---|---|---|
-| Heiligabend | Kerzenschein, Rote Schleife | Satinband | nichts, warme Lichter steigen auf |
-| Weihnachten | Tannenzweig, Winterabend | Schnur | Schnee |
-| Silvester und Jahreswechsel | Wunderkerze, Feuerwerk, Mitternacht, Erster Morgen | Konfetti, Goldstaub | Funkenregen, Papier, Glitzern |
+| Heiligabend | Kerzenschein, Rote Schleife | Satinband | warme Lichter steigen auf |
+| Weihnachten | Tannenbaum, Winterabend | Schnur | Schnee |
+| Silvester und Jahreswechsel | Wunderkerze, Feuerwerk, Mitternacht, Erster Morgen | Konfetti, Goldstaub | Funken, Raketen, Raketen, Glitzern |
 | Hochzeit | Blütenkranz, Zwei Ringe | doppelter Rand | Blütenblätter |
-| Hochzeitstag, Jahrestag | Rosenholz, Lichterkette | Naht | Blütenblätter, Funken |
-| Muttertag, Vatertag | Pfingstrose, Eichenlaub | Banderole | Blütenblätter, Blätter |
-| Meilenstein, Namenstag | Horizont, Papierschiff | Luftpostrand | Papier |
+| Hochzeitstag, Jahrestag | Rosenholz, Lampions | Naht | Blütenblätter, Glitzern |
+| Muttertag, Vatertag | Pfingstrose, Eiche | Banderole | Blütenblätter, Blätter |
+| Meilenstein, Namenstag | Horizont, Papierschiff | Luftpostrand | Konfetti |
 | Eigener Anlass | Horizont, Papierschiff | Luftpostrand | nichts, der Tag kann ein trauriger sein |
 
-Ein neues Motiv braucht einen Eintrag in `occasions.py` und `occasion-cards.ts`, Farben, eine kleine Zeichnung für die Auswahl (`occasion-motif.html`), ein großes Bild (`scene.html`) und einen Aufbau (`layouts` in `designs.ts`). `scripts/check_designs.py` prüft das.
+Ein neues Motiv braucht einen Eintrag in `occasions.py` und `occasion-cards.ts`, Farben, eine Zeichnung in `web/app/artwork/` und einen Aufbau (`layouts` in `designs.ts`). `scripts/check_designs.py` prüft das.
 
 ## Öffentliche Karten
 
@@ -51,19 +51,19 @@ Die öffentliche Kartenansicht hat eine eigene Freigabeliste in `web/Caddyfile.p
 
 Es gibt zwölf Motive für Geburtstage und sechzehn für Anlässe. Jedes ist eine eigene Karte, keine Farbvariante: Bild, Aufbau, Schrift des Namens, Umschlag und Bewegung gehören zusammen.
 
-**Bild.** Große Zeichnungen in `web/app/scene.html`. Bordeaux und Marmor tragen stattdessen ihre kleine Zeichnung als Wappen.
+**Papiertheater.** Jede Karte ist ein Guckkasten aus geschnittenem Papier: Schichten mit weichem Schatten, Papierkorn (`web/public/paper.svg`), Folie in Gold und Silber. Das Bild nimmt rund die halbe Karte ein und ist zugleich die Bühne für das Öffnen.
+
+**Bild.** Eine Zeichnung je Motiv in `web/app/artwork/`: `birthdays.ts`, `festive.ts` (Heiligabend bis Silvester) und `life.ts`. Sie werden mit dem Baukasten `kit.ts` beschrieben, `scene.ts` macht daraus SVG im Browser. Es gibt keine Bilddateien und keine Inline-Styles. In der Motivauswahl steht dieselbe Zeichnung als Ausschnitt (`crop`), ohne Namen, denn der wäre auf manchen Bildern nicht lesbar.
 
 **Aufbau** (`layoutOf()` in `web/app/designs.ts`, Styles in `14-card-details.css`):
 
 | Aufbau | Motive |
 |---|---|
-| Bild hängt oben | Onyx, Art déco, Rote Schleife, Tannenzweig, Wunderkerze, Mitternacht, Lichterkette |
-| Bild steht unten | Champagner, Alpenglühen, Meeresbrise, Kerzenschein, Winterabend, Feuerwerk, Erster Morgen, Horizont, Papierschiff |
-| Bild in der oberen Ecke, Text links | Jade, Mondnacht, Zwei Ringe |
-| Text links, Bild in der unteren Ecke | Perlmutt, Rosenholz, Pfingstrose |
-| Zweig am Rand | Salbeigarten links, Eichenlaub rechts |
-| Bogen | Blütenpost, Blütenkranz |
-| Etikett, gespiegelter Rahmen | Bordeaux, Marmor |
+| Bild oben (`top`) | Onyx, Marmor, Jade, Mondnacht, Art déco, Rote Schleife, Tannenbaum, Wunderkerze, Mitternacht, Zwei Ringe, Rosenholz, Lampions |
+| Bild unten (`foot`) | Champagner, Perlmutt, Blütenpost, Alpenglühen, Meeresbrise, Kerzenschein, Winterabend, Feuerwerk, Erster Morgen, Pfingstrose, Eiche, Horizont, Papierschiff |
+| Bild am Rand (`side`) | Salbeigarten |
+| Bild um den Text (`arch`) | Blütenkranz |
+| Etikett unter der Rebe (`label`) | Bordeaux |
 
 Die Anordnung gehört zum Motiv, deshalb zeigt die Vorschau genau, was der Empfänger sieht. Der Name steht je nach Motiv in Great Vibes, Fraunces oder gesperrten Versalien, die Überschrift immer in Fraunces.
 
@@ -74,7 +74,7 @@ Die Anordnung gehört zum Motiv, deshalb zeigt die Vorschau genau, was der Empf�
 1. Vorfreude: Der Umschlag liegt da, das Siegel fängt einmal Licht.
 2. Enthüllung: Das Siegel bricht, die Klappe dreht sich und zeigt das Futter.
 3. Überraschung: Der Brief steigt heraus, der Umschlag fällt weg, aus dem Brief wird die Karte. Das dauert bis hier 3,4 Sekunden.
-4. Emotion: Das Bild erwacht (Fenster gehen an, der Zeiger springt auf zwölf, Blüten gehen auf), dann Überschrift, Name, Worte und Unterschriften. Nach rund vier weiteren Sekunden ist alles lesbar. Was fällt, fällt einmal und passt zum Motiv (`birthdayFall()`). Beim eigenen Anlass fällt nichts.
+4. Emotion: Das Bild baut sich Teil für Teil auf. Der Tannenbaum wächst Lage für Lage, dann kommen Kugeln, Lichterkette, Geschenke und der Stern. Der Zeiger springt auf zwölf, erst danach steigen Raketen. Dabei erscheinen Überschrift, Name, Worte und Unterschriften, nach rund fünf Sekunden ist alles lesbar. Zwei Sekunden nach dem Öffnen zieht ein Effekt einmal über die ganze Seite (`effects.ts`, `birthdayFall()`) und entfernt sich danach selbst. Beim eigenen Anlass gibt es keinen. Liegt das Bild auf dem Handy unter dem Text, wartet es, bis es zu sehen ist.
 
 Ein zweiter Tipp überspringt das Öffnen, ein Tipp auf die Karte zeigt sofort alles. Nichts läuft in einer Schleife, bewegt werden nur Position, Drehung und Deckkraft, dazu die Maske des Namens. Bei reduzierter Bewegung erscheint die Karte sofort und ohne Animation.
 

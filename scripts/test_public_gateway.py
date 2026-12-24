@@ -71,7 +71,7 @@ assert status == 200 and b'data-public-card="true"' in body
 assert b'rel="manifest"' not in body
 assert b'src="/card.js"' in body and b'app.js' not in body
 # Everything the public card page loads, including theme textures from style.css.
-for path in ("/card.js", "/style.css", "/logo.svg", "/192.png", "/letter.svg", "/marble.svg",
+for path in ("/card.js", "/style.css", "/logo.svg", "/192.png", "/letter.svg", "/marble.svg", "/paper.svg",
              "/fraunces.woff2", "/dm-sans.woff2", "/great-vibes.woff2",
              "/caveat.woff2", "/sacramento.woff2",
              "/legal.css", "/datenschutz.html", "/impressum.html"):

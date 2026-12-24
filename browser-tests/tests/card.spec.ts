@@ -34,7 +34,7 @@ test("Unterschrift aus dem Editor steht auf der Karte", async ({ page }) => {
   await expect(page.locator(".editor-preview .card-signature")).toHaveText("Deine Anna");
   await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.getByRole("status")).toBeVisible();
-  for (const [person, signature, layout] of [[0, 1, "base"], [1, 0, "hang"]] as const) {
+  for (const [person, signature, layout] of [[0, 1, "foot"], [1, 0, "top"]] as const) {
     await page.goto("about:blank");
     await page.goto(CARDS + "/#c/" + account.people[person].link);
     await page.getByRole("button", { name: "Deine Karte öffnen" }).click();

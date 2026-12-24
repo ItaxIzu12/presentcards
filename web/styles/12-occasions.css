@@ -170,9 +170,8 @@ button.kind i {
 .occasion-designs .gallery {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.occasion-designs .sample pc-motif {
-  width: 150px;
-  max-width: 100%;
+.occasion-designs .sample {
+  height: 230px;
 }
 .text-question {
   margin: 16px 0 0;

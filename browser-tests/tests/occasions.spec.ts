@@ -184,7 +184,7 @@ test("Eine Familie wird mit „ihr“ angesprochen, eine Person mit „du“", a
   const [du, ihr] = [/Eine Person \(du\)/, /Mehrere \(ihr\)/].map((name) => page.getByRole("radio", { name }));
   const message = page.getByLabel("Nachricht", { exact: true });
   await expect(du!).toBeChecked();
-  await expect(message).toHaveValue(/\bdu\b/);
+  await expect(message).toHaveValue(/\b(du|dir|dich)\b/i);
   await page.getByRole("radio", { name: /Individueller Empfänger/ }).check();
   await page.getByLabel("Name auf der Karte").fill("Familie Müller");
   await expect(ihr!).toBeChecked();
@@ -194,7 +194,7 @@ test("Eine Familie wird mit „ihr“ angesprochen, eine Person mit „du“", a
   await page.getByText("Textvorlagen", { exact: true }).click();
   await expect(page.locator(".variant-text").first()).toContainText("euch");
   await message.fill("");
-  await expect(card(page)).toContainText("Ich wünsche euch ruhige Feiertage");
+  await expect(card(page)).toContainText("Ich wünsche euch schöne Feiertage");
   await du!.check();
   await expect(card(page)).toContainText(/\bdir?\b/);
   // Words of one's own are never replaced without asking.
@@ -232,7 +232,7 @@ test("Die Anrede folgt dem Namen, bis man selbst wählt", async ({ page }) => {
     await name.fill(one);
     await expect(du, one).toBeChecked();
   }
-  await expect(message).toHaveValue(/\bdu\b/);
+  await expect(message).toHaveValue(/\b(du|dir|dich)\b/i);
   for (const several of ["Lena und Tom", "Anna, Ben", "Mia+Jo", "Familie Müller", "Unser Team", "Die Müllers", "Liebe Nachbarn"]) {
     await name.fill(several);
     await expect(ihr, several).toBeChecked();
@@ -273,12 +273,12 @@ test("Anrede und Absender lassen sich frei kombinieren, auch formell", async ({ 
   const { radio, message, headline } = voice(page);
   await expect(radio("Eine Person (ich)")).toBeChecked();
   for (const [address, writer, title, standard] of [
-    ["Eine Person (du)", "Mehrere (wir)", "Frohe Weihnachten von uns", "Wir wünschen dir ruhige Feiertage"],
-    ["Eine Person (du)", "Eine Person (ich)", "Frohe Weihnachten", "Ich wünsche dir ruhige Feiertage"],
-    ["Mehrere (ihr)", "Eine Person (ich)", "Frohe Weihnachten euch allen", "Ich wünsche euch ruhige Feiertage"],
-    ["Mehrere (ihr)", "Mehrere (wir)", "Frohe Weihnachten von uns für euch", "Wir wünschen euch ruhige Feiertage"],
-    ["Formell (Sie)", "Eine Person (ich)", "Frohe Weihnachten und ein gutes neues Jahr", "Ich wünsche Ihnen ruhige Feiertage"],
-    ["Formell (Sie)", "Mehrere (wir)", "Frohe Weihnachten wünschen wir Ihnen", "Wir wünschen Ihnen ruhige Feiertage"],
+    ["Eine Person (du)", "Mehrere (wir)", "Frohe Weihnachten von uns allen", "Wir wünschen dir schöne Feiertage"],
+    ["Eine Person (du)", "Eine Person (ich)", "Frohe Weihnachten", "Ich wünsche dir schöne Feiertage"],
+    ["Mehrere (ihr)", "Eine Person (ich)", "Frohe Weihnachten, ihr Lieben", "Ich wünsche euch schöne Feiertage"],
+    ["Mehrere (ihr)", "Mehrere (wir)", "Frohe Weihnachten von uns allen", "Wir wünschen euch schöne Feiertage"],
+    ["Formell (Sie)", "Eine Person (ich)", "Frohe Weihnachten und ein gutes neues Jahr", "Ich wünsche Ihnen schöne Feiertage"],
+    ["Formell (Sie)", "Mehrere (wir)", "Frohe Weihnachten und ein gutes neues Jahr", "Wir wünschen Ihnen schöne Feiertage"],
   ] as const) {
     await radio(address).check();
     await radio(writer).check();
@@ -305,7 +305,7 @@ test("Anrede und Absender lassen sich frei kombinieren, auch formell", async ({ 
   // The name does not talk it out of "Sie".
   await page.getByLabel("Name auf der Karte").fill("Familie Müller");
   await expect(radio("Formell (Sie)")).toBeChecked();
-  await expect(card(page)).toContainText("Wir wünschen Ihnen ruhige Feiertage");
+  await expect(card(page)).toContainText("Wir wünschen Ihnen schöne Feiertage");
 });
 
 test("Aus mehreren Unterschriften wird „wir“, bis man selbst wählt", async ({ page }) => {
@@ -363,31 +363,34 @@ test("Hochzeit und Hochzeitstag: an das Paar oder an eine Person", async ({ page
   await radio("Mehrere (we)").check();
   await expect(headline).toHaveValue("Happy wedding anniversary from us");
   await radio("Das Paar").check();
-  await expect(headline).toHaveValue("Happy anniversary to you both, from us");
+  await expect(headline).toHaveValue("Happy wedding anniversary from us");
+  await expect(message).toHaveValue(/\byou both\b/);
 });
 
 test("Eine Vorlage bleibt beim Wechsel der Anrede bei ihrem Thema", async ({ page }) => {
   await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5 }] }));
   await area(page);
   await page.getByRole("button", { name: "Eigener Anlass" }).click();
-  const { radio, headline } = voice(page);
+  const { radio, headline, message } = voice(page);
   await page.getByText("Textvorlagen", { exact: true }).click();
   await page.getByRole("combobox", { name: "Thema" }).selectOption({ label: "Beileid" });
   await page.getByRole("button", { name: "Variante 1 übernehmen" }).click();
   await radio("Mehrere (wir)").check();
-  await expect(headline).toHaveValue("In stiller Anteilnahme, von uns allen");
+  await expect(headline).toHaveValue("Unser herzliches Beileid");
+  await expect(message).toHaveValue(/\bdir\b/);
   await radio("Mehrere (ihr)").check();
-  await expect(headline).toHaveValue("In stiller Anteilnahme für euch");
+  await expect(headline).toHaveValue("Unser herzliches Beileid");
+  await expect(message).toHaveValue(/\beuch\b/);
   await radio("Eine Person (du)").check();
   await radio("Eine Person (ich)").check();
-  await expect(headline).toHaveValue("In stiller Anteilnahme");
+  await expect(headline).toHaveValue("Mein herzliches Beileid");
   // Nothing like it for several recipients: the text can come back.
   await page.getByRole("combobox", { name: "Thema" }).selectOption({ label: "Gute Besserung" });
   await page.getByRole("button", { name: "Variante 1 übernehmen" }).click();
   await radio("Mehrere (ihr)").check();
-  await expect(headline).toHaveValue("Ein Gruß an euch");
+  await expect(headline).toHaveValue("Ich denke an euch");
   await page.getByRole("button", { name: "Vorigen Text wiederherstellen" }).click();
-  await expect(headline).toHaveValue("Ich denke an dich");
+  await expect(headline).toHaveValue("Gute Besserung");
 });
 
 test("Die Kartenseite zeigt den Standardtext in der gewählten Anrede", async ({ page }) => {
@@ -399,8 +402,8 @@ test("Die Kartenseite zeigt den Standardtext in der gewählten Anrede", async ({
   ] });
   for (const [i, text] of [
     "Wir denken heute an Sie und wünschen Ihnen einen schönen Tag.",
-    "Alles Liebe für euren gemeinsamen Lebensweg. Ich freue mich mit euch.",
-    "Alles Liebe für euren gemeinsamen Lebensweg. Wir freuen uns mit dir.",
+    "Alles Liebe und ganz viel Glück für eure gemeinsame Zukunft. Ich freue mich mit euch.",
+    "Alles Liebe und ganz viel Glück für eure gemeinsame Zukunft. Wir freuen uns mit dir.",
   ].entries()) {
     await page.goto("about:blank");
     await page.goto(CARDS + "/#c/" + account.occasions[i]);

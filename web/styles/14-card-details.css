@@ -1,6 +1,6 @@
 /* The card. Colours, drawing and the setting of the name come from the
-   design; layoutOf() in designs.ts names its composition. The drawing runs
-   to the edge, so padding sits on the sides as --side and is undone there. */
+   design; layoutOf() in designs.ts says where its drawing sits. It runs to
+   the edge, so padding sits on the sides as --side and is undone there. */
 .greeting {
   --side: clamp(26px, 7vw, 48px);
   position: relative;
@@ -27,24 +27,46 @@
   min-height: min(560px, 132vw);
 }
 .greeting > pc-scene {
-  display: block;
   flex: none;
   width: calc(100% + 2 * var(--side));
   margin-inline: calc(-1 * var(--side));
   pointer-events: none;
 }
+pc-scene {
+  display: block;
+}
 pc-scene svg {
   display: block;
   width: 100%;
   height: auto;
+  /* What falls or flies in may start outside; the card clips it. */
   overflow: visible;
+}
+pc-scene .flash {
+  opacity: 0;
+}
+.greeting {
+  overflow: clip;
+}
+/* The fibre of the paper lies over print and drawing alike. */
+.greeting::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: url(/paper.svg);
+  box-shadow:
+    inset 0 1px 0 #ffffff59,
+    inset 0 -1px 0 #0d061026;
+  opacity: 0.42;
+  pointer-events: none;
 }
 .greeting > :is(small, p) {
   color: inherit;
 }
 .greeting > small {
   max-width: 24ch;
-  margin-top: 40px;
+  margin-top: 30px;
   font: 500 clamp(18px, 3vw, 21px) / 1.35 F, serif;
   text-wrap: balance;
 }
@@ -69,25 +91,6 @@ pc-scene svg {
   font: 400 17px / 1.7 F, serif;
   white-space: pre-wrap;
   text-wrap: pretty;
-}
-.greeting .heart {
-  gap: 18px;
-  margin: 20px 0 -4px;
-  color: var(--gold);
-}
-.greeting:not([data-layout="hang"], [data-layout="label"]) .heart {
-  display: none;
-}
-pc-card-symbol {
-  display: block;
-  width: 32px;
-  height: 32px;
-  color: var(--gold);
-}
-pc-card-symbol svg {
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 .card-signoff {
   margin-top: 28px;
@@ -144,159 +147,78 @@ pc-card-symbol svg {
   font: 500 clamp(19px, 3vw, 23px) / 1.5 F, serif;
 }
 
-/* Landscape along the lower edge: the words stand in the sky above it. */
+/* The drawing along the lower edge: the words stand in the sky above it. */
 .greeting[data-layout="foot"] {
   padding-bottom: 0;
 }
 .greeting[data-layout="foot"] > pc-scene {
   order: 1;
   margin-top: auto;
-  padding-top: 32px;
+  padding-top: 24px;
 }
 .greeting[data-layout="foot"] > small {
   margin-top: 52px;
 }
 
-/* Written from the left, with the drawing in a corner. */
-.greeting:is([data-layout="corner"], [data-layout="base"], [data-layout="side"], [data-layout="side-end"], .alpine, .paperboat) {
+/* Written from the left. */
+.greeting:is(.jade, .night, .sage, .alpine, .rings, .paperboat, .horizon) {
   align-items: flex-start;
   text-align: left;
 }
-.greeting:is([data-layout="corner"], [data-layout="base"], [data-layout="side"], [data-layout="side-end"], .alpine, .paperboat) .card-senders {
+.greeting:is(.jade, .night, .sage, .alpine, .rings, .paperboat, .horizon) .card-senders {
   justify-content: flex-start;
 }
-.greeting:is([data-layout="corner"], [data-layout="base"], [data-layout="side"], [data-layout="side-end"], .alpine, .paperboat) .card-signature {
+.greeting:is(.jade, .night, .sage, .alpine, .rings, .paperboat, .horizon) .card-signature {
   padding-left: 0;
 }
-.greeting[data-layout="corner"] > small {
-  margin-top: 8px;
-}
-.greeting[data-layout="base"] {
-  padding-bottom: 0;
-}
-.greeting[data-layout="base"] > small {
-  margin-top: 52px;
-}
-.greeting[data-layout="base"] > pc-scene {
-  order: 1;
-  margin-top: auto;
-  padding-top: 20px;
-}
 
-/* A branch grows along the edge, the words beside it. */
-.greeting:is([data-layout="side"], [data-layout="side-end"]) {
-  --branch: clamp(64px, 22%, 112px);
-  justify-content: center;
-  padding-block: 56px;
-}
+/* Herbs grow along the edge, the words beside them. */
 .greeting[data-layout="side"] {
-  padding-left: calc(var(--branch) + 12px);
+  --branch: clamp(84px, 30%, 150px);
+  justify-content: center;
+  padding: 56px var(--side) 56px calc(var(--branch) + 14px);
 }
-.greeting[data-layout="side-end"] {
-  padding-right: calc(var(--branch) + 8px);
-}
-.greeting:is([data-layout="side"], [data-layout="side-end"]) > pc-scene {
+.greeting[data-layout="side"] > pc-scene {
   position: absolute;
   bottom: 0;
   left: 0;
   width: var(--branch);
   margin: 0;
 }
-.greeting[data-layout="side-end"] > pc-scene {
-  left: auto;
-  right: 0;
-}
-.greeting:is([data-layout="side"], [data-layout="side-end"]) > small {
+.greeting[data-layout="side"] > small {
   margin-top: 0;
 }
 
-/* The words stand in an arch: a paper window for the roses, leaves for the
-   wreath. */
-.greeting[data-layout="arch"] > small {
-  margin-top: 104px;
-  max-width: 15ch;
-}
-.greeting.wreath > pc-scene {
+/* The words stand inside the arch. */
+.greeting[data-layout="arch"] > pc-scene {
   position: absolute;
   inset: 0 0 auto;
   width: 100%;
   margin: 0;
 }
-.greeting.wreath > small {
-  margin-top: clamp(116px, 34%, 176px);
-}
-.greeting.rose {
-  background: #f1c9c4;
-  padding-bottom: 0;
-}
-.greeting.rose::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 18px 18px -20px;
-  border-radius: 999px 999px 0 0;
-  background: #fff6f0;
-}
-.greeting.rose > pc-scene {
-  order: 1;
-  margin-top: auto;
-  padding-top: 20px;
+.greeting[data-layout="arch"] > small {
+  max-width: 15ch;
+  margin-top: clamp(118px, 34%, 176px);
 }
 
-/* A label, as on a bottle: cream paper on the dark card. */
-.greeting.bordeaux {
+/* A paper label on the dark card; the vine hangs over its upper edge. */
+.greeting[data-layout="label"] {
   --side: clamp(40px, 11vw, 68px);
   --gold: #a0722c;
   background: #4a1523;
   color: #4a1523;
-  padding-block: 56px;
+  padding-bottom: 60px;
 }
-.greeting.bordeaux .crest {
-  --card: #faf0de;
-}
-.greeting.bordeaux::before,
-.greeting.bordeaux::after {
+.greeting[data-layout="label"]::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 20px;
-  background: radial-gradient(circle at 0 0, transparent 17px, #faf0de 17.6px) 0 0 / 51% 51% no-repeat,
-    radial-gradient(circle at 100% 0, transparent 17px, #faf0de 17.6px) 100% 0 / 51% 51% no-repeat,
-    radial-gradient(circle at 0 100%, transparent 17px, #faf0de 17.6px) 0 100% / 51% 51% no-repeat,
-    radial-gradient(circle at 100% 100%, transparent 17px, #faf0de 17.6px) 100% 100% / 51% 51% no-repeat;
-}
-.greeting.bordeaux::after {
-  inset: 30px 40px;
-  background: none;
-  border-block: 1px solid #a0722c;
-}
-.greeting > .crest {
-  width: 230px;
-  max-width: 80%;
-  color: var(--gold);
-}
-.greeting.bordeaux > small {
-  margin-top: 24px;
-}
-
-/* Stone with an inlaid line, the ornament above and mirrored below. */
-.greeting.marble {
-  justify-content: center;
-  padding-block: 52px;
-}
-.greeting.marble::before {
-  content: "";
-  position: absolute;
-  inset: 16px;
-  border: 1.5px solid #b9985a;
-  pointer-events: none;
-}
-.greeting.marble > small {
-  margin-top: 28px;
-}
-.greeting.marble > .crest.end {
-  margin-top: 28px;
-  transform: scaleY(-1);
+  inset: 26px 20px 20px;
+  border-radius: 3px;
+  outline: 1.5px solid #a0722c;
+  outline-offset: -9px;
+  background: linear-gradient(160deg, #fffaf0, #f3e3c6);
+  box-shadow: 0 5px 12px #0d061066;
 }
 
 /* The only mark of Sealday on the card page: its name, small, off the card. */

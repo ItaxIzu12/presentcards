@@ -44,14 +44,15 @@ class DesignCheckTests(unittest.TestCase):
     def test_missing_parts_of_a_design(self):
         self.assertIn("Motivliste", self.problems((c.DESIGNS, '  { id: "marble", title: "Marmor" },\n', "")))
         self.assertIn("keine Farben", self.problems((c.STYLES, "\n.marble {\n", "\n.marmor {\n")))
-        self.assertIn("keine Zeichnung", self.problems((c.MOTIF, '@case ("marble")', '@case ("marmor")')))
 
     def test_editor_and_type(self):
         self.assertIn("Der Editor nennt 8", self.problems((c.EDITOR, "· 7 Motive", "· 8 Motive")))
         self.assertIn("Rotation", self.problems((c.TYPES, ' | "all2"', "")))
 
     def test_every_card_has_its_scene(self):
-        self.assertIn("„sage“ hat kein Bild", self.problems((c.SCENE, '@case ("sage")', '@case ("salbei")')))
+        text = self.problems((c.ARTWORK[0], "  sage: {", "  salbei: {"))
+        self.assertIn("„sage“ hat kein Bild", text)
+        self.assertIn("„salbei“ gibt es doppelt oder ohne Motiv", text)
         self.assertIn("„sage“ hat keine Anordnung", self.problems((c.DESIGNS, '  sage: "side"', '  salbei: "side"')))
 
     def test_occasions(self):
@@ -61,7 +62,6 @@ class DesignCheckTests(unittest.TestCase):
                       self.problems((c.OCCASIONS, '"marriage": ("once"', '"marriage": ("yearly"')))
         self.assertIn("müssen getrennt sein", self.problems((c.OCCASIONS, '"starlight"', '"onyx"')))
         self.assertIn("„fir“ hat keine Farben", self.problems((c.STYLES, "\n.fir {\n", "\n.tanne {\n")))
-        self.assertIn("„fir“ hat keine Zeichnung", self.problems((c.OCCASION_MOTIF, '@case ("fir")', '@case ("tanne")')))
 
 
 if __name__ == "__main__":
