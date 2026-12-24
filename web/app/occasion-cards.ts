@@ -5,7 +5,9 @@
 
 export type Language = "de" | "en";
 export type OccasionKind =
+  | "holyeve"
   | "christmas"
+  | "silvester"
   | "newyear"
   | "marriage"
   | "wedding"
@@ -45,8 +47,12 @@ export const categories = [
  * across the page once the card is open. Both are styled in 13-occasion-cards.css.
  */
 export const occasionDesigns = [
+  { id: "candlelight", title: "Kerzenschein", symbol: "candle", trim: "ribbon", fall: "snow" },
+  { id: "parcel", title: "Rote Schleife", symbol: "star", trim: "ribbon", fall: "glint" },
   { id: "fir", title: "Tannenzweig", symbol: "star", trim: "twine", fall: "snow" },
   { id: "starlight", title: "Winterabend", symbol: "star", trim: "twine", fall: "snow" },
+  { id: "sparkler", title: "Wunderkerze", symbol: "spark", trim: "confetti", fall: "paper" },
+  { id: "fireworks", title: "Feuerwerk", symbol: "star", trim: "confetti", fall: "paper" },
   { id: "midnight", title: "Mitternacht", symbol: "spark", trim: "gilt", fall: "glint" },
   { id: "firstlight", title: "Erster Morgen", symbol: "sun", trim: "gilt", fall: "glint" },
   { id: "wreath", title: "Blütenkranz", symbol: "flowers", trim: "border", fall: "petal" },
@@ -60,6 +66,27 @@ export const occasionDesigns = [
 ];
 
 export const kinds: Kind[] = [
+  {
+    id: "holyeve",
+    title: "Heiligabend",
+    category: "holidays",
+    dates: "fixed",
+    designs: ["candlelight", "parcel"],
+    wording: {
+      de: {
+        envelope: "Zum Heiligen Abend für",
+        headline: "Einen schönen Heiligabend",
+        message: "Ich denke heute Abend an dich und wünsche dir ein paar friedliche Stunden.",
+        closing: "Alles Liebe",
+      },
+      en: {
+        envelope: "A Christmas Eve card for",
+        headline: "A lovely Christmas Eve to you",
+        message: "I'm thinking of you tonight and wish you a few peaceful hours.",
+        closing: "With love",
+      },
+    },
+  },
   {
     id: "christmas",
     title: "Weihnachten",
@@ -78,6 +105,27 @@ export const kinds: Kind[] = [
         headline: "Merry Christmas",
         message: "I wish you peaceful days, good food and the people you love around you.",
         closing: "Warm wishes",
+      },
+    },
+  },
+  {
+    id: "silvester",
+    title: "Silvester",
+    category: "holidays",
+    dates: "fixed",
+    designs: ["sparkler", "fireworks"],
+    wording: {
+      de: {
+        envelope: "Ein Silvestergruß für",
+        headline: "Guten Rutsch",
+        message: "Hab einen schönen letzten Abend im Jahr und komm gut hinüber.",
+        closing: "Bis nächstes Jahr",
+      },
+      en: {
+        envelope: "A New Year's Eve card for",
+        headline: "Here's to tonight",
+        message: "Enjoy the last evening of the year, and have a safe start into the next one.",
+        closing: "See you next year",
       },
     },
   },

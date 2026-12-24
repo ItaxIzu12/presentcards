@@ -83,7 +83,7 @@
 .invite.opening .mail-pocket::after {
   animation: leave 300ms ease-out 750ms both;
 }
-.invite.opening:is(.trim-twine, .trim-band) .mail-trim {
+.invite.opening:is(.trim-twine, .trim-ribbon, .trim-band) .mail-trim {
   animation: leave 400ms ease-out 250ms both;
 }
 
@@ -99,7 +99,7 @@
 .invite.opening :is(.mail-back, .mail-pocket) {
   animation: envelope-leave 750ms cubic-bezier(0.6, 0, 0.9, 0.5) 2.6s both;
 }
-.invite.opening:not(.trim-twine, .trim-band) .mail-trim {
+.invite.opening:not(.trim-twine, .trim-ribbon, .trim-band) .mail-trim {
   animation: envelope-leave 750ms cubic-bezier(0.6, 0, 0.9, 0.5) 2.6s both;
 }
 .guest .invite.opening > :is(small, h1) {
@@ -138,7 +138,7 @@
 }
 
 /* What each drawing does. Named after the movement, used by scene.html. */
-.guest pc-scene :is(.rise, .grow, .sway, .lit, .slide, .drop, .sail, .hand, .tilt) {
+.guest pc-scene :is(.rise, .launch, .loop, .grow, .sway, .lit, .slide, .drop, .sail, .hand, .tilt) {
   transform-box: view-box;
 }
 .guest pc-scene .rise {
@@ -158,6 +158,19 @@
 .guest pc-scene .sway {
   transform-origin: 0 0;
   animation: scene-sway 2.8s ease-out calc(0.2s + var(--d, 0) * 0.09s) both;
+}
+/* A rocket climbs, its trail stays behind and fades. */
+.guest pc-scene .launch {
+  transform-origin: 0 100%;
+  animation: scene-launch 2s cubic-bezier(0.2, 0.7, 0.3, 1) calc(0.4s + var(--d, 0) * 0.35s) both;
+}
+.guest pc-scene .grow.burst {
+  animation-delay: calc(1.3s + var(--d, 0) * 0.35s);
+}
+/* A bow is pulled tight from its knot. */
+.guest pc-scene .loop {
+  transform-origin: 0 0;
+  animation: scene-loop 1.5s var(--both) calc(0.5s + var(--d, 0) * 0.16s) both;
 }
 .guest pc-scene .lit {
   animation: show 900ms ease-out calc(1.4s + var(--d, 0) * 0.22s) both;
@@ -330,6 +343,24 @@
   from {
     opacity: 0;
     transform: scale(0.35) rotate(-14deg);
+  }
+}
+@keyframes scene-launch {
+  from {
+    opacity: 0;
+    transform: translateY(150px) scaleY(0.2);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes scene-loop {
+  from {
+    opacity: 0;
+    transform: scale(0.2, 0.7);
+  }
+  70% {
+    transform: scale(1.06, 1.04);
   }
 }
 @keyframes scene-sway {

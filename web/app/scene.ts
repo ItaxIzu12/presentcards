@@ -76,6 +76,19 @@ export class Scene {
       };
     });
   }
+  /** Sparks around a point: turn, inner and outer end, and place in time. */
+  rays(n: number) {
+    return this.range(n).map((i) => {
+      const to = 34 + this.spread(i + 300) * 62;
+      return {
+        turn: (i * 360) / n + this.spread(i + 200) * 5,
+        from: 10 + this.spread(i + 400) * 14,
+        to,
+        star: to > 72,
+        d: to / 6,
+      };
+    });
+  }
   petal(r: number) {
     return `M0 0C${-r * 0.6} ${-r * 0.3} ${-r * 0.5} ${-r * 1.02} ${-r * 0.12} ${-r * 0.95}Q0 ${-r * 0.86} ${r * 0.12} ${-r * 0.95}C${r * 0.5} ${-r * 1.02} ${r * 0.6} ${-r * 0.3} 0 0Z`;
   }

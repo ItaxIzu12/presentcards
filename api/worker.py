@@ -63,7 +63,8 @@ def planned(d, p, t):
 def around(t, since=None, days_ahead=0, place=""):
     """Filter for dates that can matter now, or up to that many days ahead."""
     # Local or recipient time can trigger a push. Across UTC-12 to UTC+14
-    # only yesterday, today and tomorrow can match, including the grace minute.
+    # only yesterday, today and tomorrow can match, including the grace minute
+    # and the first hour after New Year's Eve.
     days = Q()
     first = (since or t).astimezone(timezone.utc).date() - timedelta(days=1)
     last = t.astimezone(timezone.utc).date() + timedelta(days=1 + days_ahead)

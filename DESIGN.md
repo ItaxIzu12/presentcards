@@ -32,7 +32,9 @@ Je Sammlung gibt es zwei Motive, die nur dort erscheinen. Der Ablauf beim Öffne
 
 | Sammlung | Motive | Umschlag | Fällt |
 |---|---|---|---|
+| Heiligabend | Kerzenschein, Rote Schleife | Satinband | Schnee, Funken |
 | Weihnachten | Tannenzweig, Winterabend | Schnur | Schnee |
+| Silvester | Wunderkerze, Feuerwerk | Konfetti | Papier |
 | Neujahr | Mitternacht, Erster Morgen | Goldstaub | Funken |
 | Hochzeit | Blütenkranz, Zwei Ringe | doppelter Rand | Blütenblätter |
 | Hochzeitstag, Jahrestag | Rosenholz, Lichterkette | Naht | Blütenblätter, Funken |
@@ -48,7 +50,7 @@ Die öffentliche Kartenansicht hat eine eigene Freigabeliste in `web/Caddyfile.p
 
 ## Animierte Grußkarten
 
-Es gibt zwölf Motive für Geburtstage und zwölf für Anlässe. Jedes ist eine eigene Karte, keine Farbvariante: Bild, Aufbau, Schrift des Namens, Umschlag und Bewegung gehören zusammen.
+Es gibt zwölf Motive für Geburtstage und sechzehn für Anlässe. Jedes ist eine eigene Karte, keine Farbvariante: Bild, Aufbau, Schrift des Namens, Umschlag und Bewegung gehören zusammen.
 
 **Bild.** Große Zeichnungen in `web/app/scene.html`. Bordeaux und Marmor tragen stattdessen ihre kleine Zeichnung als Wappen.
 
@@ -56,8 +58,8 @@ Es gibt zwölf Motive für Geburtstage und zwölf für Anlässe. Jedes ist eine 
 
 | Aufbau | Motive |
 |---|---|
-| Bild hängt oben | Onyx, Art déco, Tannenzweig, Mitternacht, Lichterkette |
-| Bild steht unten | Champagner, Alpenglühen, Meeresbrise, Winterabend, Erster Morgen, Horizont, Papierschiff |
+| Bild hängt oben | Onyx, Art déco, Rote Schleife, Tannenzweig, Wunderkerze, Mitternacht, Lichterkette |
+| Bild steht unten | Champagner, Alpenglühen, Meeresbrise, Kerzenschein, Winterabend, Feuerwerk, Erster Morgen, Horizont, Papierschiff |
 | Bild in der oberen Ecke, Text links | Jade, Mondnacht, Zwei Ringe |
 | Text links, Bild in der unteren Ecke | Perlmutt, Rosenholz, Pfingstrose |
 | Zweig am Rand | Salbeigarten links, Eichenlaub rechts |

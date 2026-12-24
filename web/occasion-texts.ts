@@ -475,6 +475,178 @@ const some = (tone: string, ...texts: Group["texts"]): Group => ({
 });
 
 export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
+  holyeve: {
+    de: {
+      topics: [
+        {
+          name: "Heiligabend",
+          groups: [
+            group(
+              "Herzlich",
+              [
+                "Einen schönen Heiligabend",
+                "Ich hoffe, bei dir brennt ein Licht, es riecht nach etwas Gutem und niemand schaut mehr auf die Uhr.",
+              ],
+              [
+                "Heute Abend denke ich an dich",
+                "Wo auch immer du gerade sitzt: Ich schicke dir eine Umarmung und freue mich, bald von dir zu hören.",
+              ],
+              [
+                "Für dich zum Heiligen Abend",
+                "Der Einkauf ist erledigt oder eben nicht. Ab jetzt zählt nur noch, wer bei dir am Tisch sitzt.",
+              ],
+            ),
+            group(
+              "Elegant",
+              [
+                "Zum Heiligen Abend",
+                "Möge es heute Abend still werden, sobald die Kerzen brennen. Ich wünsche dir Stunden, an die du gern zurückdenkst.",
+              ],
+              [
+                "Mit herzlichen Grüßen zum Heiligabend",
+                "Danke für deine Freundschaft in diesem Jahr. Dir und allen, die heute bei dir sind, einen friedlichen Abend.",
+              ],
+              [
+                "Ein Licht für dich",
+                "An diesem Abend gehen meine Gedanken zu den Menschen, die mir nahe sind. Eine Kerze brennt auch für dich.",
+              ],
+            ),
+            group(
+              "Humorvoll",
+              [
+                "Die Geschenke sind verpackt",
+                "Bei meinen sieht man, dass ich es selbst gemacht habe. Dir einen Abend mit weniger Klebeband.",
+              ],
+              [
+                "Kurzer Gruß vor der Bescherung",
+                "Falls Socken dabei sind: überrascht schauen, danke sagen, anziehen. Hab einen schönen Abend.",
+              ],
+              [
+                "Kartoffelsalat oder Gans",
+                "Was auch immer bei dir auf den Tisch kommt, nimm dir zweimal. Heute zählt niemand mit.",
+              ],
+            ),
+            group(
+              "Partnerschaft",
+              [
+                "Mein schönstes Geschenk",
+                "Du sitzt heute Abend neben mir, mehr steht nicht auf meinem Wunschzettel.",
+              ],
+              [
+                "Heiligabend mit dir",
+                "Lass uns das Licht ausmachen, nur die Kerzen brennen lassen und nirgendwo mehr hinmüssen.",
+              ],
+              [
+                "Für dich, bevor es klingelt",
+                "Bevor heute alle etwas von uns wollen: Ich liebe dich. Den Rest sage ich dir nachher.",
+              ],
+            ),
+            group(
+              "Aus der Ferne",
+              [
+                "Heute wäre ich gern bei euch",
+                "Stellt mir in Gedanken einen Teller hin. Ich rufe später an und will alles ganz genau hören.",
+              ],
+              [
+                "Ein Gruß an euren Tisch",
+                "Ich bin heute Abend woanders und trotzdem bei euch. Trinkt ein Glas für mich mit.",
+              ],
+              [
+                "Frohe Weihnachten aus der Ferne",
+                "Die Strecke zwischen uns ist heute länger als sonst. Diese Karte war schneller als ich.",
+              ],
+            ),
+            group(
+              "Nach einem schweren Jahr",
+              [
+                "Ein stiller Gruß zum Heiligen Abend",
+                "Dieser Abend kann wehtun, wenn ein Platz leer bleibt. Ich denke an dich und bin erreichbar, auch spät.",
+              ],
+              [
+                "Du musst heute nichts",
+                "Kein Baum, kein Festessen, keine gute Laune. Mach es dir so, wie es für dich geht.",
+              ],
+              [
+                "Heute Abend bei dir",
+                "In Gedanken sitze ich neben dir. Wenn du reden magst oder zusammen schweigen, ruf an.",
+              ],
+            ),
+          ],
+        },
+      ],
+      closings: ["Von Herzen", "Alles Liebe", "Bis ganz bald"],
+    },
+    en: {
+      topics: [
+        {
+          name: "Christmas Eve",
+          groups: [
+            group(
+              "Warm",
+              [
+                "A lovely Christmas Eve to you",
+                "I hope there's a candle burning, something good in the oven and no reason left to look at the clock.",
+              ],
+              [
+                "Thinking of you tonight",
+                "Wherever you're sitting this evening, I'm sending you a hug and hoping to hear from you soon.",
+              ],
+              [
+                "For you on Christmas Eve",
+                "The shopping is done, or it isn't. From now on it only matters who is at your table.",
+              ],
+            ),
+            group(
+              "Elegant",
+              [
+                "On this quiet evening",
+                "May the house grow still once the candles are lit. I wish you hours you'll be glad to remember.",
+              ],
+              [
+                "With warm wishes for Christmas Eve",
+                "Thank you for your friendship this year. A peaceful evening to you and everyone with you.",
+              ],
+              [
+                "A light for you",
+                "Tonight my thoughts go to the people I'm close to. One of these candles is for you.",
+              ],
+            ),
+            group(
+              "Light-hearted",
+              [
+                "The presents are wrapped",
+                "You can tell I did mine myself. Here's to an evening with less sticky tape.",
+              ],
+              [
+                "A quick note before the unwrapping",
+                "If it's socks, look surprised, say thank you and put them on. Have a lovely evening.",
+              ],
+              [
+                "Second helpings allowed",
+                "Whatever is on the table tonight, take some more. Nobody is counting.",
+              ],
+            ),
+            group(
+              "After a hard year",
+              [
+                "A quiet note for Christmas Eve",
+                "This evening can hurt when a chair stays empty. I'm thinking of you, and you can call me, even late.",
+              ],
+              [
+                "Nothing is expected of you tonight",
+                "No tree, no big dinner, no good mood required. Do the evening your way.",
+              ],
+              [
+                "With you this evening",
+                "In my thoughts I'm right next to you. If you'd like to talk, or just not be alone, call me.",
+              ],
+            ),
+          ],
+        },
+      ],
+      closings: ["With love", "Warm wishes", "See you very soon"],
+    },
+  },
   christmas: {
     de: {
       topics: [
@@ -535,6 +707,178 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
         },
       ],
       closings: ["Warm wishes", "With love", "See you soon"],
+    },
+  },
+  silvester: {
+    de: {
+      topics: [
+        {
+          name: "Silvester",
+          groups: [
+            group(
+              "Herzlich",
+              [
+                "Guten Rutsch",
+                "Hab heute Abend Menschen um dich, die du magst, und genug zu essen bis Mitternacht. Wir hören uns im neuen Jahr.",
+              ],
+              [
+                "Auf den letzten Abend im Jahr",
+                "Ich stoße heute auch auf dich an. Schön, dass es dich in meinem Jahr gab.",
+              ],
+              [
+                "Komm gut hinüber",
+                "Was dieses Jahr gut war, nimm mit. Den Rest darfst du heute Nacht stehen lassen.",
+              ],
+            ),
+            group(
+              "Elegant",
+              [
+                "Ein Glas auf dich",
+                "Zum Ausklang des Jahres danke ich dir für gute Gespräche und deine Verlässlichkeit. Auf einen schönen Abend.",
+              ],
+              [
+                "Die letzten Stunden des Jahres",
+                "Mögen sie dir leicht werden, in guter Gesellschaft und mit einem Blick in den Himmel um zwölf.",
+              ],
+              [
+                "Zum Jahresausklang",
+                "Ein Jahr geht zu Ende, und ich bin froh, dass wir uns kennen. Hab einen festlichen Abend.",
+              ],
+            ),
+            group(
+              "Humorvoll",
+              [
+                "Zehn, neun, acht",
+                "Den Rest zählst du heute Nacht selbst. Ich verlasse mich darauf, dass du wach bleibst.",
+              ],
+              [
+                "Letzte Warnung vor dem neuen Jahr",
+                "Gute Vorsätze gelten erst ab morgen. Der Nachtisch heute zählt noch zum alten Jahr.",
+              ],
+              [
+                "Raclette mit Aussicht",
+                "Möge dein Pfännchen immer gut gefüllt sein und der Nachbar mit den Raketen gut zielen.",
+              ],
+            ),
+            group(
+              "Partnerschaft",
+              [
+                "Um zwölf gehörst du mir",
+                "Egal, wo wir feiern und wer alles da ist. Den ersten Kuss im neuen Jahr habe ich schon verplant.",
+              ],
+              [
+                "Der letzte Abend mit dir in diesem Jahr",
+                "Der nächste ist zum Glück schon morgen. Ich liebe dich.",
+              ],
+              [
+                "Tanzt du mit mir hinein",
+                "Von mir aus im Wohnzimmer, auf Socken und zu viel zu lauter Musik.",
+              ],
+            ),
+            group(
+              "Kollegial",
+              [
+                "Feierabend für dieses Jahr",
+                "Danke für die gute Zusammenarbeit. Komm gut ins neue Jahr, wir sehen uns ausgeschlafen wieder.",
+              ],
+              [
+                "Das Jahr ist abgehakt",
+                "Was heute noch offen ist, läuft bis Januar nicht weg. Hab einen schönen Silvesterabend.",
+              ],
+              [
+                "Guten Rutsch aus dem Team",
+                "Auf ruhige Feiertage bis zum Schluss und einen Start ohne volles Postfach.",
+              ],
+            ),
+            group(
+              "Nach einem schweren Jahr",
+              [
+                "Dieses Jahr darf jetzt gehen",
+                "Es war viel. Du musst heute nicht feiern und um Mitternacht auch nicht mehr wach sein.",
+              ],
+              [
+                "Ein leiser Gruß an Silvester",
+                "Wenn es draußen laut wird, denke ich an dich. Ruf an, wenn du Gesellschaft möchtest.",
+              ],
+              [
+                "Du hast es bis hierher geschafft",
+                "Das ist für dieses Jahr genug. Ich gehe mit dir ins nächste.",
+              ],
+            ),
+          ],
+        },
+      ],
+      closings: ["Feier schön", "Von Herzen", "Bis nächstes Jahr"],
+    },
+    en: {
+      topics: [
+        {
+          name: "New Year's Eve",
+          groups: [
+            group(
+              "Warm",
+              [
+                "Here's to tonight",
+                "I hope you spend it with people you like and enough food to last until midnight. Talk to you next year.",
+              ],
+              [
+                "To the last evening of the year",
+                "I'm raising a glass to you as well. I'm glad you were part of my year.",
+              ],
+              [
+                "See you on the other side",
+                "Take along whatever was good about this year. The rest can stay behind tonight.",
+              ],
+            ),
+            group(
+              "Elegant",
+              [
+                "A glass to you",
+                "As the year draws to a close, thank you for good conversations and for being someone I can count on.",
+              ],
+              [
+                "The last hours of the year",
+                "May they be easy ones, in good company, with a look up at the sky at twelve.",
+              ],
+              [
+                "As the year ends",
+                "I'm glad we know each other. Have a wonderful evening and a gentle start tomorrow.",
+              ],
+            ),
+            group(
+              "Light-hearted",
+              [
+                "Ten, nine, eight",
+                "You'll have to count the rest yourself tonight. I'm relying on you to stay awake.",
+              ],
+              [
+                "Final call for this year",
+                "Resolutions don't start until tomorrow. Tonight's dessert still belongs to the old year.",
+              ],
+              [
+                "Staying up late on purpose",
+                "If you're asleep by eleven, I won't tell anyone. The year will manage the last hour alone.",
+              ],
+            ),
+            group(
+              "After a hard year",
+              [
+                "This year may go now",
+                "It was a lot. You don't have to celebrate tonight, or still be awake at midnight.",
+              ],
+              [
+                "A quiet note on New Year's Eve",
+                "When it gets loud outside, I'll be thinking of you. Call me if you'd like some company.",
+              ],
+              [
+                "You made it this far",
+                "That's enough for one year. I'll walk into the next one with you.",
+              ],
+            ),
+          ],
+        },
+      ],
+      closings: ["Have a great night", "With love", "See you next year"],
     },
   },
   newyear: {

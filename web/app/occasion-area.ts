@@ -1,7 +1,7 @@
 import { Component, ElementRef, OnInit, computed, effect, inject, signal, untracked, viewChild } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { APP } from "./app-ref";
-import { inline, sealOf, lastDay } from "./dates";
+import { inline, sealOf, lastDay, lastHour, zoneCity } from "./dates";
 import { Greeting } from "./greeting";
 import { categories, kindOf, kinds, occasionDesign, type OccasionKind } from "./occasion-cards";
 import { draftOf, newOccasion } from "./occasion-editor";
@@ -74,7 +74,10 @@ export class OccasionArea implements OnInit {
     return new Date(c.occasion.start).toLocaleDateString("de-DE", { timeZone: c.person.zone, ...options });
   }
   opening(c: Entry) {
-    const last = lastDay(this.dated(c));
+    const hour = lastHour(this.dated(c));
+    // A time only means something with its place.
+    const place = c.person.zone === this.app.zone ? "" : " (Ortszeit " + zoneCity(c.person.zone) + ")";
+    const last = lastDay(this.dated(c)) + (hour && ", " + hour + place);
     if (this.active(c)) return "Der Kartenlink gilt bis " + last + ".";
     const first = this.date(c, { day: "numeric", month: "long" });
     return this.date(c) + "." + (first === last ? "" : " Der Kartenlink gilt bis " + last + ".");

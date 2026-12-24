@@ -1,5 +1,15 @@
 /* Occasion cards: two designs per collection, their colours and what is
    tied around or printed on the envelope. */
+.candlelight {
+  --card: #14323d;
+  --text: #f7ecd9;
+  --gold: #f0bd6e;
+}
+.parcel {
+  --card: #dcc09a;
+  --text: #3a2416;
+  --gold: #8f1f2b;
+}
 .fir {
   --card: #1f3a2e;
   --text: #f3ead7;
@@ -9,6 +19,16 @@
   --card: #8c2f24;
   --text: #fbeee0;
   --gold: #e8bd7a;
+}
+.sparkler {
+  --card: #19181d;
+  --text: #fbf3e4;
+  --gold: #f2c46d;
+}
+.fireworks {
+  --card: #461a41;
+  --text: #fdeeea;
+  --gold: #f2b98a;
 }
 .midnight {
   --card: #1b1f3b;
@@ -73,6 +93,24 @@
   background:
     linear-gradient(var(--gold), var(--gold)) 50% 0 / 2px 100% no-repeat,
     linear-gradient(var(--gold), var(--gold)) 0 58% / 100% 2px no-repeat;
+}
+/* A satin ribbon, darker towards its edges. */
+.trim-ribbon .mail-trim {
+  --satin: color-mix(in srgb, var(--gold) 72%, var(--card)), var(--gold) 22% 78%, color-mix(in srgb, var(--gold) 72%, var(--card));
+  background:
+    linear-gradient(90deg, var(--satin)) 50% 0 / 20px 100% no-repeat,
+    linear-gradient(var(--satin)) 0 58% / 100% 20px no-repeat;
+}
+/* Paper confetti, denser towards the lower edge. */
+.trim-confetti .mail-trim {
+  --pale: color-mix(in srgb, var(--text) 82%, var(--card));
+  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+  background:
+    radial-gradient(1.8px 5px at 24% 30%, var(--gold) 92%, transparent) 0 0 / 53px 37px,
+    radial-gradient(5px 1.8px at 70% 62%, var(--gold) 92%, transparent) 0 0 / 47px 41px,
+    radial-gradient(1.8px 5px at 58% 40%, var(--pale) 92%, transparent) 9px 6px / 71px 43px,
+    radial-gradient(5px 1.8px at 34% 70%, var(--pale) 92%, transparent) 17px 0 / 61px 53px;
+  mask-image: linear-gradient(to top, #000 12%, transparent 62%);
 }
 .trim-band .mail-trim {
   inset: 47% 0 auto;

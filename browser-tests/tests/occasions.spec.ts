@@ -190,3 +190,53 @@ test("Ein erneuerter Link macht den alten ungültig", async ({ page, allowed }) 
   await page.goto(CARDS + "/#c/" + account.people[0].occasions[0]);
   await expect(page.getByRole("alert")).toContainText("gerade nicht verfügbar");
 });
+
+test("Heiligabend und Silvester: eigene Karten, Texte und Gültigkeit", async ({ page }) => {
+  await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5 }] }));
+  await area(page);
+  await page.getByRole("button", { name: "Silvester" }).click();
+  await expect(card(page)).toHaveClass(/\bsparkler\b/);
+  await expect(card(page)).toContainText("Guten Rutsch");
+  await expect(page.getByText(/am 31\. Dezember und bis 01:00 Uhr am Neujahrstag/)).toBeVisible();
+  await kind(page).selectOption({ label: "Neujahr" });
+  await expect(card(page)).toHaveClass(/\bmidnight\b/);
+  await expect(card(page)).not.toContainText("Rutsch");
+  await expect(page.getByText("Der Link gilt vom 1. bis 6. Januar.")).toBeVisible();
+  await kind(page).selectOption({ label: "Heiligabend" });
+  await expect(card(page)).toHaveClass(/\bcandlelight\b/);
+  await expect(card(page)).toContainText("Heiligabend");
+  await expect(page.getByText("Der Link gilt nur am 24. Dezember.")).toBeVisible();
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByRole("heading", { name: /Heiligabend$/ })).toBeVisible();
+});
+
+// The dates are invented in the answer of the server, the clock in the browser.
+for (const [zone, end, place] of [["Europe/Berlin", "2027-01-01T01:00:00+01:00", ""], ["Asia/Tokyo", "2027-01-01T01:00:00+09:00", " (Ortszeit Tokyo)"]])
+  test("Silvester gilt bis 01:00 Uhr am Neujahrstag: " + zone, async ({ page }) => {
+    const start = end!.replace("2027-01-01T01", "2026-12-31T00");
+    await page.route("**/api/state", async (route) => {
+      const response = await route.fetch();
+      const json = await response.json();
+      Object.assign(json.people[0], { zone });
+      Object.assign(json.people[0].occasions[0], { year: 2026, start, expires: end, past: false });
+      await route.fulfill({ json });
+    });
+    const at = async (time: string) => {
+      await page.clock.setFixedTime(new Date(Date.parse(end!) + Date.parse("1970-01-01T" + time + "Z") - 3600000));
+      await page.reload();
+      await area(page);
+    };
+    await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 40, zone, occasions: [{ kind: "silvester" }] }] }));
+    const lead = page.getByRole("group", { name: /Silvester/ });
+    await page.clock.setFixedTime(new Date(Date.parse(start) - 3600000));
+    await page.reload();
+    await area(page);
+    await expect(lead).toContainText("Morgen ist Silvester");
+    await expect(lead).toContainText("Donnerstag, 31. Dezember. Der Kartenlink gilt bis 1. Januar, 01:00\u00a0Uhr" + place + ".");
+    await expect(lead.getByRole("button", { name: /^Karte teilen/ })).toHaveCount(0);
+    await at("00:59:59");
+    await expect(lead).toContainText("Silvester, noch bis 01:00\u00a0Uhr");
+    await expect(lead.getByRole("button", { name: /^Karte teilen/ })).toHaveCount(1);
+    await at("01:00:00");
+    await expect(lead.getByRole("button", { name: /^Karte teilen/ })).toHaveCount(0);
+  });

@@ -45,6 +45,8 @@ Ergebnis eintragen: ok, Fehler oder nicht geprüft (bisher „keine Angabe“), 
 | 23 | „7 Tage vorher“ bei einer Person mit Geburtstag in 3 Tagen wählen | heute keine Mitteilung, am Geburtstag wie gewohnt | keine Angabe | keine Angabe | keine Angabe |
 | 24 | Drei Personen mit Weihnachten, am 24. Dezember | eine Mitteilung „Heute ist Heiligabend.“, ein Tipp öffnet den Bereich „Anlässe“ | keine Angabe | keine Angabe | keine Angabe |
 | 25 | Karte eines Anlasses teilen und auf einem anderen Handy über mobile Daten öffnen | Umschlag und Karte des Anlasses, in der gewählten Sprache, ohne Geburtstagstext | keine Angabe | keine Angabe | keine Angabe |
+| 26 | Silvester eintragen, das Handy am 31. Dezember vor der eingestellten Uhrzeit ausschalten und zwischen 00:00 und 01:00 Uhr wieder einschalten | eine Mitteilung „Deine Silvesterkarten sind bereit.“, um Mitternacht keine weitere | keine Angabe | keine Angabe | keine Angabe |
+| 27 | Silvesterkarte am 1. Januar um 00:30 Uhr und nach 01:00 Uhr öffnen | um 00:30 Uhr geht sie auf, danach nicht mehr | keine Angabe | keine Angabe | keine Angabe |
 
 Zu jedem Durchlauf notieren: Datum, Gerät, Systemversion, Browserversion, Commit.
 

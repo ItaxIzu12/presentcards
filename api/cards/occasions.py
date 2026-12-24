@@ -27,7 +27,9 @@ from . import senders
 
 # Designs per occasion, the first one is the default. Same lists as in
 # web/app/occasion-cards.ts, compared by scripts/check_designs.py.
+HOLY_EVE = ("candlelight", "parcel")
 FESTIVE = ("fir", "starlight")
+COUNTDOWN = ("sparkler", "fireworks")
 TURN = ("midnight", "firstlight")
 VOWS = ("wreath", "rings")
 LOVE = ("rosewood", "lantern")
@@ -36,7 +38,9 @@ PERSONAL = ("horizon", "paperboat")
 # How each occasion gets its date: "fixed" and "movable" need none, "yearly"
 # is a day and month, "once" has a year as well, "either" leaves the choice.
 KINDS = {
+    "holyeve": ("fixed", HOLY_EVE),
     "christmas": ("fixed", FESTIVE),
+    "silvester": ("fixed", COUNTDOWN),
     "newyear": ("fixed", TURN),
     "marriage": ("once", VOWS),
     "wedding": ("yearly", LOVE),  # the anniversary; its name is older than "marriage"
@@ -47,7 +51,7 @@ KINDS = {
     "nameday": ("yearly", PERSONAL),
     "custom": ("either", PERSONAL),
 }
-FIXED = {"christmas": (24, 12), "newyear": (1, 1)}
+FIXED = {"holyeve": (24, 12), "christmas": (24, 12), "silvester": (31, 12), "newyear": (1, 1)}
 LABELLED = ("custom", "milestone")
 # Everyone knows these dates, so a notification may name them without a name.
 PUBLIC = (*FIXED, *MOVABLE)
@@ -222,7 +226,8 @@ def save(user, person_id, occasion_id, fields, opened=None):
         for name, value in fields.items():
             setattr(occasion, name, value)
         if "theme" not in fields and occasion.theme not in KINDS[occasion.kind][1]:
-            occasion.theme = ""
+            # Written out, because a previous release has no default for newer kinds.
+            occasion.theme = KINDS[occasion.kind][1][0] if occasion.kind in FIXED else ""
         current = occurrence(occasion, t)
         if not current:
             return problem("Dieser Tag ist schon vorbei. Wähle ein Datum in der Zukunft.")

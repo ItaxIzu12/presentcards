@@ -2,7 +2,8 @@
 
 The worker and the API share these rules, so the reminders tab shows exactly
 what the worker will do. Times are aware datetimes; a card is valid from
-00:00 on the birthday until 00:01 the next day in the person's time zone.
+00:00 on the birthday until 00:01 the next day in the person's time zone. The
+windows of other occasions are decided in calendar.py.
 """
 import re
 import secrets
@@ -13,7 +14,7 @@ from zoneinfo import ZoneInfo
 from django.db import IntegrityError, transaction
 from django.utils.crypto import salted_hmac
 
-from .calendar import ahead, birthday, happens, window
+from .calendar import ahead, birthday, happens, latest_hour, window
 from .models import EarlyNotice, EarlyReminder, Notice, Occasion, OccasionNotice, Person
 
 # A claimed reminder is resent if its worker has not finished after this long.
@@ -117,14 +118,14 @@ def plan(d, p, t):
         # Far enough east the card is over before the chosen hour here (20:00
         # in Berlin for someone in Shanghai). Then the same hour on the last
         # day that still falls within the card's 24 hours counts.
-        day = start.date()
+        day, latest = start.date(), latest_hour(p, year)
         while True:
             mine = (
                 datetime.combine(day, datetime.min.time(), ZoneInfo(d.zone))
                 .replace(hour=d.hour)
                 .astimezone(timezone.utc)
             )
-            if mine < end:
+            if mine < latest:
                 break
             day -= timedelta(days=1)
         theirs = start.replace(hour=8 if d.mode == "smart" else d.hour).astimezone(timezone.utc)
