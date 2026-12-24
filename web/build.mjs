@@ -28,7 +28,7 @@ const { metafile } = await build({
 });
 // Recipients must not load anything of the account side. A new module for the
 // card page is added here on purpose or not at all.
-const cardModules = ["card", "app/public-card", "app/greeting", "app/symbols", "app/scene", "app/designs", "app/dates", "app/occasion-cards"];
+const cardModules = ["card", "app/public-card", "app/greeting", "app/ink", "app/symbols", "app/scene", "app/designs", "app/dates", "app/occasion-cards"];
 const extra = Object.keys(metafile.outputs["dist/card.js"].inputs).filter(
   (path) =>
     path.startsWith("out/")
@@ -41,6 +41,8 @@ for (const [pkg, font] of [
   ["@fontsource-variable", "fraunces"],
   ["@fontsource-variable", "dm-sans"],
   ["@fontsource", "great-vibes"],
+  ["@fontsource", "caveat"],
+  ["@fontsource", "sacramento"],
 ]) {
   const base = "node_modules/" + pkg + "/" + font + "/";
   copy(
@@ -48,7 +50,7 @@ for (const [pkg, font] of [
       "files/" +
       font +
       "-latin-" +
-      (font === "great-vibes" ? "400" : "wght") +
+      (pkg === "@fontsource" ? "400" : "wght") +
       "-normal.woff2",
     "dist/" + font + ".woff2",
   );

@@ -1,0 +1,75 @@
+<fieldset class="senders" aria-describedby="senders-hint">
+  <legend>Unterschrift</legend>
+  <p class="field-hint" id="senders-hint">
+    Freiwillig. Steht am Ende der Karte, auch von mehreren. Sie ist reine Gestaltung und keine rechtsgültige
+    elektronische Unterschrift.
+  </p>
+  @for (s of list; track s) {
+    <div class="sender" role="group" [attr.aria-label]="which($index)">
+      <div class="sender-name">
+        <label
+          >{{ list.length > 1 ? "Absender " + ($index + 1) : "Absender" }}<input
+            autocomplete="off"
+            maxlength="60"
+            [id]="'sender-' + $index"
+            [placeholder]="language === 'en' ? 'Anna' : 'Deine Anna'"
+            [value]="s.name"
+            [attr.aria-invalid]="nameMissing(s) || null"
+            [attr.aria-describedby]="nameMissing(s) ? 'sender-missing-' + $index : null"
+            (input)="s.name = $any($event.target).value"
+        /></label>
+        <button
+          type="button"
+          class="icon"
+          title="Entfernen"
+          [attr.aria-label]="which($index) + ' entfernen'"
+          (click)="remove($index)"
+        >
+          <i class="trash" aria-hidden="true"></i>
+        </button>
+      </div>
+      @if (nameMissing(s)) {
+        <p class="field-hint missing" [id]="'sender-missing-' + $index">
+          Bitte einen Namen eintragen. Vorleseprogramme lesen ihn statt der Zeichnung vor.
+        </p>
+      }
+      <div class="sender-styles" role="radiogroup" aria-label="Darstellung">
+        @for (style of styles; track style.id) {
+          <label
+            ><input
+              type="radio"
+              [name]="'sender-style-' + list.indexOf(s)"
+              [checked]="s.style === style.id"
+              (change)="s.style = style.id"
+            />
+            <span>{{ style.title }}</span>
+            @if (style.id === "drawn") {
+              <i class="pencil" aria-hidden="true"></i>
+            } @else {
+              <b [class]="'hand-' + style.id" [class.foreign]="otherScript(s.name)" aria-hidden="true">{{
+                s.name.trim() || "Anna"
+              }}</b>
+            }
+          </label>
+        }
+      </div>
+      @if (s.style === "drawn") {
+        <pc-ink-pad
+          [value]="s.drawing"
+          [label]="'Zeichenfläche für ' + which($index)"
+          (valueChange)="s.drawing = $event"
+        ></pc-ink-pad>
+        @if (!s.drawing) {
+          <p class="field-hint">Solange hier nichts steht, erscheint der Name in Handschrift.</p>
+        }
+      }
+    </div>
+  }
+  @if (list.length < limit) {
+    <button type="button" class="light sender-add" (click)="add()">
+      <i class="plus" aria-hidden="true"></i>{{ list.length ? "Weiteren Absender hinzufügen" : "Absender hinzufügen" }}
+    </button>
+  } @else {
+    <p class="field-hint">Mehr als {{ limit }} Absender passen nicht auf eine Karte.</p>
+  }
+</fieldset>

@@ -18,19 +18,22 @@ import {
 } from "./dates";
 import { Greeting } from "./greeting";
 import { Library } from "./library";
+import { Senders } from "./senders";
+import { sendersReady } from "./signers";
 import { Motif } from "./symbols";
 import type { Person } from "./types";
 
 /** Adding or editing a person: date, time zone, card design and greeting. */
 @Component({
   selector: "pc-editor",
-  imports: [FormsModule, Greeting, Library, Motif],
+  imports: [FormsModule, Greeting, Library, Motif, Senders],
   templateUrl: "editor.html",
 })
 export class Editor {
   app = inject(APP);
   @Input({ required: true }) p!: Person;
   earlyDays = [3, 7, 14]; // as in api/cards/early.py
+  sendersReady = sendersReady;
   fallLabel = fallLabel;
   choices = choices;
   designName = designName;

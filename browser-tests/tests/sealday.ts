@@ -7,6 +7,19 @@ import { test as base, expect, type Page } from "@playwright/test";
 export { expect };
 export const CARDS = "https://localhost:18444";
 
+export type Sender = { name: string; style: string; drawing?: string };
+/** An invented signature: a wave across the sheet and a line below it. */
+export const DRAWING = (() => {
+  const digits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  const pack = (n: number) => digits[Math.round(n) >> 6] + digits[Math.round(n) & 63];
+  const points = (n: number, at: (i: number) => [number, number]) =>
+    Array.from({ length: n }, (_, i) => at(i).map(pack).join("")).join("");
+  const name = points(110, (i) => [
+    300 + i * 11 + 90 * Math.sin(i / 3.1), 500 - (i < 24 ? 330 : 130) * Math.sin(i / 3.1 + 1.1) * Math.exp(-i / 160),
+  ]);
+  return name + " " + points(12, (i) => [380 + i * 110, 760 - 60 * Math.sin(i / 4)]);
+})();
+
 type Wanted = {
   admin?: boolean;
   people?: {
@@ -17,6 +30,7 @@ type Wanted = {
     headline?: string;
     message?: string;
     signature?: string;
+    senders?: Sender[];
     early?: 3 | 7 | 14;
     occasions?: {
       kind: string;

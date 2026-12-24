@@ -16,8 +16,26 @@
 </div>
 <p>{{ p.message.trim() || standard.message }}</p>
 <div class="card-signoff">{{ p.closing?.trim() || standard.closing }}</div>
-@if (p.signature?.trim(); as signature) {
-  <div class="card-signature" [class.foreign]="otherScript(signature)">{{ signature }}</div>
+@let senders = signers();
+@if (senders.length) {
+  <div class="card-senders" [class.several]="senders.length > 1">
+    @for (s of senders; track $index) {
+      @if (s.ink; as drawn) {
+        <svg
+          class="card-signature drawn"
+          role="img"
+          [attr.aria-label]="s.name || 'Unterschrift'"
+          [attr.viewBox]="drawn.box"
+          [attr.width]="drawn.width"
+          [attr.height]="drawn.height"
+        >
+          <path [attr.d]="drawn.d" />
+        </svg>
+      } @else {
+        <div [class]="'card-signature hand-' + s.style" [class.foreign]="otherScript(s.name)">{{ s.name }}</div>
+      }
+    }
+  </div>
 }
 @if (layoutOf(p.theme) === "mirror") {
   <pc-motif class="crest end" [theme]="p.theme"></pc-motif>

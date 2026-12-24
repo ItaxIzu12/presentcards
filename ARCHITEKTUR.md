@@ -167,7 +167,7 @@ Occasion
 
 ### 3. Privates bleibt privat
 
-Notizen, Geschenkideen und Anlässe gehören nur dem Absender. `show()` baut die öffentliche Antwort als feste Feldliste auf (`name`, `theme`, `headline`, `message`, `signature`, `expires`; bei Anlässen dazu `kind`, `language`, `closing`). Neue Felder kommen ausschließlich in den privaten Teil, und der Gateway-Test vergleicht die öffentlichen Felder exakt.
+Notizen, Geschenkideen und Anlässe gehören nur dem Absender. `show()` baut die öffentliche Antwort als feste Feldliste auf (`name`, `theme`, `headline`, `message`, `signature`, `senders`, `expires`; bei Anlässen dazu `kind`, `language`, `closing`). Neue Felder kommen ausschließlich in den privaten Teil, und der Gateway-Test vergleicht die öffentlichen Felder exakt.
 
 Texte liegen unverschlüsselt in der Datenbank. Wer den Server verwaltet, kann sie lesen. Das muss in der Datenschutzerklärung stehen, bevor es Notizen gibt. Der Entwurf dafür steht in [PERSOENLICHER-KONTEXT.md](PERSOENLICHER-KONTEXT.md).
 
@@ -187,7 +187,7 @@ Bestehende Pfade bleiben, weil installierte Apps sie nutzen. Neue Bereiche bekom
 
 - Je Bildschirm eine Komponente, kein Router-Umbau. Die Bereiche haben heute Nummern (`tab === 2`). Vor einem fünften Bereich bekommen sie Namen.
 - Die Empfängerkarte hat einen eigenen Einstieg ohne Verwaltungscode (umgesetzt).
-- Das Designsystem bleibt: Farbvariablen aus `01-base.css`, DM Sans für die Oberfläche, Fraunces und Great Vibes für Karten, höchstens fünf Einträge in der Navigation.
+- Das Designsystem bleibt: Farbvariablen aus `01-base.css`, DM Sans für die Oberfläche, Fraunces und Great Vibes für Karten, dazu Caveat und Sacramento nur für Unterschriften, höchstens fünf Einträge in der Navigation.
 
 ### 8. Bewusst nicht vorgesehen
 
@@ -196,6 +196,33 @@ Bestehende Pfade bleiben, weil installierte Apps sie nutzen. Neue Bereiche bekom
 - Offline-Cache für private Daten, weil gemeinsam genutzte Geräte sie sonst behalten
 - native Apps
 - öffentliche Registrierung ohne Einladung, bis R3 gelöst ist
+
+### 9. Unterschriften und Absender
+
+Umgesetzt in `api/cards/senders.py`, `web/app/senders.ts` und `web/app/ink.ts`.
+
+```text
+Signer
+  person | occasion   → genau eine Karte (Prüfregel in der Datenbank, löscht mit)
+  position
+  name                höchstens 60 Zeichen, auch bei einer Zeichnung Pflicht
+  style               vibes, caveat, sacramento oder drawn
+  drawing             nur bei drawn, höchstens 1.400 Zeichen
+```
+
+- **Reine Gestaltung:** keine elektronische Signatur im rechtlichen Sinn. Der Editor sagt das.
+- **Zeichnung als Linien:** kein Bild, kein SVG vom Nutzer. Gespeichert werden Punkte auf einem Raster von 2000 mal 1000, zwei Zeichen je Zahl. Druck, Geschwindigkeit und Zeit werden nicht erfasst. Der Server prüft Format und Wertebereich, die Karte rechnet daraus einen Pfad in ihrer Schriftfarbe.
+- **Grenzen:** sechs Absender. Damit passt auch die größte Karte in eine Anfrage von 16 KB.
+- **Altes Feld `signature`:** enthält die Namen als Text, gekürzt auf 60 Zeichen. Weicht es von den Absendern ab, hat eine ältere Version zuletzt geschrieben, und der Text gilt.
+- **Löschen:** zusammen mit den Texten, sobald die Karte abgelaufen ist.
+
+**Gemeinsam unterschreiben (vorbereitet, nicht umgesetzt).** Andere sollen später über einen geschützten Link selbst unterschreiben können. Dafür ist jeder Absender eine eigene Zeile. Es fehlen noch:
+
+1. eine Tabelle für Einladungen nach dem Muster von `Invite`: nur der SHA-256-Wert des Tokens, Karte, Kartenjahr, Ablauf spätestens mit der Karte, widerrufbar
+2. eine leere Spalte an `Signer`, die auf die Einladung zeigt. `store()` ersetzt heute alle Zeilen der Karte und muss solche Zeilen dann stehen lassen
+3. eigene öffentliche Routen mit Besucherlimit, freigegeben in `public_urls.py`, `Caddyfile.public` und im Gateway-Test. Eingeladene sehen den Namen auf der Karte, aber weder Nachricht noch andere Absender
+4. eine Freigabe durch den Ersteller, bevor eine fremde Unterschrift auf der Karte erscheint
+5. eine eigene Seite. `ink.ts` und `ink-pad.ts` hängen nicht an der Verwaltung und lassen sich dort verwenden
 
 ## Migrationen und Rückweg
 

@@ -1,10 +1,11 @@
 import { Component, Input } from "@angular/core";
 import { layoutOf } from "./designs";
 import { otherScript } from "./dates";
+import { ink } from "./ink";
 import { kindOf, occasionDesign } from "./occasion-cards";
 import { Scene } from "./scene";
 import { CardSymbol, Motif } from "./symbols";
-import type { Card } from "./types";
+import type { Card, Sender } from "./types";
 
 /**
  * The card itself, used on the public page, in the editors and previews.
@@ -28,6 +29,18 @@ export class Greeting {
   otherScript = otherScript;
   symbol() {
     return this.p.kind ? occasionDesign(this.p.theme).symbol : "birthday";
+  }
+  /** Unfinished rows in an editor stay away; a server without senders sends only the text. */
+  signers() {
+    const { senders, signature } = this.p;
+    const list: Sender[] = senders ?? (signature ? [{ name: signature, style: "vibes", drawing: "" }] : []);
+    return list
+      .map((s) => ({
+        name: s.name.trim(),
+        style: s.style === "drawn" ? "vibes" : s.style,
+        ink: s.style === "drawn" ? ink(s.drawing, list.length > 1) : null,
+      }))
+      .filter((s) => s.name || s.ink);
   }
   /** Stands in for every part of the card the sender left empty. */
   wording() {

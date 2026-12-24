@@ -198,7 +198,7 @@ class OccasionApiTests(Base):
                          dict(kind="custom", label="Einzug in Wien", day=1, month=5))
         self.assertEqual(set(first), {
             "id", "kind", "label", "day", "month", "year", "start", "expires", "once", "past", "region",
-            "recipient", "theme", "language", "headline", "message", "closing", "signature", "link"})
+            "recipient", "theme", "language", "headline", "message", "closing", "signature", "senders", "link"})
         changed = self.occasions(self.save(id=first["id"], kind="nameday", label="", day=2))
         self.assertEqual([(o["kind"], o["label"], o["day"]) for o in changed],
                          [("nameday", "", 2), ("wedding", "", 12)])
@@ -234,7 +234,7 @@ class OccasionApiTests(Base):
             link = self.client.get("/api/state", secure=True).json()["people"][0]["link"]
             Bucket.objects.all().delete()
             card = post(self.client, "/api/card", link=link).json()
-        self.assertEqual(set(card), {"name", "theme", "headline", "message", "signature", "expires"})
+        self.assertEqual(set(card), {"name", "theme", "headline", "message", "signature", "senders", "expires"})
 
 
 class OccasionDatabaseTests(TransactionTestCase):

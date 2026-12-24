@@ -1,0 +1,142 @@
+/* Senders in the editors: name, handwriting and the sheet to sign on. */
+.senders {
+  margin-top: 28px;
+}
+.senders legend {
+  font-size: 14px;
+  font-weight: 500;
+}
+.sender {
+  margin-top: 16px;
+  padding: 4px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.sender-name {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+.sender-name label {
+  flex: 1;
+  min-width: 0;
+  margin-top: 12px;
+}
+.sender-name button {
+  margin-right: -10px;
+}
+.senders .missing {
+  color: var(--primary);
+}
+.sender-styles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+.sender-styles label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 76px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.sender-styles label:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--tint);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.sender-styles label:has(input:focus-visible) {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.sender-styles input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.sender-styles span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.sender-styles label:has(input:checked) span {
+  color: var(--primary);
+}
+.sender-styles b {
+  overflow: hidden;
+  padding: 0 2px;
+  font: 400 25px / 1.4 Script, cursive;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sender-styles .hand-caveat {
+  font-family: Caveat, cursive;
+}
+.sender-styles .hand-sacramento {
+  font-family: Sacramento, cursive;
+  font-size: 28px;
+  line-height: 1.25;
+}
+.sender-styles b.foreign {
+  font: 500 18px / 1.9 F, serif;
+}
+.sender-styles i {
+  width: 22px;
+  height: 22px;
+  margin-top: 6px;
+}
+.ink-pad {
+  position: relative;
+  max-width: 380px; /* wider, the two lines of the nib would part */
+  margin-top: 16px;
+}
+.ink-pad svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: crosshair;
+  touch-action: none; /* a stroke is not a scroll */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ink-pad .baseline {
+  stroke: var(--line);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.ink-pad > span {
+  position: absolute;
+  inset: 0 16px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  text-align: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+.ink-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.sender-add {
+  margin-top: 16px;
+}
+.trash {
+  --icon: url(/trash-2.svg);
+}

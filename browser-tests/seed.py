@@ -15,6 +15,7 @@ from django.conf import settings
 from django.contrib.auth import BACKEND_SESSION_KEY, HASH_SESSION_KEY, SESSION_KEY
 from django.contrib.auth.models import User
 from django.utils.timezone import now
+from cards import senders
 from cards.calendar import occasion_token, occurrence, token
 from cards.models import Bucket, EarlyReminder, Occasion, Person
 from cards.occasions import FIXED, KINDS
@@ -32,10 +33,14 @@ for entry in wanted.get("people", []):
                     zone=entry.get("zone", "Europe/Berlin"), theme=entry.get("theme", "bordeaux"),
                     headline=entry.get("headline", ""), message=entry.get("message", ""),
                     signature=entry.get("signature", ""))
+    signers = senders.cleaned(entry["senders"]) if "senders" in entry else None
+    if signers:
+        person.signature = senders.summary(signers)
     year, _, expiry = occurrence(person, now())
     if person.headline or person.message or person.signature:
         person.message_until = expiry
     person.save()
+    senders.store(person, signers)
     if entry.get("early"):
         EarlyReminder.objects.create(person=person, days=entry["early"])
     links = []

@@ -130,7 +130,7 @@
 .guest .greeting .card-signoff {
   animation: words-in 800ms var(--out) 3.1s both;
 }
-.guest .greeting .card-signature {
+.guest .greeting .card-senders {
   animation: words-in 900ms var(--out) 3.4s both;
 }
 .guest .greeting .crest {

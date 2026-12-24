@@ -187,18 +187,8 @@
           <option [value]="closing"></option>
         }
       </datalist>
-      <label
-        >Unterschrift<input
-          name="signature"
-          maxlength="60"
-          aria-describedby="signature-hint"
-          [placeholder]="d.language === 'en' ? 'Anna' : 'Deine Anna'"
-          [(ngModel)]="d.signature"
-      /></label>
-      <p class="field-hint" id="signature-hint">
-        Freiwillig. Steht als letzte Zeile auf der Karte.
-      </p>
-      <p class="field-hint">Sobald der Link abgelaufen ist, löscht Sealday Text und Unterschrift.</p>
+      <pc-senders [list]="d.senders" [language]="d.language"></pc-senders>
+      <p class="field-hint">Sobald der Link abgelaufen ist, löscht Sealday Text und Unterschriften.</p>
     </div>
   </div>
   <div class="editor-preview">

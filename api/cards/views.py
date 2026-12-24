@@ -19,7 +19,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_GET
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from .models import CardEvent, EarlyReminder, Invite, Notice, Occasion, Person, Device, WorkerState
-from . import accounts, early, limit, occasions, own_account, reminders, statistics
+from . import accounts, early, limit, occasions, own_account, reminders, senders, statistics
 from .push import subscription_keys
 from pywebpush import webpush, WebPushException
 from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES_2
@@ -46,7 +46,7 @@ def summaries(user, t):
 
 def people_of(user):
     return Person.objects.filter(owner=user).order_by("month", "day").select_related("early").prefetch_related(
-        Prefetch("occasion_set", Occasion.objects.order_by("month", "day", "pk")))
+        "signers", Prefetch("occasion_set", Occasion.objects.order_by("month", "day", "pk").prefetch_related("signers")))
 
 
 def show(p, t, private=False, summary=None):
@@ -57,6 +57,7 @@ def show(p, t, private=False, summary=None):
         headline=p.headline if p.message_until and p.message_until > t else "",
         message=p.message if p.message_until and p.message_until > t else "",
         signature=p.signature if p.message_until and p.message_until > t else "",
+        senders=senders.show(p, p.message_until and p.message_until > t),
         expires=end.isoformat(),
     )
     if private:
@@ -107,6 +108,13 @@ def state(r):
         cursor.execute("""
             SELECT string_agg(e.id::text || ':' || e.xmin::text, ',' ORDER BY e.id)
             FROM cards_earlyreminder e JOIN cards_person p ON p.id = e.person_id
+            WHERE p.owner_id = %s
+        """, [r.user.pk])
+        versions = (*versions, cursor.fetchone()[0])
+        cursor.execute("""
+            SELECT string_agg(s.id::text || ':' || s.xmin::text, ',' ORDER BY s.id)
+            FROM cards_signer s LEFT JOIN cards_occasion o ON o.id = s.occasion_id
+            JOIN cards_person p ON p.id = COALESCE(s.person_id, o.person_id)
             WHERE p.owner_id = %s
         """, [r.user.pk])
         versions = (*versions, cursor.fetchone()[0])
@@ -281,6 +289,7 @@ def action(r, op):
                 zone = ZoneInfo(string(d, "zone", 64)).key
                 name = string(d, "name", 80).strip()
                 days = early.wanted(d)
+                signers = senders.wanted(d)
                 moved = bool(p.pk) and (p.day, p.month) != (day, month)
                 new_zone = bool(p.pk) and p.zone != zone
                 rezoned = new_zone and not moved
@@ -308,9 +317,14 @@ def action(r, op):
                 p.rotation_start = None if mode == "fixed" else year
                 p.headline = string(d, "headline", 90).strip() if d.get("headline") else ""
                 p.message = string(d, "message", 1200) if d.get("message") else ""
-                p.signature = " ".join(string(d, "signature", 60).split()) if d.get("signature") else ""
+                if signers is not None:
+                    p.signature = senders.summary(signers)
+                else:
+                    p.signature = " ".join(string(d, "signature", 60).split()) if d.get("signature") else ""
                 p.message_until = expiry if p.message or p.headline or p.signature else None
-                p.save()
+                with transaction.atomic():
+                    p.save()
+                    senders.store(p, signers)
                 if new_zone:
                     occasions.rezoned(p, now())
                 early.save(p, days, now(), moved, new_zone)

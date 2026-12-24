@@ -93,13 +93,54 @@ pc-card-symbol svg {
   margin-top: 28px;
   font: 500 17px / 1.5 F, serif;
 }
-/* The sender's own name, written by hand under the closing. */
-.card-signature {
+/* The senders, written by hand under the closing. */
+.card-senders {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 22px;
+  max-width: 100%;
   margin-top: 2px;
+}
+.card-signature {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   padding: 0.1em 0.2em 0;
   font: 400 clamp(32px, 6vw, 38px) / 1.35 Script, cursive;
 }
-.card-signature.foreign {
+.card-signature.hand-caveat {
+  font: 400 clamp(29px, 5.4vw, 34px) / 1.35 Caveat, cursive;
+}
+.card-signature.hand-sacramento {
+  font: 400 clamp(35px, 6.4vw, 41px) / 1.3 Sacramento, cursive;
+}
+.several .card-signature:not(.drawn) {
+  font-size: 28px;
+}
+.several .card-signature.hand-caveat {
+  font-size: 26px;
+}
+.several .card-signature.hand-sacramento {
+  font-size: 32px;
+}
+.card-signature.drawn {
+  display: block;
+  height: auto;
+  margin-top: 8px;
+  padding: 0;
+}
+.card-signature path,
+.ink-pad .line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.card-signature.foreign,
+.several .card-signature.foreign {
   font: 500 clamp(19px, 3vw, 23px) / 1.5 F, serif;
 }
 
@@ -120,6 +161,9 @@ pc-card-symbol svg {
 .greeting:is([data-layout="corner"], [data-layout="base"], [data-layout="side"], [data-layout="side-end"], .alpine, .paperboat) {
   align-items: flex-start;
   text-align: left;
+}
+.greeting:is([data-layout="corner"], [data-layout="base"], [data-layout="side"], [data-layout="side-end"], .alpine, .paperboat) .card-senders {
+  justify-content: flex-start;
 }
 .greeting:is([data-layout="corner"], [data-layout="base"], [data-layout="side"], [data-layout="side-end"], .alpine, .paperboat) .card-signature {
   padding-left: 0;

@@ -29,7 +29,8 @@ test("Unterschrift aus dem Editor steht auf der Karte", async ({ page }) => {
   await page.getByRole("combobox", { name: "Für wen" }).selectOption({ label: "Familie" });
   await page.getByRole("button", { name: "Geschwister", exact: true }).click();
   await page.getByRole("button", { name: "Variante 1 übernehmen" }).click();
-  await page.getByLabel("Unterschrift").fill("Deine Anna");
+  await page.getByRole("button", { name: "Absender hinzufügen" }).click();
+  await page.getByRole("textbox", { name: "Absender" }).fill("Deine Anna");
   await expect(page.locator(".editor-preview .card-signature")).toHaveText("Deine Anna");
   await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.getByRole("status")).toBeVisible();
