@@ -1,6 +1,7 @@
 """Occasions besides the birthday, each with a card of its own.
 
-An occasion belongs to a person and uses that person's time zone. When it
+An occasion is for a saved person and uses that person's name and time zone, or
+for a recipient of its own with both entered here, never for both. When it
 takes place and how long its card is open is decided in calendar.py.
 Reminders follow the same rules as birthdays (reminders.py) but live in their
 own table: a previous release would take an occasion's row for the birthday's.
@@ -13,8 +14,11 @@ import re
 import secrets
 import uuid
 from datetime import date
+from zoneinfo import ZoneInfo
 
+from django.contrib.auth.models import User
 from django.db import transaction
+from django.db.models import Q
 from django.http import JsonResponse
 from django.utils.timezone import now
 from django.views.decorators.cache import never_cache
@@ -59,9 +63,10 @@ PUBLIC = (*FIXED, *MOVABLE)
 SHARED = tuple(FIXED)
 REGIONS = ("de", "at", "ch")
 LANGUAGES = ("de", "en")
-LIMIT = 10
+LIMIT = 10  # per person
+OWN_LIMIT = 50  # per account, for recipients without a person
 CARD = {"recipient": 80, "headline": 90, "message": 1200, "closing": 60, "signature": 60}
-FIELDS = {"person", "id", "kind", "label", "day", "month", "year", "region", "occurrence",
+FIELDS = {"person", "zone", "id", "kind", "label", "day", "month", "year", "region", "occurrence",
           "theme", "language", "senders", *CARD}
 
 
@@ -90,12 +95,18 @@ def show(o, t):
                 link=occasion_token(o, year) if now_or_next else "")
 
 
+def without_person(user, t):
+    """The account's occasions for recipients of their own, as shown to the owner."""
+    rows = Occasion.objects.filter(account=user).order_by("month", "day", "pk").prefetch_related("signers")
+    return [dict(show(o, t), zone=o.own_zone) for o in rows]
+
+
 def public_card(link):
     """The card behind a full, current link, or None. Never the label."""
     if not re.fullmatch(r"o[1-9]\d{0,17}\.\d{4}\.[0-9a-f]{64}", link):
         return None
-    o = (Occasion.objects.filter(pk=int(link[1:].split(".")[0]), person__owner__is_active=True)
-         .select_related("person").first())
+    o = (Occasion.objects.filter(Q(person__owner__is_active=True) | Q(account__is_active=True),
+                                 pk=int(link[1:].split(".")[0])).select_related("person").first())
     t = now()
     current = occurrence(o, t) if o else None
     if not current:
@@ -103,7 +114,7 @@ def public_card(link):
     year, start, end = current
     if not secrets.compare_digest(occasion_token(o, year), link) or not start <= t < end:
         return None
-    return dict(card(o, t), name=o.recipient or o.person.name, expires=end.isoformat())
+    return dict(card(o, t), name=o.recipient or o.name, expires=end.isoformat())
 
 
 def number(value, low, high):
@@ -120,6 +131,12 @@ def text(value, limit, lines=False):
     if len(value) > limit:
         raise ValueError
     return value
+
+
+def time_zone(value):
+    if not isinstance(value, str) or not 1 <= len(value) <= 64:
+        raise ValueError
+    return ZoneInfo(value).key  # an unknown one is a KeyError
 
 
 def cleaned(data):
@@ -182,18 +199,23 @@ def change(request, operation):
         if operation == "delete":
             if set(data) != {"id"}:
                 raise ValueError
-            Occasion.objects.get(pk=number(data["id"], 1, 10**18), person__owner=request.user).delete()
+            Occasion.of(request.user).get(pk=number(data["id"], 1, 10**18)).delete()
         elif operation == "renew":
             if set(data) != {"id"}:
                 raise ValueError
-            o = Occasion.objects.get(pk=number(data["id"], 1, 10**18), person__owner=request.user)
+            o = Occasion.of(request.user).get(pk=number(data["id"], 1, 10**18))
             o.salt = uuid.uuid4()
             o.save(update_fields=["salt"])
         else:
-            if not {"person", "kind"} <= set(data) <= FIELDS:
+            # A person or a time zone of its own, never both and never neither.
+            if not {"kind"} <= set(data) <= FIELDS or ("person" in data) == ("zone" in data):
                 raise ValueError
             fields = cleaned(data)
-            refusal = save(request.user, number(data["person"], 1, 10**18),
+            if "zone" in data:
+                fields["own_zone"] = time_zone(data["zone"])
+                if not fields.get("recipient"):
+                    raise ValueError
+            refusal = save(request.user, number(data["person"], 1, 10**18) if "person" in data else None,
                            number(data["id"], 1, 10**18) if "id" in data else None, fields,
                            data.get("occurrence"))
             if refusal:
@@ -207,24 +229,34 @@ def change(request, operation):
 
 @sensitive_variables("fields")
 def save(user, person_id, occasion_id, fields, opened=None):
+    """Create or change an occasion. Without a person it belongs to the account itself."""
     t = now()
     signers = fields.pop("senders", None)
     with transaction.atomic():
         # Locked, so parallel requests cannot pass the limit together.
-        person = Person.objects.select_for_update().get(pk=person_id, owner=user)
-        if occasion_id is None:
-            if person.occasion_set.count() >= LIMIT:
-                return problem(f"Mehr als {LIMIT} Anlässe je Person sind nicht möglich.", 409)
-            occasion, before = Occasion(person=person), None
+        if person_id is None:
+            person = None
+            User.objects.select_for_update().get(pk=user.pk)
+            others, limit, whose = Occasion.objects.filter(account=user), OWN_LIMIT, "ohne gespeicherte Person"
         else:
-            occasion = person.occasion_set.select_for_update().get(pk=occasion_id)
-            before = occurrence(occasion, t)
+            person = Person.objects.select_for_update().get(pk=person_id, owner=user)
+            others, limit, whose = person.occasion_set, LIMIT, "je Person"
+        if others.exclude(pk=occasion_id).count() >= limit:
+            return problem(f"Mehr als {limit} Anlässe {whose} sind nicht möglich.", 409)
+        if occasion_id is None:
+            occasion, before, old_zone = Occasion(person=person), None, None
+        else:
+            occasion = Occasion.of(user).select_for_update(of=("self",)).get(pk=occasion_id)
+            before, old_zone = occurrence(occasion, t), occasion.zone
             if opened is not None and (not before or before[0] != opened):
                 return problem("Der Anlass ist inzwischen vorbei. Bitte öffne ihn noch einmal.", 409)
         when = [occasion.kind, occasion.day, occasion.month, occasion.year, occasion.region]
-        if fields.get("recipient") == " ".join(person.name.split()):
+        printed = "" if occasion_id is None else occasion.recipient or occasion.name
+        # One or the other; what belonged to the previous choice goes.
+        occasion.person, occasion.account = person, None if person else user
+        occasion.own_zone = fields.pop("own_zone", "")
+        if person and fields.get("recipient", occasion.recipient) == " ".join(person.name.split()):
             fields["recipient"] = ""  # nothing of its own, so it follows the person
-        printed = occasion.recipient or person.name
         for name, value in fields.items():
             setattr(occasion, name, value)
         if "theme" not in fields and occasion.theme not in KINDS[occasion.kind][1]:
@@ -234,7 +266,7 @@ def save(user, person_id, occasion_id, fields, opened=None):
         if not current:
             return problem("Dieser Tag ist schon vorbei. Wähle ein Datum in der Zukunft.")
         moved = when != [occasion.kind, occasion.day, occasion.month, occasion.year, occasion.region]
-        if moved or printed != (occasion.recipient or person.name):
+        if moved or printed != (occasion.recipient or occasion.name):
             # Links already shared were for another day or another name.
             occasion.salt = uuid.uuid4()
         written = occasion.headline or occasion.message or occasion.closing or occasion.signature
@@ -244,11 +276,19 @@ def save(user, person_id, occasion_id, fields, opened=None):
         if moved and occasion_id is not None:
             # A new date starts with an empty history, as for birthdays.
             OccasionNotice.objects.filter(occasion=occasion, year__gte=current[0]).delete()
+        elif old_zone not in (None, occasion.zone):
+            replan(occasion, current[0])
     return None
 
 
+def replan(occasion, year):
+    """Another time zone: plan afresh, but never repeat a reminder already sent."""
+    OccasionNotice.objects.filter(occasion=occasion, year__gte=year).exclude(
+        status__in=("sending", "delivered")).delete()
+
+
 def rezoned(person, t):
-    """The person's time zone changed: plan afresh, but never repeat one already sent."""
+    """The person's time zone changed, and with it that of the occasions."""
     for occasion in person.occasion_set.all():
         current = occurrence(occasion, t)
         if not current:
@@ -256,5 +296,4 @@ def rezoned(person, t):
         if occasion.message_until:
             # The text goes with the card, and the card now ends at another moment.
             Occasion.objects.filter(pk=occasion.pk).update(message_until=current[2])
-        OccasionNotice.objects.filter(occasion=occasion, year__gte=current[0]).exclude(
-            status__in=("sending", "delivered")).delete()
+        replan(occasion, current[0])

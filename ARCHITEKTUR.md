@@ -51,7 +51,7 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 | `Person` | Name, Tag, Monat, Zeitzone, Motiv, Gruß, `salt` | ja, gehört genau einem Konto |
 | `Device` | Push-Abo mit Uhrzeit, Zeitzone, Modus | ja |
 | `Notice` | eine Erinnerung je Gerät, Person, Jahr und Art | indirekt |
-| `Occasion` | Anlass einer Person mit seiner Karte: Art, Bezeichnung, Datum, Motiv, Sprache, Texte | ja, gehört zur Person |
+| `Occasion` | Anlass mit seiner Karte: Art, Bezeichnung, Datum, Motiv, Sprache, Texte. Für eine Person oder für einen eigenen Empfänger mit Name und Zeitzone | ja, gehört zur Person oder zum Konto |
 | `OccasionNotice` | wie `Notice`, für einen Anlass | indirekt |
 | `EarlyReminder` | wie viele Tage vor dem Geburtstag zusätzlich erinnert wird. Keine Zeile heißt: gar nicht | ja, gehört zur Person |
 | `EarlyNotice` | wie `Notice`, für diese zusätzliche Erinnerung | indirekt |
@@ -149,7 +149,8 @@ Umgesetzt. Einzelheiten stehen in [ANLAESSE.md](ANLAESSE.md).
 
 ```text
 Occasion
-  person   → Person (löscht mit)
+  person   → Person (löscht mit), oder leer. Dann stattdessen:
+  account  → Konto (löscht mit), own_zone und recipient
   kind     siehe KINDS in occasions.py
   label    nur bei custom und milestone, höchstens 60 Zeichen, nie öffentlich
   day, month
@@ -159,10 +160,11 @@ Occasion
 ```
 
 - **Jahr:** steht nur bei Anlässen, die einmal stattfinden. Für „10. Hochzeitstag“ wäre eines nötig, das wird weiterhin nicht gespeichert.
+- **Empfänger:** gespeicherte Person oder eigener Name mit eigener Zeitzone, nie beides. Das prüft auch die Datenbank. `Occasion.zone`, `.name` und `.owner_id` liefern den passenden Wert, `Occasion.of(user)` alle Anlässe eines Kontos.
 - **Datum:** Muttertag und Vatertag rechnet `calendar.day_in()` für jedes Jahr aus.
 - **Zeitfenster:** `calendar.window()` arbeitet nur mit Tag, Monat und Zeitzone und lässt sich wiederverwenden. Schaltjahr und Sommerzeit bleiben an einer Stelle.
 - **Erinnerungen:** eigene Tabelle `OccasionNotice`. In `Notice` hielte die vorige Version nach einem Rückweg eine Anlass-Zeile für die Geburtstagserinnerung und würde diese nicht senden. `reminders.py` und `worker.py` arbeiten mit Person oder Anlass, die Regeln stehen nur einmal da.
-- **Löschen:** Die Fremdschlüssel beider Tabellen löschen in der Datenbank mit (`ON DELETE CASCADE`, Migration `0010`). Sonst könnte die vorige Version Personen und Geräte nicht mehr löschen. Neue Tabellen, die auf vorhandene verweisen, brauchen dasselbe.
+- **Löschen:** Die Fremdschlüssel beider Tabellen löschen in der Datenbank mit (`ON DELETE CASCADE`, Migrationen `0010` und `0018`). Sonst könnte die vorige Version Personen und Geräte nicht mehr löschen. Neue Tabellen, die auf vorhandene verweisen, brauchen dasselbe.
 - **Karten:** Links beginnen mit `o` und haben eine Signatur mit eigenem Zweck. Geburtstagslinks bleiben unberührt. Renderer, Umschlag und Öffnen sind dieselben, Texte, Motive und Verzierung nicht.
 
 ### 3. Privates bleibt privat

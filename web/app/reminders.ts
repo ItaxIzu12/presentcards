@@ -2,9 +2,12 @@ import { Component, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
 import { zoneCity } from "./dates";
-import type { NextReminder, Occasion, Person, TodayReminder } from "./types";
-import { occasionNotice, occasionTitle } from "./occasion-names";
+import type { NextReminder, Person, TodayReminder } from "./types";
+import { addressed, occasionNotice, occasionTitle, type Addressed } from "./occasion-names";
 import { workerVersion } from "./worker-version";
+
+/** A birthday, or an occasion with its recipient. */
+type Found = Pick<Person, "name" | "zone" | "start" | "expires"> & Partial<Pick<Addressed, "occasion">>;
 
 /**
  * What this device should be reminded about. Lives on the root component so
@@ -65,7 +68,7 @@ export class Reminders {
   // Today's reminders on this device, as the server last reported them.
   today = signal<TodayReminder[]>([]);
   next = signal<NextReminder | null>(null);
-  missed = signal<{ person: number; occasion?: number; date: string }[]>([]);
+  missed = signal<{ person: number | null; occasion?: number; date: string }[]>([]);
   // False while this device's service worker would call occasions birthdays.
   occasionsReady = signal(true);
   // The same for reminders ahead of a birthday.
@@ -194,20 +197,21 @@ export class Reminders {
       ["delivered", "failed"].includes(n.status),
     );
   }
-  private find(n: { person: number; occasion?: number }) {
-    const person = this.app.state()?.people.find((p) => p.id === n.person);
-    const occasion = person?.occasions?.find((o) => o.id === n.occasion);
+  private find(n: { person: number | null; occasion?: number }): Found | undefined {
+    const state = this.app.state();
     // An occasion this page has not loaded yet must not pass for a birthday.
-    return person && (occasion || !n.occasion) ? { person, occasion } : null;
+    return n.occasion
+      ? addressed(state).find((c) => c.occasion.id === n.occasion)
+      : state?.people.find((p) => p.id === n.person);
   }
   /** "Lena", or "Lena, Hochzeitstag" for an occasion. */
-  name(n: { person: number; occasion?: number }) {
+  name(n: { person: number | null; occasion?: number }) {
     const found = this.find(n);
     if (!found) return n.occasion ? "Anlass" : "";
-    return found.person.name + (found.occasion ? ", " + occasionTitle(found.occasion) : "");
+    return found.name + (found.occasion ? ", " + occasionTitle(found.occasion) : "");
   }
   hasOccasions() {
-    return !!this.app.state()?.people.some((p) => p.occasions?.length);
+    return !!addressed(this.app.state()).length;
   }
   hasEarly() {
     return !!this.app.state()?.people.some((p) => p.early);
@@ -221,15 +225,15 @@ export class Reminders {
     });
   }
   /** The notification text for the preview, as in sw.js. */
-  private noticeText(next: NextReminder, person: Person, occasion?: Occasion) {
+  private noticeText(next: NextReminder, { name, occasion }: Found) {
     const named = this.r.showName;
     if (next.date)
       return named
-        ? person.name + " hat am " + this.longDay(next.date) + " Geburtstag."
+        ? name + " hat am " + this.longDay(next.date) + " Geburtstag."
         : "Am " + this.longDay(next.date) + " hat jemand aus deiner Liste Geburtstag.";
     if (occasion)
-      return occasionNotice(named ? person.name : "", occasion);
-    return (named ? person.name + " hat heute" : "Heute hat jemand") + " Geburtstag. Die Karte ist bereit.";
+      return occasionNotice(named ? name : "", occasion);
+    return (named ? name + " hat heute" : "Heute hat jemand") + " Geburtstag. Die Karte ist bereit.";
   }
   clock(iso: string | null) {
     return iso
@@ -304,10 +308,10 @@ export class Reminders {
     const next = this.next();
     const found = next && this.find(next);
     if (!found) return null;
-    const { person, occasion } = found;
-    // A reminder in the person's local time is shown in that time zone.
-    const there = next.kind === "recipient" && person.zone !== app.zone;
-    const timeZone = there ? person.zone : app.zone;
+    const { zone, occasion } = found;
+    // A reminder in the recipient's local time is shown in that time zone.
+    const there = next.kind === "recipient" && zone !== app.zone;
+    const timeZone = there ? zone : app.zone;
     const at = new Date(next.at);
     const date = at.toLocaleDateString("de-DE", {
       weekday: "short",
@@ -322,9 +326,9 @@ export class Reminders {
     });
     return {
       name: this.name(next),
-      notice: this.noticeText(next, person, occasion),
-      text: date + " um " + time + " Uhr" + (there ? " in " + app.city(person) : ""),
-      when: app.when({ ...person, ...occasion }),
+      notice: this.noticeText(next, found),
+      text: date + " um " + time + " Uhr" + (there ? " in " + app.city(found) : ""),
+      when: app.when({ ...found, ...occasion, zone }),
     };
   }
   /** What this device was never reminded of last week, e.g. after an outage. */

@@ -44,25 +44,64 @@
         Steht nicht auf der Karte, liegt aber lesbar auf dem Server.
       </p>
     }
-    <label
-      >Für wen?<select name="person" [disabled]="!!d.id" [ngModel]="d.person" (ngModelChange)="pickPerson($event)">
-        @for (p of people(); track p.id) {
-          <option [ngValue]="p.id">{{ p.name }}</option>
-        }
-      </select></label
-    >
-    <label
-      >Name auf der Karte<input
-        name="recipient"
-        maxlength="80"
-        aria-describedby="recipient-hint"
-        [placeholder]="person()?.name ?? ''"
-        [(ngModel)]="d.recipient"
-    /></label>
-    <p class="field-hint" id="recipient-hint">
-      Gilt nur für diese Karte, zum Beispiel „Mama“ oder „Familie Müller“. Die
-      gespeicherte Person bleibt unverändert.
-    </p>
+    <fieldset class="occasion-recipient">
+      <legend>Für wen?</legend>
+      @if (people().length) {
+        <div class="mode-list">
+          <label class="mode-option" [class.selected]="d.person !== null">
+            <input
+              type="radio"
+              name="source"
+              [value]="false"
+              [ngModel]="d.person === null"
+              (ngModelChange)="pickSource(false)"
+            />
+            <span><strong>Gespeicherte Person</strong><small>Name und Zeitzone sind schon da.</small></span>
+          </label>
+          <label class="mode-option" [class.selected]="d.person === null">
+            <input
+              type="radio"
+              name="source"
+              [value]="true"
+              [ngModel]="d.person === null"
+              (ngModelChange)="pickSource(true)"
+            />
+            <span><strong>Anderer Empfänger</strong><small>Etwa eine Familie oder ein Team.</small></span>
+          </label>
+        </div>
+      }
+      @if (d.person !== null) {
+        <label
+          >Person<select name="person" [ngModel]="d.person" (ngModelChange)="pickPerson($event)">
+            @for (p of people(); track p.id) {
+              <option [ngValue]="p.id">{{ p.name }}</option>
+            }
+          </select></label
+        >
+      }
+      <label
+        >Name auf der Karte<input
+          name="recipient"
+          maxlength="80"
+          autocomplete="off"
+          aria-describedby="recipient-hint"
+          [required]="d.person === null"
+          [placeholder]="person()?.name ?? 'Familie Müller'"
+          [(ngModel)]="d.recipient"
+      /></label>
+      @if (person(); as p) {
+        <p class="field-hint" id="recipient-hint">
+          Gilt nur für diese Karte, zum Beispiel „Mama“. Die gespeicherte Person
+          bleibt unverändert. Zeitzone: {{ zoneCity(p.zone) }}.
+        </p>
+      } @else {
+        <p class="field-hint" id="recipient-hint">
+          Zum Beispiel „Lena &amp; Tom“ oder „Team“. Es entsteht kein
+          Geburtstagseintrag.
+        </p>
+        <pc-zone-field [p]="d" label="Zeitzone des Empfängers"></pc-zone-field>
+      }
+    </fieldset>
 
     @if (k.dates === "either") {
       <label

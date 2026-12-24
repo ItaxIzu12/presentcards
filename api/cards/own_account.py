@@ -45,8 +45,10 @@ def export(request):
 
     for n in Notice.objects.filter(person__owner=user).order_by("year", "pk"):
         reminders.setdefault(n.person_id, []).append(reminder(n))
-    for o in Occasion.objects.filter(person__owner=user).prefetch_related("signers").order_by("month", "day", "pk"):
+    for o in Occasion.of(user).prefetch_related("signers").order_by("month", "day", "pk"):
+        # Without a person the time zone is the occasion's own.
         occasions.setdefault(o.person_id, []).append(dict(
+            **({} if o.person_id else dict(zone=o.own_zone)),
             id=o.pk, kind=o.kind, label=o.label, day=o.day, month=o.month, year=o.year, region=o.region,
             recipient=o.recipient, theme=o.theme, language=o.language, headline=o.headline,
             message=o.message, closing=o.closing, signature=o.signature, senders=senders.rows(o), messageUntil=o.message_until,
@@ -66,6 +68,7 @@ def export(request):
             reminders=reminders.get(p.pk, []), cardEvents=events.get(p.pk, []),
             occasions=occasions.get(p.pk, []), early=ahead.get(p.pk),
         ) for p in Person.objects.filter(owner=user).prefetch_related("signers").order_by("month", "day", "name", "pk")],
+        occasions=occasions.get(None, []),
         devices=[dict(
             id=d.pk, pushService=urlsplit(d.endpoint).hostname, zone=d.zone, hour=d.hour,
             mode=d.mode, showName=d.keys.get("showName") is True,

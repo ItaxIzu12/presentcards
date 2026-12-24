@@ -43,12 +43,15 @@ TEMPORARY = (408, 425, 429)
 def subjects(user):
     """Everything this account can be reminded of."""
     return [*Person.objects.filter(owner=user),
-            *Occasion.objects.filter(person__owner=user).select_related("person"),
+            *Occasion.of(user),
             *EarlyReminder.objects.filter(person__owner=user).select_related("person")]
 
 
 def describe(p):
-    """How the API names a subject; a birthday is just the person."""
+    """How the API names a subject; a birthday is just the person.
+
+    An occasion for a recipient of its own has no person: null.
+    """
     if isinstance(p, Occasion):
         return dict(person=p.person_id, occasion=p.pk)
     if isinstance(p, EarlyReminder):

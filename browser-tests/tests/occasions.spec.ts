@@ -20,7 +20,7 @@ test("Anlass anlegen: Karte und Text passen und wechseln mit dem Anlass", async 
   await expect(card(page)).toHaveClass(/\bpeony\b/);
   await expect(card(page)).toContainText("Muttertag");
   await expect(card(page)).not.toContainText("Weihnacht");
-  await expect(page.getByRole("radio")).toHaveCount(2);
+  await expect(page.getByRole("group", { name: "Karte", exact: true }).getByRole("radio")).toHaveCount(2);
   await expect(page.getByText("Das Datum wechselt jedes Jahr.")).toBeVisible();
 
   await page.getByRole("combobox", { name: "Sprache der Karte" }).selectOption({ label: "Englisch" });
@@ -44,7 +44,7 @@ test("Name auf der Karte folgt der Person und lässt sich anpassen", async ({ pa
   await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5 }, { name: "Tomasz Muster", inDays: 9, zone: "Asia/Tokyo" }] }));
   await area(page);
   await page.getByRole("button", { name: "Weihnachten" }).click();
-  const person = page.getByRole("combobox", { name: "Für wen?" });
+  const person = page.getByRole("combobox", { name: "Person", exact: true });
   const name = page.getByLabel("Name auf der Karte");
   const printed = card(page).getByRole("heading");
   await person.selectOption({ label: "Lena Beispiel" });
@@ -70,7 +70,7 @@ test("Name auf der Karte folgt der Person und lässt sich anpassen", async ({ pa
   const edit = page.getByRole("button", { name: "Tomasz Muster, Weihnachten bearbeiten" });
   await edit.click();
   await expect(name).toHaveValue("Papa");
-  await expect(person).toBeDisabled();
+  await expect(person.locator("option:checked")).toHaveText("Tomasz Muster");
   await name.fill("Tomasz Muster");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(edit).toBeVisible();
@@ -80,6 +80,101 @@ test("Name auf der Karte folgt der Person und lässt sich anpassen", async ({ pa
   page.once("dialog", () => { throw Error("Nichts geändert, also keine Rückfrage."); });
   await page.getByRole("button", { name: "Zurück" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Anlässe" })).toBeVisible();
+});
+
+test("Eine Karte für eine Familie, ganz ohne Geburtstagskontakt", async ({ page }) => {
+  await signIn(page, seed());
+  await area(page);
+  await page.getByRole("button", { name: "Weihnachten" }).click();
+  // Nobody is saved, so there is nothing to choose.
+  await expect(page.getByRole("radio", { name: /Gespeicherte Person/ })).toHaveCount(0);
+  const save = page.getByRole("button", { name: "Speichern" });
+  await expect(save).toBeDisabled();
+  const name = page.getByLabel("Name auf der Karte");
+  await name.pressSequentially("Familie Müller");
+  await expect(card(page).getByRole("heading")).toHaveText("Familie Müller");
+  const zone = page.getByRole("combobox", { name: "Zeitzone des Empfängers" });
+  await expect(zone).toHaveValue("Europe/Berlin");
+  await zone.fill("");
+  await expect(save).toBeDisabled();
+  await zone.fill("Tokyo");
+  await page.getByRole("option", { name: /Tokyo/ }).click();
+  await save.click();
+  await expect(page.getByRole("status")).toContainText("Anlass gespeichert");
+  const state = await page.evaluate(async () => (await fetch("/api/state")).json());
+  expect([state.people.length, state.occasions.length, state.occasions[0].zone]).toEqual([0, 1, "Asia/Tokyo"]);
+
+  await page.getByRole("button", { name: "Familie Müller, Weihnachten bearbeiten" }).click();
+  await expect(name).toHaveValue("Familie Müller");
+  await expect(zone).toHaveValue("Asia/Tokyo");
+  // Nothing changed: an unexpected question would be dismissed and keep the form open.
+  await page.getByRole("button", { name: "Zurück" }).click();
+
+  // Overview, search and calendar know it as well.
+  await page.getByRole("button", { name: "Übersicht" }).click();
+  await expect(page.getByRole("group", { name: "Anlässe" })).toContainText("Familie Müller");
+  await page.getByLabel("Person suchen").fill("müller");
+  await expect(page.getByRole("heading", { name: "1 Treffer" })).toBeVisible();
+  await page.getByRole("button", { name: "Familie Müller, Weihnachten bearbeiten" }).click();
+  await expect(name).toHaveValue("Familie Müller");
+  await page.getByRole("button", { name: "Zurück" }).click();
+  await area(page);
+  await page.getByRole("button", { name: /^Vorschau: Familie Müller/ }).click();
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("dialog").getByRole("button", { name: "Löschen" }).click();
+  await expect(page.getByRole("status")).toContainText("Anlass gelöscht");
+});
+
+test("Person oder anderer Empfänger: genau eines von beiden", async ({ page }) => {
+  await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5, zone: "Asia/Tokyo",
+    occasions: [{ kind: "wedding", inDays: 20, recipient: "Lena & Tom" }] }] }));
+  await area(page);
+  const edit = page.getByRole("button", { name: /Hochzeitstag bearbeiten/ });
+  await edit.click();
+  const saved = page.getByRole("radio", { name: /Gespeicherte Person/ });
+  const other = page.getByRole("radio", { name: /Anderer Empfänger/ });
+  const name = page.getByLabel("Name auf der Karte");
+  const zone = page.getByRole("combobox", { name: "Zeitzone des Empfängers" });
+  await expect(saved).toBeChecked();
+  await expect(zone).toHaveCount(0);
+  await expect(page.getByText("Zeitzone: Tokyo.")).toBeVisible();
+  // A name made up for this card and its time zone come along.
+  await other.check();
+  await expect(name).toHaveValue("Lena & Tom");
+  await expect(zone).toHaveValue("Asia/Tokyo");
+  await expect(page.getByRole("combobox", { name: "Person", exact: true })).toHaveCount(0);
+  await name.fill("Familie Beispiel");
+  // Back and forth keeps what was entered on each side.
+  await saved.check();
+  await expect(name).toHaveValue("Lena & Tom");
+  await other.check();
+  await expect(name).toHaveValue("Familie Beispiel");
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByRole("status")).toContainText("Anlass gespeichert");
+  const state = await page.evaluate(async () => (await fetch("/api/state")).json());
+  expect([state.people[0].occasions.length, state.people[0].name, state.people[0].zone, state.occasions[0].recipient])
+    .toEqual([0, "Lena Beispiel", "Asia/Tokyo", "Familie Beispiel"]);
+
+  // And back to the person: the person's name again, no time zone of its own.
+  await edit.click();
+  await expect(other).toBeChecked();
+  await saved.check();
+  await expect(name).toHaveValue("Lena Beispiel");
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByRole("button", { name: "Lena Beispiel, Hochzeitstag bearbeiten" })).toBeVisible();
+});
+
+test("Karte und Erinnerungslink eines Empfängers ohne Person", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const account = seed({ occasions: [{ kind: "nameday", recipient: "Team", zone: "Europe/Berlin", message: "Schön, dass es euch gibt." }] });
+  await signIn(page, account);
+  await page.goto("about:blank");
+  await page.goto("/#occasion/" + account.occasions[0].slice(1).split(".")[0]);
+  await expect(page.getByRole("dialog")).toContainText("Team");
+  await page.goto(CARDS + "/#c/" + account.occasions[0]);
+  await page.getByRole("button", { name: /öffnen/i }).click();
+  await expect(page.getByRole("heading", { name: "Team" })).toBeVisible();
+  await expect(page.getByText("Schön, dass es euch gibt.")).toBeVisible();
 });
 
 test("Eigener Text bleibt, bis man sich entscheidet", async ({ page }) => {

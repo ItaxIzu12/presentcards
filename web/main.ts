@@ -154,10 +154,10 @@ export class App {
       .toLocaleDateString("de-DE", { month: "short" })
       .replace(".", "");
   }
-  city(p: Person) {
+  city(p: Pick<Person, "zone">) {
     return zoneCity(p.zone);
   }
-  time(p: Person) {
+  time(p: Pick<Person, "zone">) {
     return new Date(this.now()).toLocaleString("de-DE", {
       timeZone: p.zone,
       hour: "2-digit",

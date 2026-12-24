@@ -6,15 +6,16 @@ import { designName } from "./designs";
 import { calendarCells, inline, sealOf, monthNames, weekdays, type Dated } from "./dates";
 import { kindOf } from "./occasion-cards";
 import { draftOf } from "./occasion-editor";
-import { events, occasionTitle, type Event } from "./occasion-names";
+import { addressed, events, occasionTitle, type Addressed, type Event } from "./occasion-names";
 import type { Occasion, Person } from "./types";
 
 /** One row or calendar mark: a birthday, or an occasion if one is given. */
 type Entry = Required<Pick<Person, "start" | "expires" | "zone" | "day" | "month">> & {
   key: string;
   year: number;
-  person: Person;
-  occasion?: Occasion;
+  name: string;
+  person?: Person; // always for a birthday
+  card?: Addressed; // only for an occasion
 };
 
 /**
@@ -63,25 +64,25 @@ export class Overview {
   nextOccasions() {
     const app = this.app;
     if (app.tab || app.query) return [];
-    return events(app.state()!.people).filter((e) => !e.cards[0].occasion.past);
+    return events(app.state()).filter((e) => !e.cards[0].occasion.past);
   }
   names(e: Event) {
-    const names = e.cards.map((c) => c.person.name);
+    const names = e.cards.map((c) => c.name);
     return names.length > 3
       ? names.length + " Karten"
       : new Intl.ListFormat("de-DE").format(names);
   }
   whenOf(e: Event) {
-    const { person, occasion } = e.cards[0];
-    return inline(this.app.when({ ...occasion, zone: person.zone }));
+    const { zone, occasion } = e.cards[0];
+    return inline(this.app.when({ ...occasion, zone }));
   }
   openOccasion(e: Event) {
     if (e.cards.length === 1) this.app.showOccasion(e.cards[0].occasion.id);
     else this.app.switchTab(5);
   }
   edit(e: Entry) {
-    if (!e.occasion) return this.app.change(e.person);
-    this.app.occasionDraft.set(draftOf(e.person, e.occasion));
+    if (!e.card) return this.app.change(e.person!);
+    this.app.occasionDraft.set(draftOf(e.card));
     window.scrollTo(0, 0);
   }
   /** What the list below shows: everything that is not already above it. */
@@ -141,9 +142,11 @@ export class Overview {
     return sealOf(p.name);
   }
   private entries() {
-    return (this.app.state()?.people ?? []).flatMap((p): Entry[] => [
-      {
+    const state = this.app.state();
+    return [
+      ...(state?.people ?? []).map((p): Entry => ({
         key: "p" + p.id,
+        name: p.name,
         person: p,
         zone: p.zone,
         day: p.day,
@@ -151,19 +154,19 @@ export class Overview {
         year: p.occurrenceYear!,
         start: p.start!,
         expires: p.expires!,
-      },
-      ...(p.occasions ?? []).filter((o) => this.listed(o)).map((o) => ({
-        key: "o" + o.id,
-        person: p,
-        occasion: o,
-        zone: p.zone,
-        day: o.day,
-        month: o.month,
-        year: o.year,
-        start: o.start,
-        expires: o.expires,
       })),
-    ]);
+      ...addressed(state).filter((c) => this.listed(c.occasion)).map((c): Entry => ({
+        key: "o" + c.occasion.id,
+        name: c.name,
+        card: c,
+        zone: c.zone,
+        day: c.occasion.day,
+        month: c.occasion.month,
+        year: c.occasion.year,
+        start: c.occasion.start,
+        expires: c.occasion.expires,
+      })),
+    ];
   }
   private listed(o: Occasion) {
     const { tab, query, calYear } = this.app;
@@ -176,7 +179,7 @@ export class Overview {
     const app = this.app;
     const query = app.query.toLocaleLowerCase().trim();
     const found = this.entries().filter((e) =>
-      (e.person.name + (e.occasion ? " " + occasionTitle(e.occasion) : ""))
+      (e.name + (e.card ? " " + occasionTitle(e.card.occasion) : ""))
         .toLocaleLowerCase()
         .includes(query),
     );
@@ -189,7 +192,7 @@ export class Overview {
 
   /** "3 Geburtstage, 1 Anlass" */
   countLabel(rows: Entry[]) {
-    const occasions = rows.filter((e) => e.occasion).length;
+    const occasions = rows.filter((e) => e.card).length;
     const birthdays = rows.length - occasions;
     return [
       birthdays && birthdays + (birthdays === 1 ? " Geburtstag" : " Geburtstage"),

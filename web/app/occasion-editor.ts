@@ -1,15 +1,16 @@
 import { Component, Input, OnInit, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
-import { daysIn, monthNames } from "./dates";
+import { daysIn, monthNames, zoneCity } from "./dates";
 import { Greeting } from "./greeting";
 import { Library } from "./library";
 import { Senders } from "./senders";
 import { copySenders, finished, sendersReady } from "./signers";
 import { categories, kindOf, kinds, occasionDesigns, type Language, type OccasionKind } from "./occasion-cards";
-import { occasionTitle, openingText } from "./occasion-names";
+import { addressed, occasionTitle, openingText, type Addressed } from "./occasion-names";
 import { OccasionMotif } from "./symbols";
-import type { Card, Occasion, Person } from "./types";
+import type { Card, Occasion } from "./types";
+import { ZoneField } from "./zone-field";
 import { occasionTexts } from "../occasion-texts";
 
 type Text = { headline: string; message: string; closing: string };
@@ -18,7 +19,8 @@ export type OccasionDraft = Pick<
   "kind" | "label" | "day" | "month" | "region" | "recipient" | "theme" | "language" | "headline" | "message" | "closing" | "senders"
 > & {
   id?: number;
-  person: number;
+  person: number | null; // null: a recipient of its own, with this name and time zone
+  zone: string;
   year: number | null; // only for something that happens once
   occurrence?: number; // the card this was opened for
 };
@@ -30,19 +32,19 @@ const templates = new Set(everyText.flatMap((set) => set.topics.flatMap((t) => t
 const closings = new Set(everyText.flatMap((set) => set.closings));
 
 /** A new occasion with a matching design and text already in place. */
-export function newOccasion(kind: OccasionKind, person: number): OccasionDraft {
+export function newOccasion(kind: OccasionKind, person: number | null, zone: string): OccasionDraft {
   const today = new Date();
   const d: OccasionDraft = {
-    person, kind, label: "", day: today.getDate(), month: today.getMonth() + 1,
+    person, zone, kind, label: "", day: today.getDate(), month: today.getMonth() + 1,
     year: kindOf(kind).dates === "once" ? today.getFullYear() : null,
     region: kind === "fathersday" ? "de" : "", recipient: "", language: "de",
     theme: kindOf(kind).designs[0], headline: "", message: "", closing: "", senders: [],
   };
   return Object.assign(d, suggestion(kind, "de"));
 }
-export function draftOf(person: Person, o: Occasion): OccasionDraft {
+export function draftOf({ person, zone, occasion: o }: Addressed): OccasionDraft {
   return {
-    id: o.id, person: person.id!, kind: o.kind, label: o.label, day: o.day, month: o.month,
+    id: o.id, person: person?.id ?? null, zone, kind: o.kind, label: o.label, day: o.day, month: o.month,
     year: o.once ? o.year : null, region: o.region, recipient: o.recipient, theme: o.theme,
     language: o.language, headline: o.headline, message: o.message, closing: o.closing,
     senders: copySenders(o.senders),
@@ -58,7 +60,7 @@ function suggestion(kind: OccasionKind, language: Language): Text {
 /** Adding or editing an occasion: who, what, when, and the card for it. */
 @Component({
   selector: "pc-occasion-editor",
-  imports: [FormsModule, Greeting, Library, OccasionMotif, Senders],
+  imports: [FormsModule, Greeting, Library, OccasionMotif, Senders, ZoneField],
   templateUrl: "occasion-editor.html",
 })
 export class OccasionEditor implements OnInit {
@@ -67,6 +69,7 @@ export class OccasionEditor implements OnInit {
   categories = categories;
   monthNames = monthNames;
   openingText = openingText;
+  zoneCity = zoneCity;
   busy = signal(false);
   years = Array.from({ length: 6 }, (_, i) => new Date().getFullYear() + i);
   private opened = "";
@@ -86,6 +89,23 @@ export class OccasionEditor implements OnInit {
   pickPerson(id: number) {
     this.d.person = id;
     this.d.recipient = this.person()?.name ?? "";
+  }
+  // Either a saved person or a recipient of its own, never both. What was
+  // entered for the other choice waits here until the form closes.
+  private aside: Pick<OccasionDraft, "person" | "recipient"> | null = null;
+  pickSource(own: boolean) {
+    const d = this.d;
+    if (own === (d.person === null)) return;
+    const { person, recipient } = d;
+    const before = this.aside;
+    this.aside = { person, recipient };
+    if (before) Object.assign(d, before);
+    else if (!own) this.pickPerson(this.people()[0].id!);
+    else {
+      // A name already made up for this card fits, the person's does not.
+      if (recipient.trim() === this.person()?.name) d.recipient = "";
+      d.person = null;
+    }
   }
   kindsIn(category: string) {
     return kinds.filter((k) => k.category === category);
@@ -120,10 +140,10 @@ export class OccasionEditor implements OnInit {
   }
   /** "Donnerstag, 24. Dezember 2026", for a holiday that is already saved. */
   savedDate() {
-    const person = this.person();
-    const o = person?.occasions?.find((x) => x.id === this.d.id);
-    if (!person || !o || o.kind !== this.d.kind || o.region !== this.d.region) return "";
-    return new Date(o.start).toLocaleDateString("de-DE", { dateStyle: "full", timeZone: person.zone });
+    const saved = addressed(this.app.state()).find((c) => c.occasion.id === this.d.id);
+    const o = saved?.occasion;
+    if (!o || o.kind !== this.d.kind || o.region !== this.d.region) return "";
+    return new Date(o.start).toLocaleDateString("de-DE", { dateStyle: "full", timeZone: saved.zone });
   }
 
   // Changing the occasion or the language. Templates follow on their own,
@@ -184,12 +204,19 @@ export class OccasionEditor implements OnInit {
   }
 
   ready() {
-    return !!this.person() && (!this.labelled() || !!this.d.label.trim()) && sendersReady(this.d.senders);
+    const { person, recipient, zone } = this.d;
+    const addressed = person === null ? !!recipient.trim() && !!zone.trim() : !!this.person();
+    return addressed && (!this.labelled() || !!this.d.label.trim()) && sendersReady(this.d.senders);
   }
   async save() {
     if (this.busy() || !this.ready()) return;
     this.busy.set(true);
-    const ok = await this.app.request("occasions/save", { ...this.d, senders: finished(this.d.senders) });
+    const { person, zone, ...rest } = this.d;
+    const ok = await this.app.request("occasions/save", {
+      ...rest,
+      ...(person === null ? { zone } : { person }),
+      senders: finished(this.d.senders),
+    });
     this.busy.set(false);
     if (!ok) return;
     this.leave();

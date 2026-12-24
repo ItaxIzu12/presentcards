@@ -25,6 +25,7 @@ export type Occasion = Required<Omit<Card, "name">> & {
   id: number;
   label: string; // custom and milestone; private, never on the card
   recipient: string; // name on the card, empty as long as it is the person's
+  zone?: string; // only without a person, whose zone counts otherwise
   region: "" | "de" | "at" | "ch"; // only for Father's Day
   day: number;
   month: number;
@@ -58,7 +59,7 @@ export type Person = {
 };
 /** One of this device's reminders for a birthday or occasion today. */
 export type TodayReminder = {
-  person: number;
+  person: number | null; // none for an occasion with a recipient of its own
   occasion?: number;
   kind: "local" | "recipient";
   status: "planned" | "due" | "skipped" | "scheduled" | "sending" | "retry" | "delivered" | "failed" | "expired";
@@ -72,7 +73,7 @@ export type TodayReminder = {
 };
 /** The next reminder this device will get, as the server plans it. */
 export type NextReminder = {
-  person: number;
+  person: number | null; // none for an occasion with a recipient of its own
   occasion?: number;
   early?: number;
   date?: string; // the birthday, only with "early"
@@ -88,5 +89,6 @@ export type State = {
   canViewStats: boolean;
   key: string;
   people: Person[];
+  occasions?: Occasion[]; // for recipients without a person
   publicCardOrigin?: string;
 };

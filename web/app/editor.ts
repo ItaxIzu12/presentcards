@@ -13,8 +13,6 @@ import {
   monthNames,
   shortMonths,
   validDate,
-  zoneCity,
-  zoneRegion,
 } from "./dates";
 import { Greeting } from "./greeting";
 import { Library } from "./library";
@@ -22,11 +20,12 @@ import { Senders } from "./senders";
 import { sendersReady } from "./signers";
 import { Motif } from "./symbols";
 import type { Person } from "./types";
+import { ZoneField } from "./zone-field";
 
 /** Adding or editing a person: date, time zone, card design and greeting. */
 @Component({
   selector: "pc-editor",
-  imports: [FormsModule, Greeting, Library, Motif, Senders],
+  imports: [FormsModule, Greeting, Library, Motif, Senders, ZoneField],
   templateUrl: "editor.html",
 })
 export class Editor {
@@ -43,8 +42,6 @@ export class Editor {
   monthNames = monthNames;
   shortMonths = shortMonths;
   validDate = validDate;
-  zoneCity = zoneCity;
-  zoneRegion = zoneRegion;
 
   // Day and month picker; typing in the fields still works.
   datePicker = false;
@@ -55,66 +52,6 @@ export class Editor {
   pickDay(p: Person, day: number) {
     p.day = day;
     this.datePicker = false;
-  }
-
-  // Time zone combobox: type to filter, or open the full list with the arrow.
-  zoneOpen = false;
-  zoneQuery: string | null = null;
-  zoneActive = 0;
-  zoneMatches() {
-    const q = (this.zoneQuery ?? "").trim().toLowerCase().replaceAll(" ", "_");
-    const zones = this.app.zones;
-    return q ? zones.filter((z) => z.toLowerCase().includes(q)) : zones;
-  }
-  showActiveZone() {
-    setTimeout(() =>
-      document
-        .getElementById("zone-opt-" + this.zoneActive)
-        ?.scrollIntoView({ block: "nearest" }),
-    );
-  }
-  toggleZones(p: Person) {
-    if (this.zoneOpen) {
-      this.zoneOpen = false;
-      return;
-    }
-    this.zoneQuery = null;
-    this.zoneActive = Math.max(0, this.app.zones.indexOf(p.zone));
-    this.zoneOpen = true;
-    document.getElementById("zone-input")?.focus();
-    setTimeout(() =>
-      document
-        .getElementById("zone-opt-" + this.zoneActive)
-        ?.scrollIntoView({ block: "center" }),
-    );
-  }
-  pickZone(p: Person, zone: string) {
-    p.zone = zone;
-    this.zoneQuery = null;
-    this.zoneOpen = false;
-  }
-  zoneKey(event: KeyboardEvent, p: Person) {
-    const list = this.zoneMatches();
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      if (!this.zoneOpen) return this.toggleZones(p);
-      const step = event.key === "ArrowDown" ? 1 : -1;
-      this.zoneActive = Math.min(
-        list.length - 1,
-        Math.max(0, this.zoneActive + step),
-      );
-      this.showActiveZone();
-    } else if (
-      event.key === "Enter" &&
-      this.zoneOpen &&
-      list[this.zoneActive]
-    ) {
-      event.preventDefault();
-      this.pickZone(p, list[this.zoneActive]);
-    } else if (event.key === "Escape" && this.zoneOpen) {
-      event.preventDefault();
-      this.zoneOpen = false;
-    }
   }
 
   // A template replaces both text fields; the last draft can come back.
