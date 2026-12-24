@@ -193,6 +193,14 @@
           <option value="en">Englisch</option>
         </select></label
       >
+      @if (addressable()) {
+        <label
+          >Anrede<select name="plural" [ngModel]="d.plural" (ngModelChange)="pickPlural($event)">
+            <option [ngValue]="false">Eine Person, mit „du“</option>
+            <option [ngValue]="true">Mehrere, mit „ihr“</option>
+          </select></label
+        >
+      }
       <pc-library [p]="d" [topics]="texts().topics" topicLabel="Thema" (apply)="apply($event)"></pc-library>
       @if (previous) {
         <button class="light undo" type="button" (click)="undo()">Vorigen Text wiederherstellen</button>
@@ -201,7 +209,7 @@
         >Überschrift<input
           name="headline"
           maxlength="90"
-          [placeholder]="k.wording[d.language].headline"
+          [placeholder]="wording().headline"
           [(ngModel)]="d.headline"
       /></label>
       <label
@@ -209,7 +217,7 @@
           name="message"
           rows="6"
           maxlength="1200"
-          [placeholder]="k.wording[d.language].message"
+          [placeholder]="wording().message"
           [(ngModel)]="d.message"
         ></textarea>
       </label>
@@ -219,7 +227,7 @@
           name="closing"
           maxlength="60"
           list="closings"
-          [placeholder]="k.wording[d.language].closing"
+          [placeholder]="wording().closing"
           [(ngModel)]="d.closing"
       /></label>
       <datalist id="closings">

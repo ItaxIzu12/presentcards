@@ -121,7 +121,7 @@ occasion_link = occasion_token(occasion, occurrence(occasion, moment)[0])
 status, body, _ = guest.request("/api/card", {"link": occasion_link}, headers=auth_headers)
 assert status == 200, (status, body)
 card = json.loads(body)
-assert set(card) == {"kind", "name", "theme", "language", "headline", "message", "closing", "signature", "senders", "expires"}, set(card)
+assert set(card) == {"kind", "name", "theme", "language", "plural", "headline", "message", "closing", "signature", "senders", "expires"}, set(card)
 assert card["name"] == "Gateway Pair" and b"Private label" not in body
 assert guest.request("/api/card-interest", {"link": occasion_link}, headers=auth_headers)[0] == 404
 assert guest.request("/api/card", {"link": occasion_link[1:]}, headers=auth_headers)[0] == 404

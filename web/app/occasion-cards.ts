@@ -34,6 +34,8 @@ export type Kind = {
   designs: string[];
   /** Used while the card has no text of its own. */
   wording: Record<Language, Wording>;
+  /** The German parts that differ for several recipients. Couples are always two, English makes no difference. */
+  plural?: Partial<Wording>;
 };
 
 export const categories = [
@@ -72,6 +74,7 @@ export const kinds: Kind[] = [
     category: "holidays",
     dates: "fixed",
     designs: ["candlelight", "parcel"],
+    plural: { message: "Ich denke heute Abend an euch und wünsche euch ein paar friedliche Stunden." },
     wording: {
       de: {
         envelope: "Zum Heiligen Abend für",
@@ -93,6 +96,7 @@ export const kinds: Kind[] = [
     category: "holidays",
     dates: "fixed",
     designs: ["fir", "starlight"],
+    plural: { message: "Ich wünsche euch ruhige Feiertage, gutes Essen und Menschen um euch, die ihr gern habt." },
     wording: {
       de: {
         envelope: "Ein Weihnachtsgruß für",
@@ -114,6 +118,7 @@ export const kinds: Kind[] = [
     category: "holidays",
     dates: "fixed",
     designs: ["sparkler", "fireworks"],
+    plural: { message: "Habt einen schönen letzten Abend im Jahr und kommt gut hinüber." },
     wording: {
       de: {
         envelope: "Ein Silvestergruß für",
@@ -135,6 +140,7 @@ export const kinds: Kind[] = [
     category: "holidays",
     dates: "fixed",
     designs: ["midnight", "firstlight"],
+    plural: { message: "Ich wünsche euch ein gutes Jahr und viel Zeit für das, was euch wichtig ist." },
     wording: {
       de: {
         envelope: "Ein Neujahrsgruß für",
@@ -219,6 +225,7 @@ export const kinds: Kind[] = [
     category: "holidays",
     dates: "movable",
     designs: ["peony", "oak"],
+    plural: { message: "Danke für alles. Ich wünsche euch heute einen schönen Tag.", closing: "Hab euch lieb" },
     wording: {
       de: {
         envelope: "Zum Muttertag für",
@@ -240,6 +247,7 @@ export const kinds: Kind[] = [
     category: "holidays",
     dates: "movable",
     designs: ["oak", "peony"],
+    plural: { message: "Danke für alles. Ich wünsche euch heute einen schönen Tag.", closing: "Hab euch lieb" },
     wording: {
       de: {
         envelope: "Zum Vatertag für",
@@ -261,6 +269,7 @@ export const kinds: Kind[] = [
     category: "personal",
     dates: "once",
     designs: ["horizon", "paperboat"],
+    plural: { message: "Ich freue mich mit euch und wünsche euch alles Gute für das, was jetzt kommt." },
     wording: {
       de: {
         envelope: "Ein Glückwunsch für",
@@ -282,6 +291,7 @@ export const kinds: Kind[] = [
     category: "personal",
     dates: "yearly",
     designs: ["horizon", "paperboat"],
+    plural: { message: "Ich denke heute an euch und wünsche euch einen schönen Tag." },
     wording: {
       de: {
         envelope: "Zum Namenstag für",
@@ -304,6 +314,7 @@ export const kinds: Kind[] = [
     category: "personal",
     dates: "either",
     designs: ["horizon", "paperboat"],
+    plural: { headline: "Ich denke an euch", message: "Heute bin ich in Gedanken bei euch." },
     wording: {
       de: {
         envelope: "Eine Karte für",
@@ -323,6 +334,12 @@ export const kinds: Kind[] = [
 
 export function kindOf(id: string) {
   return kinds.find((k) => k.id === id) ?? kinds[kinds.length - 1];
+}
+
+/** The standard text of a card, addressed to one person or to several. */
+export function wordingOf(id: string, language: Language = "de", plural = false): Wording {
+  const kind = kindOf(id);
+  return { ...kind.wording[language], ...(plural && language === "de" ? kind.plural : {}) };
 }
 
 export function occasionDesign(id: string) {

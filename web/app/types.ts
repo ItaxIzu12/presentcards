@@ -18,6 +18,7 @@ export type Card = {
   senders?: Sender[];
   kind?: OccasionKind;
   language?: Language;
+  plural?: boolean; // German texts say "ihr" instead of "du"
   expires?: string;
 };
 /** An occasion besides the birthday, with a card of its own. */

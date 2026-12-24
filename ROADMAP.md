@@ -12,7 +12,7 @@ Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginn
 | 1 | Nutzer verwalten ihr Konto selbst, Tests schützen das Frontend | keine erwartet | in Arbeit |
 | 2 | Weitere Anlässe mit Erinnerung | 0009 und 0010, nur neue Tabellen | erledigt, abgenommen am 23.12.2026 |
 | 3 | Persönlicher Kontext: Notizen, Vorlauf, Rückblick | 0011 und 0012 für den Vorlauf, nur neue Tabellen | in Arbeit |
-| 4 | Eigener Bereich „Anlässe“ mit Karten, Unterschriften mehrerer Absender | 0013 und 0014 nur neue Spalten, 0015 und 0016 eine neue Tabelle, 0017 und 0018 zwei Spalten | umgesetzt, noch nicht installiert |
+| 4 | Eigener Bereich „Anlässe“ mit Karten, Unterschriften mehrerer Absender | 0013 und 0014 nur neue Spalten, 0015 und 0016 eine neue Tabelle, 0017 bis 0019 drei Spalten | umgesetzt, noch nicht installiert |
 | 5 | Bereit für Nutzer außerhalb des Bekanntenkreises | offen | nur nach Entscheidung |
 
 ## Stufe 0: Stabiler Stand

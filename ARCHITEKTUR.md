@@ -156,7 +156,7 @@ Occasion
   day, month
   year     nur bei einmaligen Anlässen
   region   nur beim Vatertag
-  recipient, theme, language, headline, message, closing, signature, message_until, salt
+  recipient, theme, language, plural, headline, message, closing, signature, message_until, salt
 ```
 
 - **Jahr:** steht nur bei Anlässen, die einmal stattfinden. Für „10. Hochzeitstag“ wäre eines nötig, das wird weiterhin nicht gespeichert.
@@ -169,7 +169,7 @@ Occasion
 
 ### 3. Privates bleibt privat
 
-Notizen, Geschenkideen und Anlässe gehören nur dem Absender. `show()` baut die öffentliche Antwort als feste Feldliste auf (`name`, `theme`, `headline`, `message`, `signature`, `senders`, `expires`; bei Anlässen dazu `kind`, `language`, `closing`). Neue Felder kommen ausschließlich in den privaten Teil, und der Gateway-Test vergleicht die öffentlichen Felder exakt.
+Notizen, Geschenkideen und Anlässe gehören nur dem Absender. `show()` baut die öffentliche Antwort als feste Feldliste auf (`name`, `theme`, `headline`, `message`, `signature`, `senders`, `expires`; bei Anlässen dazu `kind`, `language`, `plural`, `closing`). Neue Felder kommen ausschließlich in den privaten Teil, und der Gateway-Test vergleicht die öffentlichen Felder exakt.
 
 Texte liegen unverschlüsselt in der Datenbank. Wer den Server verwaltet, kann sie lesen. Das muss in der Datenschutzerklärung stehen, bevor es Notizen gibt. Der Entwurf dafür steht in [PERSOENLICHER-KONTEXT.md](PERSOENLICHER-KONTEXT.md).
 

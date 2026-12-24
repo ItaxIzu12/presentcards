@@ -21,7 +21,7 @@ Jede Karte geht an genau einen von zwei Empfängern. Der Editor fragt „Für we
 - Es entsteht kein Eintrag in der Geburtstagsliste.
 - „Name auf der Karte“ übernimmt den Namen der gewählten Person. Gespeichert wird nur ein abweichender Name (`recipient`), sonst folgt die Karte der Person. Personendaten, Zeitzone und Erinnerungen ändern sich dadurch nicht. Ein leeres Feld bedeutet wieder den Namen der Person.
 
-Migration `0017` ergänzt die Spalten und die Prüfregel, `0018` das Mitlöschen in der Datenbank. Vorhandene Anlässe, ihre Personen und ihre Links bleiben unverändert.
+Migration `0017` ergänzt die Spalten und die Prüfregel, `0018` das Mitlöschen in der Datenbank, `0019` die Anrede. Vorhandene Anlässe, ihre Personen und ihre Links bleiben unverändert.
 
 ## Arten, Datum und Gültigkeit
 
@@ -46,6 +46,7 @@ Das Geburtstagsfenster ist unverändert. Die Regeln stehen in `calendar.py` (`CA
 
 ## Texte
 
+- **Anrede:** Auf Deutsch gibt es Standardtexte und Vorlagen für eine Person („du“) und für mehrere („ihr“, `web/occasion-texts-plural.ts`). Die Karte merkt sich die Wahl (`plural`), damit auch der Standardtext stimmt, wenn der eigene Text abgelaufen ist. Vorbelegt ist „ihr“ bei einem Empfänger ohne gespeicherte Person, sonst „du“. Beim Umschalten folgen Vorlagen, eigener Text bleibt stehen. Hochzeit, Hochzeitstag und Jahrestag haben keine Auswahl, Englisch braucht keine.
 - `web/occasion-texts.ts`: Vorlagen je Art und Sprache (Deutsch, Englisch) mit Tonlagen und Beziehungen, je drei Varianten und Vorschlägen für den Abschluss.
 - `web/app/occasion-cards.ts`: Standardtexte, falls der Absender ein Feld leer lässt, und die Zeile auf dem Umschlag. Diese Datei lädt auch die Kartenseite.
 - `scripts/check_wishes.py` lässt keinen Geburtstagstext bei anderen Anlässen zu.
@@ -71,7 +72,6 @@ Geprobt mit `0e5d55f` gegen das neue Schema: Der vorige Stand sendet Geburtstage
 
 ## Grenzen
 
-- Standardtexte und viele Vorlagen sprechen eine einzelne Person mit „du“ an. Für eine Familie oder ein Team den Text anpassen.
 - Kein Vorlauf für Anlässe, keine Jahreszahl wie „10. Hochzeitstag“.
 - Feiertage nur für Deutschland, Österreich und die Schweiz.
 

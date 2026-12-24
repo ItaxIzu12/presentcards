@@ -177,6 +177,44 @@ test("Karte und Erinnerungslink eines Empfängers ohne Person", async ({ page })
   await expect(page.getByText("Schön, dass es euch gibt.")).toBeVisible();
 });
 
+test("Eine Familie wird mit „ihr“ angesprochen, eine Person mit „du“", async ({ page }) => {
+  await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5 }] }));
+  await area(page);
+  await page.getByRole("button", { name: "Weihnachten" }).click();
+  const address = page.getByRole("combobox", { name: "Anrede" });
+  const message = page.getByLabel("Nachricht", { exact: true });
+  await expect(address.locator("option:checked")).toContainText("du");
+  await expect(message).toHaveValue(/\bdu\b/);
+  await page.getByRole("radio", { name: /Anderer Empfänger/ }).check();
+  await page.getByLabel("Name auf der Karte").fill("Familie Müller");
+  await expect(address.locator("option:checked")).toContainText("ihr");
+  await expect(message).toHaveValue(/\beuch\b/);
+  await expect(message).not.toHaveValue(/\b(du|dir|dich)\b/);
+  // Templates follow, and the empty card has its own standard text.
+  await page.getByText("Textvorlagen", { exact: true }).click();
+  await expect(page.locator(".variant-text").first()).toContainText("euch");
+  await message.fill("");
+  await expect(card(page)).toContainText("Ich wünsche euch ruhige Feiertage");
+  await address.selectOption({ index: 0 });
+  await expect(card(page)).toContainText(/\bdir?\b/);
+  // Words of one's own are never replaced without asking.
+  await message.fill("Bis morgen beim Karpfen.");
+  await address.selectOption({ index: 1 });
+  await expect(page.getByRole("alert")).toContainText("Eine Person");
+  await page.getByRole("button", { name: "Eigenen Text behalten" }).click();
+  await expect(message).toHaveValue("Bis morgen beim Karpfen.");
+  // English has one word for both, couples are always two.
+  await page.getByRole("combobox", { name: "Sprache der Karte" }).selectOption({ label: "Englisch" });
+  await expect(address).toHaveCount(0);
+  await page.getByRole("combobox", { name: "Sprache der Karte" }).selectOption({ label: "Deutsch" });
+  await message.fill("");
+  await page.getByLabel("Überschrift").fill("");
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByRole("status")).toContainText("Anlass gespeichert");
+  const saved = await page.evaluate(async () => (await (await fetch("/api/state")).json()).occasions[0]);
+  expect([saved.plural, saved.message]).toEqual([true, ""]);
+});
+
 test("Eigener Text bleibt, bis man sich entscheidet", async ({ page }) => {
   await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5, occasions: [{ kind: "wedding", inDays: 20 }] }] }));
   await area(page);

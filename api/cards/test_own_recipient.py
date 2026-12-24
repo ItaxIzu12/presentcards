@@ -36,6 +36,17 @@ class OwnRecipientTests(Base):
         with patch("cards.views.now", return_value=t), patch("cards.occasions.now", return_value=t):
             return post(Client(), "/api/card", link=link)
 
+    def test_the_card_remembers_whom_it_addresses(self):
+        t = berlin(2026, 12, 24, 9)
+        o = self.own(t, kind="christmas", plural=True)
+        self.assertTrue(o["plural"] and self.open(t, o["link"]).json()["plural"])
+        # Older versions of the app do not send it; what is saved stays.
+        same = self.own(t, id=o["id"], kind="christmas", message="Hallo")
+        self.assertEqual((same["plural"], same["link"]), (True, o["link"]))
+        self.assertFalse(self.own(t, id=o["id"], kind="christmas", plural=False)["plural"])
+        for wrong in (1, "true", None):
+            self.assertEqual(self.save(t, kind="christmas", zone="UTC", recipient="Team", plural=wrong).status_code, 400)
+
     def test_card_without_any_birthday_contact(self):
         Person.objects.all().delete()
         o = self.own(berlin(2026, 12, 1), recipient="  Lena  &  Tom ", zone="Asia/Tokyo", headline="Frohes Fest")
@@ -45,7 +56,7 @@ class OwnRecipientTests(Base):
             self.assertEqual(self.open(t, o["link"]).status_code, status, t)
         card = self.open(berlin(2026, 12, 24), o["link"]).json()
         self.assertEqual((card["name"], card["headline"]), ("Lena & Tom", "Frohes Fest"))
-        self.assertEqual(set(card), {"kind", "theme", "language", "headline", "message", "closing",
+        self.assertEqual(set(card), {"kind", "theme", "language", "plural", "headline", "message", "closing",
                                      "signature", "senders", "name", "expires"})
         self.assertFalse(Person.objects.exists())
 
@@ -200,10 +211,10 @@ class RecipientMigrationTests(TransactionTestCase):
         before = list(model.objects.order_by("pk").values())
         links = [calendar.occasion_token(o, 2026) for o in model.objects.order_by("pk")]
 
-        self.migrate("0018_occasion_account_cascade")
-        after = list(Occasion.objects.order_by("pk").values())
-        self.assertEqual([{k: v for k, v in row.items() if k not in ("account_id", "own_zone")} for row in after], before)
-        self.assertEqual({(row["account_id"], row["own_zone"]) for row in after}, {(None, "")})
+        current = self.migrate("0019_occasion_plural").get_model("cards", "Occasion")
+        after = list(current.objects.order_by("pk").values())
+        self.assertEqual([{k: v for k, v in row.items() if k not in ("account_id", "own_zone", "plural")} for row in after], before)
+        self.assertEqual({(row["account_id"], row["own_zone"], row["plural"]) for row in after}, {(None, "", False)})
         kept = list(Occasion.objects.order_by("pk"))
         self.assertEqual([calendar.occasion_token(o, 2026) for o in kept], links)
         self.assertEqual([(o.zone, o.owner_id) for o in kept], [("Asia/Tokyo", user.pk)] * 2)
