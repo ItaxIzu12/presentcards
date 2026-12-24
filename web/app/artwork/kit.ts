@@ -39,6 +39,9 @@ export function at(x: number, y: number, how: { turn?: number; size?: number; fl
   );
 }
 
+/** The drawings are timed at leisure and played faster: nobody should wait for one. */
+const PACE = 0.55;
+
 /**
  * How a part comes in when the card opens. The names are the movements in
  * 07-opened-card.css; `start` is in seconds from the opened card. Everywhere
@@ -61,7 +64,9 @@ export function move(name: Move, start: number, child: El | El[], vars: Record<s
   const children = Array.isArray(child) ? child : [child];
   if (name === "draw")
     for (const c of children) c.attrs["pathLength"] = 1;
-  return { tag: "g", attrs: { class: "act " + name }, children, vars: { "--at": start.toFixed(2) + "s", ...vars } };
+  const pace = (seconds: number) => (seconds * PACE).toFixed(2) + "s";
+  const time = { "--at": pace(start), ...(vars["--for"] ? { "--for": pace(parseFloat(vars["--for"])) } : {}) };
+  return { tag: "g", attrs: { class: "act " + name }, children, vars: { ...vars, ...time } };
 }
 
 export const range = (n: number) => Array.from({ length: n }, (_, i) => i);

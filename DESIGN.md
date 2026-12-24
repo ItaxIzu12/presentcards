@@ -73,8 +73,8 @@ Die Anordnung gehört zum Motiv, deshalb zeigt die Vorschau genau, was der Empf�
 
 1. Vorfreude: Der Umschlag liegt da, das Siegel fängt einmal Licht.
 2. Enthüllung: Das Siegel bricht, die Klappe dreht sich und zeigt das Futter.
-3. Überraschung: Der Brief steigt heraus, der Umschlag fällt weg, aus dem Brief wird die Karte. Das dauert bis hier 3,4 Sekunden.
-4. Emotion: Das Bild baut sich Teil für Teil auf. Der Tannenbaum wächst Lage für Lage, dann kommen Kugeln, Lichterkette, Geschenke und der Stern. Der Zeiger springt auf zwölf, erst danach steigen Raketen. Dabei erscheinen Überschrift, Name, Worte und Unterschriften, nach rund fünf Sekunden ist alles lesbar. Zwei Sekunden nach dem Öffnen zieht ein Effekt einmal über die ganze Seite (`effects.ts`, `birthdayFall()`) und entfernt sich danach selbst. Beim eigenen Anlass gibt es keinen. Liegt das Bild auf dem Handy unter dem Text, wartet es, bis es zu sehen ist.
+3. Überraschung: Der Brief steigt heraus, der Umschlag fällt weg, aus dem Brief wird die Karte. Das dauert bis hier 2 Sekunden.
+4. Emotion: Das Bild baut sich Teil für Teil auf. Der Tannenbaum wächst Lage für Lage, dann kommen Kugeln, Lichterkette, Geschenke und der Stern. Der Zeiger springt auf zwölf, erst danach steigen Raketen. Dabei erscheinen Überschrift, Name, Worte und Unterschriften, nach gut zwei Sekunden ist alles lesbar, nach gut drei steht das Bild. Eine Sekunde nach dem Öffnen zieht ein Effekt einmal über die ganze Seite (`effects.ts`, `birthdayFall()`) und entfernt sich danach selbst. Beim eigenen Anlass gibt es keinen. Liegt das Bild auf dem Handy unter dem Text, wartet es, bis es zu sehen ist.
 
 Ein zweiter Tipp überspringt das Öffnen, ein Tipp auf die Karte zeigt sofort alles. Nichts läuft in einer Schleife, bewegt werden nur Position, Drehung und Deckkraft, dazu die Maske des Namens. Bei reduzierter Bewegung erscheint die Karte sofort und ohne Animation.
 
