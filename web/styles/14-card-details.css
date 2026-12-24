@@ -189,6 +189,20 @@ pc-scene .flash {
   margin-top: 0;
 }
 
+/* Little room for the name on a phone: it must not break inside a word. */
+.greeting[data-layout="side"] h2:not(.foreign) {
+  font-size: clamp(28px, 9.2vw, 60px);
+}
+.greeting[data-layout="side"] h2.long:not(.foreign) {
+  font-size: clamp(26px, 8.4vw, 48px);
+}
+.greeting[data-layout="arch"] h2:not(.foreign) {
+  font-size: clamp(36px, 11.4vw, 76px);
+}
+.greeting[data-layout="arch"] h2.long:not(.foreign) {
+  font-size: clamp(34px, 10.8vw, 60px);
+}
+
 /* The words stand inside the arch. */
 .greeting[data-layout="arch"] > pc-scene {
   position: absolute;

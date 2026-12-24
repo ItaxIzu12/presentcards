@@ -56,11 +56,51 @@ test("Zweiter Tipp überspringt das Öffnen, ein Tipp auf die Karte den Rest", a
   await expect(card).toBeVisible({ timeout: 1000 });
   const animations = () =>
     card.evaluate((el) => el.getAnimations({ subtree: true }).map((a) => ({ state: a.playState, end: Number(a.effect!.getComputedTiming().endTime) })));
-  // Everything ends by itself, nothing repeats forever.
-  for (const { end } of await animations()) expect(end).toBeLessThan(10000);
+  // Nobody waits long: the slowest part is over soon, and nothing repeats.
+  for (const { end } of await animations()) expect(end).toBeLessThan(3500);
   await card.click();
   expect((await animations()).filter((a) => a.state === "running")).toEqual([]);
 });
+
+// One design for each cut of the flap: straight, pointed, round, stepped.
+for (const theme of ["onyx", "jade", "rose", "deco"])
+  test("Beim Öffnen verdeckt der Umschlag nie den Namen, " + theme, async ({ page }) => {
+    const account = seed({ people: [{ name: "Maximilian Beispiel", theme }] });
+    await page.goto(CARDS + "/#c/" + account.people[0].link);
+    await expect(page.locator(".invite h1")).toBeVisible();
+    const { covered, seen } = await page.evaluate(async () => {
+      // The opening stands still at any moment we like and never finishes.
+      const later = window.setTimeout.bind(window);
+      window.setTimeout = ((run: () => void, ms: number) => (ms === 2000 ? 0 : later(run, ms))) as typeof window.setTimeout;
+      document.querySelector<HTMLElement>(".envelope")!.click();
+      while (!document.querySelector(".invite.opening")) await new Promise((r) => later(r, 10));
+      const covered: string[] = [];
+      let seen = 0;
+      for (let t = 0; t <= 1950; t += 50) {
+        for (const a of document.getAnimations()) {
+          a.pause();
+          a.currentTime = t;
+        }
+        for (const name of [".invite h1", ".mail-name"]) {
+          const el = document.querySelector<HTMLElement>(name)!;
+          if (Number(getComputedStyle(el).opacity) < 0.1) continue;
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const box = range.getBoundingClientRect();
+          // What clip-path cuts away is not hit, just as it is not seen.
+          const hits = [0.02, 0.25, 0.5, 0.75, 0.98].flatMap((x) =>
+            [0.25, 0.75].map((y) => document.elementFromPoint(box.left + box.width * x, box.top + box.height * y)),
+          );
+          const over = hits.find((hit) => hit?.matches(".mail-flap, .mail-pocket"));
+          if (over) covered.push(`${name} ${t}: ${over.className}`);
+          else if (name === ".mail-name") seen++;
+        }
+      }
+      return { covered, seen };
+    });
+    expect(covered).toEqual([]);
+    expect(seen).toBeGreaterThan(5);
+  });
 
 test("Reduzierte Bewegung öffnet die Karte sofort", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });

@@ -109,7 +109,7 @@ export class PublicCard {
     this.opened = Date.now();
     this.phase.set("opening");
     // Matches the end of the envelope sequence in 07-opened-card.css.
-    setTimeout(() => this.revealCard(), 3400);
+    setTimeout(() => this.revealCard(), 2000);
   }
   /** Tapping the card shows all of it at once, for everyone in a hurry. */
   finish() {
@@ -122,7 +122,7 @@ export class PublicCard {
   revealCard() {
     if (this.phase() === "open") return;
     this.phase.set("open");
-    setTimeout(() => this.effect.set(true), 2000);
+    setTimeout(() => this.effect.set(true), 1000);
     window.scrollTo(0, 0);
     setTimeout(() =>
       document
