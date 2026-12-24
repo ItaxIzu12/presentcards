@@ -96,23 +96,24 @@ export class PublicCard {
     }
   }
 
-  private opened = 0;
+  private changed = 0;
   openCard() {
-    // A second tap skips the rest of the opening. An accidental double tap
+    // A second tap skips the rest of the envelope. An accidental double tap
     // right at the start does not.
     if (this.phase() === "opening") {
-      if (Date.now() - this.opened > 700) this.revealCard();
+      if (Date.now() - this.changed > 1200) this.revealCard();
       return;
     }
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return this.revealCard();
-    this.opened = Date.now();
+    this.changed = Date.now();
     this.phase.set("opening");
     // Matches the end of the envelope sequence in 07-opened-card.css.
-    setTimeout(() => this.revealCard(), 2000);
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => this.revealCard(), calm ? 500 : 2900);
   }
   /** Tapping the card shows all of it at once, for everyone in a hurry. */
   finish() {
+    // Not with the tap that was still meant for the envelope.
+    if (Date.now() - this.changed < 1000) return;
     document.querySelector(".guest pc-scene")?.classList.add("seen");
     document
       .querySelector(".guest .greeting")
@@ -121,8 +122,9 @@ export class PublicCard {
   }
   revealCard() {
     if (this.phase() === "open") return;
+    this.changed = Date.now();
     this.phase.set("open");
-    setTimeout(() => this.effect.set(true), 1000);
+    setTimeout(() => this.effect.set(true), 1500);
     window.scrollTo(0, 0);
     setTimeout(() =>
       document

@@ -38,8 +38,10 @@
             <span class="envelope-label">{{ text.open }}</span>
           </button>
         </div>
-      } @else {
-        <article pcGreeting tabindex="-1" [p]="p" (click)="finish()"></article>
+      }
+      <!-- Built while the envelope is still closed, so opening it does not stutter. -->
+      <article pcGreeting tabindex="-1" [p]="p" [hidden]="phase() !== 'open'" (click)="finish()"></article>
+      @if (phase() === "open") {
         <aside class="sealday-note">
           <div>
             <p>

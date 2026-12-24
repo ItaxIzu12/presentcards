@@ -29,7 +29,7 @@ export const life: Record<string, Drawing> = {
           const start = 0.3 + (left ? deg - 150 : 390 - deg) * 0.0085;
           const along = deg + (left ? 90 : -90);
           const tone = ["#8fae93", "#6f9480", "#b2c8ae", "#7d9f78"][i % 4];
-          return at(x, y, { turn: along + (i % 2 ? 48 : -48) }, move("grow", start, i % 5 === 2 ? k.leaf(38, 9, "#a9bf96") : k.coin(8 + (i % 3) * 1.8, tone)));
+          return at(x, y, { turn: along + (i % 2 ? 48 : -48) }, move(i % 3 ? "grow" : "grow sway", start, i % 5 === 2 ? k.leaf(38, 9, "#a9bf96") : k.coin(8 + (i % 3) * 1.8, tone)));
         }),
         ...range(16).map((i) => { const deg = 156 + i * 15.2; const [x, y] = spot(deg, i % 2 ? 1.09 : 0.9); return at(x, y, {}, move("grow", 1.2 + (i % 8) * 0.08, [line(`M0 0L${i % 2 ? -5 : 5} 9`, "#8a7a5c", 0.8), circle(0, 0, 3.3, k.ball(i % 3 ? "#f6efe2" : "#d9b37c"))])); }),
         flower(170, 1.1, 1.3), flower(192, 0.82, 1.5, 1.04, "#f2d3bd"), flower(154, 0.74, 1.6, 0.98), flower(212, 0.56, 1.7, 0.96),
@@ -54,7 +54,7 @@ export const life: Record<string, Drawing> = {
       ];
       return [
         k.glow(200, 150, 210, "#ffffff", 0.85),
-        ...[[50, 268, -28, 1], [86, 292, 14, 0.8], [350, 268, 208, 1], [316, 292, 166, 0.8], [30, 232, -62, 0.7], [372, 234, 242, 0.7]].map(([x, y, r, s], i) => at(x, y, { turn: r, size: s }, move("grow", 1.3 + i * 0.09, k.leaf(66, 17, i % 2 ? "#9fb1a4" : "#7c9589")))),
+        ...[[50, 268, -28, 1], [86, 292, 14, 0.8], [350, 268, 208, 1], [316, 292, 166, 0.8], [30, 232, -62, 0.7], [372, 234, 242, 0.7]].map(([x, y, r, s], i) => at(x, y, { turn: r, size: s }, move("grow sway", 1.3 + i * 0.09, k.leaf(66, 17, i % 2 ? "#9fb1a4" : "#7c9589")))),
         move("from", 0.1, k.sheet("M-20 262C50 222 100 300 178 268S310 232 420 276V308C320 262 262 296 186 304S60 262 -20 298Z", k.linear([[0, "#ffffff"], [0.4, "#e9eef4"], [1, "#b7c4d1"]]), 5), { "--x": "-300px" }),
         at(146, 168, {}, move("from", 0.5, band(82, 19), { "--x": "-260px", "--r": "-300deg", "--for": "2.2s" })),
         at(252, 176, {}, move("from", 0.5, band(82, 15), { "--x": "260px", "--r": "300deg", "--for": "2.2s" })),
@@ -88,9 +88,9 @@ export const life: Record<string, Drawing> = {
         move("show", 1.8, line("M200 172L326 122M200 172L122 286M200 172L98 100", "#6d3c22", 1.3, { opacity: 0.6 })),
         at(200, 172, {},
           move("draw", 2, line(carved, "#3a1a0e", 8)), move("draw", 2.05, line(carved, "#6d2f1b", 5)),
-          move("show", 2.7, group(path(carved, k.radial([[0, "#a4483a"], [1, "#7a2a22"]], 0.4, 0.3, 0.8)), line(carved, "#ffe3c0", 1.2, { transform: "translate(0 2.6)", opacity: 0.8 }), line(carved, "#2f120a", 3)))),
+          move("show beat", 2.7, group(path(carved, k.radial([[0, "#a4483a"], [1, "#7a2a22"]], 0.4, 0.3, 0.8)), line(carved, "#ffe3c0", 1.2, { transform: "translate(0 2.6)", opacity: 0.8 }), line(carved, "#2f120a", 3)))),
         ...range(9).map((i) => at(d(60, 340), d(270, 330), { turn: d(0, 180), size: d(0.7, 1.2) }, move("from", 2.2 + i * 0.05, [path("M0 0Q8 -9 18 -3Q12 0 13 6Q6 2 0 0Z", "#120605", { opacity: 0.4, transform: "translate(2 4)" }), path("M0 0Q8 -9 18 -3Q12 0 13 6Q6 2 0 0Z", i % 2 ? "#e9bd90" : "#cf966a")], { "--y": "-90px", "--r": "160deg" }))),
-        ...[[66, 60, 30, 0.95, "#c98a75"], [92, 40, 60, 0.7, "#e0a58f"], [342, 292, 210, 0.9, "#c98a75"], [318, 312, 176, 0.7, "#e0a58f"]].map(([x, y, r, s, c], i) => at(+x, +y, { turn: +r, size: +s }, move("grow", 2.5 + i * 0.1, k.leaf(58, 17, dark(String(c), 0.05))))),
+        ...[[66, 60, 30, 0.95, "#c98a75"], [92, 40, 60, 0.7, "#e0a58f"], [342, 292, 210, 0.9, "#c98a75"], [318, 312, 176, 0.7, "#e0a58f"]].map(([x, y, r, s, c], i) => at(+x, +y, { turn: +r, size: +s }, move("grow sway", 2.5 + i * 0.1, k.leaf(58, 17, dark(String(c), 0.05))))),
         k.hem(340),
       ];
     },
@@ -106,10 +106,10 @@ export const life: Record<string, Drawing> = {
         at(x, y, {}, move("hang", 0.3 + t * 0.1, [
           line("M0 -4V14", "#1b1022", 1.2),
           at(0, 14 + r, {}, ellipse(3, 7, r, r * 1.04, "#0d0610", { opacity: 0.35 }), ellipse(0, 0, r, r * 1.04, k.ball(dark(c, 0.5))), line([0.94, 0.7, 0.36].map((s) => `M0 ${-r}C${-r * s * 1.3} ${-r * 0.6} ${-r * s * 1.3} ${r * 0.6} 0 ${r}C${r * s * 1.3} ${r * 0.6} ${r * s * 1.3} ${-r * 0.6} 0 ${-r}`).join(""), "#1b1022", 0.7, { opacity: 0.4 }), rect(-r * 0.34, -r * 1.12, r * 0.68, 4.5, "#1b1022", { rx: 1 }), rect(-r * 0.34, r * 0.96, r * 0.68, 4.5, "#1b1022", { rx: 1 }), line(`M0 ${r * 1.04}V${r * 1.04 + 18}`, "#e0a45c", 1.8)),
-        ])),
-        at(x, y + 14 + r, {}, move("lit", 1.3 + t * 0.17, [
-          k.glow(0, 0, r * 2.9, c, 0.6), ellipse(0, 0, r, r * 1.04, k.radial([[0, "#fffbe4"], [0.35, light(c, 0.45)], [0.8, c], [1, dark(c, 0.28)]], 0.5, 0.56, 0.6)),
-          line(range(7).map((i) => { const yy = -r * 0.84 + i * r * 0.28; const w = Math.sqrt(1 - (yy / r) ** 2) * r; return `M${round(-w)} ${round(yy)}Q0 ${round(yy + 5)} ${round(w)} ${round(yy)}`; }).join(""), dark(c, 0.45), 0.9, { opacity: 0.45 }),
+          at(0, 14 + r, {}, move("lit", 1.3 + t * 0.17, [
+            k.glow(0, 0, r * 2.9, c, 0.6), ellipse(0, 0, r, r * 1.04, k.radial([[0, "#fffbe4"], [0.35, light(c, 0.45)], [0.8, c], [1, dark(c, 0.28)]], 0.5, 0.56, 0.6)),
+            line(range(7).map((i) => { const yy = -r * 0.84 + i * r * 0.28; const w = Math.sqrt(1 - (yy / r) ** 2) * r; return `M${round(-w)} ${round(yy)}Q0 ${round(yy + 5)} ${round(w)} ${round(yy)}`; }).join(""), dark(c, 0.45), 0.9, { opacity: 0.45 }),
+          ])),
         ])),
       );
       return [
@@ -141,7 +141,7 @@ export const life: Record<string, Drawing> = {
         k.glow(200, 190, 210, "#ffffff", 0.7),
         ...[[200, 220, 206, 1.9], [196, 236, 172, 1.7], [220, 226, -26, 1.9], [214, 240, 10, 1.75], [170, 170, 236, 1.7], [236, 166, -58, 1.7], [200, 150, 270, 1.5], [140, 250, 150, 1.3], [262, 252, 32, 1.3]].map(([x, y, r, s], i) => at(x, y, { turn: r, size: s }, move("grow", 0.2 + i * 0.08, k.leaf(82, 19, ["#5f8a6b", "#7da383", "#47705a"][i % 3])))),
         ...[[112, 62, 200, 170], [292, 56, 210, 170], [44, 150, 180, 200], [360, 148, 226, 200]].map(([x, y, tx, ty], i) => group(move("draw", 0.3, line(`M${tx} ${ty}Q${(x + tx) / 2} ${y + 30} ${x} ${y}`, "#5f8a6b", 2.6)), at(x, y, { turn: (x - 200) * 0.2 }, move("grow", 1 + i * 0.1, [path("M0 14C-20 10 -20 -16 0 -24C20 -16 20 10 0 14Z", k.ball("#d8708d")), path("M0 -24C-8 -8 -8 6 0 14C8 6 8 -8 0 -24Z", "#eb9fb3", { opacity: 0.8 }), path("M0 16C-14 14 -19 4 -17 -5Q-8 2 0 -3Q8 2 17 -5C19 4 14 14 0 16Z", "#5f8a6b")])))),
-        ...range(20).map((i) => { const r = dice(i + 90); const a = r(3.4, 6); const l = r(130, 178); return at(200 + Math.cos(a) * l, 206 + Math.sin(a) * l * 0.95, {}, move("grow", 1.3 + i * 0.04, circle(0, 0, r(2.2, 4), k.ball(i % 3 ? "#fff6f2" : "#f0b9c6")))); }),
+        ...range(20).map((i) => { const r = dice(i + 90); const a = r(3.4, 6); const l = r(130, 178); return at(200 + Math.cos(a) * l, 206 + Math.sin(a) * l * 0.95, {}, move("grow twinkle", 1.3 + i * 0.04, circle(0, 0, r(2.2, 4), k.ball(i % 3 ? "#fff6f2" : "#f0b9c6")))); }),
         peony(108, 252, 0.78, "#e0708f", 0.8, 10), peony(300, 246, 0.83, "#ea94a6", 1, 30), peony(204, 180, 1.12, "#d6587c", 1.2, 0),
       ];
     },
@@ -161,7 +161,7 @@ export const life: Record<string, Drawing> = {
         move("rise", 0.1, path(ridge([[-10, 330], [90, 306], [200, 322], [310, 300], [410, 318]], 394), k.linear([[0, "#6d8f8b"], [1, "#41605f"]]))),
         move("rise", 0.15, k.layer(ridge([[-10, 356], [110, 338], [220, 348], [320, 338], [410, 354]], 394), k.linear([[0, "#8b9a56"], [1, "#4e6440"]]), 4)),
         at(206, 356, {}, move("stand", 0.3, at(-206, -356, {}, ellipse(214, 356, 74, 7, "#14201c", { opacity: 0.4 }), path(trunk, "#14100c", { opacity: 0.3, transform: "translate(5 3)" }), path(trunk, k.linear([[0, "#4b3222"], [0.35, "#a07650"], [0.6, "#7a5437"], [1, "#38241a"]], [0, 0, 1, 0])), line("M190 346C200 310 194 270 192 240M208 350C212 300 204 260 206 226M224 344C214 306 216 270 218 236M188 330q8 -12 4 -26", "#2e1c12", 1.6, { opacity: 0.55 })), { "--for": "1.5s" })),
-        ...crown.map(({ x, y, r, t, c }) => { const tone = tones[c % 6]; return at(x, y, {}, move("grow", 1 + t * 0.9 + (c % 7) * 0.03, [circle(0, 5, r, "#14100c", { opacity: 0.16 }), ...range(3).map((n) => at(0, 0, { turn: c * 47 + n * 120, size: r / 19 }, path(lobes, n ? tone : light(tone, 0.2)), line("M2 0H30", dark(tone, 0.35), 0.9, { opacity: 0.6 })))])); }),
+        ...crown.map(({ x, y, r, t, c }) => { const tone = tones[c % 6]; return at(x, y, {}, move(c % 4 ? "grow" : "grow sway", 1 + t * 0.9 + (c % 7) * 0.03, [circle(0, 5, r, "#14100c", { opacity: 0.16 }), ...range(3).map((n) => at(0, 0, { turn: c * 47 + n * 120, size: r / 19 }, path(lobes, n ? tone : light(tone, 0.2)), line("M2 0H30", dark(tone, 0.35), 0.9, { opacity: 0.6 })))])); }),
         at(278, 190, {}, move("hang", 2.3, [line("M-14 0V128M14 0V128", "#e6d3ae", 1.5), rect(-20, 128, 40, 5.5, k.linear([[0, "#c08a55"], [1, "#6d4526"]]), { rx: 1.5 })])),
         at(92, 350, {}, move("rise", 1.9, [ellipse(2, 12, 40, 4.5, "#14201c", { opacity: 0.4 }), rect(-34, -8, 68, 5, "#a9764a", { rx: 1 }), rect(-34, -22, 68, 5, "#a9764a", { rx: 1 }), rect(-34, -30, 68, 5, "#bd8857", { rx: 1 }), line("M-27 -30V11M27 -30V11", "#4b3222", 3.5)])),
         ...[[126, 366, 20, 0.9], [250, 370, 160, 0.8], [320, 362, 70, 0.85], [58, 374, 230, 0.75], [186, 374, 300, 0.8]].map(([x, y, r, s], i) => at(x, y, { turn: r, size: s }, move("from", 2.4 + i * 0.13, [path(lobes, "#14100c", { opacity: 0.3, transform: "translate(1 3)" }), path(lobes, tones[i % 6])], { "--y": "-210px", "--x": i % 2 ? "50px" : "-50px", "--r": "260deg", "--for": "2.2s" }))),
@@ -178,27 +178,26 @@ export const life: Record<string, Drawing> = {
       return [
         k.sky(360, [[0, "#cfe3e2", 0], [0.3, "#e3ebe0"], [0.46, "#fbdcb4"], [0.56, "#f8b98b"]]),
         move("rise", 0.2, [k.glow(214, 172, 170, "#fff0c0", 0.95), circle(214, 172, 40, k.radial([[0, "#ffffff"], [0.6, "#ffe7ae"], [1, "#fbb873"]]))], { "--y": "110px", "--for": "3s" }),
-        ...[[20, 92, 104, 0.4, "-90px"], [286, 70, 110, 0.6, "90px"]].map(([x, y, w, t, from]) => at(+x, +y, {}, move("from", +t, k.sheet(cloud(+w), "#fffdf6", 4), { "--x": String(from), "--for": "3s" }))),
+        ...[[20, 92, 104, 0.4, "-90px"], [286, 70, 110, 0.6, "90px"]].map(([x, y, w, t, from]) => at(+x, +y, {}, move("from drift", +t, k.sheet(cloud(+w), "#fffdf6", 4), { "--x": String(from), "--for": "3s" }))),
         field(ridge([[-10, 196], [70, 162], [150, 188], [230, 200], [310, 166], [410, 190]], 364), "#9fc0c0", 0.15),
         field(ridge([[-10, 216], [90, 196], [190, 210], [290, 192], [410, 214]], 364), "#6fa3a4", 0.3),
         field(ridge([[-10, 246], [80, 226], [200, 224], [310, 234], [410, 222]], 364), "#86a86f", 0.45),
         move("rise", 0.5, line(range(7).map((i) => `M${-10 + i * 24} ${244 - i}Q${20 + i * 30} 280 ${-20 + i * 14} 330`).join(""), "#5f8250", 1.2, { opacity: 0.5 })),
         field(ridge([[-10, 286], [120, 262], [230, 258], [330, 274], [410, 254]], 364), "#54857a", 0.6),
-        move("draw", 0.9, line("M212 212C206 222 240 230 226 246S130 270 158 296S252 326 228 366", "#1d3a40", 34, { opacity: 0 })),
         at(200, 362, {}, move("stand", 0.9, at(-200, -362, {},
           path("M209 211H215C214 222 248 230 236 250C222 274 186 270 192 290C200 316 286 320 290 364H164C170 330 112 312 126 280C136 256 206 252 212 238C216 228 204 222 209 211Z", "#0d0610", { opacity: 0.2, transform: "translate(0 5)" }),
           path("M209 211H215C214 222 248 230 236 250C222 274 186 270 192 290C200 316 286 320 290 364H164C170 330 112 312 126 280C136 256 206 252 212 238C216 228 204 222 209 211Z", k.linear([[0, "#fff4de"], [0.5, "#efd5ae"], [1, "#cfa87a"]])),
           line("M212 216C212 224 236 232 226 246C212 264 150 266 158 288C168 312 228 322 228 360", "#ffffff", 2.2, { "stroke-dasharray": "7 8", opacity: 0.85 }),
         ), { "--for": "1.8s" })),
         ...[[60, 262, 44], [82, 266, 34], [36, 268, 34], [330, 258, 46], [356, 262, 36], [308, 262, 30]].map(([x, y, s], i) => at(x, y, {}, move("stand", 1.1 + i * 0.08, k.pine(s, "#2f6660")))),
-        ...[[340, 312, 26], [364, 322, 32], [44, 322, 30], [82, 332, 22]].map(([x, y, r], i) => at(x, y, {}, move("stand", 1.3 + i * 0.1, [line("M0 8V-14", "#5d4030", 4.5), circle(2, -r + 3, r * 0.8, "#0d0610", { opacity: 0.18 }), circle(0, -r, r * 0.8, k.ball(i % 2 ? "#6d9a58" : "#d59a4e"))]))),
+        ...[[340, 312, 26], [364, 322, 32], [44, 322, 30], [82, 332, 22]].map(([x, y, r], i) => at(x, y, {}, move("stand sway", 1.3 + i * 0.1, [line("M0 8V-14", "#5d4030", 4.5), circle(2, -r + 3, r * 0.8, "#0d0610", { opacity: 0.18 }), circle(0, -r, r * 0.8, k.ball(i % 2 ? "#6d9a58" : "#d59a4e"))]))),
         field("M-10 364V340Q60 322 130 346L140 364ZM410 364V326Q340 324 296 348L292 364Z", "#2f5f5c", 0.8),
-        at(110, 118, {}, move("from", 1, [
+        at(110, 118, {}, move("from float", 1, [
           line("M-13 32L-6 50M13 32L6 50", "#4a3320", 1), rect(-8, 49, 16, 12, k.linear([[0, "#c08a55"], [1, "#6d4526"]]), { rx: 2 }),
           path("M0 40C-16 30 -38 8 -38 -14A38 38 0 0 1 38 -14C38 8 16 30 0 40Z", "#0d0610", { opacity: 0.18, transform: "translate(4 7)" }), path("M0 40C-16 30 -38 8 -38 -14A38 38 0 0 1 38 -14C38 8 16 30 0 40Z", k.ball("#d2653d")),
           path("M0 40C-10 28 -23 8 -23 -14C-23 -34 -12 -51 0 -52C12 -51 23 -34 23 -14C23 8 10 28 0 40Z", k.linear([[0, "#fff6e0"], [1, "#e9c48f"]])), path("M0 40C-4 28 -9 8 -9 -14C-9 -34 -5 -51 0 -52C5 -51 9 -34 9 -14C9 8 4 28 0 40Z", k.linear([[0, "#e58a5c"], [1, "#b34f2c"]])),
         ], { "--x": "-60px", "--y": "200px", "--r": "8deg", "--for": "3.6s" })),
-        move("from", 1.8, line("M292 128q9 -9 16 0q8 -9 16 0M324 152q6 -7 11 0q6 -7 11 0", "#1f3f46", 1.7), { "--x": "-120px", "--y": "50px" }),
+        move("from drift", 1.8, line("M292 128q9 -9 16 0q8 -9 16 0M324 152q6 -7 11 0q6 -7 11 0", "#1f3f46", 1.7), { "--x": "-120px", "--y": "50px" }),
       ];
     },
   },
@@ -207,14 +206,14 @@ export const life: Record<string, Drawing> = {
   paperboat: {
     height: 340,
     draw: (k) => {
-      const w = (y: number, hh: number, l: number, s: number, c: string, start: number, from: string) => move("from", start, k.layer(waves(y, hh, l, s, 346), k.linear([[0, light(c, 0.32)], [0.35, c], [1, dark(c, 0.14)]]), 5, 0.65), { "--x": from, "--y": "60px" });
+      const w = (y: number, hh: number, l: number, s: number, c: string, start: number, from: string) => move("from drift", start, k.layer(waves(y, hh, l, s, 346), k.linear([[0, light(c, 0.32)], [0.35, c], [1, dark(c, 0.14)]]), 5, 0.65), { "--x": from, "--y": "60px" });
       const fold = (d: string, stops: [string, string], dir: number[]) => path(d, k.linear([[0, stops[0]], [1, stops[1]]], dir), { stroke: "#ffffff", "stroke-width": 0.7 });
       return [
         k.sky(340, [[0, "#f3d27a", 0], [0.5, "#f8e0a0"], [1, "#fbeec8"]]),
         move("rise", 0.2, [k.glow(306, 92, 120, "#ffffff", 0.8), circle(306, 92, 34, k.radial([[0, "#ffffff"], [0.7, "#fff3cf"], [1, "#ffdf95"]]))], { "--y": "90px", "--for": "2.6s" }),
-        ...[[24, 104, 96, 0.5, "-90px"], [212, 60, 74, 0.7, "80px"]].map(([x, y, s, t, from]) => at(+x, +y, {}, move("from", +t, k.sheet(cloud(+s), "#fffaf0", 4), { "--x": String(from), "--for": "3s" }))),
+        ...[[24, 104, 96, 0.5, "-90px"], [212, 60, 74, 0.7, "80px"]].map(([x, y, s, t, from]) => at(+x, +y, {}, move("from drift", +t, k.sheet(cloud(+s), "#fffaf0", 4), { "--x": String(from), "--for": "3s" }))),
         w(224, 6, 96, 20, "#7fb7b4", 0.2, "-50px"),
-        at(196, 250, {}, move("from", 1.3, [
+        at(196, 250, {}, move("from float", 1.3, [
           ellipse(0, 18, 104, 7, "#23484f", { opacity: 0.35 }),
           at(0, 0, {}, move("open", 1.2, [fold("M0 -132L-58 -20L0 -6Z", ["#ffffff", "#d9cba8"], [0, 0, 1, 1]), fold("M0 -132L58 -20L0 -6Z", ["#fffdf6", "#b9a67d"], [1, 0, 0, 1])])),
           at(0, 0, {}, move("stand", 0.9, [
@@ -224,7 +223,7 @@ export const life: Record<string, Drawing> = {
           line("M0 -130V-150", "#6d5426", 1.6), at(0, -150, {}, move("hang", 2.4, path("M0 0Q12 -5 24 1T34 2L30 9L36 16Q22 18 14 13T0 14Z", k.linear([[0, "#d85a3c"], [1, "#9d3220"]])))),
         ], { "--x": "-270px", "--y": "4px", "--r": "-7deg", "--for": "3.4s" })),
         w(262, 9, 118, 74, "#3f8f94", 0.35, "60px"), w(292, 9, 140, 16, "#22707a", 0.5, "-50px"), w(320, 8, 168, 90, "#16525d", 0.65, "50px"),
-        move("from", 1.7, line("M70 60q9 -9 16 0q8 -9 16 0M112 84q6 -7 11 0q6 -7 11 0", "#3a3320", 1.7), { "--x": "-110px", "--y": "40px" }),
+        move("from drift", 1.7, line("M70 60q9 -9 16 0q8 -9 16 0M112 84q6 -7 11 0q6 -7 11 0", "#3a3320", 1.7), { "--x": "-110px", "--y": "40px" }),
       ];
     },
   },
