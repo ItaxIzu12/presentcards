@@ -40,6 +40,48 @@ test("Anlass anlegen: Karte und Text passen und wechseln mit dem Anlass", async 
   await expect(page.getByRole("dialog")).toContainText("Father's Day");
 });
 
+test("Name auf der Karte folgt der Person und lässt sich anpassen", async ({ page }) => {
+  await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5 }, { name: "Tomasz Muster", inDays: 9, zone: "Asia/Tokyo" }] }));
+  await area(page);
+  await page.getByRole("button", { name: "Weihnachten" }).click();
+  const person = page.getByRole("combobox", { name: "Für wen?" });
+  const name = page.getByLabel("Name auf der Karte");
+  const printed = card(page).getByRole("heading");
+  await person.selectOption({ label: "Lena Beispiel" });
+  await expect(name).toHaveValue("Lena Beispiel");
+  await person.selectOption({ label: "Tomasz Muster" });
+  await expect(name).toHaveValue("Tomasz Muster");
+  await expect(printed).toHaveText("Tomasz Muster");
+  // Every keystroke shows, and an emptied field stays empty.
+  await name.fill("");
+  await expect(name).toHaveValue("");
+  await expect(printed).toHaveText("Tomasz Muster");
+  for (const [key, shown] of [["P", "P"], ["a", "Pa"], ["p", "Pap"], ["a", "Papa"]]) {
+    await name.press(key!);
+    await expect(printed).toHaveText(shown!);
+  }
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByRole("status")).toContainText("Anlass gespeichert");
+  const state = () => page.evaluate(async () => (await fetch("/api/state")).json());
+  const saved = (await state()).people.find((p: { name: string }) => p.name === "Tomasz Muster");
+  expect([saved.zone, saved.occasions[0].recipient]).toEqual(["Asia/Tokyo", "Papa"]);
+
+  // Opened again the own name is still there, and leaving asks nothing.
+  const edit = page.getByRole("button", { name: "Tomasz Muster, Weihnachten bearbeiten" });
+  await edit.click();
+  await expect(name).toHaveValue("Papa");
+  await expect(person).toBeDisabled();
+  await name.fill("Tomasz Muster");
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(edit).toBeVisible();
+  expect((await state()).people.find((p: { name: string }) => p.name === "Tomasz Muster").occasions[0].recipient).toBe("");
+  await edit.click();
+  await expect(name).toHaveValue("Tomasz Muster");
+  page.once("dialog", () => { throw Error("Nichts geändert, also keine Rückfrage."); });
+  await page.getByRole("button", { name: "Zurück" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Anlässe" })).toBeVisible();
+});
+
 test("Eigener Text bleibt, bis man sich entscheidet", async ({ page }) => {
   await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5, occasions: [{ kind: "wedding", inDays: 20 }] }] }));
   await area(page);

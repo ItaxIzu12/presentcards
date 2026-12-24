@@ -222,7 +222,9 @@ def save(user, person_id, occasion_id, fields, opened=None):
             if opened is not None and (not before or before[0] != opened):
                 return problem("Der Anlass ist inzwischen vorbei. Bitte öffne ihn noch einmal.", 409)
         when = [occasion.kind, occasion.day, occasion.month, occasion.year, occasion.region]
-        printed = occasion.recipient
+        if fields.get("recipient") == " ".join(person.name.split()):
+            fields["recipient"] = ""  # nothing of its own, so it follows the person
+        printed = occasion.recipient or person.name
         for name, value in fields.items():
             setattr(occasion, name, value)
         if "theme" not in fields and occasion.theme not in KINDS[occasion.kind][1]:
@@ -232,7 +234,7 @@ def save(user, person_id, occasion_id, fields, opened=None):
         if not current:
             return problem("Dieser Tag ist schon vorbei. Wähle ein Datum in der Zukunft.")
         moved = when != [occasion.kind, occasion.day, occasion.month, occasion.year, occasion.region]
-        if moved or printed != occasion.recipient:
+        if moved or printed != (occasion.recipient or person.name):
             # Links already shared were for another day or another name.
             occasion.salt = uuid.uuid4()
         written = occasion.headline or occasion.message or occasion.closing or occasion.signature

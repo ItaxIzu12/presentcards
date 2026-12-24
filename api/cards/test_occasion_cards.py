@@ -137,6 +137,32 @@ class CardTests(Base):
         self.user.save()
         self.assertEqual(post(self.client, "/api/card", link=renewed["link"]).status_code, 404)
 
+    def test_name_on_the_card_is_only_kept_when_it_differs(self):
+        t = berlin(2026, 12, 24, 9)
+        person = Person.objects.filter(pk=self.person.pk)
+        before = person.values().get()
+        # The form is filled with the person's name: nothing to store twice.
+        o = self.only(self.save(t, kind="christmas", recipient=" Lena "))
+        self.assertEqual(Occasion.objects.get(pk=o["id"]).recipient, "")
+        self.assertEqual(self.open(t, o["link"]).json()["name"], "Lena")
+        # Stored twice by an earlier version: tidied up, and the shared link lives on.
+        Occasion.objects.filter(pk=o["id"]).update(recipient="Lena")
+        same = self.only(self.save(t, id=o["id"], kind="christmas", recipient="Lena"))
+        self.assertEqual((same["recipient"], same["link"]), ("", o["link"]))
+        # A name of its own changes this card and nothing about the person or the reminder.
+        self.assertEqual(self.run_at(t).call_count, 1)
+        notices = list(OccasionNotice.objects.values())
+        own = self.only(self.save(t, id=o["id"], kind="christmas", recipient="Mama"))
+        self.assertEqual(self.open(t, own["link"]).json()["name"], "Mama")
+        self.assertEqual(person.values().get(), before)
+        self.assertEqual(list(OccasionNotice.objects.values()), notices)
+        self.assertFalse(self.run_at(t).called)
+        # Without a name of its own the card follows the person.
+        self.save(t, id=o["id"], kind="christmas", recipient="")
+        person.update(name="Lena Neu")
+        link = post(self.client, "/api/occasions/renew", id=o["id"])
+        self.assertEqual(self.open(t, self.only(link)["link"]).json()["name"], "Lena Neu")
+
     def test_text_is_removed_after_the_card(self):
         o = self.only(self.save(berlin(2026, 12, 24, 9), kind="christmas", **self.TEXT))
         self.run_at(berlin(2026, 12, 26, 12))

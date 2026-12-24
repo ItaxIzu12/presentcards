@@ -50,6 +50,7 @@ Geprobt mit `0e5d55f` gegen das neue Schema: Der vorige Stand sendet Geburtstage
 ## Grenzen
 
 - Ein Paar wird bei einer Person eingetragen, der gemeinsame Name steht im Feld „Name auf der Karte“.
+- „Name auf der Karte“ übernimmt den Namen der gewählten Person und lässt sich danach ändern. Gespeichert wird nur ein abweichender Name (`recipient`), sonst bleibt das Feld in der Datenbank leer und die Karte folgt der Person. Personendaten, Zeitzone und Erinnerungen ändern sich dadurch nicht. Ein leeres Feld bedeutet wieder den Namen der Person.
 - Kein Vorlauf für Anlässe, keine Jahreszahl wie „10. Hochzeitstag“.
 - Feiertage nur für Deutschland, Österreich und die Schweiz.
 

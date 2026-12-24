@@ -45,7 +45,7 @@
       </p>
     }
     <label
-      >Für<select name="person" [disabled]="!!d.id" [(ngModel)]="d.person">
+      >Für wen?<select name="person" [disabled]="!!d.id" [ngModel]="d.person" (ngModelChange)="pickPerson($event)">
         @for (p of people(); track p.id) {
           <option [ngValue]="p.id">{{ p.name }}</option>
         }
@@ -60,7 +60,8 @@
         [(ngModel)]="d.recipient"
     /></label>
     <p class="field-hint" id="recipient-hint">
-      Nur nötig, wenn dort etwas anderes stehen soll, etwa „Lena &amp; Tom“.
+      Gilt nur für diese Karte, zum Beispiel „Mama“ oder „Familie Müller“. Die
+      gespeicherte Person bleibt unverändert.
     </p>
 
     @if (k.dates === "either") {

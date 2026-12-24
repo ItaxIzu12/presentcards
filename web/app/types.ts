@@ -24,7 +24,7 @@ export type Card = {
 export type Occasion = Required<Omit<Card, "name">> & {
   id: number;
   label: string; // custom and milestone; private, never on the card
-  recipient: string; // name on the card, empty for the person's name
+  recipient: string; // name on the card, empty as long as it is the person's
   region: "" | "de" | "at" | "ch"; // only for Father's Day
   day: number;
   month: number;
