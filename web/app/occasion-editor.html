@@ -85,7 +85,7 @@
               [ngModel]="d.person === null"
               (ngModelChange)="pickSource(true)"
             />
-            <span><strong>Anderer Empfänger</strong><small>Etwa eine Familie oder ein Team.</small></span>
+            <span><strong>Anderer Empfänger</strong><small>Eine Person, ein Paar, eine Familie oder ein Team.</small></span>
           </label>
         </div>
       }
@@ -105,8 +105,9 @@
           autocomplete="off"
           aria-describedby="recipient-hint"
           [required]="d.person === null"
-          [placeholder]="person()?.name ?? 'Familie Müller'"
+          [placeholder]="person()?.name ?? 'Oma Erika'"
           [(ngModel)]="d.recipient"
+          (ngModelChange)="addressByName()"
       /></label>
       @if (person(); as p) {
         <p class="field-hint" id="recipient-hint">
@@ -115,9 +116,31 @@
         </p>
       } @else {
         <p class="field-hint" id="recipient-hint">
-          Zum Beispiel „Lena &amp; Tom“ oder „Team“. Es entsteht kein
+          Zum Beispiel „Oma Erika“ oder „Familie Müller“. Es entsteht kein
           Geburtstagseintrag.
         </p>
+      }
+      @if (addressable()) {
+        <fieldset class="address" aria-describedby="address-hint">
+          <legend>Anrede</legend>
+          <div class="mode-list">
+            @for (several of [false, true]; track several) {
+              <label class="mode-option" [class.selected]="d.plural === several">
+                <input
+                  type="radio"
+                  name="plural"
+                  [value]="several"
+                  [ngModel]="d.plural"
+                  (ngModelChange)="pickPlural($event)"
+                />
+                <span>{{ several ? "Mehrere (ihr)" : "Eine Person (du)" }}</span>
+              </label>
+            }
+          </div>
+          <p class="field-hint" id="address-hint">Sealday schlägt sie nach dem Namen vor.</p>
+        </fieldset>
+      }
+      @if (d.person === null) {
         <pc-zone-field [p]="d" label="Zeitzone des Empfängers"></pc-zone-field>
       }
     </fieldset>
@@ -212,14 +235,6 @@
           <option value="en">Englisch</option>
         </select></label
       >
-      @if (addressable()) {
-        <label
-          >Anrede<select name="plural" [ngModel]="d.plural" (ngModelChange)="pickPlural($event)">
-            <option [ngValue]="false">Eine Person, mit „du“</option>
-            <option [ngValue]="true">Mehrere, mit „ihr“</option>
-          </select></label
-        >
-      }
       <pc-library [p]="d" [topics]="texts().topics" topicLabel="Thema" (apply)="apply($event)"></pc-library>
       @if (previous) {
         <button class="light undo" type="button" (click)="undo()">Vorigen Text wiederherstellen</button>

@@ -7,7 +7,7 @@ import { Library } from "./library";
 import { Senders } from "./senders";
 import { copySenders, finished, sendersReady } from "./signers";
 import { categories, kindOf, kinds, occasionDesigns, wordingOf, type Language, type OccasionKind } from "./occasion-cards";
-import { addressed, occasionTitle, openingText, type Addressed } from "./occasion-names";
+import { addressed, namesSeveral, occasionTitle, openingText, type Addressed } from "./occasion-names";
 import { OccasionMotif } from "./symbols";
 import type { Card, Occasion } from "./types";
 import { ZoneField } from "./zone-field";
@@ -35,12 +35,10 @@ const closings = new Set(everyText.flatMap((set) => set.closings));
 /** A new occasion with a matching design and text already in place. */
 export function newOccasion(kind: OccasionKind, person: number | null, zone: string): OccasionDraft {
   const today = new Date();
-  // Without a saved person it is mostly a family or a team.
-  const plural = person === null;
   const d: OccasionDraft = {
     person, zone, kind, label: "", day: today.getDate(), month: today.getMonth() + 1,
     year: kindOf(kind).dates === "once" ? today.getFullYear() : null,
-    region: kind === "fathersday" ? "de" : "", recipient: "", language: "de", plural,
+    region: kind === "fathersday" ? "de" : "", recipient: "", language: "de", plural: false,
     theme: kindOf(kind).designs[0], headline: "", message: "", closing: "", senders: [],
   };
   return Object.assign(d, suggestion(d));
@@ -80,12 +78,17 @@ export class OccasionEditor implements OnInit {
   busy = signal(false);
   years = Array.from({ length: 6 }, (_, i) => new Date().getFullYear() + i);
   private opened = "";
+  /** Someone chose how to address the card. From then on the name no longer decides. */
+  private chosen = false;
   /** The kind this occasion had when it was opened. */
   saved: OccasionKind | null = null;
 
   ngOnInit() {
     // Without a name of its own the card shows the person's, so the field does too.
     this.d.recipient ||= this.person()?.name ?? "";
+    // A saved card stays as it is.
+    if (this.d.id) this.chosen = this.d.plural !== namesSeveral(this.d.recipient);
+    else this.addressByName();
     this.opened = JSON.stringify(this.d);
     this.saved = this.d.id ? this.d.kind : null;
   }
@@ -99,30 +102,25 @@ export class OccasionEditor implements OnInit {
   pickPerson(id: number) {
     this.d.person = id;
     this.d.recipient = this.person()?.name ?? "";
+    this.addressByName();
   }
   // Either a saved person or a recipient of its own, never both. What was
   // entered for the other choice waits here until the form closes.
-  private aside: Pick<OccasionDraft, "person" | "recipient" | "plural"> | null = null;
+  private aside: Pick<OccasionDraft, "person" | "recipient"> | null = null;
   pickSource(own: boolean) {
     const d = this.d;
     if (own === (d.person === null)) return;
-    const { person, recipient, plural } = d;
+    const { person, recipient } = d;
     const before = this.aside;
-    this.aside = { person, recipient, plural };
-    if (before) {
-      Object.assign(d, { ...before, plural });
-      this.pickPlural(before.plural);
-    }
-    else if (!own) {
-      this.pickPerson(this.people()[0].id!);
-      this.pickPlural(false);
-    }
+    this.aside = { person, recipient };
+    if (before) Object.assign(d, before);
+    else if (!own) this.pickPerson(this.people()[0].id!);
     else {
       // A name already made up for this card fits, the person's does not.
       if (recipient.trim() === this.person()?.name) d.recipient = "";
       d.person = null;
-      this.pickPlural(true);
     }
+    this.addressByName();
   }
   kindsIn(category: string) {
     return kinds.filter((k) => k.category === category && (!k.retired || k.id === this.saved));
@@ -143,7 +141,16 @@ export class OccasionEditor implements OnInit {
   addressable() {
     return this.d.language === "de" && !!this.kind().plural;
   }
+  /** Suggests "du" or "ihr" for the name. Only templates follow, without a question while someone types. */
+  addressByName() {
+    const plural = namesSeveral(this.d.recipient);
+    if (this.chosen || plural === this.d.plural) return;
+    this.d.plural = plural;
+    const { headline, message, closing } = this.d;
+    if (this.addressable() && (headline + message + closing).trim() && !this.ownText()) this.useSuggestion();
+  }
   pickPlural(plural: boolean) {
+    this.chosen = true;
     if (plural === this.d.plural) return;
     this.d.plural = plural;
     if (this.addressable()) this.follow(plural ? "Eine Person" : "Mehrere");

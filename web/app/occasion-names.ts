@@ -36,6 +36,21 @@ export function addressed(state: State | null): Addressed[] {
   ];
 }
 
+const groups = new Set(
+  ("familie fam team eltern großeltern schwiegereltern kinder enkel geschwister freunde freundinnen nachbarn " +
+    "kollegen kolleginnen mädels jungs ehepaar verein klasse abteilung").split(" "),
+);
+/** Whether a name clearly stands for several people. Only a suggestion: nobody can tell from every name. */
+export function namesSeveral(name: string) {
+  const words = name.toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? [];
+  return (
+    /\S\s*[&+,/]\s*\S/.test(name) || // "Lena & Tom", "Anna, Ben"
+    /\S\s(und|u\.|and)\s\S/i.test(name) ||
+    words.some((word) => groups.has(word)) ||
+    (words.length === 2 && words[0] === "die" && words[1]!.endsWith("s")) // "Die Müllers"
+  );
+}
+
 /** One day with everyone who gets a card for it. */
 export type Event = {
   key: string;
