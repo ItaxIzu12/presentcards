@@ -8,7 +8,7 @@ for (const theme of ["bordeaux", "marble"])
     });
     await page.goto(CARDS + "/#c/" + account.people[0].link);
     await expect(page.getByRole("heading", { name: "Mira Beispiel" })).toBeVisible();
-    await expect(page.getByText("Bis heute Abend.")).toHaveCount(0);
+    await expect(page.getByText("Bis heute Abend.")).toBeHidden();
     await page.getByRole("button", { name: "Deine Karte öffnen" }).click();
     await expect(page.getByText("Bis heute Abend.")).toBeVisible();
     await expect(page.getByText("Für dich", { exact: true })).toBeVisible();
@@ -49,15 +49,26 @@ test("Zweiter Tipp überspringt das Öffnen, ein Tipp auf die Karte den Rest", a
   await expect(page.locator(".mail-seal").first()).toContainText("M&J");
   await page.getByRole("button", { name: "Deine Karte öffnen" }).click();
   // Later than an accidental double tap, well before the envelope is done.
-  await page.waitForTimeout(800);
-  await expect(page.locator("article.greeting")).toHaveCount(0);
+  await page.waitForTimeout(1300);
+  await expect(page.locator("article.greeting")).toBeHidden();
   await page.locator(".envelope").click();
   const card = page.locator("article.greeting");
   await expect(card).toBeVisible({ timeout: 1000 });
   const animations = () =>
-    card.evaluate((el) => el.getAnimations({ subtree: true }).map((a) => ({ state: a.playState, end: Number(a.effect!.getComputedTiming().endTime) })));
-  // Nobody waits long: the slowest part is over soon, and nothing repeats.
-  for (const { end } of await animations()) expect(end).toBeLessThan(3500);
+    card.evaluate((el) => el.getAnimations({ subtree: true }).map((a) => ({
+      state: a.playState,
+      end: Number(a.effect!.getComputedTiming().endTime),
+      life: !!((a.effect as KeyframeEffect).target as Element).closest(".life"),
+    })));
+  // Nobody waits long: everything has arrived soon. What lives on comes to rest.
+  const all = await animations();
+  expect(all.some((a) => a.life)).toBe(true);
+  for (const { end, life } of all) expect(end).toBeLessThan(life ? 25000 : 5000);
+  // A tap that was still meant for the envelope ends nothing. Sent directly,
+  // because click() would first wait until the card has landed.
+  await card.dispatchEvent("click");
+  expect((await animations()).some((a) => a.state === "running")).toBe(true);
+  await page.waitForTimeout(1100);
   await card.click();
   expect((await animations()).filter((a) => a.state === "running")).toEqual([]);
 });
@@ -71,12 +82,12 @@ for (const theme of ["onyx", "jade", "rose", "deco"])
     const { covered, seen } = await page.evaluate(async () => {
       // The opening stands still at any moment we like and never finishes.
       const later = window.setTimeout.bind(window);
-      window.setTimeout = ((run: () => void, ms: number) => (ms === 2000 ? 0 : later(run, ms))) as typeof window.setTimeout;
+      window.setTimeout = ((run: () => void, ms: number) => (ms === 2900 ? 0 : later(run, ms))) as typeof window.setTimeout;
       document.querySelector<HTMLElement>(".envelope")!.click();
       while (!document.querySelector(".invite.opening")) await new Promise((r) => later(r, 10));
       const covered: string[] = [];
       let seen = 0;
-      for (let t = 0; t <= 1950; t += 50) {
+      for (let t = 0; t <= 2850; t += 75) {
         for (const a of document.getAnimations()) {
           a.pause();
           a.currentTime = t;
@@ -102,12 +113,19 @@ for (const theme of ["onyx", "jade", "rose", "deco"])
     expect(seen).toBeGreaterThan(5);
   });
 
-test("Reduzierte Bewegung öffnet die Karte sofort", async ({ page }) => {
+test("Reduzierte Bewegung blendet die Karte ein, ohne etwas zu bewegen", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const account = seed({ people: [{ name: "Ben Beispiel", message: "Kurz und gut." }] });
   await page.goto(CARDS + "/#c/" + account.people[0].link);
   await page.getByRole("button", { name: "Deine Karte öffnen" }).click();
-  await expect(page.getByText("Kurz und gut.")).toBeVisible({ timeout: 1000 });
+  await expect(page.getByText("Kurz und gut.")).toBeVisible({ timeout: 1500 });
+  const names = await page.locator("article.greeting").evaluate((el) =>
+    [el, ...el.querySelectorAll("*")].map((e) => getComputedStyle(e).animationName).filter((name) => name !== "none"),
+  );
+  // Fades only: something is seen to happen, but nothing travels.
+  expect(names.length).toBeGreaterThan(5);
+  expect([...new Set(names)]).toEqual(["show"]);
+  await expect(page.locator("canvas.effect")).toHaveCount(0);
 });
 
 test("Ungültige und noch nicht gültige Links zeigen keine Karte", async ({ page, allowed }) => {

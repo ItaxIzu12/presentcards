@@ -4,11 +4,11 @@ import { CARDS, DRAWING, expect, seed, signIn, test } from "./sealday";
 
 async function check(page: Page, screen: string) {
   // Measure the settled page: colours are wrong halfway through a fade.
-  await page.evaluate(() => Promise.all(
+  await page.evaluate(() =>
     document.getAnimations()
       .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-      .map((a) => a.finished.catch(() => {})),
-  ));
+      .forEach((a) => a.finish()),
+  );
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();

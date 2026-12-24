@@ -1,17 +1,17 @@
-/* The opening, in four acts. One timeline, kept in this file only.
+/* The opening, in four acts. All seconds are in this file, in the drawings
+   (artwork/, played at PACE) and at the two timers in public-card.ts.
 
    1 Anticipation  the envelope is laid down, its seal catches the light once
-   2 Reveal        0.0 press · 0.2 the seal breaks · 0.75 the flap turns and
-                   shows the lining
-   3 Surprise      1.45 the letter rises, the page takes its colour ·
-                   2.6 the envelope drops away, the letter becomes the card
-                   (public-card.ts swaps them at 3.4 s)
-   4 Emotion       0.2 the drawing comes to life · 0.9 headline · 1.2 the name
-                   is written · 2.3 the words · 3.1 closing and signature ·
-                   2.6 what drifts across the page, once
+   2 Reveal        the seal breaks, the flap turns and shows the lining
+   3 Surprise      the letter rises and the name is written on it, the envelope
+                   drops away, the letter becomes the card (after 2.9 s)
+   4 Emotion       the drawing is built up part by part while headline, name,
+                   words and signature appear; then it lives on for some
+                   seconds and comes to rest
 
-   Only transform and opacity move (the pen of the name is a mask). Nothing
-   repeats. A second tap skips ahead; reduced motion shows the end at once.
+   Only transform and opacity move (the pen is a mask). Nothing repeats
+   forever. A second tap skips ahead. With reduced motion nothing travels:
+   see the end of this file.
    Editor and previews stay still: everything here is below .guest. */
 .guest {
   --out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -61,61 +61,63 @@
 
 /* 2 */
 .guest .invite.opening .mail {
-  animation: press 300ms var(--both) both;
+  animation: press 440ms var(--both) both;
 }
 .guest .invite.opening .envelope-label {
-  animation: leave 150ms ease-in both;
+  animation: leave 220ms ease-in both;
 }
 .invite.opening .mail-seal {
-  animation: seal-left 370ms cubic-bezier(0.5, 0, 0.75, 0.4) 120ms both;
+  animation: seal-left 540ms cubic-bezier(0.5, 0, 0.75, 0.4) 170ms both;
 }
 .invite.opening .mail-seal.right {
   animation-name: seal-right;
 }
 .invite.opening .mail-flap {
   animation:
-    flap-turn 560ms cubic-bezier(0.5, 0, 0.2, 1) 440ms both,
-    envelope-leave 440ms cubic-bezier(0.6, 0, 0.9, 0.5) 1.53s forwards;
+    flap-turn 810ms cubic-bezier(0.5, 0, 0.2, 1) 640ms both,
+    envelope-leave 640ms cubic-bezier(0.6, 0, 0.9, 0.5) 2.22s forwards;
 }
 .invite.opening .mail-flap::after {
-  animation: flap-inside 560ms cubic-bezier(0.5, 0, 0.2, 1) 440ms both;
+  animation: flap-inside 810ms cubic-bezier(0.5, 0, 0.2, 1) 640ms both;
 }
 .invite.opening .mail-pocket::after {
-  animation: leave 180ms ease-out 440ms both;
+  animation: leave 260ms ease-out 640ms both;
 }
 .invite.opening:is(.trim-twine, .trim-ribbon, .trim-band) .mail-trim {
-  animation: leave 240ms ease-out 150ms both;
+  animation: leave 350ms ease-out 220ms both;
 }
 
 /* 3 */
 .invite.opening .mail-letter {
   animation:
-    letter-rise 680ms var(--out) 860ms both,
-    letter-near 470ms var(--both) 1.53s forwards;
+    letter-rise 990ms var(--out) 1.25s both,
+    letter-near 680ms var(--both) 2.22s forwards;
 }
 .invite.opening .mail-name {
   /* Not before the letter is out: the pocket would cut the name off. */
+  mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 250% 100% no-repeat;
   animation:
-    show 220ms ease-out 1s both,
-    leave 180ms ease-in 1.71s forwards;
+    show 100ms linear 1.45s both,
+    ink 900ms cubic-bezier(0.37, 0, 0.63, 1) 1.45s both,
+    leave 260ms ease-in 2.48s forwards;
 }
 .invite.opening :is(.mail-back, .mail-pocket) {
-  animation: envelope-leave 440ms cubic-bezier(0.6, 0, 0.9, 0.5) 1.53s both;
+  animation: envelope-leave 640ms cubic-bezier(0.6, 0, 0.9, 0.5) 2.22s both;
 }
 .invite.opening:not(.trim-twine, .trim-ribbon, .trim-band) .mail-trim {
-  animation: envelope-leave 440ms cubic-bezier(0.6, 0, 0.9, 0.5) 1.53s both;
+  animation: envelope-leave 640ms cubic-bezier(0.6, 0, 0.9, 0.5) 2.22s both;
 }
 .guest .invite.opening > :is(small, h1) {
   /* Gone before the flap turns up in front of the name. */
-  animation: leave 280ms ease-in 120ms both;
+  animation: leave 410ms ease-in 170ms both;
 }
 
 /* 4 */
 .guest .greeting {
-  animation: card-lands 700ms var(--out) both;
+  animation: card-lands 1.1s var(--out) both;
 }
 .guest .greeting > small {
-  animation: words-in 600ms var(--out) 300ms both;
+  animation: words-in 1s var(--out) 500ms both;
 }
 .guest .greeting h2 {
   width: fit-content;
@@ -123,37 +125,41 @@
   padding: 0.2em 0.4em;
   margin: calc(8px - 0.2em) -0.4em -0.2em;
   mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 250% 100% no-repeat;
-  animation: ink 1.1s cubic-bezier(0.37, 0, 0.63, 1) 500ms both;
+  animation: ink 1.6s cubic-bezier(0.37, 0, 0.63, 1) 800ms both;
 }
 .guest .greeting > p {
-  animation: words-in 600ms var(--out) 1.1s both;
+  animation: words-in 1s var(--out) 1.7s both;
 }
 .guest .greeting .card-signoff {
-  animation: words-in 600ms var(--out) 1.5s both;
+  animation: words-in 900ms var(--out) 2.3s both;
 }
+/* Signed at the end, with the same pen as the name. */
 .guest .greeting .card-senders {
-  animation: words-in 600ms var(--out) 1.7s both;
+  padding: 4px 12px;
+  margin: -2px -12px -4px;
+  mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 250% 100% no-repeat;
+  animation: ink 1.3s cubic-bezier(0.37, 0, 0.63, 1) 2.7s both;
 }
 
 /* scene.ts sets .seen as soon as enough of the drawing is on the screen. */
-.guest pc-scene:not(.seen) :is(.act, .act > *) {
+.guest pc-scene:not(.seen) :is(.act, .act > *, .life) {
   animation-play-state: paused !important;
 }
 /* How the parts of a drawing come in. artwork/kit.ts names the movement of
    each part and sets --at, its second in the sequence. */
 .guest pc-scene .act {
-  --ease: var(--out);
+  --ease: cubic-bezier(0.3, 0.2, 0.15, 1);
   transform-box: view-box;
   transform-origin: var(--o, 0 0);
-  animation: act-show var(--for, 600ms) var(--ease) var(--at) both;
+  animation: act-show var(--for, 870ms) var(--ease) var(--at) both;
 }
 .guest pc-scene .act.rise {
   animation-name: act-rise;
-  animation-duration: var(--for, 940ms);
+  animation-duration: var(--for, 1.37s);
 }
 .guest pc-scene .act.drop {
   animation-name: act-drop;
-  animation-duration: 520ms;
+  animation-duration: 760ms;
   animation-timing-function: linear;
 }
 .guest pc-scene .act.grow {
@@ -161,41 +167,85 @@
 }
 .guest pc-scene .act.open {
   animation-name: act-open;
-  animation-duration: 720ms;
+  animation-duration: 1.05s;
 }
 .guest pc-scene .act.stand {
   animation-name: act-stand;
-  animation-duration: var(--for, 660ms);
+  animation-duration: var(--for, 960ms);
 }
 .guest pc-scene .act.hang {
   animation-name: act-hang;
-  animation-duration: 1.65s;
+  animation-duration: 2.4s;
   animation-timing-function: ease-out;
 }
 .guest pc-scene .act.lit {
   animation-name: act-lit;
-  animation-duration: 500ms;
+  animation-duration: 730ms;
   animation-timing-function: linear;
 }
 .guest pc-scene .act.burst {
   animation-name: act-burst;
-  animation-duration: 880ms;
+  animation-duration: 1.28s;
 }
 .guest pc-scene .act.flash {
   animation-name: act-flash;
-  animation-duration: 990ms;
+  animation-duration: 1.44s;
   animation-timing-function: linear;
 }
 .guest pc-scene .act.from {
   animation-name: act-from;
-  animation-duration: var(--for, 1.04s);
+  animation-duration: var(--for, 1.51s);
 }
 .guest pc-scene .act.draw {
   animation: none;
 }
 .guest pc-scene .act.draw > * {
   stroke-dasharray: 1 1;
-  animation: act-draw 880ms var(--both) var(--at) both;
+  animation: act-draw 1.28s var(--both) var(--at) both;
+}
+
+/* Once a part has arrived it lives on: flames flicker, boats rock. Every
+   movement starts and ends where the part was drawn, five times over. */
+.guest pc-scene .life {
+  --span: 3s;
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: var(--span) ease-in-out var(--at) 5;
+}
+.guest pc-scene .life.flicker {
+  --span: 1.7s;
+  animation-name: life-flicker;
+  animation-iteration-count: 9;
+}
+.guest pc-scene .life.glimmer {
+  animation-name: life-glimmer;
+}
+.guest pc-scene .life.twinkle {
+  --span: 2.6s;
+  animation-name: life-twinkle;
+}
+.guest pc-scene .life.sway {
+  --span: 3.8s;
+  animation-name: life-sway;
+  animation-iteration-count: 4;
+}
+.guest pc-scene .life.bob {
+  --span: 3.4s;
+  animation-name: life-bob;
+}
+.guest pc-scene .life.float {
+  --span: 4.2s;
+  animation-name: life-float;
+  animation-iteration-count: 4;
+}
+.guest pc-scene .life.drift {
+  --span: 5.4s;
+  animation-name: life-drift;
+  animation-iteration-count: 3;
+}
+.guest pc-scene .life.beat {
+  --span: 2.4s;
+  animation-name: life-beat;
 }
 
 @keyframes laid-down {
@@ -470,6 +520,69 @@
   }
 }
 
+@keyframes life-flicker {
+  18% {
+    transform: scale(0.94, 1.09) rotate(-2deg);
+  }
+  37% {
+    opacity: 0.86;
+    transform: scale(1.05, 0.93) rotate(1.5deg);
+  }
+  58% {
+    transform: scale(0.96, 1.06) rotate(2.5deg);
+  }
+  79% {
+    opacity: 0.92;
+    transform: scale(1.03, 0.97) rotate(-1deg);
+  }
+}
+@keyframes life-glimmer {
+  50% {
+    opacity: 0.68;
+  }
+}
+@keyframes life-twinkle {
+  50% {
+    opacity: 0.5;
+    transform: scale(0.78);
+  }
+}
+@keyframes life-sway {
+  25% {
+    transform: rotate(3deg);
+  }
+  75% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes life-bob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes life-float {
+  25% {
+    transform: translateY(-3px) rotate(1.8deg);
+  }
+  75% {
+    transform: translateY(2px) rotate(-1.8deg);
+  }
+}
+/* Only to the left: that is where water and clouds have paper to spare. */
+@keyframes life-drift {
+  50% {
+    transform: translateX(-7px);
+  }
+}
+@keyframes life-beat {
+  30% {
+    transform: scale(1.06);
+  }
+  55% {
+    transform: scale(0.99);
+  }
+}
+
 /* What crosses the page, once: drawn by effects.ts, which removes it again. */
 .effect {
   position: fixed;
@@ -478,4 +591,36 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+/* The moving filter shadow of the envelope stutters on phones: here its
+   parts throw plain ones. */
+.guest .mail {
+  filter: none;
+}
+.guest .mail-back {
+  box-shadow: 0 1px 1px #21162124, 0 16px 26px #2116212e;
+}
+
+/* Reduced motion: no travelling, growing or falling. The envelope fades, and
+   the parts of the drawing and the words appear one after the other. */
+@media (prefers-reduced-motion: reduce) {
+  .guest .invite.opening {
+    animation: leave 500ms ease-in both !important;
+  }
+  .guest .greeting {
+    animation: show 700ms ease-out both !important;
+  }
+  .guest .greeting > :is(small, h2) {
+    animation: show 900ms ease-out 300ms both !important;
+  }
+  .guest .greeting > p {
+    animation: show 900ms ease-out 700ms both !important;
+  }
+  .guest .greeting > :is(.card-signoff, .card-senders) {
+    animation: show 900ms ease-out 1.1s both !important;
+  }
+  .guest pc-scene .act {
+    animation: show 1.2s ease-out var(--at) both !important;
+  }
 }

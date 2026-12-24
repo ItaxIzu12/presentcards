@@ -39,8 +39,8 @@ export function at(x: number, y: number, how: { turn?: number; size?: number; fl
   );
 }
 
-/** The drawings are timed at leisure and played faster: nobody should wait for one. */
-const PACE = 0.55;
+/** One pace for all drawings: unhurried, but nobody should wait for one. */
+const PACE = 0.8;
 
 /**
  * How a part comes in when the card opens. The names are the movements in
@@ -60,12 +60,35 @@ export type Move =
   | "flash" // a gleam that is gone again; the finished drawing has none
   | "from" // travels in from --x, --y, turned by --r
   | "show"; // fades in
-export function move(name: Move, start: number, child: El | El[], vars: Record<string, string> = {}): El {
-  const children = Array.isArray(child) ? child : [child];
+/**
+ * How it lives on for some seconds, then comes to rest where it was drawn.
+ * Written behind the movement: "from float". Lights flicker and things that
+ * hang keep swaying without being told.
+ */
+export type Life =
+  | "flicker" // flames
+  | "glimmer" // lamps, windows, embers of a rocket
+  | "twinkle" // stars and gleams
+  | "sway" // turns around its origin: leaves, reeds, lanterns
+  | "bob" // up a little and down: balloons, bubbles
+  | "float" // rocks like a boat
+  | "drift" // clouds, water, birds
+  | "beat"; // swells softly
+const lives: Partial<Record<Move, Life>> = { lit: "glimmer", burst: "glimmer", hang: "sway" };
+/** Seconds until a part has arrived and may start to live. */
+const arrival: Partial<Record<Move, number>> = { hang: 2.6, from: 1.9, rise: 1.7 };
+export function move(how: Move | `${Move} ${Life}`, start: number, child: El | El[], vars: Record<string, string> = {}): El {
+  const [name, own] = how.split(" ") as [Move, Life?];
+  let children = Array.isArray(child) ? child : [child];
   if (name === "draw")
     for (const c of children) c.attrs["pathLength"] = 1;
   const pace = (seconds: number) => (seconds * PACE).toFixed(2) + "s";
   const time = { "--at": pace(start), ...(vars["--for"] ? { "--for": pace(parseFloat(vars["--for"])) } : {}) };
+  const life = own ?? lives[name];
+  if (life) {
+    const after = start + (parseFloat(vars["--for"]) || arrival[name] || 1.2);
+    children = [{ tag: "g", attrs: { class: "life " + life }, children, vars: { "--at": pace(after) } }];
+  }
   return { tag: "g", attrs: { class: "act " + name }, children, vars: { ...vars, ...time } };
 }
 
@@ -382,7 +405,7 @@ export class Kit {
   /** A burning flame standing on its origin. */
   flame(size: number, start: number) {
     const s = size;
-    return move("lit", start, [
+    return move("lit flicker", start, [
       this.glow(0, -s * 0.8, s * 4.6, "#ffb648", 0.5),
       path(
         `M0 0C${-s * 0.62} ${-s * 0.35} ${-s * 0.42} ${-s * 1.1} 0 ${-s * 2}C${s * 0.42} ${-s * 1.1} ${s * 0.62} ${-s * 0.35} 0 0Z`,

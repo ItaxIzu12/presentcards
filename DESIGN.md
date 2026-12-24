@@ -51,7 +51,7 @@ Die öffentliche Kartenansicht hat eine eigene Freigabeliste in `web/Caddyfile.p
 
 Es gibt zwölf Motive für Geburtstage und sechzehn für Anlässe. Jedes ist eine eigene Karte, keine Farbvariante: Bild, Aufbau, Schrift des Namens, Umschlag und Bewegung gehören zusammen.
 
-**Papiertheater.** Jede Karte ist ein Guckkasten aus geschnittenem Papier: Schichten mit weichem Schatten, Papierkorn (`web/public/paper.svg`), Folie in Gold und Silber. Das Bild nimmt rund die halbe Karte ein und ist zugleich die Bühne für das Öffnen.
+**Papiertheater.** Jede Karte ist ein Guckkasten aus geschnittenem Papier: Schichten mit weichem Schatten, Papierkorn (`web/public/paper.webp`), Folie in Gold und Silber. Das Bild nimmt rund die halbe Karte ein und ist zugleich die Bühne für das Öffnen.
 
 **Bild.** Eine Zeichnung je Motiv in `web/app/artwork/`: `birthdays.ts`, `festive.ts` (Heiligabend bis Silvester) und `life.ts`. Sie werden mit dem Baukasten `kit.ts` beschrieben, `scene.ts` macht daraus SVG im Browser. Es gibt keine Bilddateien und keine Inline-Styles. In der Motivauswahl steht dieselbe Zeichnung als Ausschnitt (`crop`), ohne Namen, denn der wäre auf manchen Bildern nicht lesbar.
 
@@ -73,10 +73,12 @@ Die Anordnung gehört zum Motiv, deshalb zeigt die Vorschau genau, was der Empf�
 
 1. Vorfreude: Der Umschlag liegt da, das Siegel fängt einmal Licht.
 2. Enthüllung: Das Siegel bricht, die Klappe dreht sich und zeigt das Futter.
-3. Überraschung: Der Brief steigt heraus, der Umschlag fällt weg, aus dem Brief wird die Karte. Das dauert bis hier 2 Sekunden.
-4. Emotion: Das Bild baut sich Teil für Teil auf. Der Tannenbaum wächst Lage für Lage, dann kommen Kugeln, Lichterkette, Geschenke und der Stern. Der Zeiger springt auf zwölf, erst danach steigen Raketen. Dabei erscheinen Überschrift, Name, Worte und Unterschriften, nach gut zwei Sekunden ist alles lesbar, nach gut drei steht das Bild. Eine Sekunde nach dem Öffnen zieht ein Effekt einmal über die ganze Seite (`effects.ts`, `birthdayFall()`) und entfernt sich danach selbst. Beim eigenen Anlass gibt es keinen. Liegt das Bild auf dem Handy unter dem Text, wartet es, bis es zu sehen ist.
+3. Überraschung: Der Brief steigt heraus, der Umschlag fällt weg, aus dem Brief wird die Karte. Darauf schreibt sich der Name mit Tinte. Das dauert bis hier knapp 3 Sekunden.
+4. Emotion: Das Bild baut sich Teil für Teil auf. Der Tannenbaum wächst Lage für Lage, dann kommen Kugeln, Lichterkette, Geschenke und der Stern. Der Zeiger springt auf zwölf, erst danach steigen Raketen. Dabei erscheinen Überschrift, Name, Worte und Unterschriften, die Unterschriften mit derselben Feder wie der Name. Rund drei Sekunden nach dem Umschlag ist der Text lesbar, ein bis zwei Sekunden später steht das Bild. Anderthalb Sekunden nach dem Umschlag zieht ein Effekt einmal über die ganze Seite (`effects.ts`, `birthdayFall()`) und entfernt sich danach selbst. Beim eigenen Anlass gibt es keinen. Liegt das Bild auf dem Handy unter dem Text, wartet es, bis es zu sehen ist.
 
-Ein zweiter Tipp überspringt das Öffnen, ein Tipp auf die Karte zeigt sofort alles. Nichts läuft in einer Schleife, bewegt werden nur Position, Drehung und Deckkraft, dazu die Maske des Namens. Bei reduzierter Bewegung erscheint die Karte sofort und ohne Animation.
+Steht ein Teil, lebt es noch einige Sekunden weiter: Flammen flackern, Laternen schwingen, Boote schaukeln, Wolken ziehen (`Life` in `artwork/kit.ts`). Danach ruht jedes Teil genau dort, wo es gezeichnet ist.
+
+Ein zweiter Tipp überspringt den Umschlag, ein Tipp auf die Karte zeigt sofort alles. Direkt nach dem Wechsel zählt ein Tipp eine Sekunde lang nicht, damit ungeduldiges Tippen nicht die ganze Karte überspringt. Nichts läuft endlos, bewegt werden nur Position, Drehung und Deckkraft, dazu die Maske des Namens. Bei reduzierter Bewegung (iPhone: Einstellungen, Bedienungshilfen, Bewegung) wandert nichts: Umschlag, Bildteile und Worte blenden nacheinander ein, Effekte entfallen.
 
 Unterschriften stehen unter dem Abschluss, immer in der Schriftfarbe des Motivs und an derselben Kante wie der Text. Zur Wahl stehen „Festlich“ (Great Vibes), „Locker“ (Caveat), „Feiner Füller“ (Sacramento) und „Selbst zeichnen“. Andere Schriftsysteme erscheinen in Fraunces. Eine Zeichnung wird auf ihre Linien zugeschnitten und auf eine einheitliche Größe gebracht. Jede Linie liegt doppelt und leicht versetzt, so wird sie je nach Richtung dicker oder dünner wie bei einer Feder. Ab zwei Absendern stehen die Unterschriften kleiner nebeneinander.
 

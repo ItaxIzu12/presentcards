@@ -25,7 +25,7 @@ const pieces: Record<Fall, number> = {
 };
 /** Seconds in which new pieces appear. Nothing waits for it: the words are there before it ends. */
 const span: Record<Fall, number> = {
-  snow: 3.5, ember: 3, spark: 2.4, rocket: 3, petal: 2.5, leaf: 2.5, paper: 0.8, bubble: 3, glint: 3,
+  snow: 6, ember: 5, spark: 3, rocket: 4, petal: 4, leaf: 4, paper: 1, bubble: 5, glint: 5,
 };
 const between = (a: number, b: number) => a + Math.random() * (b - a);
 
@@ -98,7 +98,7 @@ export class Effect implements OnInit, OnDestroy {
   private add(time: number) {
     if (this.kind === "rocket") {
       // Five rockets, one after the other, left and right of the middle.
-      while (this.rockets < 5 && time > this.rockets * 0.55) this.burst(this.rockets++);
+      while (this.rockets < 5 && time > this.rockets * 0.75) this.burst(this.rockets++);
       return;
     }
     const due = Math.min(1, time / span[this.kind]) * pieces[this.kind];
@@ -112,8 +112,8 @@ export class Effect implements OnInit, OnDestroy {
       turn: between(0, 6.28), spin: between(-1.6, 1.6), phase: between(0, 6.28),
       color: this.colors[i % this.colors.length], age: 0, life: 14,
     };
-    // Fast enough to be off the lower edge of any screen in about four seconds.
-    const fall = (this.height + 60) / 4;
+    // Fast enough to be off the lower edge of any screen in about five and a half seconds.
+    const fall = (this.height + 60) / 5.5;
     switch (this.kind) {
       case "snow": return { ...p, size: 4.4 * near, vy: fall * near * 1.1, vx: between(-14, 14) };
       case "petal": return { ...p, size: 13 * near, vy: fall * near * 1.1, vx: between(-10, 34) };
@@ -123,11 +123,11 @@ export class Effect implements OnInit, OnDestroy {
         const side = i % 2 ? 1 : -1;
         return {
           ...p, x: side > 0 ? -10 : this.width + 10, y: this.height * between(0.55, 0.8), size: 9 * near,
-          vx: side * between(0.25, 1) * Math.min(this.width, 900), vy: -between(0.75, 1.35) * this.height, spin: between(-6, 6), life: 5,
+          vx: side * between(0.25, 1) * Math.min(this.width, 900), vy: -between(0.75, 1.35) * this.height, spin: between(-6, 6), life: 6.5,
         };
       }
-      case "ember": return { ...p, y: this.height + 20, size: 3 * near, vy: -fall * near * 0.9, life: between(2.6, 4) };
-      case "bubble": return { ...p, y: this.height + 20, size: 9 * near, vy: -fall * near * 1.1, life: between(2.6, 4) };
+      case "ember": return { ...p, y: this.height + 20, size: 3 * near, vy: -fall * near * 0.9, life: between(3.6, 5.4) };
+      case "bubble": return { ...p, y: this.height + 20, size: 9 * near, vy: -fall * near * 1.1, life: between(3.6, 5.4) };
       case "glint": return { ...p, y: Math.random() * this.height, size: 15 * near, life: between(1, 1.8), spin: 0.5 };
       default: {
         const [x, y] = this.origin();
@@ -170,7 +170,7 @@ export class Effect implements OnInit, OnDestroy {
       case "paper": {
         const drag = Math.exp(-2.1 * dt);
         p.vx *= drag;
-        p.vy = p.vy * drag + 520 * dt;
+        p.vy = p.vy * drag + 400 * dt;
         sway = Math.sin(p.age * 3 + p.phase) * 34;
         break;
       }
