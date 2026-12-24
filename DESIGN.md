@@ -28,14 +28,13 @@ Anlässe stehen in der Übersicht nur als kurzer Block mit höchstens drei Zeile
 
 Der Bereich ordnet nach Ereignis statt nach Person: Weihnachten steht einmal da, darunter alle, die eine Karte bekommen. Das nächste Ereignis zeigt seine Umschläge, ab fünf Karten eine Liste. Die übrigen folgen als ruhige Zeilen, das Datum am Rand.
 
-Je Sammlung gibt es zwei Motive, die nur dort erscheinen. Der Ablauf beim Öffnen ist derselbe wie beim Geburtstag. Eigen sind Farben, Bild, Aufbau, Schrift des Namens, Umschlag mit Futter und Verzierung, und das, was nach dem Öffnen fällt.
+Je Sammlung gibt es zwei Motive, die nur dort erscheinen, beim Jahreswechsel vier. Der Ablauf beim Öffnen ist derselbe wie beim Geburtstag. Eigen sind Farben, Bild, Aufbau, Schrift des Namens, Umschlag mit Futter und Verzierung, und das, was nach dem Öffnen fällt.
 
 | Sammlung | Motive | Umschlag | Fällt |
 |---|---|---|---|
-| Heiligabend | Kerzenschein, Rote Schleife | Satinband | Schnee, Funken |
+| Heiligabend | Kerzenschein, Rote Schleife | Satinband | nichts, warme Lichter steigen auf |
 | Weihnachten | Tannenzweig, Winterabend | Schnur | Schnee |
-| Silvester | Wunderkerze, Feuerwerk | Konfetti | Papier |
-| Neujahr | Mitternacht, Erster Morgen | Goldstaub | Funken |
+| Silvester und Jahreswechsel | Wunderkerze, Feuerwerk, Mitternacht, Erster Morgen | Konfetti, Goldstaub | Funkenregen, Papier, Glitzern |
 | Hochzeit | Blütenkranz, Zwei Ringe | doppelter Rand | Blütenblätter |
 | Hochzeitstag, Jahrestag | Rosenholz, Lichterkette | Naht | Blütenblätter, Funken |
 | Muttertag, Vatertag | Pfingstrose, Eichenlaub | Banderole | Blütenblätter, Blätter |

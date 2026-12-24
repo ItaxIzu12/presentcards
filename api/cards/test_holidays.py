@@ -1,9 +1,9 @@
-"""Christmas Eve and New Year's Eve: how long their cards and reminders count."""
+"""Christmas Eve, Christmas and the turn of the year: how long cards and reminders count."""
 import json
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, available_timezones
 
 from django.test import SimpleTestCase
 
@@ -28,7 +28,7 @@ class WindowTests(SimpleTestCase):
             place = ZoneInfo(zone)
             for o, start, end in (
                     (cards.item("holyeve", 24, 12, zone=zone), (2026, 12, 24), (2026, 12, 25, 0, 1)),
-                    (cards.item("christmas", 24, 12, zone=zone), (2026, 12, 24), (2026, 12, 27, 0, 1)),
+                    (cards.item("christmas", 25, 12, zone=zone), (2026, 12, 25), (2026, 12, 27, 0, 1)),
                     (eve(zone), (2026, 12, 31), (2027, 1, 1, 1)),
                     (cards.item("newyear", 1, 1, zone=zone), (2027, 1, 1), (2027, 1, 7, 0, 1))):
                 start, end = datetime(*start, tzinfo=place), datetime(*end, tzinfo=place)
@@ -37,6 +37,29 @@ class WindowTests(SimpleTestCase):
                 self.assertEqual(calendar.occurrence(o, start), (year, start, end))
                 self.assertEqual(calendar.occurrence(o, end - timedelta(seconds=1)), (year, start, end))
                 self.assertEqual(calendar.occurrence(o, end)[0], year + 1)
+
+    def test_windows_in_every_time_zone_of_the_world(self):
+        # In local time, whatever daylight saving does there in December.
+        for zone in sorted(available_timezones()):
+            place = ZoneInfo(zone)
+            for year in (2026, 2027, 2028):
+                for kind, start, end in (
+                        ("holyeve", datetime(year, 12, 24), datetime(year, 12, 25, 0, 1)),
+                        ("christmas", datetime(year, 12, 25), datetime(year, 12, 27, 0, 1)),
+                        ("silvester", datetime(year, 12, 31), datetime(year + 1, 1, 1, 1))):
+                    first, last = calendar.card_window(cards.item(kind, 1, 1, zone=zone), year)
+                    self.assertEqual((first.astimezone(place).replace(tzinfo=None), last.astimezone(place).replace(tzinfo=None)),
+                                     (start, end), (zone, kind))
+
+    def test_summer_and_winter_time_have_their_own_offset(self):
+        for zone, offset in (("Europe/Berlin", 1), ("America/New_York", -5), ("Australia/Sydney", 11), ("Asia/Tokyo", 9)):
+            start, end = calendar.card_window(eve(zone), 2026)
+            self.assertEqual((start.utcoffset(), end.utcoffset()), (timedelta(hours=offset),) * 2, zone)
+
+    def test_the_stored_day_of_a_fixed_holiday_does_not_count(self):
+        # Christmas entries made before hold 24 December.
+        self.assertEqual(calendar.card_window(cards.item("christmas", 24, 12), 2026),
+                         calendar.card_window(cards.item("christmas", 25, 12), 2026))
 
     def test_new_years_eve_lasts_25_hours(self):
         for zone in ZONES:
@@ -75,7 +98,8 @@ class HolidayCardTests(cards.CardTests):
     def test_christmas_eve_card_ends_with_the_day(self):
         eve_card = self.only(self.save(berlin(2026, 12, 1), kind="holyeve"))
         christmas = self.only(self.save(berlin(2026, 12, 1), kind="christmas"))
-        for t, statuses in ((berlin(2026, 12, 23, 23, 59, 59), (404, 404)), (berlin(2026, 12, 24), (200, 200)),
+        for t, statuses in ((berlin(2026, 12, 23, 23, 59, 59), (404, 404)), (berlin(2026, 12, 24), (200, 404)),
+                            (berlin(2026, 12, 24, 23, 59, 59), (200, 404)), (berlin(2026, 12, 25), (200, 200)),
                             (berlin(2026, 12, 25, 0, 0, 59), (200, 200)), (berlin(2026, 12, 25, 0, 1), (404, 200)),
                             (berlin(2026, 12, 27, 0, 0, 59), (404, 200)), (berlin(2026, 12, 27, 0, 1), (404, 404))):
             self.assertEqual(tuple(self.open(t, o["link"]).status_code for o in (eve_card, christmas)), statuses, t)
@@ -109,8 +133,9 @@ class HolidayCardTests(cards.CardTests):
         self.assertEqual(late.status_code, 409)
         self.assertEqual(self.only(self.save(berlin(2027, 1, 1, 1), id=o["id"], kind="silvester"))["year"], 2027)
 
-    def test_new_year_and_new_years_eve_do_not_share_designs(self):
-        designs = {kind: set(occasions.KINDS[kind][1]) for kind in occasions.FIXED}
+    def test_holidays_do_not_share_designs(self):
+        designs = {kind: set(occasions.KINDS[kind][1]) for kind in ("holyeve", "christmas", "silvester")}
+        self.assertLess(set(occasions.KINDS["newyear"][1]), designs["silvester"])
         self.assertEqual(sum(map(len, designs.values())), len(set().union(*designs.values())))
 
     def test_a_design_is_always_stored(self):
@@ -118,6 +143,57 @@ class HolidayCardTests(cards.CardTests):
         for kind in ("holyeve", "silvester"):
             o = self.only(self.save(berlin(2026, 12, 1), kind=kind))
             self.assertEqual(Occasion.objects.get(pk=o["id"]).theme, occasions.KINDS[kind][1][0])
+
+
+    def old_new_year(self, **data):
+        """A card made while New Year's Day was still an occasion of its own."""
+        return Occasion.objects.create(person=self.person, kind="newyear", day=1, month=1, theme="firstlight",
+                                       message="Auf 2027", message_until=berlin(2027, 1, 7, 0, 1), **data)
+
+    def shown(self, t, pk):
+        with patch("cards.views.now", return_value=t), patch("cards.occasions.now", return_value=t):
+            found = self.client.get("/api/state", secure=True).json()["people"][0]["occasions"]
+        return next(o for o in found if o["id"] == pk)
+
+    def test_existing_new_year_cards_keep_text_link_and_window(self):
+        row = self.old_new_year()
+        t = berlin(2026, 12, 24, 12)
+        o = self.shown(t, row.pk)
+        self.assertEqual((o["kind"], o["start"], o["theme"], o["message"]),
+                         ("newyear", "2027-01-01T00:00:00+01:00", "firstlight", "Auf 2027"))
+        for at, status in ((berlin(2026, 12, 31, 23, 59), 404), (berlin(2027, 1, 1), 200),
+                           (berlin(2027, 1, 7), 200), (berlin(2027, 1, 7, 0, 1), 404)):
+            self.assertEqual(self.open(at, o["link"]).status_code, status, at)
+        # Editing keeps the link that may have been shared.
+        self.assertEqual(self.save(t, id=row.pk, kind="newyear", occurrence=2027, message="Prosit").status_code, 200)
+        same = self.shown(t, row.pk)
+        self.assertEqual((same["message"], same["link"], same["theme"]), ("Prosit", o["link"], "firstlight"))
+
+    def test_new_year_cannot_be_chosen_any_more(self):
+        t = berlin(2026, 12, 24, 12)
+        refused = self.save(t, kind="newyear")
+        self.assertEqual(refused.status_code, 409)
+        self.assertIn("Silvester und Jahreswechsel", refused.json()["error"])
+        other = self.only(self.save(t, kind="christmas", message="Hallo"))
+        self.assertEqual(self.save(t, id=other["id"], kind="newyear").status_code, 409)
+        self.assertEqual(self.only(self.save(t, id=other["id"], kind="christmas"))["message"], "Hallo")
+
+    def test_a_new_year_card_can_be_moved_to_the_turn_of_the_year(self):
+        row, t = self.old_new_year(signature="Anna"), berlin(2026, 12, 24, 12)
+        old = self.shown(t, row.pk)["link"]
+        self.assertEqual(self.save(t, id=row.pk, kind="silvester", occurrence=2027).status_code, 200)
+        o = self.shown(t, row.pk)
+        self.assertEqual((o["kind"], o["message"], o["signature"], o["theme"], o["expires"]),
+                         ("silvester", "Auf 2027", "Anna", "firstlight", "2027-01-01T01:00:00+01:00"))
+        self.assertEqual([self.open(berlin(2026, 12, 31, 12), link).status_code for link in (old, o["link"])], [404, 200])
+
+    def test_an_older_christmas_card_keeps_its_link_when_edited(self):
+        row = Occasion.objects.create(person=self.person, kind="christmas", day=24, month=12, theme="fir")
+        t = berlin(2026, 12, 20)
+        old = self.shown(t, row.pk)
+        self.assertEqual((old["day"], old["month"], old["start"]), (25, 12, "2026-12-25T00:00:00+01:00"))
+        self.save(t, id=row.pk, kind="christmas", occurrence=2026, message="Frohes Fest")
+        self.assertEqual(self.shown(t, row.pk)["link"], old["link"])
 
 
 # The inherited card tests themselves run in test_occasion_cards.py.
@@ -190,13 +266,21 @@ class HolidayPushTests(Base):
     def test_christmas_eve_and_christmas_are_two_notifications(self):
         self.add("holyeve", 24, 12)
         self.add("christmas", 24, 12)
-        push = self.run_at(berlin(2026, 12, 24, 7))
-        self.assertEqual({p["w"] for p in self.sent(push)}, {"holyeve", "christmas"})
-        self.assertEqual({p["x"] for p in self.sent(push)}, {int(berlin(2026, 12, 25, 0, 1).timestamp())})
-        self.assertEqual({c.kwargs["headers"]["Topic"] for c in push.call_args_list},
-                         {"sealdaygholyeve2026local", "sealdaygchristmas2026local"})
+        for day, kind in ((24, "holyeve"), (25, "christmas")):
+            push = self.run_at(berlin(2026, 12, day, 7))
+            self.assertEqual([p["w"] for p in self.sent(push)], [kind])
+            self.assertEqual({p["x"] for p in self.sent(push)}, {int(berlin(2026, 12, day + 1, 0, 1).timestamp())})
+            self.assertEqual({c.kwargs["headers"]["Topic"] for c in push.call_args_list}, {f"sealdayg{kind}2026local"})
+        self.run_at(berlin(2026, 12, 26, 7)).assert_not_called()
 
-    def test_new_years_eve_and_new_year_are_two_days(self):
+    def test_a_christmas_reminder_sent_on_the_24th_is_not_repeated(self):
+        # The release before reminded of Christmas one day earlier.
+        o = self.add("christmas", 24, 12)
+        OccasionNotice.objects.create(occasion=o, device=self.device, year=2026, kind="local", status="delivered",
+                                      due_at=berlin(2026, 12, 24, 7))
+        self.run_at(berlin(2026, 12, 25, 7)).assert_not_called()
+
+    def test_existing_new_year_cards_are_still_reminded(self):
         self.device.keys["showName"] = True
         self.device.save()
         self.add("silvester", 31, 12)

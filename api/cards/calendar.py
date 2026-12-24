@@ -40,9 +40,12 @@ def fathers_day(p, y):
 
 # Holidays whose date changes. Mother's Day is the same in all three countries.
 MOVABLE = {"mothersday": lambda p, y: sunday(y, 5, 2), "fathersday": fathers_day}
+# Holidays on the same date every year. What an entry has stored for them does
+# not count: older ones hold 24 December for Christmas.
+FIXED = {"holyeve": (24, 12), "christmas": (25, 12), "silvester": (31, 12), "newyear": (1, 1)}
 # Days a card stays open, counted from the day itself. One for everything
 # else, birthdays included. Confirmed as a product decision, see ANLAESSE.md.
-CARD_DAYS = {"christmas": 3, "newyear": 6, "marriage": 7}
+CARD_DAYS = {"christmas": 2, "newyear": 6, "marriage": 7}
 # How long after the last midnight a card and its reminder still count. New
 # Year's Eve runs into the first hour of the new year, 25 hours altogether.
 GRACE = {"silvester": timedelta(hours=1)}
@@ -50,7 +53,11 @@ GRACE = {"silvester": timedelta(hours=1)}
 
 def day_in(p, y):
     """The day of a birthday or an occasion in that year."""
-    rule = MOVABLE.get(getattr(p, "kind", None))
+    kind = getattr(p, "kind", None)
+    if kind in FIXED:
+        day, month = FIXED[kind]
+        return date(y, month, day)
+    rule = MOVABLE.get(kind)
     return rule(p, y) if rule else birthday(p, y)
 
 

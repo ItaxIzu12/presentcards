@@ -28,6 +28,10 @@ type Wording = {
 export type Kind = {
   id: OccasionKind;
   title: string;
+  /** For "Heute ist …", where the full title would not fit. */
+  short?: string;
+  /** Kept for cards that exist. Not offered for new ones. */
+  retired?: boolean;
   category: "holidays" | "couples" | "personal";
   /** How it gets its date; "movable" is worked out by the server. */
   dates: "fixed" | "movable" | "yearly" | "once" | "either";
@@ -49,13 +53,13 @@ export const categories = [
  * across the page once the card is open. Both are styled in 13-occasion-cards.css.
  */
 export const occasionDesigns = [
-  { id: "candlelight", title: "Kerzenschein", symbol: "candle", trim: "ribbon", fall: "snow" },
-  { id: "parcel", title: "Rote Schleife", symbol: "star", trim: "ribbon", fall: "glint" },
+  { id: "candlelight", title: "Kerzenschein", symbol: "candle", trim: "ribbon", fall: "ember" },
+  { id: "parcel", title: "Rote Schleife", symbol: "star", trim: "ribbon", fall: "ember" },
   { id: "fir", title: "Tannenzweig", symbol: "star", trim: "twine", fall: "snow" },
   { id: "starlight", title: "Winterabend", symbol: "star", trim: "twine", fall: "snow" },
-  { id: "sparkler", title: "Wunderkerze", symbol: "spark", trim: "confetti", fall: "paper" },
+  { id: "sparkler", title: "Wunderkerze", symbol: "spark", trim: "confetti", fall: "spark" },
   { id: "fireworks", title: "Feuerwerk", symbol: "star", trim: "confetti", fall: "paper" },
-  { id: "midnight", title: "Mitternacht", symbol: "spark", trim: "gilt", fall: "glint" },
+  { id: "midnight", title: "Mitternacht", symbol: "spark", trim: "gilt", fall: "spark" },
   { id: "firstlight", title: "Erster Morgen", symbol: "sun", trim: "gilt", fall: "glint" },
   { id: "wreath", title: "Blütenkranz", symbol: "flowers", trim: "border", fall: "petal" },
   { id: "rings", title: "Zwei Ringe", symbol: "rings", trim: "border", fall: "petal" },
@@ -114,22 +118,24 @@ export const kinds: Kind[] = [
   },
   {
     id: "silvester",
-    title: "Silvester",
+    title: "Silvester und Jahreswechsel",
+    short: "Silvester",
     category: "holidays",
     dates: "fixed",
-    designs: ["sparkler", "fireworks"],
-    plural: { message: "Habt einen schönen letzten Abend im Jahr und kommt gut hinüber." },
+    designs: ["sparkler", "fireworks", "midnight", "firstlight"],
+    plural: { message: "Feiert schön und kommt gut hinüber. Alles Gute für euer neues Jahr." },
+    // Read before and after midnight, so neither "tonight" nor "this year".
     wording: {
       de: {
         envelope: "Ein Silvestergruß für",
         headline: "Guten Rutsch",
-        message: "Hab einen schönen letzten Abend im Jahr und komm gut hinüber.",
+        message: "Feier schön und komm gut hinüber. Alles Gute für dein neues Jahr.",
         closing: "Bis nächstes Jahr",
       },
       en: {
         envelope: "A New Year's Eve card for",
-        headline: "Here's to tonight",
-        message: "Enjoy the last evening of the year, and have a safe start into the next one.",
+        headline: "Happy New Year",
+        message: "Enjoy the celebration, and have a good start into the new year.",
         closing: "See you next year",
       },
     },
@@ -138,6 +144,7 @@ export const kinds: Kind[] = [
     id: "newyear",
     title: "Neujahr",
     category: "holidays",
+    retired: true,
     dates: "fixed",
     designs: ["midnight", "firstlight"],
     plural: { message: "Ich wünsche euch ein gutes Jahr und viel Zeit für das, was euch wichtig ist." },

@@ -13,8 +13,8 @@ function occasionText(p) {
   // does not say "heute".
   const holidays = {
     holyeve: ["Heiligabend", "Heute ist Heiligabend. Deine Karten für heute sind bereit."],
-    christmas: ["Weihnachten", "Heute ist Heiligabend. Deine Weihnachtskarten sind bereit."],
-    silvester: ["Silvester", "Deine Silvesterkarten sind bereit."],
+    christmas: ["Weihnachten", "Heute ist Weihnachten. Deine Weihnachtskarten sind bereit."],
+    silvester: ["Silvester", "Deine Karten zu Silvester und zum neuen Jahr sind bereit."],
     newyear: ["Neujahr", "Das neue Jahr ist da. Deine Neujahrskarten sind bereit."],
   };
   if (Object.hasOwn(holidays, p.w)) return holidays[p.w];

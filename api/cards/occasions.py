@@ -25,7 +25,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_POST
 
-from .calendar import MOVABLE, card_window, day_in, occasion_token, occurrence
+from .calendar import FIXED, MOVABLE, card_window, day_in, occasion_token, occurrence
 from .models import Occasion, OccasionNotice, Person
 from . import senders
 
@@ -44,8 +44,8 @@ PERSONAL = ("horizon", "paperboat")
 KINDS = {
     "holyeve": ("fixed", HOLY_EVE),
     "christmas": ("fixed", FESTIVE),
-    "silvester": ("fixed", COUNTDOWN),
-    "newyear": ("fixed", TURN),
+    "silvester": ("fixed", COUNTDOWN + TURN),  # New Year's Eve and the turn of the year
+    "newyear": ("fixed", TURN),  # retired, see below
     "marriage": ("once", VOWS),
     "wedding": ("yearly", LOVE),  # the anniversary; its name is older than "marriage"
     "anniversary": ("yearly", LOVE),
@@ -55,7 +55,9 @@ KINDS = {
     "nameday": ("yearly", PERSONAL),
     "custom": ("either", PERSONAL),
 }
-FIXED = {"holyeve": (24, 12), "christmas": (24, 12), "silvester": (31, 12), "newyear": (1, 1)}
+# New Year's Day became part of "silvester". Cards made for it before keep
+# their date, text and link, and can be edited, but there are no new ones.
+RETIRED = {"newyear": "Neujahr gehört jetzt zu „Silvester und Jahreswechsel“. Lade Sealday neu und wähle diesen Anlass."}
 LABELLED = ("custom", "milestone")
 # Everyone knows these dates, so a notification may name them without a name.
 PUBLIC = (*FIXED, *MOVABLE)
@@ -89,7 +91,8 @@ def show(o, t):
     year, start, end = now_or_next or (o.year, *card_window(o, o.year))
     day = day_in(o, year)
     return dict(card(o, t), id=o.pk, label=o.label, recipient=o.recipient, region=o.region,
-                day=day.day if o.kind in MOVABLE else o.day, month=day.month if o.kind in MOVABLE else o.month,
+                day=day.day if o.kind in (*MOVABLE, *FIXED) else o.day,
+                month=day.month if o.kind in (*MOVABLE, *FIXED) else o.month,
                 year=year, once=o.year is not None, past=now_or_next is None,
                 start=start.isoformat(), expires=end.isoformat(),
                 link=occasion_token(o, year) if now_or_next else "")
@@ -231,6 +234,11 @@ def change(request, operation):
     return state_data(request)
 
 
+def slot(o):
+    """What decides about the day. For a fixed holiday the kind says it all."""
+    return [o.kind, *((None, None) if o.kind in FIXED else (o.day, o.month)), o.year, o.region]
+
+
 @sensitive_variables("fields")
 def save(user, person_id, occasion_id, fields, opened=None):
     """Create or change an occasion. Without a person it belongs to the account itself."""
@@ -254,7 +262,9 @@ def save(user, person_id, occasion_id, fields, opened=None):
             before, old_zone = occurrence(occasion, t), occasion.zone
             if opened is not None and (not before or before[0] != opened):
                 return problem("Der Anlass ist inzwischen vorbei. Bitte öffne ihn noch einmal.", 409)
-        when = [occasion.kind, occasion.day, occasion.month, occasion.year, occasion.region]
+        if fields["kind"] in RETIRED and occasion.kind != fields["kind"]:
+            return problem(RETIRED[fields["kind"]], 409)
+        when = slot(occasion)
         printed = "" if occasion_id is None else occasion.recipient or occasion.name
         # One or the other; what belonged to the previous choice goes.
         occasion.person, occasion.account = person, None if person else user
@@ -269,7 +279,7 @@ def save(user, person_id, occasion_id, fields, opened=None):
         current = occurrence(occasion, t)
         if not current:
             return problem("Dieser Tag ist schon vorbei. Wähle ein Datum in der Zukunft.")
-        moved = when != [occasion.kind, occasion.day, occasion.month, occasion.year, occasion.region]
+        moved = when != slot(occasion)
         if moved or printed != (occasion.recipient or occasion.name):
             # Links already shared were for another day or another name.
             occasion.salt = uuid.uuid4()

@@ -18,6 +18,25 @@
         }
       </select></label
     >
+    @if (k.retired) {
+      <div class="text-question">
+        <p>
+          Neujahr gehört jetzt zu „Silvester und Jahreswechsel“. Diese Karte
+          bleibt, wie sie ist. Du kannst sie auch umstellen, Text, Motiv und
+          Unterschriften bleiben dabei erhalten.
+        </p>
+        <div class="actions">
+          <button type="button" class="light" (click)="pickKind('silvester')">
+            Auf Silvester und Jahreswechsel umstellen
+          </button>
+        </div>
+      </div>
+    } @else if (converting()) {
+      <p class="field-hint" role="status">
+        Beim Speichern wird der bisherige Kartenlink ungültig. Die Karte gilt
+        dann ab dem 31. Dezember.
+      </p>
+    }
     @if (question(); as before) {
       <div class="text-question" role="alert">
         <p>

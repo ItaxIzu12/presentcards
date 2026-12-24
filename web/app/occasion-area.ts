@@ -54,7 +54,7 @@ export class OccasionArea implements OnInit {
   // Wording
   inline = inline;
   kindsIn(category: string) {
-    return kinds.filter((k) => k.category === category);
+    return kinds.filter((k) => k.category === category && !k.retired);
   }
   dated(c: Addressed) {
     return { ...c.occasion, zone: c.zone };
@@ -66,7 +66,8 @@ export class OccasionArea implements OnInit {
   headline(e: Event) {
     const when = this.app.when(this.dated(e.cards[0]));
     if (e.cards[0].occasion.label) return when + ": " + e.title;
-    return when.startsWith("Noch") ? e.title + ", " + inline(when) : when + " ist " + e.title;
+    const title = kindOf(e.kind).short ?? e.title;
+    return when.startsWith("Noch") ? title + ", " + inline(when) : when + " ist " + title;
   }
   date(c: Addressed, options: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) {
     return new Date(c.occasion.start).toLocaleDateString("de-DE", { timeZone: c.zone, ...options });
@@ -91,7 +92,8 @@ export class OccasionArea implements OnInit {
   }
   /** Christmas goes to many people; a wedding anniversary does not. */
   repeatable(e: Event) {
-    return kindOf(e.kind).category === "holidays";
+    const kind = kindOf(e.kind);
+    return kind.category === "holidays" && !kind.retired;
   }
 
   // Actions

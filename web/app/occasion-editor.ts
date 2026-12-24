@@ -80,11 +80,14 @@ export class OccasionEditor implements OnInit {
   busy = signal(false);
   years = Array.from({ length: 6 }, (_, i) => new Date().getFullYear() + i);
   private opened = "";
+  /** The kind this occasion had when it was opened. */
+  saved: OccasionKind | null = null;
 
   ngOnInit() {
     // Without a name of its own the card shows the person's, so the field does too.
     this.d.recipient ||= this.person()?.name ?? "";
     this.opened = JSON.stringify(this.d);
+    this.saved = this.d.id ? this.d.kind : null;
   }
   people() {
     return this.app.state()?.people ?? [];
@@ -122,7 +125,7 @@ export class OccasionEditor implements OnInit {
     }
   }
   kindsIn(category: string) {
-    return kinds.filter((k) => k.category === category);
+    return kinds.filter((k) => k.category === category && (!k.retired || k.id === this.saved));
   }
   kind() {
     return kindOf(this.d.kind);
@@ -190,7 +193,13 @@ export class OccasionEditor implements OnInit {
     else if (dates !== "either") d.year = null;
     if (!this.labelled()) d.label = "";
     d.region = kind === "fathersday" ? "de" : "";
+    // Cards for the new year fit the turn of the year as they are.
+    if (this.converting()) return this.question.set(null);
     this.follow(before);
+  }
+  /** A card from when New Year's Day was an occasion of its own, being moved. */
+  converting() {
+    return this.saved === "newyear" && this.d.kind === "silvester";
   }
   pickLanguage(language: Language) {
     this.d.language = language;

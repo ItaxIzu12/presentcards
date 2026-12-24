@@ -37,7 +37,7 @@ class OwnRecipientTests(Base):
             return post(Client(), "/api/card", link=link)
 
     def test_the_card_remembers_whom_it_addresses(self):
-        t = berlin(2026, 12, 24, 9)
+        t = berlin(2026, 12, 25, 9)
         o = self.own(t, kind="christmas", plural=True)
         self.assertTrue(o["plural"] and self.open(t, o["link"]).json()["plural"])
         # Older versions of the app do not send it; what is saved stays.
@@ -50,11 +50,11 @@ class OwnRecipientTests(Base):
     def test_card_without_any_birthday_contact(self):
         Person.objects.all().delete()
         o = self.own(berlin(2026, 12, 1), recipient="  Lena  &  Tom ", zone="Asia/Tokyo", headline="Frohes Fest")
-        self.assertEqual((o["recipient"], o["zone"], o["start"]), ("Lena & Tom", "Asia/Tokyo", "2026-12-24T00:00:00+09:00"))
-        for t, status in ((berlin(2026, 12, 23, 15, 59), 404), (berlin(2026, 12, 23, 16), 200),
+        self.assertEqual((o["recipient"], o["zone"], o["start"]), ("Lena & Tom", "Asia/Tokyo", "2026-12-25T00:00:00+09:00"))
+        for t, status in ((berlin(2026, 12, 24, 15, 59), 404), (berlin(2026, 12, 24, 16), 200),
                           (berlin(2026, 12, 26, 16), 200), (berlin(2026, 12, 26, 16, 1), 404)):
             self.assertEqual(self.open(t, o["link"]).status_code, status, t)
-        card = self.open(berlin(2026, 12, 24), o["link"]).json()
+        card = self.open(berlin(2026, 12, 25), o["link"]).json()
         self.assertEqual((card["name"], card["headline"]), ("Lena & Tom", "Frohes Fest"))
         self.assertEqual(set(card), {"kind", "theme", "language", "plural", "headline", "message", "closing",
                                      "signature", "senders", "name", "expires"})
