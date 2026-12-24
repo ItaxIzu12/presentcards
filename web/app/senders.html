@@ -16,7 +16,7 @@
             [value]="s.name"
             [attr.aria-invalid]="nameMissing(s) || null"
             [attr.aria-describedby]="nameMissing(s) ? 'sender-missing-' + $index : null"
-            (input)="s.name = $any($event.target).value"
+            (input)="s.name = $any($event.target).value; namesChange.emit()"
         /></label>
         <button
           type="button"

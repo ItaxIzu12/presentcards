@@ -45,7 +45,7 @@ export class Greeting {
   /** Stands in for every part of the card the sender left empty. */
   wording() {
     return this.p.kind
-      ? wordingOf(this.p.kind, this.p.language, this.p.plural)
+      ? wordingOf(this.p.kind, this.p.language, this.p)
       : {
           headline: "Alles Liebe zum Geburtstag",
           message:

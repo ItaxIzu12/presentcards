@@ -31,7 +31,7 @@ Nur gleiche Herkunft, kein CORS. `GET /api/state` liefert das CSRF-Token, angeme
 | push-reschedule | endpoint | heutige übergebene oder fehlgeschlagene Erinnerungen neu planen |
 | push-test | endpoint | Testmitteilung an das eigene Gerät, nur Superuser |
 | push-receipt | r (signiertes Token) | Empfangsbestätigung des Service Workers, ohne Sitzung und CSRF |
-| occasions/save | person oder zone (nie beides), kind, label, day, month, year, region, theme, language, plural, recipient, headline, message, closing, senders, signature (nur ältere Versionen), optional id und occurrence | Anlass mit seiner Karte für eine eigene Person oder, mit zone und recipient, für einen Empfänger ohne Person anlegen oder ändern, höchstens 10 je Person und 50 je Konto ohne Person |
+| occasions/save | person oder zone (nie beides), kind, label, day, month, year, region, theme, language, plural, formal, we, recipient, headline, message, closing, senders, signature (nur ältere Versionen), optional id und occurrence | Anlass mit seiner Karte für eine eigene Person oder, mit zone und recipient, für einen Empfänger ohne Person anlegen oder ändern, höchstens 10 je Person und 50 je Konto ohne Person |
 | occasions/delete | id | eigenen Anlass löschen |
 | occasions/renew | id | neuen Kartenlink für einen eigenen Anlass, der alte wird ungültig |
 | account/password | currentPassword, password | eigenes Passwort ändern, beendet alle anderen Sitzungen |

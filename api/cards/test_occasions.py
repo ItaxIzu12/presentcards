@@ -198,7 +198,7 @@ class OccasionApiTests(Base):
                          dict(kind="custom", label="Einzug in Wien", day=1, month=5))
         self.assertEqual(set(first), {
             "id", "kind", "label", "day", "month", "year", "start", "expires", "once", "past", "region",
-            "recipient", "theme", "language", "plural", "headline", "message", "closing", "signature", "senders", "link"})
+            "recipient", "theme", "language", "plural", "formal", "we", "headline", "message", "closing", "signature", "senders", "link"})
         changed = self.occasions(self.save(id=first["id"], kind="nameday", label="", day=2))
         self.assertEqual([(o["kind"], o["label"], o["day"]) for o in changed],
                          [("nameday", "", 2), ("wedding", "", 12)])

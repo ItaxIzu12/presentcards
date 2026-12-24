@@ -1,0 +1,68 @@
+// Puts the template sets together: one for every occasion, language and form
+// of address. Each form has texts written for it. Nothing is turned from one
+// form into another.
+import { formOf, kinds, type Form, type Language, type OccasionKind, type Voice } from "./app/occasion-cards";
+import { occasionTexts, type TextSet, type Topic } from "./occasion-texts";
+import { formalTexts } from "./occasion-texts-formal";
+import { formalWeTexts } from "./occasion-texts-formal-we";
+import { pluralTexts, pluralTextsEn } from "./occasion-texts-plural";
+import { pluralWeTexts, pluralWeTextsEn } from "./occasion-texts-plural-we";
+import { weTexts, weTextsEn } from "./occasion-texts-we";
+
+type Sets = Partial<Record<OccasionKind, TextSet>>;
+const single = (language: Language): Sets =>
+  Object.fromEntries(Object.entries(occasionTexts).map(([kind, sets]) => [kind, sets[language]]));
+const written: Record<Language, Partial<Record<Form, Sets>>> = {
+  de: {
+    one: single("de"), several: pluralTexts, formal: formalTexts,
+    oneWe: weTexts, severalWe: pluralWeTexts, formalWe: formalWeTexts,
+  },
+  en: { one: single("en"), several: pluralTextsEn, oneWe: weTextsEn, severalWe: pluralWeTextsEn },
+};
+
+// A text that never says "ich" reads the same from one sender or several, so
+// it is offered for both. Between two people in love there is only one.
+const alone = /\b(ich|mir|mich|mein(e[mnrs]?)?|I|me|my|mine|myself)\b/i;
+const intimate = ["Partnerschaft", "Romantisch", "For your partner", "Romantic"];
+const shareable = (kind: OccasionKind, topics: Topic[]): Topic[] =>
+  kind === "anniversary"
+    ? []
+    : topics
+        .filter((t) => t.name !== "Valentinstag")
+        .map((t) => ({
+          name: t.name,
+          groups: t.groups
+            .filter((g) => !intimate.includes(g.tone))
+            .map((g) => ({ tone: g.tone, texts: g.texts.filter((x) => !alone.test(x.headline + " " + x.message)) })),
+        }));
+
+/** The texts written for several senders first, then what fits them as well. */
+function joined(kind: OccasionKind, own: TextSet, single: TextSet): TextSet {
+  const topics = own.topics.map((t) => ({ name: t.name, groups: t.groups.map((g) => ({ ...g })) }));
+  for (const { name, groups } of shareable(kind, single.topics)) {
+    let topic = topics.find((t) => t.name === name);
+    if (!topic) topics.push((topic = { name, groups: [] }));
+    for (const { tone, texts } of groups) {
+      const group = topic.groups.find((g) => g.tone === tone);
+      if (group) group.texts = [...group.texts, ...texts];
+      else if (texts.length > 1) topic.groups.push({ tone, texts });
+    }
+  }
+  return { topics: topics.filter((t) => t.groups.length), closings: own.closings };
+}
+
+const library = new Map<string, TextSet>();
+for (const language of ["de", "en"] as const)
+  for (const { id } of kinds)
+    for (const [form, sets] of Object.entries(written[language])) {
+      const own = sets[id];
+      if (!own) continue;
+      const lone = form.endsWith("We") && written[language][form.slice(0, -2) as Form]?.[id];
+      library.set([id, language, form].join(" "), lone ? joined(id, own, lone) : own);
+    }
+
+/** The same object every time, so an open library keeps its place. */
+export function textsFor(kind: OccasionKind, language: Language, voice: Voice): TextSet {
+  return library.get([kind, language, formOf(kind, language, voice)].join(" "))!;
+}
+export const everySet: ReadonlyMap<string, TextSet> = library;

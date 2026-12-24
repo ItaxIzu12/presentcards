@@ -119,10 +119,19 @@ button.kind i {
 .occasion-date.with-year {
   grid-template-columns: 1fr 2fr 1.2fr;
 }
+/* Three in a row would cut off the day and the year. */
+@media (max-width: 480px) {
+  .occasion-date.with-year {
+    grid-template-columns: 1fr 2fr;
+  }
+  .occasion-date.with-year > :last-child {
+    grid-column: 1 / -1;
+  }
+}
 .occasion-recipient {
   margin-top: 24px;
 }
-.occasion-recipient .mode-list {
+.occasion-recipient > .mode-list {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   margin-top: 12px;
 }
@@ -133,13 +142,13 @@ button.kind i {
   font-size: 14px;
   font-weight: 500;
 }
-.occasion-recipient .address .mode-list {
+.address .mode-list {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
   margin-top: 8px;
 }
 .address .mode-option {
   align-items: center;
-  padding: 12px 14px;
+  padding: 2px 14px;
 }
 .address .mode-option input {
   margin: 0;

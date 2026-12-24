@@ -205,7 +205,7 @@ test("Alle Bereiche passen auf 320 Pixel", async ({ page }) => {
   await page.getByRole("button", { name: "Zurück" }).click();
   await page.getByRole("button", { name: /Donaudampf.* bearbeiten/ }).click();
   await fits("Anlass im Editor");
-  await page.getByRole("radio", { name: /Anderer Empfänger/ }).check();
+  await page.getByRole("radio", { name: /Individueller Empfänger/ }).check();
   await page.getByLabel("Name auf der Karte").fill("Familie von Hohenstein-Rautenberg-Donaudampfschifffahrt");
   await fits("Anlass ohne Person im Editor");
 });

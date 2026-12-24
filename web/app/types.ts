@@ -1,4 +1,4 @@
-import type { Language, OccasionKind } from "./occasion-cards";
+import type { Language, OccasionKind, Voice } from "./occasion-cards";
 
 export type Rotation = "fixed" | "luxury" | "all" | "luxury2" | "all2";
 /** One signature on a card. A drawn one is stored as lines, see ink.ts. */
@@ -8,7 +8,7 @@ export type Sender = {
   drawing: string; // only for "drawn"
 };
 /** What is printed on a card. A card without a kind is a birthday card. */
-export type Card = {
+export type Card = Voice & {
   name: string;
   theme: string;
   headline?: string;
@@ -18,7 +18,6 @@ export type Card = {
   senders?: Sender[];
   kind?: OccasionKind;
   language?: Language;
-  plural?: boolean; // German texts say "ihr" instead of "du"
   expires?: string;
 };
 /** An occasion besides the birthday, with a card of its own. */

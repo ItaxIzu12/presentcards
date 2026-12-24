@@ -1,3 +1,4 @@
+import "./check-texts.mjs";
 import { build } from "esbuild";
 import { transformFileAsync } from "@babel/core";
 import linker from "@angular/compiler-cli/linker/babel";

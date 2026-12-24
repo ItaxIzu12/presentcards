@@ -4,7 +4,8 @@
 Runs in CI. Fails on texts that are too long, exclamation marks, stock
 phrases flagged by the humanizer review, duplicates, and too many messages
 that open with "Ich wünsche". Birthday wording has no place in the texts
-of other occasions, and texts for several recipients never say "du".
+of other occasions, and texts for several recipients never say "du". The
+other forms of address are checked by web/check-texts.mjs during the build.
 """
 import re
 import sys
@@ -13,7 +14,7 @@ from pathlib import Path
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 PLURAL = "occasion-texts-plural.ts"
-SOURCES = ("wishes.ts", "occasion-texts.ts", PLURAL)
+SOURCES = ("wishes.ts", *sorted(path.name for path in WEB.glob("occasion-texts*.ts")))
 STRING = r'"((?:[^"\\]|\\.)*)"'
 PAIR = re.compile(r"\[\s*" + STRING + r"\s*,\s*" + STRING + r"\s*,?\s*\]")
 GROUP = re.compile(r"group\(\s*" + STRING)
@@ -70,7 +71,7 @@ def main() -> int:
         if singular.search(headline + " " + message):
             errors.append(f"„{headline}“: „du“ in einem Text für mehrere Empfänger")
 
-    openings = sum(1 for _, m in pairs if m.startswith(("Ich wünsche", "I wish")))
+    openings = sum(1 for _, m in pairs if m.startswith(("Ich wünsche", "Wir wünschen", "I wish", "We wish")))
     limit = int(len(pairs) * MAX_ICH_WUENSCHE_SHARE)
     if openings > limit:
         errors.append(f"{openings} Texte beginnen mit „Ich wünsche“, erlaubt sind {limit}")

@@ -54,7 +54,9 @@ class Occasion(m.Model):
     recipient = m.CharField(max_length=80, blank=True, default="", db_default="")
     theme = m.CharField(max_length=20, blank=True, default="", db_default="")
     language = m.CharField(max_length=2, default="de", db_default="de")
-    plural = m.BooleanField(default=False, db_default=False)  # German texts say "ihr" instead of "du"
+    plural = m.BooleanField(default=False, db_default=False)  # for several recipients: "ihr" instead of "du"
+    formal = m.BooleanField(default=False, db_default=False)  # German only: "Sie", for one or several
+    we = m.BooleanField(default=False, db_default=False)  # from several senders: "wir" instead of "ich"
     headline = m.CharField(max_length=90, blank=True, default="", db_default="")
     message = m.CharField(max_length=1200, blank=True, default="", db_default="")
     closing = m.CharField(max_length=60, blank=True, default="", db_default="")
