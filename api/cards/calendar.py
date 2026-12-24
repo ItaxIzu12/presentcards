@@ -43,6 +43,9 @@ MOVABLE = {"mothersday": lambda p, y: sunday(y, 5, 2), "fathersday": fathers_day
 # Days a card stays open, counted from the day itself. One for everything
 # else, birthdays included. Confirmed as a product decision, see ANLAESSE.md.
 CARD_DAYS = {"christmas": 3, "newyear": 6, "marriage": 7}
+# How long after the last midnight a card and its reminder still count. New
+# Year's Eve runs into the first hour of the new year, 25 hours altogether.
+GRACE = {"silvester": timedelta(hours=1)}
 
 
 def day_in(p, y):
@@ -57,9 +60,20 @@ def happens(p, y):
 
 
 def window(p, y, days=1):
-    """The day itself, with one minute of grace. Reminders never look further."""
+    """The day itself and its grace, for most one minute. Reminders never look further."""
     start = datetime.combine(day_in(p, y), datetime.min.time(), ZoneInfo(p.zone))
-    return start, start + timedelta(days=days, minutes=1)
+    grace = GRACE.get(getattr(p, "kind", None), timedelta(minutes=1))
+    return start, start + timedelta(days=days) + grace
+
+
+def latest_hour(p, y):
+    """Reminders are planned for a time before this one.
+
+    The long grace of New Year's Eve is only for catching up. A reminder is
+    never planned for the time after midnight.
+    """
+    start, end = window(p, y)
+    return start + timedelta(days=1) if getattr(p, "kind", None) in GRACE else end
 
 
 def card_window(p, y):

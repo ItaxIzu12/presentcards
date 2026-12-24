@@ -59,6 +59,56 @@
       </g>
     </svg>
   }
+  @case ("parcel") {
+    <svg viewBox="0 0 400 236" aria-hidden="true">
+      <g class="drop">
+        <path d="M0 98H400V138H0Z" fill="#a52a38" /><path d="M0 102H400M0 134H400" stroke="#c9606b" stroke-width="1.2" />
+        <path d="M180 0H220V236H180Z" fill="#a52a38" /><path d="M184 0V236M216 0V236" stroke="#c9606b" stroke-width="1.2" />
+      </g>
+      <g transform="translate(200 118)">
+        <g class="loop" [style.--d]="0">
+          <path d="M-6 6C-30 34 -48 62 -86 86L-62 90L-58 114C-32 82 -10 46 6 14Z" fill="#7d1824" />
+          <path d="M6 6C30 34 48 62 86 86L62 90L58 114C32 82 10 46 -6 14Z" fill="#8f1f2b" />
+        </g>
+        @for (side of [-1, 1]; track side) {
+          <g [attr.transform]="'scale(' + side + ' 1)'">
+            <g class="loop" [style.--d]="side === 1 ? 2 : 1">
+              <path d="M4 -6C36 -66 112 -76 122 -34C130 2 60 26 4 8Z" fill="#a52a38" />
+              <path d="M14 -4C44 -44 96 -54 102 -28C106 -6 54 8 14 4Z" fill="#6d121d" />
+              <path d="M4 -6C36 -66 112 -76 122 -34C112 -58 48 -48 14 -4Z" fill="#c4414f" />
+              <path d="M22 4Q52 8 84 -2M24 9Q50 14 74 8" stroke="#d98089" stroke-width="1.1" fill="none" stroke-linecap="round" />
+            </g>
+          </g>
+        }
+        <g class="loop" [style.--d]="3">
+          <path d="M-15 -15Q0 -22 15 -15Q20 0 15 16Q0 22 -15 16Q-20 0 -15 -15Z" fill="#a52a38" />
+          <path d="M-7 -14Q-10 0 -7 15M5 -15Q8 0 5 16" stroke="#6d121d" stroke-width="1.6" fill="none" stroke-linecap="round" />
+        </g>
+      </g>
+    </svg>
+  }
+  @case ("sparkler") {
+    <svg viewBox="0 0 400 250" aria-hidden="true" fill="none" stroke-linecap="round">
+      <path [attr.d]="dots(34, 20, 6, 360, 210, 61)" fill="#f2c46d" fill-opacity=".45" />
+      <path class="rise" d="M200 112L262 254" stroke="#8d8a92" stroke-width="2.4" />
+      <path class="rise" d="M200 112L226 172" stroke="#c9b48a" stroke-width="5" />
+      <g transform="translate(200 112)">
+        <circle class="grow" r="70" fill="#f2c46d" fill-opacity=".08" />
+        <circle class="grow" [style.--d]="2" r="34" fill="#f2c46d" fill-opacity=".18" />
+        @for (ray of rays(46); track $index) {
+          <g [attr.transform]="'rotate(' + ray.turn + ')'">
+            <g class="grow" [style.--d]="ray.d">
+              <path [attr.d]="'M0 ' + -ray.from + 'V' + -ray.to" [attr.stroke]="$index % 3 ? '#f2c46d' : '#fff6de'" [attr.stroke-width]="$index % 3 ? 1.3 : 1.8" />
+              @if (ray.star) {
+                <path [attr.transform]="'translate(0 ' + (-ray.to - 7) + ') scale(.62)'" [attr.d]="star" fill="#fff6de" />
+              }
+            </g>
+          </g>
+        }
+        <path class="grow" transform="scale(1.7)" [attr.d]="star" fill="#fff" />
+      </g>
+    </svg>
+  }
   @case ("midnight") {
     <svg viewBox="0 0 400 236" aria-hidden="true" fill="none" stroke="#e6c77f" stroke-linecap="round">
       @for (f of [[46, 66, 1, "#e6c77f"], [356, 52, 1.1, "#c9d3f2"], [58, 186, 0.7, "#c9d3f2"], [350, 178, 0.82, "#e6c77f"]]; track $index) {
@@ -356,6 +406,59 @@
       <g class="rise" [style.--d]="3" fill="#33503d">
         @for (t of [[14, 184, 1.5], [382, 178, 1.7], [240, 186, 1]]; track t[0]) {
           <path [attr.transform]="'translate(' + t[0] + ' ' + t[1] + ') scale(' + t[2] + ')'" d="M0 -30L7 -17H4L10 -6H5L12 6H-12L-5 -6H-10L-4 -17H-7Z" />
+        }
+      </g>
+    </svg>
+  }
+  @case ("candlelight") {
+    <svg viewBox="0 0 400 230" aria-hidden="true">
+      <path d="M44 0H356V178H44Z" fill="#0c2029" />
+      <path [attr.d]="dots(44, 50, 4, 300, 150, 77)" fill="#f7ecd9" fill-opacity=".7" />
+      <path class="rise" d="M44 150Q110 118 190 142T356 130V178H44Z" fill="#dfe7e4" fill-opacity=".9" />
+      <path d="M44 0V178M356 0V178M200 0V178M44 74H356" stroke="#d9c7a3" stroke-width="7" />
+      <path d="M14 178H386V194H14Z" fill="#e9dabb" /><path d="M0 194H400V230H0Z" fill="#0e252e" /><path d="M14 194H386V199H14Z" fill="#a08a5e" />
+      @for (c of [[118, 66, 15], [200, 96, 18], [286, 52, 16]]; track $index) {
+        <g [attr.transform]="'translate(' + c[0] + ' ' + (178 - c[1]) + ')'">
+          <g transform="translate(0 -20)">
+            <circle class="grow" [style.--d]="8 + $index * 7" [attr.r]="+c[2] * 3.4" fill="#f0bd6e" fill-opacity=".16" />
+            <circle class="grow" [style.--d]="8 + $index * 7" [attr.r]="+c[2] * 1.9" fill="#f0bd6e" fill-opacity=".24" />
+          </g>
+          <path [attr.d]="'M' + -c[2] + ' 0Q' + -c[2] * 0.2 + ' 7 ' + c[2] + ' 0V' + c[1] + 'H' + -c[2] + 'Z'" fill="#fbf1dc" />
+          <path [attr.d]="'M' + +c[2] * 0.4 + ' 3L' + c[2] + ' 0V' + c[1] + 'H' + +c[2] * 0.4 + 'Z'" fill="#e3cfa6" />
+          <path d="M0 3V-7" stroke="#5b4630" stroke-width="1.8" stroke-linecap="round" />
+          <g transform="translate(0 -6)">
+            <g class="grow" [style.--d]="8 + $index * 7">
+              <path d="M0 0C-9 -8 -7 -18 0 -32C7 -18 9 -8 0 0Z" fill="#f0a94e" />
+              <path d="M0 -1C-4 -6 -3 -11 0 -18C3 -11 4 -6 0 -1Z" fill="#fff3d0" />
+            </g>
+          </g>
+        </g>
+      }
+      <g class="rise" [style.--d]="4" stroke="#5d8a6c" stroke-width="1.5" stroke-linecap="round" fill="none">
+        <path [attr.d]="needles([330, 192, 356, 170, 392, 182], 22, 17, 5) + needles([72, 192, 44, 170, 8, 180], 22, 17, 25)" />
+        <g fill="#c9483a" stroke="none"><circle cx="334" cy="186" r="5.5" /><circle cx="346" cy="180" r="4.5" /><circle cx="68" cy="186" r="5.5" /></g>
+      </g>
+    </svg>
+  }
+  @case ("fireworks") {
+    <svg viewBox="0 0 400 230" aria-hidden="true" fill="none" stroke-linecap="round">
+      @for (f of [[104, 74, 1.15, "#f2b98a", 0], [292, 58, 1.35, "#fdeeea", 1], [204, 112, 0.8, "#e58aa8", 2], [360, 124, 0.62, "#f2b98a", 3], [34, 134, 0.6, "#e58aa8", 4]]; track $index) {
+        <path class="launch" [style.--d]="f[4]" [attr.d]="'M' + (+f[0] + (+f[0] < 200 ? 16 : -16)) + ' 196Q' + (+f[0] + (+f[0] < 200 ? 4 : -4)) + ' 150 ' + f[0] + ' ' + (+f[1] + 16)" [attr.stroke]="f[3]" stroke-opacity=".5" stroke-width="1.6" stroke-dasharray="1 5" />
+        <g [attr.transform]="'translate(' + f[0] + ' ' + f[1] + ') scale(' + f[2] + ')'">
+          <g class="grow burst" [style.--d]="f[4]" [attr.stroke]="f[3]" [attr.fill]="f[3]">
+            @for (a of range(24); track a) {
+              <g [attr.transform]="'rotate(' + a * 15 + ')'">
+                <path [attr.d]="a % 2 ? 'M0 -10Q2 -26 5 -38' : 'M0 -14Q3 -38 8 -54'" fill="none" stroke-width="1.4" />
+                <circle [attr.cx]="a % 2 ? 6 : 9.4" [attr.cy]="a % 2 ? -42 : -58.5" [attr.r]="a % 2 ? 1.4 : 2" stroke="none" />
+              </g>
+            }
+          </g>
+        </g>
+      }
+      <path d="M-4 232V186H22V170H48V188H66V150L80 138L94 150V190H122V176H150V158H158V146H164V158H172V192H198V178H226V194H244V164H276V184H292V152L304 120L316 152V190H338V172H366V186H404V232Z" fill="#23092a" />
+      <g fill="#f2b98a">
+        @for (w of [[30, 178], [72, 158], [84, 158], [72, 172], [130, 184], [156, 168], [206, 186], [252, 172], [264, 172], [252, 186], [302, 160], [302, 174], [346, 180], [382, 194]]; track $index) {
+          <rect class="lit" [style.--d]="$index % 6" [attr.x]="w[0]" [attr.y]="w[1]" width="5" height="7" rx="1" />
         }
       </g>
     </svg>

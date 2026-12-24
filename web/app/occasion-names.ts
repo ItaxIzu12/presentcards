@@ -8,9 +8,12 @@ export function occasionTitle(o: Pick<Occasion, "kind" | "label">) {
   return o.label || kindOf(o.kind).title;
 }
 
-/** When the link can be opened. The rule itself is CARD_DAYS in calendar.py. */
+/** When the link can be opened. The rule itself is in calendar.py (CARD_DAYS, GRACE). */
 export function openingText(kind: OccasionKind) {
+  if (kind === "holyeve") return "Der Link gilt nur am 24. Dezember.";
   if (kind === "christmas") return "Der Link gilt vom 24. bis 26. Dezember.";
+  if (kind === "silvester")
+    return "Der Link gilt am 31. Dezember und bis 01:00 Uhr am Neujahrstag, in der Zeitzone der Person.";
   if (kind === "newyear") return "Der Link gilt vom 1. bis 6. Januar.";
   if (kind === "marriage") return "Der Link gilt ab diesem Tag eine Woche lang.";
   return "Der Link gilt nur an diesem Tag.";
@@ -49,8 +52,12 @@ export function events(people: Person[]): Event[] {
 export function occasionNotice(name: string, o: Occasion) {
   const ready = name ? "Die Karte für " + name + " ist bereit." : "Die Karte ist bereit.";
   switch (o.kind) {
+    case "holyeve":
+      return "Heute ist Heiligabend. Deine Karten für heute sind bereit.";
     case "christmas":
       return "Heute ist Heiligabend. Deine Weihnachtskarten sind bereit.";
+    case "silvester":
+      return "Deine Silvesterkarten sind bereit.";
     case "newyear":
       return "Das neue Jahr ist da. Deine Neujahrskarten sind bereit.";
     case "mothersday":

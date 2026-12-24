@@ -9,8 +9,12 @@ self.addEventListener("message", (e) => {
 // name for all their cards at once. "Heute bei …" is neutral on purpose: an
 // occasion named by the user can also be a sad one.
 function occasionText(p) {
+  // New Year's Eve can still arrive in the first hour of the new year, so it
+  // does not say "heute".
   const holidays = {
+    holyeve: ["Heiligabend", "Heute ist Heiligabend. Deine Karten für heute sind bereit."],
     christmas: ["Weihnachten", "Heute ist Heiligabend. Deine Weihnachtskarten sind bereit."],
+    silvester: ["Silvester", "Deine Silvesterkarten sind bereit."],
     newyear: ["Neujahr", "Das neue Jahr ist da. Deine Neujahrskarten sind bereit."],
   };
   if (Object.hasOwn(holidays, p.w)) return holidays[p.w];

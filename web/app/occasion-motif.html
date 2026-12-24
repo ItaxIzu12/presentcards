@@ -8,6 +8,29 @@
   aria-hidden="true"
 >
   @switch (theme) {
+    @case ("candlelight") {
+      <path d="M20 86H220" />
+      @for (c of [[78, 34, 9], [120, 48, 11], [162, 28, 9]]; track c[0]) {
+        <g [attr.transform]="'translate(' + c[0] + ' ' + (86 - c[1]) + ')'">
+          <path [attr.d]="'M' + -c[2] + ' ' + c[1] + 'V0H' + c[2] + 'V' + c[1]" fill="var(--card)" />
+          <path [attr.d]="'M' + c[2] / 2 + ' 0V10M0 0V-5'" stroke-width="1" />
+          <path d="M0 -5C-7 -11 -5 -18 0 -27C5 -18 7 -11 0 -5Z" fill="currentColor" fill-opacity=".35" />
+        </g>
+      }
+      <path d="M120 8V3M104 14L100 10M136 14L140 10M66 26L61 23M174 34L179 31" stroke-width="1.1" />
+      <path d="M196 86Q208 76 224 78M202 82L200 74M208 80L208 72M215 78L217 71M44 86Q32 76 16 78M38 82L40 74M32 80L32 72M25 78L23 71" stroke-width="1.1" />
+    }
+    @case ("parcel") {
+      <path d="M8 44H84M156 44H232M8 60H84M156 60H232M112 6V28M128 6V28M112 74V92M128 74V92" stroke-width="1" />
+      @for (side of [1, -1]; track side) {
+        <g [attr.transform]="'translate(120 50) scale(' + side + ' 1)'">
+          <path d="M6 4C18 18 26 26 44 38L32 39L30 46C18 34 8 20 0 10Z" fill="var(--card)" />
+          <path d="M5 -5C22 -36 62 -40 66 -18C70 2 34 14 5 6Z" fill="var(--card)" />
+          <path d="M10 -2C26 -22 50 -28 54 -14C56 -3 30 4 10 3Z" fill="currentColor" fill-opacity=".22" stroke-width="1.1" />
+        </g>
+      }
+      <path d="M112 42Q120 38 128 42Q131 50 128 59Q120 62 112 59Q109 50 112 42Z" fill="var(--card)" />
+    }
     @case ("fir") {
       @for (side of [1, -1]; track side) {
         <g [attr.transform]="'translate(120 18) scale(' + side + ' 1)'">
@@ -68,6 +91,32 @@
           />
         }
       </g>
+    }
+    @case ("sparkler") {
+      <path d="M120 44L144 94" stroke-width="2.2" />
+      <g transform="translate(120 44)">
+        @for (a of around(28); track a; let i = $index) {
+          <g [attr.transform]="'rotate(' + a + ')'">
+            <path [attr.d]="'M0 -8V' + -(18 + ((i * 7) % 5) * 5)" stroke-width="1.2" />
+            @if (i % 4 === 0) {
+              <circle [attr.cy]="-(24 + ((i * 7) % 5) * 5)" r="1.5" fill="currentColor" stroke="none" />
+            }
+          </g>
+        }
+        <circle r="4" fill="currentColor" />
+      </g>
+      <path d="M52 30V38M48 34H56M190 22V30M186 26H194M66 70V76M63 73H69M182 66V72M179 69H185" stroke-width="1.1" />
+    }
+    @case ("fireworks") {
+      @for (c of [[72, 34, 1], [152, 28, 1.05], [204, 48, 0.6]]; track c[0]) {
+        <g [attr.transform]="'translate(' + c[0] + ' ' + c[1] + ') scale(' + c[2] + ')'">
+          @for (a of twelve; track a) {
+            <path [attr.transform]="'rotate(' + a + ')'" d="M0 -7Q1 -16 5 -25" stroke-width="1.2" />
+          }
+        </g>
+      }
+      <path d="M74 44Q76 58 72 72M150 40Q148 58 152 72" stroke-width="1" stroke-dasharray="1 4" />
+      <path d="M12 88V76H34V68H52V80H74V64L82 56L90 64V80H112V72H132V82H150V66H168V78H184V60L190 46L196 60V80H228V88Z" fill="var(--card)" />
     }
     @case ("midnight") {
       <circle cx="120" cy="50" r="36" />

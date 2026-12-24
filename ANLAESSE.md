@@ -1,14 +1,16 @@
 # Anlässe
 
-Stand: 23.12.2026. Anlässe haben einen eigenen Bereich mit eigenen Karten, Texten und Motiven. Umgesetzt auf dem Branch `feature/occasion-area`, noch nicht installiert. Der ursprüngliche Entwurf der Stufe 2 steht unten, soweit er die Datenbank und die Erinnerungen erklärt.
+Stand: 23.12.2026. Anlässe haben einen eigenen Bereich mit eigenen Karten, Texten und Motiven. Umgesetzt auf dem Branch `feature/occasion-area`, noch nicht installiert. Heiligabend und Silvester kamen am 24.12.2026 dazu. Der ursprüngliche Entwurf der Stufe 2 steht unten, soweit er die Datenbank und die Erinnerungen erklärt.
 
 ## Arten, Datum und Gültigkeit
 
-Vom Betreiber bestätigt am 23.12.2026. Gerechnet wird in der Zeitzone der Person. Jeder Link endet wie beim Geburtstag um 00:01 Uhr nach dem letzten Tag.
+Vom Betreiber bestätigt am 23.12.2026. Gerechnet wird in der Zeitzone der Person. Jeder Link endet wie beim Geburtstag um 00:01 Uhr nach dem letzten Tag, nur Silvester endet um 01:00 Uhr am Neujahrstag.
 
 | Art | Datum | Kartenlink gilt |
 |---|---|---|
+| Heiligabend | 24. Dezember | nur am Tag |
 | Weihnachten | 24. Dezember | 24. bis 26. Dezember |
+| Silvester | 31. Dezember | 31. Dezember, 00:00 Uhr bis 1. Januar, 01:00 Uhr, also 25 Stunden |
 | Neujahr | 1. Januar | 1. bis 6. Januar |
 | Hochzeit | einmal, mit Jahr | ab dem Tag 7 Tage |
 | Hochzeitstag, Jahrestag, Namenstag | jedes Jahr | nur am Tag |
@@ -17,7 +19,9 @@ Vom Betreiber bestätigt am 23.12.2026. Gerechnet wird in der Zeitzone der Perso
 | Meilenstein | einmal, mit Jahr | nur am Tag |
 | Eigener Anlass | jedes Jahr oder einmal | nur am Tag |
 
-Das Geburtstagsfenster ist unverändert. Die Regeln stehen in `calendar.py` (`CARD_DAYS`, `day_in`, `card_window`), die Arten in `occasions.py` (`KINDS`). Erinnert wird immer am ersten Tag.
+Das Geburtstagsfenster ist unverändert. Die Regeln stehen in `calendar.py` (`CARD_DAYS`, `GRACE`, `day_in`, `card_window`), die Arten in `occasions.py` (`KINDS`). Erinnert wird immer am ersten Tag.
+
+**Silvester** gehört bis 01:00 Uhr am Neujahrstag zum alten Jahr: gleicher Link, gleicher Text. Danach löscht der Worker die Texte, und der Anlass zeigt auf das nächste Jahr. Geplant wird die Erinnerung nur für Silvester selbst, nie für die Stunde nach Mitternacht (`latest_hour`). Die Stunde dient allein dem Nachholen, wenn das Gerät aus war oder ein Versuch fehlschlug. Heiligabend und Weihnachten sind zwei Anlässe mit eigener Mitteilung. Wer beide einträgt, bekommt am 24. Dezember zwei.
 
 ## Texte
 
@@ -40,6 +44,7 @@ Geprobt mit `0e5d55f` gegen das neue Schema: Der vorige Stand sendet Geburtstage
 - Einmalige Anlässe werden jedes Jahr erinnert.
 - Muttertag und Vatertag kommen am zuletzt gespeicherten Datum.
 - Neue Arten heißen in der Oberfläche „Anlass“.
+- Heiligabend und Silvester, geprobt mit `92ee6d2`: Karten öffnen sich und Erinnerungen kommen, mit neutralem Text. Silvesterlinks enden dort schon um 00:01 Uhr. Beide Anlässe lassen sich dort löschen, aber nicht bearbeiten. Die alte Oberfläche kennt ihre Farben und Zeichnungen nicht (aus dem Code abgeleitet, nicht im Browser geprobt).
 - Abgelaufene Texte löscht erst wieder der neue Stand.
 
 ## Grenzen

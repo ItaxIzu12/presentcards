@@ -72,14 +72,27 @@ export function inline(label: string) {
   return label[0].toLowerCase() + label.slice(1);
 }
 
-/** The last whole day a card is open: "26. Dezember". */
+/** The last day a card is open: "26. Dezember". */
 export function lastDay(p: Dated) {
-  // The link ends one minute after midnight.
+  // Nearly every link ends one minute after midnight.
   return new Date(Date.parse(p.expires!) - 120000).toLocaleDateString("de-DE", {
     day: "numeric",
     month: "long",
     timeZone: p.zone,
   });
+}
+
+/**
+ * The time of day a card ends in the person's zone, "01:00 Uhr", or nothing
+ * if it simply ends with its last day. Only New Year's Eve has one.
+ */
+export function lastHour(p: Dated) {
+  const time = new Date(p.expires!).toLocaleTimeString("de-DE", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: p.zone,
+  });
+  return time === "00:01" ? "" : time + "\u00a0Uhr";
 }
 
 /** "Heute", "Morgen" or "In n Tagen", counted in the person's time zone. */
@@ -89,8 +102,8 @@ export function whenLabel(p: Dated, now: number) {
   const n = Math.round((day(Date.parse(p.start!)) - day(now)) / 86400000);
   // Some cards stay open for days, such as those for Christmas.
   if (isActive(p, now))
-    return n < 0 && Date.parse(p.expires!) - Date.parse(p.start!) > 90000000
-      ? "Noch bis " + lastDay(p)
+    return n < 0 && Date.parse(p.expires!) - Date.parse(p.start!) > 86460000
+      ? "Noch bis " + (lastHour(p) || lastDay(p))
       : "Heute";
   return n === 1 ? "Morgen" : "In " + n + " Tagen";
 }

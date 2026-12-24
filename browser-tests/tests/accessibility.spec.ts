@@ -111,7 +111,9 @@ for (const colorScheme of ["light", "dark"] as const)
 
 // Every occasion design: contrast, headline and envelope on the card page.
 const themes = {
-  christmas: ["fir", "starlight"], newyear: ["midnight", "firstlight"], marriage: ["wreath", "rings"],
+  holyeve: ["candlelight", "parcel"], christmas: ["fir", "starlight"],
+  silvester: ["sparkler", "fireworks"], newyear: ["midnight", "firstlight"],
+  marriage: ["wreath", "rings"],
   wedding: ["rosewood", "lantern"], mothersday: ["peony", "oak"], custom: ["horizon", "paperboat"],
 };
 for (const [kind, designs] of Object.entries(themes))
