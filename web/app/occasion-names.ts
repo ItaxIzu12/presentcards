@@ -1,7 +1,7 @@
 // Occasions as the account side names, dates and groups them. Not part of
 // the recipients' page.
 import { kindOf, type OccasionKind } from "./occasion-cards";
-import type { Card, Occasion, Person, State } from "./types";
+import type { Card, Occasion, Person, Sender, State } from "./types";
 
 /** "Hochzeitstag", or the label of an occasion the account named itself. */
 export function occasionTitle(o: Pick<Occasion, "kind" | "label">) {
@@ -49,6 +49,12 @@ export function namesSeveral(name: string) {
     words.some((word) => groups.has(word)) ||
     (words.length === 2 && words[0] === "die" && words[1]!.endsWith("s")) // "Die Müllers"
   );
+}
+
+/** Whether the signatures stand for several people: more than one name, or one like "Familie Beispiel". */
+export function severalSign(senders: Sender[]) {
+  const names = senders.map((s) => s.name.trim()).filter(Boolean);
+  return names.length > 1 || names.some(namesSeveral);
 }
 
 /** One day with everyone who gets a card for it. */

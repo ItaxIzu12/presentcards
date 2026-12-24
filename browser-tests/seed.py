@@ -18,7 +18,7 @@ from django.utils.timezone import now
 from cards import senders
 from cards.calendar import occasion_token, occurrence, token
 from cards.models import Bucket, EarlyReminder, Occasion, Person
-from cards.occasions import FIXED, KINDS
+from cards.occasions import FIXED, KINDS, VOICE
 
 wanted = json.loads(sys.argv[1])
 # All tests share one IP address, so each one starts with fresh limits.
@@ -38,6 +38,7 @@ def occasion_for(item, **whose):
     occasion = Occasion(**whose, kind=kind, label=item.get("label", ""), day=day, month=month,
                         year=when.year if KINDS[kind][0] == "once" or item.get("once") else None,
                         region="de" if kind == "fathersday" else "", language=item.get("language", "de"),
+                        **{name: item.get(name, False) for name in VOICE},
                         theme=item.get("theme", KINDS[kind][1][0]), **text)
     current = occurrence(occasion, now())
     occasion.message_until = current[2] if current and any(text.values()) else None

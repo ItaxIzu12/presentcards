@@ -68,8 +68,9 @@ LANGUAGES = ("de", "en")
 LIMIT = 10  # per person
 OWN_LIMIT = 50  # per account, for recipients without a person
 CARD = {"recipient": 80, "headline": 90, "message": 1200, "closing": 60, "signature": 60}
+VOICE = ("plural", "formal", "we")  # whom the standard texts address, and who writes
 FIELDS = {"person", "zone", "id", "kind", "label", "day", "month", "year", "region", "occurrence",
-          "theme", "language", "plural", "senders", *CARD}
+          "theme", "language", *VOICE, "senders", *CARD}
 
 
 def problem(text, status=400):
@@ -79,7 +80,8 @@ def problem(text, status=400):
 def card(o, t):
     """What is printed on the card, as far as it is still current."""
     fresh = o.message_until is not None and o.message_until > t
-    return dict(kind=o.kind, theme=o.theme or KINDS[o.kind][1][0], language=o.language, plural=o.plural,
+    return dict(kind=o.kind, theme=o.theme or KINDS[o.kind][1][0], language=o.language,
+                **{name: getattr(o, name) for name in VOICE},
                 headline=o.headline if fresh else "", message=o.message if fresh else "",
                 closing=o.closing if fresh else "", signature=o.signature if fresh else "",
                 senders=senders.show(o, fresh))
@@ -174,10 +176,11 @@ def cleaned(data):
         if data["language"] not in LANGUAGES:
             raise ValueError
         fields["language"] = data["language"]
-    if "plural" in data:
-        if not isinstance(data["plural"], bool):
-            raise ValueError
-        fields["plural"] = data["plural"]
+    for name in VOICE:
+        if name in data:
+            if not isinstance(data[name], bool):
+                raise ValueError
+            fields[name] = data[name]
     for name, limit in CARD.items():
         if name in data:
             fields[name] = text(data[name], limit, lines=name == "message")

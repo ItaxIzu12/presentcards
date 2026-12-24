@@ -132,7 +132,7 @@ test("Person oder anderer Empfänger: genau eines von beiden", async ({ page }) 
   const edit = page.getByRole("button", { name: /Hochzeitstag bearbeiten/ });
   await edit.click();
   const saved = page.getByRole("radio", { name: /Gespeicherte Person/ });
-  const other = page.getByRole("radio", { name: /Anderer Empfänger/ });
+  const other = page.getByRole("radio", { name: /Individueller Empfänger/ });
   const name = page.getByLabel("Name auf der Karte");
   const zone = page.getByRole("combobox", { name: "Zeitzone des Empfängers" });
   await expect(saved).toBeChecked();
@@ -185,7 +185,7 @@ test("Eine Familie wird mit „ihr“ angesprochen, eine Person mit „du“", a
   const message = page.getByLabel("Nachricht", { exact: true });
   await expect(du!).toBeChecked();
   await expect(message).toHaveValue(/\bdu\b/);
-  await page.getByRole("radio", { name: /Anderer Empfänger/ }).check();
+  await page.getByRole("radio", { name: /Individueller Empfänger/ }).check();
   await page.getByLabel("Name auf der Karte").fill("Familie Müller");
   await expect(ihr!).toBeChecked();
   await expect(message).toHaveValue(/\beuch\b/);
@@ -203,7 +203,7 @@ test("Eine Familie wird mit „ihr“ angesprochen, eine Person mit „du“", a
   await expect(page.getByRole("alert")).toContainText("Eine Person");
   await page.getByRole("button", { name: "Eigenen Text behalten" }).click();
   await expect(message).toHaveValue("Bis morgen beim Karpfen.");
-  // English has one word for both, couples are always two.
+  // English has one word for both.
   await page.getByRole("combobox", { name: "Sprache der Karte" }).selectOption({ label: "Englisch" });
   await expect(ihr!).toHaveCount(0);
   await page.getByRole("combobox", { name: "Sprache der Karte" }).selectOption({ label: "Deutsch" });
@@ -227,7 +227,7 @@ test("Die Anrede folgt dem Namen, bis man selbst wählt", async ({ page }) => {
   await name.fill("Lena & Tom");
   await expect(ihr).toBeChecked();
   await expect(message).toHaveValue(/\beuch\b/);
-  await page.getByRole("radio", { name: /Anderer Empfänger/ }).check();
+  await page.getByRole("radio", { name: /Individueller Empfänger/ }).check();
   for (const one of ["", "Oma Erika", "Tom", "Anne-Marie von Bergen", "Die Chefin", "Undine", "Dr. Teamer"]) {
     await name.fill(one);
     await expect(du, one).toBeChecked();
@@ -253,6 +253,160 @@ test("Die Anrede folgt dem Namen, bis man selbst wählt", async ({ page }) => {
   await expect(ihr).toBeChecked();
   await name.fill("Oma Erika");
   await expect(ihr).toBeChecked();
+});
+
+/** The three choices about who speaks to whom, and what the card says. */
+function voice(page: Page) {
+  const radio = (name: string) => page.getByRole("radio", { name, exact: true });
+  return {
+    radio,
+    message: page.getByLabel("Nachricht", { exact: true }),
+    headline: page.getByLabel("Überschrift"),
+    question: page.getByRole("alert"),
+  };
+}
+
+test("Anrede und Absender lassen sich frei kombinieren, auch formell", async ({ page }) => {
+  await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5 }] }));
+  await area(page);
+  await page.getByRole("button", { name: "Weihnachten" }).click();
+  const { radio, message, headline } = voice(page);
+  await expect(radio("Eine Person (ich)")).toBeChecked();
+  for (const [address, writer, title, standard] of [
+    ["Eine Person (du)", "Mehrere (wir)", "Frohe Weihnachten von uns", "Wir wünschen dir ruhige Feiertage"],
+    ["Eine Person (du)", "Eine Person (ich)", "Frohe Weihnachten", "Ich wünsche dir ruhige Feiertage"],
+    ["Mehrere (ihr)", "Eine Person (ich)", "Frohe Weihnachten euch allen", "Ich wünsche euch ruhige Feiertage"],
+    ["Mehrere (ihr)", "Mehrere (wir)", "Frohe Weihnachten von uns für euch", "Wir wünschen euch ruhige Feiertage"],
+    ["Formell (Sie)", "Eine Person (ich)", "Frohe Weihnachten und ein gutes neues Jahr", "Ich wünsche Ihnen ruhige Feiertage"],
+    ["Formell (Sie)", "Mehrere (wir)", "Frohe Weihnachten wünschen wir Ihnen", "Wir wünschen Ihnen ruhige Feiertage"],
+  ] as const) {
+    await radio(address).check();
+    await radio(writer).check();
+    await expect(headline).toHaveValue(title);
+    // Field, card and library agree.
+    const template = await message.inputValue();
+    await expect(card(page)).toContainText(template);
+    await expect(page.locator(".variant-text").first()).toHaveText(template);
+    // The standard text of an empty card has the same form.
+    await headline.fill("");
+    await message.fill("");
+    await expect(card(page)).toContainText(standard);
+    await headline.fill(title);
+    await message.fill(template);
+    await expect(card(page)).toContainText(template);
+  }
+  await headline.fill("");
+  await message.fill("");
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByRole("status")).toContainText("Anlass gespeichert");
+  await page.getByRole("button", { name: "Lena Beispiel, Weihnachten bearbeiten" }).click();
+  await expect(radio("Formell (Sie)")).toBeChecked();
+  await expect(radio("Mehrere (wir)")).toBeChecked();
+  // The name does not talk it out of "Sie".
+  await page.getByLabel("Name auf der Karte").fill("Familie Müller");
+  await expect(radio("Formell (Sie)")).toBeChecked();
+  await expect(card(page)).toContainText("Wir wünschen Ihnen ruhige Feiertage");
+});
+
+test("Aus mehreren Unterschriften wird „wir“, bis man selbst wählt", async ({ page }) => {
+  await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5 }] }));
+  await area(page);
+  await page.getByRole("button", { name: "Weihnachten" }).click();
+  const { radio, message, question } = voice(page);
+  const [ich, wir] = [radio("Eine Person (ich)"), radio("Mehrere (wir)")];
+  await page.getByRole("button", { name: "Absender hinzufügen" }).click();
+  await page.getByRole("textbox", { name: "Absender", exact: true }).fill("Anna");
+  await expect(ich).toBeChecked();
+  await page.getByRole("button", { name: "Weiteren Absender hinzufügen" }).click();
+  await expect(ich).toBeChecked();
+  await page.getByRole("textbox", { name: "Absender 2", exact: true }).fill("Ben");
+  await expect(wir).toBeChecked();
+  await expect(message).toHaveValue(/\b(wir|uns)\b/i);
+  await page.getByRole("button", { name: "Ben entfernen" }).click();
+  await expect(ich).toBeChecked();
+  await expect(message).toHaveValue(/\bich\b/i);
+  // One signature can stand for several people.
+  await page.getByRole("textbox", { name: "Absender", exact: true }).fill("Familie Beispiel");
+  await expect(wir).toBeChecked();
+  // Own words stay without a question while typing, and with one after a choice.
+  await message.fill("Bis morgen beim Karpfen.");
+  await page.getByRole("textbox", { name: "Absender", exact: true }).fill("Anna");
+  await expect(ich).toBeChecked();
+  await expect(question).toHaveCount(0);
+  await wir.check();
+  await expect(question).toContainText("Eine Person (ich)");
+  await page.getByRole("button", { name: "Eigenen Text behalten" }).click();
+  await page.getByRole("textbox", { name: "Absender", exact: true }).fill("Anna B.");
+  await expect(wir).toBeChecked();
+  await expect(message).toHaveValue("Bis morgen beim Karpfen.");
+});
+
+test("Hochzeit und Hochzeitstag: an das Paar oder an eine Person", async ({ page }) => {
+  await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5 }] }));
+  await area(page);
+  await page.getByRole("button", { name: "Hochzeit", exact: true }).click();
+  const { radio, message, headline } = voice(page);
+  const name = page.getByLabel("Name auf der Karte");
+  await expect(radio("Eine Person (du)")).toBeChecked();
+  await expect(message).toHaveValue(/\bdich\b/);
+  await name.fill("Lena & Tom");
+  await expect(radio("Das Paar (ihr)")).toBeChecked();
+  await expect(message).toHaveValue(/\beuch\b/);
+  await kind(page).selectOption({ label: "Hochzeitstag" });
+  await expect(message).toHaveValue(/\beuch\b/);
+  await radio("Formell (Sie)").check();
+  await expect(message).toHaveValue(/\bIhnen\b/);
+  // English knows no formal "you", but a couple is still two people.
+  await page.getByRole("combobox", { name: "Sprache der Karte" }).selectOption({ label: "Englisch" });
+  await expect(radio("Formell (Sie)")).toHaveCount(0);
+  await radio("Eine Person").check();
+  await radio("Mehrere (we)").check();
+  await expect(headline).toHaveValue("Happy wedding anniversary from us");
+  await radio("Das Paar").check();
+  await expect(headline).toHaveValue("Happy anniversary to you both, from us");
+});
+
+test("Eine Vorlage bleibt beim Wechsel der Anrede bei ihrem Thema", async ({ page }) => {
+  await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5 }] }));
+  await area(page);
+  await page.getByRole("button", { name: "Eigener Anlass" }).click();
+  const { radio, headline } = voice(page);
+  await page.getByText("Textvorlagen", { exact: true }).click();
+  await page.getByRole("combobox", { name: "Thema" }).selectOption({ label: "Beileid" });
+  await page.getByRole("button", { name: "Variante 1 übernehmen" }).click();
+  await radio("Mehrere (wir)").check();
+  await expect(headline).toHaveValue("In stiller Anteilnahme, von uns allen");
+  await radio("Mehrere (ihr)").check();
+  await expect(headline).toHaveValue("In stiller Anteilnahme für euch");
+  await radio("Eine Person (du)").check();
+  await radio("Eine Person (ich)").check();
+  await expect(headline).toHaveValue("In stiller Anteilnahme");
+  // Nothing like it for several recipients: the text can come back.
+  await page.getByRole("combobox", { name: "Thema" }).selectOption({ label: "Gute Besserung" });
+  await page.getByRole("button", { name: "Variante 1 übernehmen" }).click();
+  await radio("Mehrere (ihr)").check();
+  await expect(headline).toHaveValue("Ein Gruß an euch");
+  await page.getByRole("button", { name: "Vorigen Text wiederherstellen" }).click();
+  await expect(headline).toHaveValue("Ich denke an dich");
+});
+
+test("Die Kartenseite zeigt den Standardtext in der gewählten Anrede", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const account = seed({ occasions: [
+    { kind: "nameday", recipient: "Frau Beispiel", zone: "Europe/Berlin", formal: true, we: true },
+    { kind: "marriage", recipient: "Lena & Tom", zone: "Europe/Berlin", plural: true },
+    { kind: "marriage", recipient: "Lena", zone: "Europe/Berlin", we: true },
+  ] });
+  for (const [i, text] of [
+    "Wir denken heute an Sie und wünschen Ihnen einen schönen Tag.",
+    "Alles Liebe für euren gemeinsamen Lebensweg. Ich freue mich mit euch.",
+    "Alles Liebe für euren gemeinsamen Lebensweg. Wir freuen uns mit dir.",
+  ].entries()) {
+    await page.goto("about:blank");
+    await page.goto(CARDS + "/#c/" + account.occasions[i]);
+    await page.getByRole("button", { name: /öffnen/i }).click();
+    await expect(page.getByText(text)).toBeVisible();
+  }
 });
 
 test("Eigener Text bleibt, bis man sich entscheidet", async ({ page }) => {

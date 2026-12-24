@@ -50,7 +50,7 @@ def export(request):
         occasions.setdefault(o.person_id, []).append(dict(
             **({} if o.person_id else dict(zone=o.own_zone)),
             id=o.pk, kind=o.kind, label=o.label, day=o.day, month=o.month, year=o.year, region=o.region,
-            recipient=o.recipient, theme=o.theme, language=o.language, plural=o.plural, headline=o.headline,
+            recipient=o.recipient, theme=o.theme, language=o.language, plural=o.plural, formal=o.formal, we=o.we, headline=o.headline,
             message=o.message, closing=o.closing, signature=o.signature, senders=senders.rows(o), messageUntil=o.message_until,
             reminders=[reminder(n) for n in OccasionNotice.objects.filter(occasion=o).order_by("year", "pk")]))
     for e in EarlyReminder.objects.filter(person__owner=user):

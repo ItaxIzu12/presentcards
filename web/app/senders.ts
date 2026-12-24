@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, inject } from "@angular/core";
+import { Component, ElementRef, Input, inject, output } from "@angular/core";
 import { otherScript } from "./dates";
 import { InkPad } from "./ink-pad";
 import { SENDERS, nameMissing, styles } from "./signers";
@@ -14,6 +14,8 @@ import type { Sender } from "./types";
 export class Senders {
   @Input({ required: true }) list!: Sender[];
   @Input() language: Language = "de";
+  /** Someone was added, renamed or removed. The list itself is changed in place. */
+  namesChange = output<void>();
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   styles = styles;
   limit = SENDERS;
@@ -31,6 +33,7 @@ export class Senders {
   remove(i: number) {
     if (this.list[i].drawing && !confirm("Diese gezeichnete Unterschrift entfernen?")) return;
     this.list.splice(i, 1);
+    this.namesChange.emit();
     this.focus(".sender-add");
   }
   which(i: number) {

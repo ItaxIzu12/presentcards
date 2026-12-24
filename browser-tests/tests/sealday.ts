@@ -28,6 +28,9 @@ type WantedOccasion = {
   theme?: string;
   language?: "de" | "en";
   recipient?: string;
+  plural?: boolean;
+  formal?: boolean;
+  we?: boolean;
   headline?: string;
   message?: string;
   closing?: string;

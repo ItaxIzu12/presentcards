@@ -1,4 +1,6 @@
 // Text library of the occasions area: occasion → language → topic → tones.
+// This file speaks as one person to one person ("ich" and "du"). Every other
+// form of address has a file of its own, see occasion-library.ts.
 // Birthday texts live in wishes.ts and never appear here. The rules are the
 // same: plain and personal, no invented memories, no exclamation marks.
 // scripts/check_wishes.py checks both files.
@@ -8,9 +10,22 @@ import type { Language, OccasionKind } from "./app/occasion-cards";
 /** Texts on one subject. Most occasions have one, "custom" has many. */
 export type Topic = { name: string; groups: Group[] };
 export type TextSet = { topics: Topic[]; closings: string[] };
+/** An occasion with a single topic. */
+export const set = (name: string, closings: string[], ...groups: Group[]): TextSet => ({
+  topics: [{ name, groups }],
+  closings,
+});
 
-const from = (name: string): Topic => occasions.find((o) => o.name === name)!;
+export const from = (name: string): Topic => occasions.find((o) => o.name === name)!;
+/** One tone of a shared topic. The others there address several people. */
+export const only = (name: string, tone: string): Topic => ({
+  name,
+  groups: from(name).groups.filter((g) => g.tone === tone),
+});
+export const some = (tone: string, ...texts: Group["texts"]): Group => ({ tone, texts });
 const parents = from("Muttertag & Vatertag").groups;
+const home = from("Neues Zuhause").groups;
+const birth = from("Geburt & Taufe").groups;
 
 // By relationship and situation, next to the tones each occasion already has.
 const christmasTeam = group(
@@ -71,36 +86,6 @@ const newyearTeam = group(
   [
     "Auf ein weiteres Jahr",
     "Danke für die gute Zusammenarbeit in den letzten Monaten. Für die nächsten zwölf wünsche ich dir Gesundheit und ruhige Freitage.",
-  ],
-);
-const marriageFamily = group(
-  "Familie",
-  [
-    "Für euch zwei, von der Familie",
-    "Heute wächst unsere Familie, und ich freue mich über jeden, der dazukommt. Willkommen, und alles Liebe euch beiden.",
-  ],
-  [
-    "Ihr zwei",
-    "Ich habe mir für dich immer jemanden gewünscht, bei dem du zu Hause bist. Schön, dass du diesen Menschen gefunden hast.",
-  ],
-  [
-    "Mit Freude und einem Taschentuch",
-    "Falls ich heute weine, liegt es nicht am Wind. Ich hab euch lieb.",
-  ],
-);
-const marriageTeam = group(
-  "Kollegial",
-  [
-    "Herzlichen Glückwunsch zur Hochzeit",
-    "Wir halten hier die Stellung. Genießt euren Tag und die Zeit danach, und bringt uns ein Foto mit.",
-  ],
-  [
-    "Alles Gute zur Vermählung",
-    "Für euren gemeinsamen Weg die besten Wünsche von allen, die dich sonst nur mit Kaffeetasse kennen.",
-  ],
-  [
-    "Auf euch beide",
-    "Viel Freude an eurem großen Tag, und danach ein paar Wochen, in denen niemand etwas von euch will.",
   ],
 );
 const grandparents = group(
@@ -178,21 +163,6 @@ const newyearQuietEn = group(
     "A new calendar doesn't make everything new. But you're not walking into it alone.",
   ],
 );
-const marriageFamilyEn = group(
-  "Family",
-  [
-    "For you two, from the family",
-    "Our family is growing today, and I couldn't be happier about it. Welcome, and all my love to you both.",
-  ],
-  [
-    "The two of you",
-    "I always hoped you would find someone who feels like home. I'm so glad you did.",
-  ],
-  [
-    "With joy and a handkerchief",
-    "If I cry today, it isn't the wind. I love you both.",
-  ],
-);
 const grandparentsEn = group(
   "For grandparents",
   [
@@ -241,22 +211,6 @@ const christmasPlain = group(
   ],
 );
 
-const christmasFormal = group(
-  "Mit „Sie“",
-  [
-    "Frohe Weihnachten und ein gutes neues Jahr",
-    "Ich danke Ihnen für die gute Zusammenarbeit in diesem Jahr und wünsche Ihnen erholsame Feiertage.",
-  ],
-  [
-    "Schöne Feiertage für Sie",
-    "Ich hoffe, Sie finden zwischen den Jahren Zeit für alles, was sonst zu kurz kommt.",
-  ],
-  [
-    "Mit herzlichen Weihnachtsgrüßen",
-    "Ihnen und Ihrer Familie ein friedliches Fest. Ich freue mich auf das Wiedersehen im neuen Jahr.",
-  ],
-);
-
 const newyearLove = group(
   "Partnerschaft",
   [
@@ -286,54 +240,6 @@ const newyearElegant = group(
   [
     "Für ein gutes Jahr",
     "Gesundheit zuerst. Alles Weitere darf sich in Ruhe ergeben.",
-  ],
-);
-
-const marriageFriends = group(
-  "Von Freunden",
-  [
-    "Ihr macht das wirklich",
-    "Und ich freue mich darüber mehr, als ich in einer Karte unterbringe. Den Rest sage ich euch auf der Tanzfläche.",
-  ],
-  [
-    "Auf euch zwei",
-    "Ich mag euch einzeln sehr und zusammen noch mehr. Hebt mir einen Tanz auf.",
-  ],
-  [
-    "Vom Freundeskreis",
-    "Wir versprechen, bei den Reden nur die harmlosen Geschichten zu erzählen. Alles Liebe für euch.",
-  ],
-);
-
-const marriageHumour = group(
-  "Mit Humor",
-  [
-    "Glückwunsch, ihr zwei",
-    "Ab heute ist es amtlich: Wer den Müll runterbringt, wird in guten wie in schlechten Zeiten verhandelt.",
-  ],
-  [
-    "Ja gesagt",
-    "Die wichtigste Frage des Tages ist beantwortet. Bleibt noch: Wann wird die Torte angeschnitten?",
-  ],
-  [
-    "Für frisch Verheiratete",
-    "Ein Tipp für die ersten Jahre: zwei Bettdecken. Alles andere findet ihr selbst heraus.",
-  ],
-);
-
-const weddingParents = group(
-  "Für die Eltern",
-  [
-    "Zu eurem Hochzeitstag, Mama und Papa",
-    "Ein Jahr mehr, das ihr miteinander geschafft habt. Ich freue mich mit euch und hab euch lieb.",
-  ],
-  [
-    "Auf euch beide",
-    "Vieles, was ich über das Zusammenleben weiß, habe ich bei euch gesehen. Danke, und feiert schön.",
-  ],
-  [
-    "Heute seid ihr dran",
-    "Geht essen, bestellt Nachtisch und ruft ausnahmsweise nicht an, ob bei uns alles in Ordnung ist. Es ist alles in Ordnung.",
   ],
 );
 
@@ -437,22 +343,6 @@ const newyearElegantEn = group(
   ["To a good year", "Good health first. Everything else can take its time."],
 );
 
-const marriageFriendsEn = group(
-  "From friends",
-  [
-    "You're really doing this",
-    "And I'm happier about it than a card can hold. I'll tell you the rest on the dance floor.",
-  ],
-  [
-    "Here's to you two",
-    "I like each of you a lot, and the two of you together even more. Save me a dance.",
-  ],
-  [
-    "From all of us",
-    "We promise to tell only the harmless stories in the speeches. All our love.",
-  ],
-);
-
 const milestoneHumourEn = group(
   "Light-hearted",
   [
@@ -468,11 +358,6 @@ const milestoneHumourEn = group(
     "You may now bring it up at every opportunity for at least a week. I'll listen every time.",
   ],
 );
-
-const some = (tone: string, ...texts: Group["texts"]): Group => ({
-  tone,
-  texts,
-});
 
 /**
  * Greetings for the new year, part of New Year's Eve. The card opens on
@@ -590,16 +475,16 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
             group(
               "Aus der Ferne",
               [
-                "Heute wäre ich gern bei euch",
-                "Stellt mir in Gedanken einen Teller hin. Ich rufe später an und will alles ganz genau hören.",
+                "Heute wäre ich gern bei dir",
+                "Stell mir in Gedanken einen Teller hin. Ich rufe später an und möchte wissen, wie dein Abend war.",
               ],
               [
-                "Ein Gruß an euren Tisch",
-                "Ich bin heute Abend woanders und trotzdem bei euch. Trinkt ein Glas für mich mit.",
+                "Ein Gruß an deinen Tisch",
+                "Ich bin heute woanders und denke trotzdem an dich. Trink ein Glas für mich mit.",
               ],
               [
-                "Heiligabend aus der Ferne",
-                "Die Strecke zwischen uns ist heute länger als sonst. Diese Karte war schneller als ich.",
+                "Ein Gruß über die Entfernung",
+                "Heute liegen ein paar Kilometer zu viel zwischen uns. Das holen wir nach, sobald du Zeit hast.",
               ],
             ),
             group(
@@ -699,11 +584,11 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
         {
           name: "Weihnachten",
           groups: [
-            ...from("Weihnachten").groups,
+            ...from("Weihnachten").groups.filter((g) => g.tone !== "Familie"),
+            some("Familie", from("Weihnachten").groups[1].texts[1]),
             christmasLove,
             christmasPlain,
             christmasTeam,
-            christmasFormal,
             christmasQuiet,
           ],
         },
@@ -945,15 +830,55 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
         {
           name: "Hochzeit",
           groups: [
-            ...from("Hochzeit").groups,
-            marriageHumour,
-            marriageFamily,
-            marriageFriends,
-            marriageTeam,
+            group(
+              "Herzlich",
+              [
+                "Alles Liebe zu deiner Hochzeit",
+                "Heute dreht sich alles um euch zwei, und ich freue mich besonders für dich. Genieß den Tag, das Planen ist vorbei.",
+              ],
+              [
+                "Für dich, an diesem Tag",
+                "Falls dir zwischendurch alles zu viel wird: tief durchatmen, etwas essen, weitertanzen. Ich drücke dich.",
+              ],
+              [
+                "Ich freue mich für dich",
+                "Du heiratest den Menschen, mit dem du am liebsten zusammen bist. Mehr kann ich dir gar nicht wünschen.",
+              ],
+            ),
+            group(
+              "Elegant",
+              [
+                "Zu deiner Hochzeit",
+                "Auf ein Zuhause, in dem du gehört wirst, und auf jemanden, der auch nach vielen Jahren noch neugierig auf dich ist.",
+              ],
+              [
+                "Zur Hochzeit alles Gute",
+                "Ich wünsche dir für diesen Weg Geduld an den schweren Tagen und Leichtigkeit an allen anderen.",
+              ],
+              [
+                "Mit herzlichen Glückwünschen",
+                "Du hast dich entschieden, und ich gratuliere dir von Herzen. Grüß bitte auch den Menschen an deiner Seite von mir.",
+              ],
+            ),
+            group(
+              "Familie",
+              [
+                "An deinem Hochzeitstag, von der Familie",
+                "Ich habe mir für dich immer jemanden gewünscht, bei dem du zu Hause bist. Schön, dass du diesen Menschen gefunden hast.",
+              ],
+              [
+                "Du heiratest",
+                "Ich übe seit Wochen, heute nicht zu weinen. Es sieht nicht gut aus. Ich hab dich lieb.",
+              ],
+              [
+                "Unsere Familie wird größer",
+                "Du bringst heute jemanden mit, der ab jetzt dazugehört. Ich freue mich auf euch beide am Tisch.",
+              ],
+            ),
           ],
         },
       ],
-      closings: ["Alles Liebe für euch", "Von Herzen", "Auf euch beide"],
+      closings: ["Alles Liebe für dich", "Von Herzen", "Alles Gute"],
     },
     en: {
       topics: [
@@ -963,39 +888,37 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
             group(
               "Warm",
               [
-                "To the two of you",
-                "If it all gets a bit much today, slip away for five minutes, just you two. The party will still be there.",
+                "I'm so happy for you",
+                "The planning is over, so enjoy the day. You're marrying the person you most like being with, and that makes me very glad.",
               ],
               [
-                "On your wedding day",
-                "I'm so happy for you both. Dance until your shoes hurt, then take them off and carry on.",
+                "On your big day",
+                "If it all gets a bit much, breathe, eat something, and go back to dancing. I'm thinking of you.",
               ],
               [
-                "With all my love to you both",
-                "May you still catch each other's eye across a crowded room many years from now, and know exactly what the other one is thinking.",
+                "To someone who feels like home",
+                "I always hoped you would find someone who feels like home. I'm so glad you did.",
               ],
             ),
             group(
               "Elegant",
               [
-                "For your life together",
-                "I wish you a home where you are both heard, with as much room for your own dreams as for the ones you share.",
+                "Congratulations on your wedding",
+                "To a home where you are heard, and to someone who stays curious about you for many years to come.",
               ],
               [
-                "Congratulations on your marriage",
-                "Patience for the hard days, lightness for all the others, and always something new to discover in each other.",
+                "With my warmest congratulations",
+                "Patience for the hard days, lightness for all the others. That's what I hope this marriage brings you.",
               ],
               [
-                "To your shared path",
-                "I hope you'll always have someone beside you who listens, on the hard days as much as on the good ones.",
+                "My best wishes for your marriage",
+                "I couldn't be happier for you. Please give my regards to the person at your side.",
               ],
             ),
-            marriageFriendsEn,
-            marriageFamilyEn,
           ],
         },
       ],
-      closings: ["All my love to you both", "Yours", "To you two"],
+      closings: ["All my love", "Yours", "Be happy"],
     },
   },
   wedding: {
@@ -1007,31 +930,16 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
             group(
               "Herzlich",
               [
-                "Alles Liebe zum Hochzeitstag",
-                "Ein Jahr mehr, in dem ihr euch füreinander entschieden habt, auch an den Tagen, an denen es nicht leicht war. Das feiere ich heute gern mit euch.",
+                "Alles Liebe zu deinem Hochzeitstag",
+                "Ein weiteres gemeinsames Jahr, und ich freue mich mit dir darüber. Macht euch heute einen schönen Abend.",
               ],
               [
-                "Auf euch zwei",
-                "Nehmt euch heute Zeit nur für euch. Der Abwasch, die Post und alle anderen dürfen bis morgen warten.",
+                "Heute vor ein paar Jahren",
+                "Du hast damals Ja gesagt, und ich hoffe, du bist heute noch genauso froh darüber.",
               ],
               [
-                "Schön, dass ihr euch habt",
-                "Ich freue mich, dass ihr zusammen seid, und hoffe, ihr habt heute einen Abend ganz nach eurem Geschmack.",
-              ],
-            ),
-            group(
-              "Elegant",
-              [
-                "Zu eurem Hochzeitstag",
-                "Auf alles, was ihr miteinander aufgebaut habt, und auf das, was ihr euch noch vorgenommen habt.",
-              ],
-              [
-                "Auf viele weitere gemeinsame Jahre",
-                "Mögen sie euch ruhige Morgen bringen, gute Gespräche und immer wieder einen Grund, miteinander anzustoßen.",
-              ],
-              [
-                "Für euren gemeinsamen Weg",
-                "Heute ist ein guter Tag, um kurz stehen zu bleiben und zurückzuschauen. Ich wünsche euch, dass euch gefällt, was ihr seht.",
+                "Ein Gruß zum Hochzeitstag",
+                "Nimm dir heute Zeit für den Menschen, den du geheiratet hast. Alles andere hat bis morgen Pause.",
               ],
             ),
             group(
@@ -1049,11 +957,10 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
                 "Wenn die Tür aufgeht und du nach Hause kommst, freue ich mich. Daran hat sich nichts geändert.",
               ],
             ),
-            weddingParents,
           ],
         },
       ],
-      closings: ["Auf euch", "Von Herzen", "In Liebe"],
+      closings: ["Von Herzen", "In Liebe", "Alles Gute"],
     },
     en: {
       topics: [
@@ -1063,16 +970,16 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
             group(
               "Warm",
               [
-                "Happy wedding anniversary",
-                "Another year of choosing each other, on the easy days and the other ones. I'm glad to celebrate that with you.",
+                "Happy anniversary to you",
+                "Another year, and I'm just as happy for you as on the day itself. Have a lovely evening together.",
               ],
               [
-                "To you two",
-                "Take tonight for yourselves. The dishes, the post and the rest of us can wait until tomorrow.",
+                "On your wedding anniversary",
+                "Take today off from everything that can wait, and spend it with the person you married.",
               ],
               [
-                "So good that you have each other",
-                "I hope you get an evening exactly the way you both like it.",
+                "Still a good decision",
+                "You said yes back then. I hope you're every bit as glad about it today.",
               ],
             ),
             group(
@@ -1093,7 +1000,7 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
           ],
         },
       ],
-      closings: ["To you both", "With love", "Yours"],
+      closings: ["With love", "Yours", "All the best"],
     },
   },
   anniversary: {
@@ -1103,22 +1010,22 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
           name: "Jahrestag",
           groups: [
             ...from("Jahrestag").groups,
+            anniversaryPlain,
             group(
-              "Für ein Paar",
+              "Von Freunden",
               [
-                "Auf viele weitere gemeinsame Jahre",
-                "Ich freue mich, dass ihr zwei euch gefunden habt. Macht euch heute einen schönen Tag.",
+                "Alles Liebe zu deinem Jahrestag",
+                "Ich freue mich, dass du jemanden hast, mit dem dir auch der Alltag gefällt. Macht euch heute einen schönen Tag.",
               ],
               [
-                "Alles Liebe zu eurem Jahrestag",
-                "Ein Jahr mehr zu zweit. Ich hoffe, ihr stoßt heute darauf an und denkt dabei nur an euch.",
+                "Heute ist euer Datum",
+                "Falls du es vergessen hast: Dafür schreibe ich dir. Noch ist Zeit für Blumen.",
               ],
               [
-                "Euch beiden alles Gute",
-                "Behaltet eure kleinen Gewohnheiten, die niemand sonst versteht. Und erlaubt euch jedes Jahr eine neue.",
+                "Ein Jahr mehr zu zweit",
+                "Auf jeden Abend, an dem du gern nach Hause kommst. Ich wünsche dir noch viele davon.",
               ],
             ),
-            anniversaryPlain,
           ],
         },
       ],
@@ -1145,24 +1052,24 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
               ],
             ),
             group(
-              "For a couple",
+              "From friends",
               [
-                "To many more years together",
-                "I'm glad you two found each other. Have a lovely day, just the way you like it.",
+                "A note for your anniversary",
+                "I'm glad you have someone who makes everyday life better. Have a lovely day together.",
               ],
               [
-                "Happy anniversary to you both",
-                "One more year side by side. I hope you raise a glass to it tonight.",
+                "In case you forgot",
+                "Today is the day. There's still time to buy flowers.",
               ],
               [
-                "All the best to you two",
-                "Keep the little habits nobody else understands, and allow yourselves a new one every year.",
+                "One more year together",
+                "To every evening you look forward to going home. I hope there are many more.",
               ],
             ),
           ],
         },
       ],
-      closings: ["With all my love", "Yours", "To you both"],
+      closings: ["With all my love", "Yours", "With love"],
     },
   },
   mothersday: {
@@ -1360,8 +1267,31 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
         },
         from("Prüfung & Abschluss"),
         from("Ruhestand"),
-        from("Neues Zuhause"),
-        from("Geburt & Taufe"),
+        {
+          name: "Neues Zuhause",
+          groups: [
+            group(
+              "Herzlich",
+              [
+                "Alles Gute im neuen Zuhause",
+                "Hoffentlich findest du schnell deinen Lieblingsplatz. Und bald sitzt dort der erste Besuch mit einer Tasse Kaffee.",
+              ],
+              [
+                "Auf deine neuen vier Wände",
+                "Ich hoffe, die Kartons sind bald ausgepackt und du schläfst gut in der neuen Umgebung. Zur Einweihung bringe ich Brot und Salz mit.",
+              ],
+              [
+                "Komm gut an",
+                "Neue Wege, neue Geräusche, ein neuer Lichtschalter neben der Tür. Lass dir Zeit, bis es sich nach dir anfühlt.",
+              ],
+            ),
+            some("Humorvoll", home[1].texts[1], home[1].texts[2]),
+          ],
+        },
+        {
+          name: "Geburt & Taufe",
+          groups: [some("An das Kind", birth[0].texts[0]), birth[1]],
+        },
       ],
       closings: ["Stolz auf dich", "Von Herzen", "Weiter so"],
     },
@@ -1529,11 +1459,11 @@ export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
           ],
         },
         from("Valentinstag"),
-        from("Ostern"),
-        from("Mondneujahr"),
+        only("Ostern", "Herzlich"),
+        only("Mondneujahr", "Herzlich"),
         from("Dankeschön"),
         from("Gute Besserung"),
-        from("Beileid"),
+        only("Beileid", "Einfühlsam"),
       ],
       closings: ["Von Herzen", "In Gedanken bei dir", "Bis bald"],
     },

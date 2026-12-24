@@ -85,7 +85,7 @@
               [ngModel]="d.person === null"
               (ngModelChange)="pickSource(true)"
             />
-            <span><strong>Anderer Empfänger</strong><small>Eine Person, ein Paar, eine Familie oder ein Team.</small></span>
+            <span><strong>Individueller Empfänger</strong><small>Eine Person, ein Paar, eine Familie oder ein Team.</small></span>
           </label>
         </div>
       }
@@ -107,7 +107,7 @@
           [required]="d.person === null"
           [placeholder]="person()?.name ?? 'Oma Erika'"
           [(ngModel)]="d.recipient"
-          (ngModelChange)="addressByName()"
+          (ngModelChange)="suggestVoice()"
       /></label>
       @if (person(); as p) {
         <p class="field-hint" id="recipient-hint">
@@ -120,25 +120,29 @@
           Geburtstagseintrag.
         </p>
       }
-      @if (addressable()) {
-        <fieldset class="address" aria-describedby="address-hint">
-          <legend>Anrede</legend>
-          <div class="mode-list">
-            @for (several of [false, true]; track several) {
-              <label class="mode-option" [class.selected]="d.plural === several">
-                <input
-                  type="radio"
-                  name="plural"
-                  [value]="several"
-                  [ngModel]="d.plural"
-                  (ngModelChange)="pickPlural($event)"
-                />
-                <span>{{ several ? "Mehrere (ihr)" : "Eine Person (du)" }}</span>
-              </label>
-            }
-          </div>
-          <p class="field-hint" id="address-hint">Sealday schlägt sie nach dem Namen vor.</p>
-        </fieldset>
+      @if (addresses(); as list) {
+        @if (list.length) {
+          <fieldset class="address" aria-describedby="address-hint">
+            <legend>Anrede</legend>
+            <div class="mode-list">
+              @for (a of list; track a.id) {
+                <label class="mode-option" [class.selected]="address() === a.id">
+                  <input
+                    type="radio"
+                    name="address"
+                    [value]="a.id"
+                    [ngModel]="address()"
+                    (ngModelChange)="pickAddress($event)"
+                  />
+                  <span>{{ a.title }}</span>
+                </label>
+              }
+            </div>
+            <p class="field-hint" id="address-hint">
+              Sealday schlägt sie nach dem Namen vor.{{ d.language === "de" ? " „Sie“ wählst du selbst." : "" }}
+            </p>
+          </fieldset>
+        }
       }
       @if (d.person === null) {
         <pc-zone-field [p]="d" label="Zeitzone des Empfängers"></pc-zone-field>
@@ -235,6 +239,24 @@
           <option value="en">Englisch</option>
         </select></label
       >
+      <fieldset class="address" aria-describedby="writer-hint">
+        <legend>Wer schreibt?</legend>
+        <div class="mode-list">
+          @for (w of writers(); track w.we) {
+            <label class="mode-option" [class.selected]="d.we === w.we">
+              <input
+                type="radio"
+                name="writer"
+                [value]="w.we"
+                [ngModel]="d.we"
+                (ngModelChange)="pickWriter($event)"
+              />
+              <span>{{ w.title }}</span>
+            </label>
+          }
+        </div>
+        <p class="field-hint" id="writer-hint">Sealday schlägt es nach den Unterschriften vor.</p>
+      </fieldset>
       <pc-library [p]="d" [topics]="texts().topics" topicLabel="Thema" (apply)="apply($event)"></pc-library>
       @if (previous) {
         <button class="light undo" type="button" (click)="undo()">Vorigen Text wiederherstellen</button>
@@ -269,7 +291,7 @@
           <option [value]="closing"></option>
         }
       </datalist>
-      <pc-senders [list]="d.senders" [language]="d.language"></pc-senders>
+      <pc-senders [list]="d.senders" [language]="d.language" (namesChange)="suggestVoice()"></pc-senders>
       <p class="field-hint">Sobald der Link abgelaufen ist, löscht Sealday Text und Unterschriften.</p>
     </div>
   </div>

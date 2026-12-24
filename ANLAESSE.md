@@ -6,7 +6,7 @@ Stand: 24.12.2026. Anlässe haben einen eigenen Bereich mit eigenen Karten, Text
 
 Jede Karte geht an genau einen von zwei Empfängern. Der Editor fragt „Für wen?“:
 
-| | Gespeicherte Person | Anderer Empfänger |
+| | Gespeicherte Person | Individueller Empfänger |
 |---|---|---|
 | Beispiel | Lena aus der Geburtstagsliste | Familie Müller, Lena & Tom, Team |
 | Name | von der Person, für diese Karte änderbar („Mama“) | frei eingegeben, Pflicht |
@@ -21,7 +21,7 @@ Jede Karte geht an genau einen von zwei Empfängern. Der Editor fragt „Für we
 - Es entsteht kein Eintrag in der Geburtstagsliste.
 - „Name auf der Karte“ übernimmt den Namen der gewählten Person. Gespeichert wird nur ein abweichender Name (`recipient`), sonst folgt die Karte der Person. Personendaten, Zeitzone und Erinnerungen ändern sich dadurch nicht. Ein leeres Feld bedeutet wieder den Namen der Person.
 
-Migration `0017` ergänzt die Spalten und die Prüfregel, `0018` das Mitlöschen in der Datenbank, `0019` die Anrede. Vorhandene Anlässe, ihre Personen und ihre Links bleiben unverändert.
+Migration `0017` ergänzt die Spalten und die Prüfregel, `0018` das Mitlöschen in der Datenbank, `0019` und `0020` die Anrede und die Zahl der Absender. Vorhandene Anlässe, ihre Personen und ihre Links bleiben unverändert. `0020` setzt bei vorhandenen Hochzeits- und Hochzeitstagskarten `plural`, damit sie weiter „ihr“ sagen. Legt die vorige Version nach einem Rückweg eine neue Hochzeitskarte ohne eigenen Text an, spricht deren Standardtext nach dem nächsten Update eine Person an.
 
 ## Arten, Datum und Gültigkeit
 
@@ -54,7 +54,20 @@ Das Geburtstagsfenster ist unverändert. Die Regeln stehen in `calendar.py` (`FI
 
 ## Texte
 
-- **Anrede:** Auf Deutsch gibt es Standardtexte und Vorlagen für eine Person („du“) und für mehrere („ihr“, `web/occasion-texts-plural.ts`). Die Karte merkt sich die Wahl (`plural`), damit auch der Standardtext stimmt, wenn der eigene Text abgelaufen ist. Der Editor schlägt sie nach dem Namen auf der Karte vor (`namesSeveral` in `occasion-names.ts`): „ihr“ bei klaren Zeichen wie „Lena & Tom“, „Anna, Ben“, „Familie Müller“, „Team“ oder „Die Müllers“, sonst „du“. Das gilt für gespeicherte Personen und andere Empfänger. Wer selbst wählt, behält seine Wahl, auch wenn sich der Name danach ändert. Eine gespeicherte Karte ändert sich beim Öffnen nicht. Beim Umschalten folgen Vorlagen, eigener Text bleibt stehen. Hochzeit, Hochzeitstag und Jahrestag haben keine Auswahl, Englisch braucht keine.
+- **Drei unabhängige Fragen:** wer die Karte bekommt (gespeicherte Person oder individueller Empfänger), wie viele angesprochen werden und wie viele schreiben. Keine Antwort legt eine andere fest.
+
+  | Wer schreibt | Eine Person (du) | Mehrere (ihr) | Formell (Sie) |
+  |---|---|---|---|
+  | Eine Person (ich) | `occasion-texts.ts` | `occasion-texts-plural.ts` | `occasion-texts-formal.ts` |
+  | Mehrere (wir) | `occasion-texts-we.ts` | `occasion-texts-plural-we.ts` | `occasion-texts-formal-we.ts` |
+
+- **Vorschlag:** „du“ oder „ihr“ nach dem Namen auf der Karte (`namesSeveral` in `occasion-names.ts`): „ihr“ bei klaren Zeichen wie „Lena & Tom“, „Familie Müller“, „Team“ oder „Die Müllers“, sonst „du“. „ich“ oder „wir“ nach den Unterschriften (`severalSign`): „wir“ bei zwei Namen oder einem wie „Familie Beispiel“. „Sie“ gilt für eine oder mehrere Personen und wird nie vorgeschlagen. Wer selbst wählt, behält seine Wahl. Eine gespeicherte Karte ändert sich beim Öffnen nicht.
+- **Paare:** Hochzeit, Hochzeitstag und Jahrestag haben dieselbe Auswahl, denn die Karte kann auch an eine einzelne Person gehen. Vorhandene Hochzeits- und Hochzeitstagskarten sprechen weiter das Paar an (Migration `0020`).
+- **Englisch** kennt nur ein „you“ und keine Höflichkeitsform. Dort gibt es „I“ und „we“, und nur bei Paaren die Wahl zwischen einer Person und beiden. Welche Formen eine Sprache hat, steht in `formOf` in `occasion-cards.ts`.
+- **Speicherung:** `plural`, `formal` und `we` am Anlass, damit auch der Standardtext stimmt, wenn der eigene Text abgelaufen ist.
+- **Umschalten:** Vorlagen folgen sofort und bleiben beim selben Thema, wenn es dort eins gibt. Eigener Text bleibt stehen.
+- **Keine Wortersetzung:** Jede Form hat eigene Texte. `occasion-library.ts` stellt sie zusammen. Eine Vorlage ohne „ich“ gilt auch für mehrere Absender, außer zwischen Paaren. `web/check-texts.mjs` prüft bei jedem Build alle Kombinationen auf falsche Anreden.
+- **Geburtstagskarten** haben diese Auswahl nicht. Sie gehen an eine Person und sprechen mit „ich“ und „du“, auch bei mehreren Unterschriften.
 - `web/occasion-texts.ts`: Vorlagen je Art und Sprache (Deutsch, Englisch) mit Tonlagen und Beziehungen, je drei Varianten und Vorschlägen für den Abschluss.
 - `web/app/occasion-cards.ts`: Standardtexte, falls der Absender ein Feld leer lässt, und die Zeile auf dem Umschlag. Diese Datei lädt auch die Kartenseite.
 - `scripts/check_wishes.py` lässt keinen Geburtstagstext bei anderen Anlässen zu.

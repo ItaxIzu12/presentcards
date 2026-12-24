@@ -6,7 +6,7 @@ import { birthdayTopics, type Group } from "../wishes";
 
 type Text = { headline: string; message: string };
 
-/** Text templates by tone, three variants each. Birthday texts unless told otherwise. */
+/** Text templates by tone, usually three variants each. Birthday texts unless told otherwise. */
 @Component({
   selector: "pc-library",
   imports: [FormsModule],

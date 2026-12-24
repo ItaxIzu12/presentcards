@@ -7,17 +7,17 @@ import { Library } from "./library";
 import { Senders } from "./senders";
 import { copySenders, finished, sendersReady } from "./signers";
 import { categories, kindOf, kinds, occasionDesigns, wordingOf, type Language, type OccasionKind } from "./occasion-cards";
-import { addressed, namesSeveral, occasionTitle, openingText, type Addressed } from "./occasion-names";
+import { addressed, namesSeveral, occasionTitle, openingText, severalSign, type Addressed } from "./occasion-names";
 import { OccasionMotif } from "./symbols";
 import type { Card, Occasion } from "./types";
 import { ZoneField } from "./zone-field";
-import { occasionTexts } from "../occasion-texts";
-import { pluralTexts } from "../occasion-texts-plural";
+import { everySet, textsFor } from "../occasion-library";
 
+type Address = "one" | "several" | "formal";
 type Text = { headline: string; message: string; closing: string };
 export type OccasionDraft = Pick<
   Occasion,
-  "kind" | "label" | "day" | "month" | "region" | "recipient" | "theme" | "language" | "plural" | "headline" | "message" | "closing" | "senders"
+  "kind" | "label" | "day" | "month" | "region" | "recipient" | "theme" | "language" | "plural" | "formal" | "we" | "headline" | "message" | "closing" | "senders"
 > & {
   id?: number;
   person: number | null; // null: a recipient of its own, with this name and time zone
@@ -27,9 +27,16 @@ export type OccasionDraft = Pick<
 };
 
 const pair = (t: { headline: string; message: string }) => t.headline.trim() + "\n" + t.message.trim();
-const everyText = [...Object.values(occasionTexts).flatMap((languages) => Object.values(languages)), ...Object.values(pluralTexts)];
-/** Every template there is, to tell them from words someone wrote. */
-const templates = new Set(everyText.flatMap((set) => set.topics.flatMap((t) => t.groups.flatMap((g) => g.texts.map(pair)))));
+const everyText = [...everySet.values()];
+type Place = { topic: string; tone: string; variant: number };
+/** Every template there is and where it stands, to tell them from words someone wrote. */
+const templates = new Map<string, Place>(
+  everyText.flatMap((set) =>
+    set.topics.flatMap((t) =>
+      t.groups.flatMap((g) => g.texts.map((x, variant) => [pair(x), { topic: t.name, tone: g.tone, variant }] as const)),
+    ),
+  ),
+);
 const closings = new Set(everyText.flatMap((set) => set.closings));
 
 /** A new occasion with a matching design and text already in place. */
@@ -38,7 +45,8 @@ export function newOccasion(kind: OccasionKind, person: number | null, zone: str
   const d: OccasionDraft = {
     person, zone, kind, label: "", day: today.getDate(), month: today.getMonth() + 1,
     year: kindOf(kind).dates === "once" ? today.getFullYear() : null,
-    region: kind === "fathersday" ? "de" : "", recipient: "", language: "de", plural: false,
+    region: kind === "fathersday" ? "de" : "", recipient: "", language: "de",
+    plural: false, formal: false, we: false,
     theme: kindOf(kind).designs[0], headline: "", message: "", closing: "", senders: [],
   };
   return Object.assign(d, suggestion(d));
@@ -47,19 +55,19 @@ export function draftOf({ person, zone, occasion: o }: Addressed): OccasionDraft
   return {
     id: o.id, person: person?.id ?? null, zone, kind: o.kind, label: o.label, day: o.day, month: o.month,
     year: o.once ? o.year : null, region: o.region, recipient: o.recipient, theme: o.theme,
-    language: o.language, plural: o.plural, headline: o.headline, message: o.message, closing: o.closing,
+    language: o.language, plural: o.plural, formal: o.formal, we: o.we, headline: o.headline, message: o.message, closing: o.closing,
     senders: copySenders(o.senders),
     // After an event that is over, a new date makes it a new card.
     ...(o.past ? {} : { occurrence: o.year }),
   };
 }
-type Wanted = Pick<OccasionDraft, "kind" | "language" | "plural">;
-function textsFor({ kind, language, plural }: Wanted) {
-  return (plural && language === "de" && pluralTexts[kind]) || occasionTexts[kind][language];
-}
-function suggestion(d: Wanted): Text {
-  const set = textsFor(d);
-  return { ...set.topics[0].groups[0].texts[0], closing: set.closings[0] };
+/** A template in place of the current one, on the same subject where there is one. */
+function suggestion(d: OccasionDraft): Text {
+  const set = textsFor(d.kind, d.language, d);
+  const place = templates.get(pair(d));
+  const { groups } = set.topics.find((t) => t.name === place?.topic) ?? set.topics[0];
+  const { texts } = groups.find((g) => g.tone === place?.tone) ?? groups[0];
+  return { ...(texts[place?.variant ?? 0] ?? texts[0]), closing: set.closings[0] };
 }
 
 /** Adding or editing an occasion: who, what, when, and the card for it. */
@@ -78,8 +86,8 @@ export class OccasionEditor implements OnInit {
   busy = signal(false);
   years = Array.from({ length: 6 }, (_, i) => new Date().getFullYear() + i);
   private opened = "";
-  /** Someone chose how to address the card. From then on the name no longer decides. */
-  private chosen = false;
+  /** Someone chose the form of address, or who writes. From then on no name decides that any more. */
+  private chosen = { address: false, sender: false };
   /** The kind this occasion had when it was opened. */
   saved: OccasionKind | null = null;
 
@@ -87,8 +95,12 @@ export class OccasionEditor implements OnInit {
     // Without a name of its own the card shows the person's, so the field does too.
     this.d.recipient ||= this.person()?.name ?? "";
     // A saved card stays as it is.
-    if (this.d.id) this.chosen = this.d.plural !== namesSeveral(this.d.recipient);
-    else this.addressByName();
+    if (this.d.id)
+      this.chosen = {
+        address: this.d.formal || this.d.plural !== namesSeveral(this.d.recipient),
+        sender: this.d.we !== severalSign(this.d.senders),
+      };
+    else this.suggestVoice();
     this.opened = JSON.stringify(this.d);
     this.saved = this.d.id ? this.d.kind : null;
   }
@@ -102,7 +114,7 @@ export class OccasionEditor implements OnInit {
   pickPerson(id: number) {
     this.d.person = id;
     this.d.recipient = this.person()?.name ?? "";
-    this.addressByName();
+    this.suggestVoice();
   }
   // Either a saved person or a recipient of its own, never both. What was
   // entered for the other choice waits here until the form closes.
@@ -120,7 +132,7 @@ export class OccasionEditor implements OnInit {
       if (recipient.trim() === this.person()?.name) d.recipient = "";
       d.person = null;
     }
-    this.addressByName();
+    this.suggestVoice();
   }
   kindsIn(category: string) {
     return kinds.filter((k) => k.category === category && (!k.retired || k.id === this.saved));
@@ -132,28 +144,62 @@ export class OccasionEditor implements OnInit {
     return occasionDesigns.filter((x) => this.kind().designs.includes(x.id));
   }
   texts() {
-    return textsFor(this.d);
+    return textsFor(this.d.kind, this.d.language, this.d);
   }
   wording() {
-    return wordingOf(this.d.kind, this.d.language, this.d.plural);
+    return wordingOf(this.d.kind, this.d.language, this.d);
   }
-  /** Couples are always two, and English has one word for both. */
-  addressable() {
-    return this.d.language === "de" && !!this.kind().plural;
+  /**
+   * The forms of address the language of the card knows. English has one
+   * "you", so there only the texts for a couple are different.
+   */
+  addresses(): { id: Address; title: string }[] {
+    const couple = this.kind().category === "couples";
+    if (this.d.language === "de")
+      return [
+        { id: "one", title: "Eine Person (du)" },
+        { id: "several", title: couple ? "Das Paar (ihr)" : "Mehrere (ihr)" },
+        { id: "formal", title: "Formell (Sie)" },
+      ];
+    return couple ? [{ id: "one", title: "Eine Person" }, { id: "several", title: "Das Paar" }] : [];
   }
-  /** Suggests "du" or "ihr" for the name. Only templates follow, without a question while someone types. */
-  addressByName() {
-    const plural = namesSeveral(this.d.recipient);
-    if (this.chosen || plural === this.d.plural) return;
-    this.d.plural = plural;
-    const { headline, message, closing } = this.d;
-    if (this.addressable() && (headline + message + closing).trim() && !this.ownText()) this.useSuggestion();
+  address(): Address {
+    if (this.d.formal && this.d.language === "de") return "formal";
+    return this.d.plural ? "several" : "one";
   }
-  pickPlural(plural: boolean) {
-    this.chosen = true;
-    if (plural === this.d.plural) return;
-    this.d.plural = plural;
-    if (this.addressable()) this.follow(plural ? "Eine Person" : "Mehrere");
+  writers() {
+    const [one, several] = this.d.language === "de" ? ["ich", "wir"] : ["I", "we"];
+    return [
+      { we: false, title: `Eine Person (${one})` },
+      { we: true, title: `Mehrere (${several})` },
+    ];
+  }
+  /**
+   * Suggests "du" or "ihr" from the name on the card, "ich" or "wir" from the
+   * signatures. Only templates follow, without a question while someone types.
+   */
+  suggestVoice() {
+    const d = this.d;
+    const before = this.texts();
+    if (!this.chosen.address) d.plural = namesSeveral(d.recipient);
+    if (!this.chosen.sender) d.we = severalSign(d.senders);
+    if (this.texts() !== before && (d.headline + d.message + d.closing).trim() && !this.ownText()) this.useSuggestion();
+  }
+  pickAddress(address: Address) {
+    const before = this.address();
+    const { title } = this.addresses().find((a) => a.id === before)!;
+    this.chosen.address = true;
+    if (address === this.address()) return;
+    this.d.formal = address === "formal";
+    if (address !== "formal") this.d.plural = address === "several";
+    this.follow(title);
+  }
+  pickWriter(we: boolean) {
+    this.chosen.sender = true;
+    if (we === this.d.we) return;
+    const { title } = this.writers().find((w) => w.we !== we)!;
+    this.d.we = we;
+    this.follow(title);
   }
   card(): Card {
     return { ...this.d, name: this.d.recipient.trim() || this.person()?.name || "" };
@@ -230,9 +276,11 @@ export class OccasionEditor implements OnInit {
   previous: Text | null = null;
   useSuggestion() {
     const { headline, message, closing } = this.d;
-    const own = this.ownText();
+    // A subject this form has no texts for would be lost without a word.
+    const topic = templates.get(pair(this.d))?.topic;
+    const keep = this.ownText() || (!!topic && !this.texts().topics.some((t) => t.name === topic));
     Object.assign(this.d, suggestion(this.d));
-    this.previous = own ? { headline, message, closing } : null;
+    this.previous = keep ? { headline, message, closing } : null;
     this.question.set(null);
   }
   apply(text: { headline: string; message: string }) {

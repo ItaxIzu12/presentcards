@@ -50,6 +50,7 @@ Migrationen laufen beim Start automatisch im Dienst `migrate`. Ein Wechsel des S
 Bei jedem Push auf `main` und bei Pull Requests laufen auf GitHub:
 
 - `scripts/check_wishes.py` prüft die Kartentexte: Länge, keine Ausrufezeichen, keine Floskeln, wenige Anfänge mit „Ich wünsche“
+- `web/check-texts.mjs` prüft bei jedem Build, dass Standardtexte und Vorlagen in allen Kombinationen aus Anlass, Sprache, Anrede und Absender stimmen.
 - ShellCheck für alle Skripte
 - Frontend-Build und `scripts/test_service_worker.mjs` für die Logik der `sw.js`
 - `test.sh`: Backend-Tests mit einer Wegwerf-Datenbank, Caddy-Konfiguration und der öffentliche Kartendienst samt Pfadsperren
@@ -86,7 +87,7 @@ Das Skript startet eine Wegwerf-Installation mit erfundenen Personen auf den lok
 - Gespeichert werden Name, Tag und Monat, nie ein Geburtsjahr. Der 29. Februar fällt in normalen Jahren auf den 28.
 - Eine Karte ist am Geburtstag von 00:00 bis 00:01 Uhr des Folgetags gültig, jeweils in der Zeitzone der Person. Jedes Jahr hat einen eigenen Link.
 - Persönliche Überschrift und Nachricht werden nach dem Geburtstag gelöscht. Leere Felder zeigen den Standardgruß.
-- Textvorlagen für Geburtstage in `web/wishes.ts`, geordnet nach Beziehung und Situation, für Anlässe je Art und Sprache in `web/occasion-texts.ts`, auf Deutsch auch mit „ihr“ für mehrere Empfänger in `web/occasion-texts-plural.ts`, je Stil drei Varianten, zusammen 525 Texte. Vorlagen behaupten keine gemeinsamen Erlebnisse, weil mehrere Absender denselben Text verwenden können.
+- Textvorlagen für Geburtstage in `web/wishes.ts`, geordnet nach Beziehung und Situation, für Anlässe je Art, Sprache, Anrede („du“, „ihr“, „Sie“) und Zahl der Absender („ich“, „wir“) in `web/occasion-texts*.ts`, zusammen 798 Texte. Vorlagen behaupten keine gemeinsamen Erlebnisse, weil mehrere Absender denselben Text verwenden können.
 - Erinnerungen kommen zur gewählten Stunde in der Gerätezone. Im kombinierten Modus folgt eine zweite um 8 Uhr am Ort der Person. Ob Mitteilungen den Namen zeigen, ist einstellbar.
 - Ist das Gerät aus oder offline, soll der Push-Dienst eine Erinnerung bis zum Kartenablauf aufbewahren. Fehlgeschlagene Versuche werden bis zu sechsmal wiederholt. Eine neue Uhrzeit gilt für noch nicht versendete Erinnerungen; schon übergebene lassen sich mit „Heute erneut erinnern“ neu planen. Der Bereich Erinnerungen zeigt für heute, wann Sealday übergeben hat und ob das Gerät den Empfang bestätigt hat. Eine Zustellgarantie gibt Web Push nicht, siehe [ERINNERUNGEN.md](ERINNERUNGEN.md). Die Prüfliste für echte Geräte steht in [GERAETETEST.md](GERAETETEST.md).
 - Unter „Mein Konto“ ändert jeder sein Passwort, lädt seine Daten als JSON herunter oder löscht sein Konto mit allen Daten. Administratorkonten lassen sich nicht löschen.

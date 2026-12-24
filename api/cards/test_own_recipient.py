@@ -38,14 +38,16 @@ class OwnRecipientTests(Base):
 
     def test_the_card_remembers_whom_it_addresses(self):
         t = berlin(2026, 12, 25, 9)
-        o = self.own(t, kind="christmas", plural=True)
-        self.assertTrue(o["plural"] and self.open(t, o["link"]).json()["plural"])
-        # Older versions of the app do not send it; what is saved stays.
-        same = self.own(t, id=o["id"], kind="christmas", message="Hallo")
-        self.assertEqual((same["plural"], same["link"]), (True, o["link"]))
-        self.assertFalse(self.own(t, id=o["id"], kind="christmas", plural=False)["plural"])
-        for wrong in (1, "true", None):
-            self.assertEqual(self.save(t, kind="christmas", zone="UTC", recipient="Team", plural=wrong).status_code, 400)
+        for name in ("plural", "formal", "we"):
+            o = self.own(t, kind="christmas", **{name: True})
+            shown = self.open(t, o["link"]).json()
+            self.assertEqual([n for n in ("plural", "formal", "we") if o[n] and shown[n]], [name])
+            # Older versions of the app do not send it; what is saved stays.
+            same = self.own(t, id=o["id"], kind="christmas", message="Hallo")
+            self.assertEqual((same[name], same["link"]), (True, o["link"]))
+            self.assertFalse(self.own(t, id=o["id"], kind="christmas", **{name: False})[name])
+            for wrong in (1, "true", None):
+                self.assertEqual(self.save(t, kind="christmas", zone="UTC", recipient="Team", **{name: wrong}).status_code, 400)
 
     def test_card_without_any_birthday_contact(self):
         Person.objects.all().delete()
@@ -56,7 +58,7 @@ class OwnRecipientTests(Base):
             self.assertEqual(self.open(t, o["link"]).status_code, status, t)
         card = self.open(berlin(2026, 12, 25), o["link"]).json()
         self.assertEqual((card["name"], card["headline"]), ("Lena & Tom", "Frohes Fest"))
-        self.assertEqual(set(card), {"kind", "theme", "language", "plural", "headline", "message", "closing",
+        self.assertEqual(set(card), {"kind", "theme", "language", "plural", "formal", "we", "headline", "message", "closing",
                                      "signature", "senders", "name", "expires"})
         self.assertFalse(Person.objects.exists())
 
@@ -211,10 +213,11 @@ class RecipientMigrationTests(TransactionTestCase):
         before = list(model.objects.order_by("pk").values())
         links = [calendar.occasion_token(o, 2026) for o in model.objects.order_by("pk")]
 
-        current = self.migrate("0019_occasion_plural").get_model("cards", "Occasion")
+        current = self.migrate("0020_occasion_voice").get_model("cards", "Occasion")
         after = list(current.objects.order_by("pk").values())
-        self.assertEqual([{k: v for k, v in row.items() if k not in ("account_id", "own_zone", "plural")} for row in after], before)
-        self.assertEqual({(row["account_id"], row["own_zone"], row["plural"]) for row in after}, {(None, "", False)})
+        self.assertEqual([{k: v for k, v in row.items() if k not in ("account_id", "own_zone", "plural", "formal", "we")} for row in after], before)
+        self.assertEqual({(row["account_id"], row["own_zone"], row["plural"], row["formal"], row["we"]) for row in after},
+                         {(None, "", False, False, False)})
         kept = list(Occasion.objects.order_by("pk"))
         self.assertEqual([calendar.occasion_token(o, 2026) for o in kept], links)
         self.assertEqual([(o.zone, o.owner_id) for o in kept], [("Asia/Tokyo", user.pk)] * 2)
@@ -223,6 +226,16 @@ class RecipientMigrationTests(TransactionTestCase):
             c.execute("INSERT INTO cards_occasion (person_id, kind, label, day, month) VALUES (%s, 'wedding', '', 1, 5)",
                       [person.pk])
         self.assertEqual(Occasion.objects.filter(person=person.pk).count(), 3)
+
+    def test_existing_cards_for_couples_still_say_ihr(self):
+        old = self.migrate("0019_occasion_plural")
+        user = old.get_model("auth", "User").objects.create(username="owner")
+        model = old.get_model("cards", "Occasion")
+        for kind in ("marriage", "wedding", "anniversary", "christmas"):
+            model.objects.create(account=user, own_zone="UTC", recipient="Lena", kind=kind, day=1, month=5)
+        rows = self.migrate("0020_occasion_voice").get_model("cards", "Occasion").objects
+        self.assertEqual(dict(rows.values_list("kind", "plural")),
+                         {"marriage": True, "wedding": True, "anniversary": False, "christmas": False})
 
     def test_deleting_an_account_leaves_nothing(self):
         def fill():
