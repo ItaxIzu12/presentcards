@@ -126,6 +126,24 @@ button.kind i {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   margin-top: 12px;
 }
+.address {
+  margin-top: 16px;
+}
+.address legend {
+  font-size: 14px;
+  font-weight: 500;
+}
+.occasion-recipient .address .mode-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  margin-top: 8px;
+}
+.address .mode-option {
+  align-items: center;
+  padding: 12px 14px;
+}
+.address .mode-option input {
+  margin: 0;
+}
 .occasion-designs {
   margin-top: 32px;
   padding-top: 28px;

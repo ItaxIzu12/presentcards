@@ -54,7 +54,7 @@ Das Geburtstagsfenster ist unverändert. Die Regeln stehen in `calendar.py` (`FI
 
 ## Texte
 
-- **Anrede:** Auf Deutsch gibt es Standardtexte und Vorlagen für eine Person („du“) und für mehrere („ihr“, `web/occasion-texts-plural.ts`). Die Karte merkt sich die Wahl (`plural`), damit auch der Standardtext stimmt, wenn der eigene Text abgelaufen ist. Vorbelegt ist „ihr“ bei einem Empfänger ohne gespeicherte Person, sonst „du“. Beim Umschalten folgen Vorlagen, eigener Text bleibt stehen. Hochzeit, Hochzeitstag und Jahrestag haben keine Auswahl, Englisch braucht keine.
+- **Anrede:** Auf Deutsch gibt es Standardtexte und Vorlagen für eine Person („du“) und für mehrere („ihr“, `web/occasion-texts-plural.ts`). Die Karte merkt sich die Wahl (`plural`), damit auch der Standardtext stimmt, wenn der eigene Text abgelaufen ist. Der Editor schlägt sie nach dem Namen auf der Karte vor (`namesSeveral` in `occasion-names.ts`): „ihr“ bei klaren Zeichen wie „Lena & Tom“, „Anna, Ben“, „Familie Müller“, „Team“ oder „Die Müllers“, sonst „du“. Das gilt für gespeicherte Personen und andere Empfänger. Wer selbst wählt, behält seine Wahl, auch wenn sich der Name danach ändert. Eine gespeicherte Karte ändert sich beim Öffnen nicht. Beim Umschalten folgen Vorlagen, eigener Text bleibt stehen. Hochzeit, Hochzeitstag und Jahrestag haben keine Auswahl, Englisch braucht keine.
 - `web/occasion-texts.ts`: Vorlagen je Art und Sprache (Deutsch, Englisch) mit Tonlagen und Beziehungen, je drei Varianten und Vorschlägen für den Abschluss.
 - `web/app/occasion-cards.ts`: Standardtexte, falls der Absender ein Feld leer lässt, und die Zeile auf dem Umschlag. Diese Datei lädt auch die Kartenseite.
 - `scripts/check_wishes.py` lässt keinen Geburtstagstext bei anderen Anlässen zu.

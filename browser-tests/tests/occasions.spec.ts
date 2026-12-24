@@ -181,13 +181,13 @@ test("Eine Familie wird mit „ihr“ angesprochen, eine Person mit „du“", a
   await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5 }] }));
   await area(page);
   await page.getByRole("button", { name: "Weihnachten" }).click();
-  const address = page.getByRole("combobox", { name: "Anrede" });
+  const [du, ihr] = [/Eine Person \(du\)/, /Mehrere \(ihr\)/].map((name) => page.getByRole("radio", { name }));
   const message = page.getByLabel("Nachricht", { exact: true });
-  await expect(address.locator("option:checked")).toContainText("du");
+  await expect(du!).toBeChecked();
   await expect(message).toHaveValue(/\bdu\b/);
   await page.getByRole("radio", { name: /Anderer Empfänger/ }).check();
   await page.getByLabel("Name auf der Karte").fill("Familie Müller");
-  await expect(address.locator("option:checked")).toContainText("ihr");
+  await expect(ihr!).toBeChecked();
   await expect(message).toHaveValue(/\beuch\b/);
   await expect(message).not.toHaveValue(/\b(du|dir|dich)\b/);
   // Templates follow, and the empty card has its own standard text.
@@ -195,17 +195,17 @@ test("Eine Familie wird mit „ihr“ angesprochen, eine Person mit „du“", a
   await expect(page.locator(".variant-text").first()).toContainText("euch");
   await message.fill("");
   await expect(card(page)).toContainText("Ich wünsche euch ruhige Feiertage");
-  await address.selectOption({ index: 0 });
+  await du!.check();
   await expect(card(page)).toContainText(/\bdir?\b/);
   // Words of one's own are never replaced without asking.
   await message.fill("Bis morgen beim Karpfen.");
-  await address.selectOption({ index: 1 });
+  await ihr!.check();
   await expect(page.getByRole("alert")).toContainText("Eine Person");
   await page.getByRole("button", { name: "Eigenen Text behalten" }).click();
   await expect(message).toHaveValue("Bis morgen beim Karpfen.");
   // English has one word for both, couples are always two.
   await page.getByRole("combobox", { name: "Sprache der Karte" }).selectOption({ label: "Englisch" });
-  await expect(address).toHaveCount(0);
+  await expect(ihr!).toHaveCount(0);
   await page.getByRole("combobox", { name: "Sprache der Karte" }).selectOption({ label: "Deutsch" });
   await message.fill("");
   await page.getByLabel("Überschrift").fill("");
@@ -213,6 +213,46 @@ test("Eine Familie wird mit „ihr“ angesprochen, eine Person mit „du“", a
   await expect(page.getByRole("status")).toContainText("Anlass gespeichert");
   const saved = await page.evaluate(async () => (await (await fetch("/api/state")).json()).occasions[0]);
   expect([saved.plural, saved.message]).toEqual([true, ""]);
+});
+
+test("Die Anrede folgt dem Namen, bis man selbst wählt", async ({ page }) => {
+  await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5 }] }));
+  await area(page);
+  await page.getByRole("button", { name: "Weihnachten" }).click();
+  const name = page.getByLabel("Name auf der Karte");
+  const message = page.getByLabel("Nachricht", { exact: true });
+  const du = page.getByRole("radio", { name: /Eine Person \(du\)/ });
+  const ihr = page.getByRole("radio", { name: /Mehrere \(ihr\)/ });
+  // The name on the card of a saved person counts as well.
+  await name.fill("Lena & Tom");
+  await expect(ihr).toBeChecked();
+  await expect(message).toHaveValue(/\beuch\b/);
+  await page.getByRole("radio", { name: /Anderer Empfänger/ }).check();
+  for (const one of ["", "Oma Erika", "Tom", "Anne-Marie von Bergen", "Die Chefin", "Undine", "Dr. Teamer"]) {
+    await name.fill(one);
+    await expect(du, one).toBeChecked();
+  }
+  await expect(message).toHaveValue(/\bdu\b/);
+  for (const several of ["Lena und Tom", "Anna, Ben", "Mia+Jo", "Familie Müller", "Unser Team", "Die Müllers", "Liebe Nachbarn"]) {
+    await name.fill(several);
+    await expect(ihr, several).toBeChecked();
+  }
+  // Own words stay, and typing a name asks nothing.
+  await message.fill("Bis morgen beim Karpfen.");
+  await name.fill("Oma Erika");
+  await expect(du).toBeChecked();
+  await expect(message).toHaveValue("Bis morgen beim Karpfen.");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  // A choice of one's own outlives another name and the next visit.
+  await ihr.check();
+  await page.getByRole("button", { name: "Eigenen Text behalten" }).click();
+  await name.fill("Oma Erna");
+  await expect(ihr).toBeChecked();
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await page.getByRole("button", { name: "Oma Erna, Weihnachten bearbeiten" }).click();
+  await expect(ihr).toBeChecked();
+  await name.fill("Oma Erika");
+  await expect(ihr).toBeChecked();
 });
 
 test("Eigener Text bleibt, bis man sich entscheidet", async ({ page }) => {
