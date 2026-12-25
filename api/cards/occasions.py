@@ -28,6 +28,7 @@ from django.views.decorators.http import require_POST
 from .calendar import FIXED, MOVABLE, card_window, day_in, occasion_token, occurrence
 from .models import Occasion, OccasionNotice, Person
 from . import senders
+from .holidays import KINDS as HOLIDAYS
 
 # Designs per occasion, the first one is the default. Same lists as in
 # web/app/occasion-cards.ts, compared by scripts/check_designs.py.
@@ -60,9 +61,8 @@ KINDS = {
 RETIRED = {"newyear": "Neujahr gehört jetzt zu „Silvester und Jahreswechsel“. Lade Sealday neu und wähle diesen Anlass."}
 LABELLED = ("custom", "milestone")
 # Everyone knows these dates, so a notification may name them without a name.
-PUBLIC = (*FIXED, *MOVABLE)
-# Many people get a card on the same day: one notification for all of them.
-SHARED = tuple(FIXED)
+# One reminder counts for all cards of such a day, see holidays.py.
+PUBLIC = HOLIDAYS
 REGIONS = ("de", "at", "ch")
 LANGUAGES = ("de", "en")
 LIMIT = 10  # per person

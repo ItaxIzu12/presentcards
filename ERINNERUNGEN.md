@@ -29,7 +29,7 @@ Gefundene Fehler, die noch nicht aufgefallen waren:
 
 ## Lebenszyklus einer Erinnerung
 
-Pro Gerät, Geburtstag (Person und Jahr) und Art (`local` = deine Uhrzeit, `recipient` = Ortszeit der Person) gibt es höchstens eine Zeile in `cards_notice`. Für weitere Anlässe gilt dasselbe in `cards_occasionnotice`, für den Vorlauf (Art `early`) in `cards_earlynotice`.
+Pro Gerät, Geburtstag (Person und Jahr) und Art (`local` = deine Uhrzeit, `recipient` = Ortszeit der Person) gibt es höchstens eine Zeile in `cards_notice`. Für weitere Anlässe gilt dasselbe in `cards_occasionnotice`, für den Vorlauf (Art `early`) in `cards_earlynotice`. Für Feiertage gibt es höchstens eine Zeile je Gerät, Feiertag und Jahr in `cards_holidaynotice`, egal wie viele Karten dazugehören (Abschnitt „Feiertage“).
 
 | Status | Bedeutung | Anzeige |
 |---|---|---|
@@ -59,11 +59,25 @@ Zusätzlich kann `received` gesetzt sein: Der Service Worker des Geräts hat bes
 - **Stabile Kennungen:** Header `Topic: sealday<notice-id>` (der Push-Dienst ersetzt eine noch nicht zugestellte Kopie desselben Reminders) und Mitteilungs-Tag `sealday-<person>-<jahr>-<art>` (eine doppelt angekommene Nachricht ersetzt die erste still).
 - **Uhrzeit oder Modus ändern:** Noch nicht versendete Erinnerungen folgen der neuen Einstellung sofort, auch wenn gerade eine Wiederholung aussteht und die neue Uhrzeit noch kommt. Schon übergebene werden nicht automatisch erneut gesendet. „Heute erneut erinnern“ plant übergebene oder fehlgeschlagene Erinnerungen von heute neu: zur gewählten Uhrzeit, wenn sie noch kommt, sonst sofort. Weitere Änderungen an Uhrzeit oder Zeitzone verschieben eine so geplante Erinnerung mit. Nach Kartenablauf plant die Schaltfläche nichts.
 - **Weitere Anlässe:** gleiche Regeln, gleiche Uhrzeit, gleicher Modus. Statt der Kartenzeit zählt der Tag des Anlasses in der Zeitzone des Empfängers, also der Person oder, ohne Person, des Anlasses selbst. `Topic` und Tag tragen ein `o` (`sealdayo<id>`, `sealday-o<anlass>-<jahr>-<art>`), damit Mitteilungen desselben Tages sich nicht ersetzen. Art und Bezeichnung stehen nur in der Nachricht, wenn das Gerät Namen anzeigen darf. Gesendet wird nur an Geräte, deren Service Worker sich mit Version 2 oder höher gemeldet hat, weil ältere jede Nachricht für einen Geburtstag halten. Die App meldet die Version beim Öffnen.
-- **Neue Arten von Anlässen:** Einmalige Anlässe werden nur in ihrem Jahr erinnert, Muttertag und Vatertag am berechneten Datum. Erinnert wird immer am Tag selbst, auch wenn der Kartenlink länger gilt. Für alle Karten eines Kontos zu Heiligabend, Weihnachten, Silvester oder Neujahr erscheint je Anlass eine gemeinsame Mitteilung (gemeinsames `Topic` und gemeinsamer Tag). Öffentliche Feiertage nennt die Nachricht auch ohne Namen, die Bezeichnung eigener Anlässe nur mit. Ein Tipp öffnet die Karte (`/#occasion/<id>`) oder bei diesen vier den Bereich (`/#occasions`).
+- **Neue Arten von Anlässen:** Einmalige Anlässe werden nur in ihrem Jahr erinnert, Muttertag und Vatertag am berechneten Datum. Erinnert wird immer am Tag selbst, auch wenn der Kartenlink länger gilt. An Feiertage wird je Gerät nur einmal erinnert, siehe „Feiertage“. Öffentliche Feiertage nennt die Nachricht auch ohne Namen, die Bezeichnung eigener Anlässe nur mit. Ein Tipp öffnet die Karte (`/#occasion/<id>`) oder bei Feiertagen alle Karten dazu (`/#occasions/<feiertag>`).
 - **Weihnachten:** Erinnert wird am 25. Dezember, an Heiligabend am 24. Eine Karte zu Weihnachten, an die schon am 24. erinnert wurde, meldet sich am 25. nicht noch einmal.
 - **Silvester und Jahreswechsel:** Die Erinnerung kommt zur gewählten Uhrzeit am 31. Dezember und bleibt bis 01:00 Uhr am Neujahrstag (Zeitzone des Empfängers) beim Push-Dienst. So kann ein Gerät sie noch bekommen, das erst nach Mitternacht wieder eingeschaltet wird. Um Mitternacht entsteht keine weitere Erinnerung. Der Text sagt nicht „heute“, weil er nach dem Jahreswechsel ankommen kann. Für vorhandene Neujahrskarten kommt weiterhin am 1. Januar eine eigene. Service Worker, die Silvester oder Heiligabend noch nicht kennen, zeigen „Heute ist ein Anlass aus deiner Liste.“
 - **Vorlauf:** Ist bei einer Person „Vorher erinnern“ gewählt, kommt 3, 7 oder 14 Tage vor dem Geburtstag eine zusätzliche Erinnerung, immer zur Uhrzeit und in der Zeitzone des Geräts. Der Text nennt das Datum statt „heute“. Neu angelegt wird sie nur bis 24 Stunden nach der geplanten Zeit, sonst käme sie beim späten Einschalten sofort. Wiederholungen und die Aufbewahrung beim Push-Dienst reichen bis zum Beginn des Geburtstags. Bei einem längeren Ausfall entfällt sie ohne Eintrag unter „Nicht erinnert“. Gesendet wird nur an Geräte mit Service Worker ab Version 3. `Topic` ist `sealdaye<id>`, der Tag endet auf `-early`.
 - **Kartenregeln unverändert:** Karte gültig von 00:00 des Geburtstags bis 00:01 des Folgetags in der Zone der Person, eigener Link pro Jahr, abgelaufene Karten bleiben gesperrt.
+
+## Feiertage: eine Erinnerung für alle Karten
+
+Bis zum 25.12.2026 schickte Sealday für jede Weihnachtskarte einen eigenen Push. Nur `Topic` und Tag sollten sie zusammenfassen, und darauf ist kein Verlass: Nicht jedes Gerät ersetzt eine Mitteilung still, und bereits zugestellte Nachrichten kann der Push-Dienst nicht mehr zusammenfassen.
+
+Jetzt bündelt der Server (`holidays.py`):
+
+- **Eine Zeile je Gerät, Feiertag und Jahr** in `cards_holidaynotice`, durch die Datenbank erzwungen. Uhrzeit, Modus, Zeitzone, Zahl der Karten, Neustarts und parallele Worker ändern daran nichts. Versuche, Wartezeiten, Nachholen und Empfangsbestätigung laufen wie bei anderen Erinnerungen, nur einmal für alle Karten.
+- **Welche:** alle Arten in `FIXED` und `MOVABLE` (`calendar.py`), also Heiligabend, Weihnachten, Silvester, Neujahr, Muttertag und Vatertag. Neue Feiertage dort sind ohne weiteres Zutun dabei. Vatertag zählt je Land, weil er auf verschiedene Tage fällt. Geburtstage und persönliche Anlässe werden nie gebündelt, auch nicht bei gleichem Datum und gleicher Bezeichnung.
+- **Wann:** zu der Uhrzeit einer der Karten, und zwar so, dass keine Karte bis dahin abgelaufen ist und möglichst viele schon geöffnet sind. Bei gleichem Ergebnis zählt der frühere Zeitpunkt. Eine zweite Erinnerung um 8 Uhr beim Empfänger gibt es an Feiertagen nicht. Ist zur eigenen Uhrzeit noch gar keine Karte offen, wartet dieser Modus auf den Morgen des ersten Empfängers.
+- **Neue Anmeldung am Feiertag:** Ist die Uhrzeit schon vorbei, kommt keine Erinnerung (Status `passed`). Sonst brächte jedes Aus- und Einschalten dieselbe Nachricht noch einmal, denn mit dem Gerät ist auch sein Verlauf gelöscht. „Heute erneut erinnern“ schickt sie auf Wunsch.
+- **Antippen** öffnet `/#occasions/<feiertag>`, also den Bereich Anlässe bei allen Karten dieses Feiertags.
+- **Übergang:** Beim Start übernimmt der Worker, was der vorige Stand je Karte verschickt hat (`adopt`), damit nach einem Update nichts doppelt kommt. Die alten Zeilen bleiben erhalten, nur offene werden geschlossen.
+- **Rückweg:** Der vorige Stand kennt die neue Tabelle nicht. Am Feiertag selbst würde er nach einem Rückweg noch einmal je Karte erinnern.
 
 ## Diagnose
 
@@ -155,6 +169,7 @@ Quellen: [Apple, Sending web push notifications](https://developer.apple.com/doc
 | Migration 0008 und Rückweg zur vorigen Version | `NoticeLifecycleMigrationTests` |
 | Weitere Anlässe: Versand, Texte, alte Service Worker, Schaltjahr, Zeitzonen, Ausfall, Trennung von Geburtstagen | `test_occasions.py`, `test_own_recipient.py`, `test_service_worker.mjs` |
 | Heiligabend, Weihnachten und Silvester: alle IANA-Zeitzonen, vorhandene Neujahrskarten, Jahreswechsel, 00:59:59 und 01:00:00 Uhr, Nachholen, Textlöschung | `test_holidays.py` |
+| Eine Erinnerung je Gerät, Feiertag und Jahr: zehn Karten, zehnmal öffnen, Neustart, parallele Worker, Wiederholung, Nachholen, Zeitzonen, Übergang vom vorigen Stand | `test_holiday_reminders.py` |
 | Vorlauf: Versand, Texte, alte Service Worker, Jahreswechsel, Schaltjahr, Zeitzonen, spätes Einschalten, Ausfall | `test_early.py`, `test_service_worker.mjs` |
 | Keine Personendaten im Protokoll | `test_logs_hold_no_personal_data` |
 

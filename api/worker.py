@@ -1,4 +1,4 @@
-"""Push worker: sends the reminders of birthdays, ahead of them and of other occasions.
+"""Push worker: sends the reminders of birthdays, ahead of them, of occasions and of holidays.
 
 Every 30 seconds it looks at the dates around today, claims each due
 reminder atomically, hands it to the device's push service and records the
@@ -20,19 +20,19 @@ from django.db.models import F, Q
 from django.utils.timezone import now
 from pywebpush import WebPushException, webpush
 
-from cards import senders
+from cards import holidays, senders
 from cards.calendar import MOVABLE, birthday
 from cards.early import DAYS
-from cards.models import (Bucket, Device, EarlyNotice, EarlyReminder, Notice, Occasion, OccasionNotice, Person,
-                          WorkerState)
-from cards.occasions import PUBLIC, SHARED
+from cards.holidays import Holiday
+from cards.models import (Bucket, Device, EarlyNotice, EarlyReminder, HolidayNotice, Notice, Occasion,
+                          OccasionNotice, Person, WorkerState)
 from cards.push import subscription_keys
 from cards.reminders import (OPEN, TABLES, claim, claimable, closes, covered, next_try, other, plan, receipt,
                              reminders_of, subject)
 
 log = logging.getLogger("sealday.worker")
 TICK = 30
-# Keeps the topics of the three tables apart, their numbers overlap.
+# Keeps the topics of the tables apart, their numbers overlap.
 TOPIC = {Notice: "", OccasionNotice: "o", EarlyNotice: "e"}
 # A heartbeat older than this means the worker or the server was down.
 GAP = timedelta(minutes=2)
@@ -81,8 +81,7 @@ def nearby(t, since=None):
 
 
 def nearby_occasions(t, since=None):
-    # The date of a movable holiday is not in the database; plan() works it out.
-    return Occasion.objects.filter(around(t, since) | Q(kind__in=MOVABLE)).select_related("person")
+    return Occasion.objects.filter(around(t, since)).exclude(kind__in=holidays.KINDS).select_related("person")
 
 
 def candidates(t):
@@ -101,8 +100,41 @@ def early_candidates(t):
     return pending(t, rows.select_related("person"), EarlyReminder)
 
 
+def device_holidays(t, since=None):
+    """(device, its holidays around t). Pages by device, as pending() does by subject."""
+    kinds = holidays.near(since or t, t)
+    last = 0
+    while kinds:
+        devices = list(Device.objects.filter(pk__gt=last, owner__is_active=True).order_by("pk")[:512])
+        if not devices:
+            return
+        owners = {d.owner_id for d in devices}
+        cards = Occasion.objects.filter(Q(person__owner__in=owners) | Q(account__in=owners),
+                                        kind__in=kinds).select_related("person")
+        mine = defaultdict(list)
+        for p in holidays.group(cards):
+            mine[p.owner_id].append(p)
+        for d in devices:
+            if mine[d.owner_id]:
+                yield d, mine[d.owner_id]
+        last = devices[-1].pk
+
+
+def holiday_candidates(t):
+    """Due holidays: (device, holiday, year, kind, due, end), once for all cards."""
+    for d, items in device_holidays(t):
+        due_now = [(p, *row) for p in items for row in planned(d, p, t) if row[2] <= t < row[3]]
+        if not due_now:
+            continue
+        known = {(n.holiday, n.year): n for n in HolidayNotice.objects.filter(device=d, year__gte=t.year - 1)}
+        for p, year, kind, at, end, _ in due_now:
+            n = known.get((p.key, year))
+            if n is None or claimable(n.status, n.retry_at, n.lease_until, n.due_at, t):
+                yield d, p, year, kind, at, end
+
+
 def every_candidate(t):
-    return chain(candidates(t), occasion_candidates(t), early_candidates(t))
+    return chain(candidates(t), occasion_candidates(t), holiday_candidates(t), early_candidates(t))
 
 
 def pending(t, rows, kind_of):
@@ -148,8 +180,8 @@ def pending(t, rows, kind_of):
 
 def topic(n, p):
     """Lets the push service replace a stored copy instead of queuing two."""
-    if isinstance(p, Occasion) and p.kind in SHARED:
-        return f"sealdayg{p.kind}{n.year}{n.kind}"[:32]
+    if isinstance(p, Holiday):
+        return f"sealdayg{p.key}{n.year}"
     return f"sealday{TOPIC[type(n)]}{n.pk}"
 
 
@@ -157,16 +189,19 @@ def payload(n, p, d, again, end):
     # "x" lets the service worker drop a push that arrives after the card expired.
     # An occasion without a person has "0" there. Service workers want a number
     # and go by "o" for every occasion.
-    person = p if isinstance(p, Person) else p.person
+    # A holiday counts as the first of its cards there.
+    single = p.cards[0] if isinstance(p, Holiday) else p
+    person = single if isinstance(single, Person) else single.person
     data = {"id": str(person.pk if person else 0), "y": n.year, "k": n.kind, "r": receipt(n), "x": int(end.timestamp())}
     if isinstance(p, Occasion):
         data["o"] = str(p.pk)
-        if p.kind in PUBLIC:
-            data["w"] = p.kind
-        if p.kind in SHARED:
-            # One notification for all cards of that day, so no single name.
-            data["g"] = 1
-            return finished(data, again)
+    if isinstance(p, Holiday):
+        # One notification for all cards of that day, so no name. Only a single
+        # card for Mother's or Father's Day is about one person.
+        data.update(o=str(single.pk), w=p.kind, g=1, h=p.key, n=len(p.cards))
+        if len(p.cards) == 1 and p.kind in MOVABLE and d.keys.get("showName") is True:
+            data["name"] = single.name
+        return finished(data, again)
     if isinstance(p, EarlyReminder):
         # The date, not "in 7 days": the push may arrive later than planned.
         data["e"] = birthday(p, n.year).isoformat()
@@ -199,8 +234,11 @@ def current(d, p, year, kind, t):
     switched off or a person deleted in the meantime must still count.
     """
     d = Device.objects.filter(pk=d.pk, owner__is_active=True).first()
-    rows = type(p).objects.filter(pk=p.pk)
-    p = (rows if isinstance(p, Person) else rows.select_related("person")).first()
+    if isinstance(p, Holiday):
+        p = holidays.find(p.owner_id, p.key)
+    else:
+        rows = type(p).objects.filter(pk=p.pk)
+        p = (rows if isinstance(p, Person) else rows.select_related("person")).first()
     if d and p:
         for y, k, at, end, until in planned(d, p, t):
             if (y, k) == (year, kind) and at <= t < end:
@@ -274,9 +312,18 @@ def expire(t):
         "pk", "status", "year", "person__day", "person__month", "person__zone")
     occasions = OccasionNotice.objects.filter(status__in=OPEN).select_related("occasion__person")
     ahead = EarlyNotice.objects.filter(status__in=OPEN).select_related("early__person")
-    for n in chain(birthdays, occasions, ahead):
+    shared = HolidayNotice.objects.filter(status__in=OPEN).select_related("device")
+    for n in chain(birthdays, occasions, shared, ahead):
         try:
-            over = t >= closes(subject(n), n.year)
+            p = subject(n)
+            if p is None:  # Every card of that holiday was deleted.
+                rows = HolidayNotice.objects.filter(pk=n.pk, status=n.status)
+                if n.delivered:
+                    rows.update(status="delivered", lease_until=None, retry_at=None)
+                else:
+                    rows.delete()
+                continue
+            over = t >= closes(p, n.year)
         except Exception as e:
             log.error("expiry not readable %s=%s: %s", type(n)._meta.model_name, n.pk, type(e).__name__)
             continue
@@ -305,6 +352,13 @@ def record_missed(since, t):
                 count += model.objects.get_or_create(
                     device=d, **{field: p}, year=year, kind=kind,
                     defaults=dict(status="expired", due_at=at, attempts=0, error="outage"))[1]
+    for d, items in device_holidays(t, since):
+        for p in items:
+            for year, kind, at, end, _ in planned(d, p, since):
+                if end <= t:
+                    count += HolidayNotice.objects.get_or_create(
+                        device=d, holiday=p.key, year=year,
+                        defaults=dict(kind=kind, status="expired", due_at=at, attempts=0, error="outage"))[1]
     if count:
         log.error("%s reminders expired during the outage and were not sent", count)
 
@@ -329,6 +383,9 @@ def heartbeat(t, starting=False):
 
 def tick(starting=False):
     t = now()
+    if starting:
+        # Before anything else: what the previous release sent must not go out again.
+        holidays.adopt(t)
     heartbeat(t, starting)
     Person.objects.filter(message_until__lte=t).update(headline="", message="", signature="", message_until=None)
     Occasion.objects.filter(message_until__lte=t).update(

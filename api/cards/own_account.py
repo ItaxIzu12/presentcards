@@ -17,7 +17,7 @@ from django.views.decorators.http import require_GET, require_POST
 from .accounts import end_sessions, erase
 from .limit import confirm_exceeded
 from . import senders
-from .models import CardEvent, Device, EarlyNotice, EarlyReminder, Notice, Occasion, OccasionNotice, Person
+from .models import CardEvent, Device, EarlyNotice, EarlyReminder, HolidayNotice, Notice, Occasion, OccasionNotice, Person
 
 
 def problem(text, status=400):
@@ -72,6 +72,8 @@ def export(request):
         devices=[dict(
             id=d.pk, pushService=urlsplit(d.endpoint).hostname, zone=d.zone, hour=d.hour,
             mode=d.mode, showName=d.keys.get("showName") is True,
+            holidayReminders=[dict(reminder(n), holiday=n.holiday)
+                              for n in HolidayNotice.objects.filter(device=d).order_by("year", "pk")],
         ) for d in Device.objects.filter(owner=user).order_by("pk")],
     ))
 

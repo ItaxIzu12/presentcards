@@ -8,7 +8,7 @@ from django.db.migrations.executor import MigrationExecutor
 from django.test import Client, TransactionTestCase
 
 from . import accounts, calendar, occasions
-from .models import Bucket, Device, Notice, Occasion, OccasionNotice, Person
+from .models import Bucket, Device, HolidayNotice, Notice, Occasion, OccasionNotice, Person
 from .test_occasions import Base
 from .test_own_account import post
 from .test_reliability import ENV, berlin
@@ -103,15 +103,16 @@ class OwnRecipientTests(Base):
         self.assertEqual(self.open(berlin(2027, 1, 1, 0, 59, 59), o["link"]).status_code, 200)
         self.run_at(berlin(2027, 1, 1, 0, 30))
         self.assertEqual(Occasion.objects.get().message, "Guten Rutsch")
-        self.assertEqual(OccasionNotice.objects.get().status, "delivered")
+        self.assertEqual(HolidayNotice.objects.get().status, "delivered")
         self.run_at(berlin(2027, 1, 1, 1))
         self.assertEqual((Occasion.objects.get().message, Occasion.objects.get().recipient), ("", "Familie Müller"))
         self.assertEqual(self.open(berlin(2027, 1, 1, 1), o["link"]).status_code, 404)
-        OccasionNotice.objects.all().delete()
+        HolidayNotice.objects.all().delete()
         self.run_at(berlin(2027, 12, 30))
         self.run_at(berlin(2028, 1, 2))
         missed = self.api("push-status", berlin(2028, 1, 2, 8)).json()["missed"]
-        self.assertEqual(missed, [dict(person=None, occasion=o["id"], date="2027-12-31")])
+        self.assertEqual(missed, [dict(person=None, occasion=o["id"], holiday="silvester", cards=1,
+                                       date="2027-12-31")])
 
     def test_time_zone_change_never_repeats(self):
         o = self.own(berlin(2027, 6, 1), kind="nameday", day=12, month=6)

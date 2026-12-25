@@ -7,8 +7,8 @@ from zoneinfo import ZoneInfo
 
 from django.test import SimpleTestCase
 
-from . import calendar, occasions
-from .models import Bucket, CardEvent, Occasion, OccasionNotice, Person
+from . import calendar, holidays, occasions
+from .models import Bucket, CardEvent, HolidayNotice, Occasion, OccasionNotice, Person
 from .test_occasions import Base
 from .test_own_account import post
 from .test_reliability import ENV, berlin
@@ -243,19 +243,20 @@ class HolidayReminderTests(Base):
         self.device.save()
         push = self.run_at(berlin(2026, 12, 25, 7))
         sent = self.sent(push)
-        self.assertEqual([(p["w"], p["g"], "name" in p) for p in sent], [("christmas", 1, False)] * 2)
-        self.assertEqual({c.kwargs["headers"]["Topic"] for c in push.call_args_list}, {"sealdaygchristmas2026local"})
-        self.assertEqual(OccasionNotice.objects.filter(status="delivered").count(), 2)
+        self.assertEqual([(p["w"], p["g"], p["n"], "name" in p) for p in sent], [("christmas", 1, 2, False)])
+        self.assertEqual(push.call_args.kwargs["headers"]["Topic"], "sealdaygchristmas2026")
+        self.assertEqual(HolidayNotice.objects.get().status, "delivered")
         self.assertFalse(self.run_at(berlin(2026, 12, 26, 7)).called)
 
     def test_public_holiday_may_be_named_without_a_name(self):
         self.add("mothersday", 1, 1)
         sent = self.sent(self.run_at(berlin(2027, 5, 9, 7)))[0]
-        self.assertEqual((sent["w"], "name" in sent, "g" in sent), ("mothersday", False, False))
+        self.assertEqual((sent["w"], "name" in sent, "g" in sent), ("mothersday", False, True))
         self.assertNotIn("Lena", json.dumps(sent))
 
     def test_topics_are_valid_for_push_services(self):
-        for kind in occasions.SHARED:
-            for mode in ("local", "recipient"):
-                self.assertRegex(__import__("worker").topic(SimpleNamespace(year=2027, kind=mode),
-                                                            Occasion(kind=kind)), r"^[A-Za-z0-9_-]{1,32}$")
+        for kind in occasions.PUBLIC:
+            for region in ("", "at"):
+                holiday, = holidays.group([Occasion(kind=kind, region=region, account_id=1)])
+                self.assertRegex(__import__("worker").topic(SimpleNamespace(year=2027), holiday),
+                                 r"^[A-Za-z0-9_-]{1,32}$")

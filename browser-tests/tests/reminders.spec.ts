@@ -166,3 +166,22 @@ test("Ein älterer Service Worker bekommt keinen Vorlauf, und das steht da", asy
   await expect(page.getByText("Vor einem Geburtstag erinnert dieses Gerät noch nicht.")).toBeVisible();
   await expect(page.getByRole("group", { name: "Vorschau der Benachrichtigung" })).toContainText("Heute hat jemand Geburtstag");
 });
+
+test("Drei Weihnachtskarten sind eine Erinnerung, und Öffnen meldet nichts doppelt", async ({ page }) => {
+  await simulatePush(page, 3);
+  // Without birthdays, so the next reminder is Christmas on every day of the year.
+  await signIn(page, seed({ occasions: ["Familie Beispiel", "Team", "Nachbarn"].map((recipient) => (
+    { kind: "christmas", recipient })) }));
+  await page.getByRole("button", { name: "Erinnerungen", exact: true }).click();
+  await page.getByRole("button", { name: "Aktivieren", exact: true }).click();
+  await expect(page.getByRole("group", { name: "Nächste Erinnerung" })).toContainText(/Weihnachten\. 3 Karten\./);
+  const preview = page.getByRole("group", { name: "Vorschau der Benachrichtigung" });
+  await expect(preview).toContainText("Heute ist Weihnachten. Deine Weihnachtskarten sind bereit.");
+  // The app itself says nothing on opening, however often.
+  for (let i = 0; i < 10; i++) {
+    const synced = page.waitForResponse("**/api/sync");
+    await page.reload();
+    await synced;
+    await expect(page.locator(".toast")).toHaveCount(0);
+  }
+});

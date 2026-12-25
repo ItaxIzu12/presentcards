@@ -132,10 +132,12 @@ export class App {
   calYear = new Date().getFullYear();
   calMonth = new Date().getMonth();
   edit: Person | null = null;
-  // The occasions area has routes of its own: /#occasions, and /#occasion/<id>
-  // for a notification, which opens the card.
+  // The occasions area has routes of its own: /#occasions, and for a notification
+  // /#occasion/<id>, which opens the card, or /#occasions/<holiday>.
   occasionDraft = signal<OccasionDraft | null>(null);
   occasionWanted = signal(/^#occasion\/\d+$/.test(location.hash) ? Number(location.hash.slice(10)) : 0);
+  /** The holiday whose reminder was tapped: /#occasions/christmas shows all of its cards. */
+  holidayWanted = signal(/^#occasions\/([a-z-]{1,16})$/.exec(location.hash)?.[1] ?? "");
   showOccasion(id: number) {
     this.switchTab(5);
     this.occasionWanted.set(id);

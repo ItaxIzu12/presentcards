@@ -47,9 +47,34 @@ export class OccasionArea implements OnInit {
         if (entry) setTimeout(() => this.preview(entry));
       });
     });
+    // One reminder counts for all cards of a holiday, so it leads to all of them.
+    effect(() => {
+      const holiday = this.app.holidayWanted();
+      if (!holiday || !this.app.state()?.user) return;
+      untracked(() => {
+        const event = this.coming().find((e) => this.holidayOf(e) === holiday);
+        this.app.holidayWanted.set("");
+        if (event)
+          setTimeout(() => {
+            const heading = document.getElementById(this.headingId(event));
+            heading?.scrollIntoView({ block: "center" });
+            heading?.focus({ preventScroll: true });
+          });
+      });
+    });
   }
   ngOnInit() {
     history.replaceState(null, "", "/#occasions");
+  }
+
+  /** "christmas", "fathersday-at", as holidays.py names them. */
+  holidayOf({ kind, cards }: Event) {
+    const { region } = cards[0].occasion;
+    return region ? kind + "-" + region : kind;
+  }
+
+  headingId(e: Event) {
+    return "event-" + e.cards[0].occasion.id;
   }
 
   // Wording

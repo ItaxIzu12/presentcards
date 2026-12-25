@@ -19,15 +19,17 @@ const { noticeOf, kinds } = await import(
 const worker = readFileSync(new URL("./public/sw.js", import.meta.url), "utf8");
 
 /** The payload as api/worker.py builds it: names and private kinds only on request. */
-function payload({ occasion, date }, name) {
+function payload({ occasion, date, cards = 1 }, name) {
   const data = { id: "7", y: 2027, k: "local" };
   if (date) data.e = date;
   if (occasion) {
     data.o = "5";
     const movable = ["mothersday", "fathersday"].includes(occasion.kind);
     const shared = ["holyeve", "christmas", "silvester", "newyear"].includes(occasion.kind);
-    if (movable || shared) data.w = occasion.kind;
-    if (shared) return { ...data, g: 1 };
+    if (movable || shared) {
+      Object.assign(data, { k: "holiday", w: occasion.kind, g: 1, h: occasion.kind, n: cards });
+      return movable && cards === 1 && name ? { ...data, name } : data;
+    }
     if (name) Object.assign(data, { w: occasion.kind }, occasion.label ? { l: occasion.label } : {});
   }
   return name ? { ...data, name } : data;
@@ -54,6 +56,8 @@ const cases = [
   ...kinds.map(({ id }) => ({
     occasion: { kind: id, label: id === "custom" || id === "milestone" ? "Umzug nach Wien" : "" },
   })),
+  ...kinds.filter(({ dates }) => dates === "fixed" || dates === "movable")
+    .map(({ id }) => ({ occasion: { kind: id, label: "" }, cards: 10 })),
 ];
 for (const subject of cases)
   for (const name of ["", "Lena & Tom"]) {

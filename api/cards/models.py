@@ -138,6 +138,7 @@ class Reminder(m.Model):
     day is over. "delivered" means the push service accepted the message;
     it never proves that the device showed it or that anyone read it.
     "received" is set only when the service worker confirms it got the push.
+    "passed" is for holidays only: due before this device signed up.
     """
     attempts = m.IntegerField(default=1)
     retry_at = m.DateTimeField(null=True)
@@ -173,6 +174,19 @@ class OccasionNotice(Reminder):
     class Meta:
         unique_together = ("device", "occasion", "year", "kind")
         indexes = [m.Index(fields=["status"], name="cards_occasionnotice_status")]
+
+
+class HolidayNotice(Reminder):
+    """The reminder of a public holiday, one for all of its cards, see holidays.py.
+
+    Not tied to an occasion: deleting or adding a card must not bring it back.
+    """
+    holiday = m.CharField(max_length=16)  # "christmas", "fathersday-at"
+
+    class Meta:
+        # Without "kind": there is no second one under any time zone rule.
+        unique_together = ("device", "holiday", "year")
+        indexes = [m.Index(fields=["status"], name="cards_holidaynotice_status")]
 
 
 class EarlyNotice(Reminder):

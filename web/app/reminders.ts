@@ -79,7 +79,7 @@ export class Reminders {
   // Today's reminders on this device, as the server last reported them.
   today = signal<TodayReminder[]>([]);
   next = signal<NextReminder | null>(null);
-  missed = signal<{ person: number | null; occasion?: number; date: string }[]>([]);
+  missed = signal<{ person: number | null; occasion?: number; holiday?: string; date: string }[]>([]);
   // False while this device's service worker would call occasions birthdays.
   occasionsReady = signal(true);
   // The same for reminders ahead of a birthday.
@@ -206,7 +206,7 @@ export class Reminders {
   }
   canReschedule() {
     return this.today().some((n) =>
-      ["delivered", "failed"].includes(n.status),
+      ["delivered", "failed", "passed"].includes(n.status),
     );
   }
   private find(n: { person: number | null; occasion?: number }): Found | undefined {
@@ -216,9 +216,10 @@ export class Reminders {
       ? addressed(state).find((c) => c.occasion.id === n.occasion)
       : state?.people.find((p) => p.id === n.person);
   }
-  /** "Lena", or "Lena, Hochzeitstag" for an occasion. */
-  name(n: { person: number | null; occasion?: number }) {
+  /** "Lena", "Lena, Hochzeitstag" for an occasion, "Weihnachten" for all cards of a holiday. */
+  name(n: { person: number | null; occasion?: number; holiday?: string }) {
     const found = this.find(n);
+    if (n.holiday && found?.occasion) return occasionTitle(found.occasion);
     if (!found) return n.occasion ? "Anlass" : "";
     return found.name + (found.occasion ? ", " + occasionTitle(found.occasion) : "");
   }
@@ -261,6 +262,8 @@ export class Reminders {
         return n.occasion
           ? "Nicht mehr gesendet, der Tag ist vorbei"
           : "Nicht mehr gesendet, die Karte ist abgelaufen";
+      case "passed":
+        return "Nicht gesendet. Zu deiner Uhrzeit waren Erinnerungen hier noch nicht an";
       case "skipped":
         return "Zweite Erinnerung entfällt, ihre Stunde ist vorbei";
     }
@@ -339,14 +342,7 @@ export class Reminders {
     const title = occasionTitle(occasion);
     if (occasion.label) return title + (when ? ", " + inline(when) : "") + ". Karte für " + name + ".";
     const holiday = kindOf(occasion.kind).short ?? title;
-    return (when ? when + " ist " + holiday : holiday) + ". " + (this.shared(next) ?? "Karte für " + name) + ".";
-  }
-  /** A holiday sends one notification for all of its cards. */
-  private shared(next: NextReminder) {
-    const all = addressed(this.app.state());
-    const kind = all.find((c) => c.occasion.id === next.occasion)?.occasion.kind;
-    const count = all.filter((c) => c.occasion.kind === kind).length;
-    return kind && kindOf(kind).dates === "fixed" && count > 1 ? count + " Karten" : null;
+    return (when ? when + " ist " + holiday : holiday) + ". " + (next.cards! > 1 ? next.cards + " Karten" : "Karte für " + name) + ".";
   }
   /**
    * What the notification says. Follows the choice about names at once, and
@@ -360,6 +356,7 @@ export class Reminders {
       name: this.r.showName ? someone.name : "",
       occasion: found?.occasion,
       date: found && next?.date,
+      cards: found && next?.cards,
     });
   }
   /** What this device was never reminded of last week, e.g. after an outage. */
