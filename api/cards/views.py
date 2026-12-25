@@ -19,7 +19,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_GET
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from .models import CardEvent, EarlyReminder, Invite, Notice, Occasion, Person, Device, WorkerState
-from . import accounts, early, limit, occasions, own_account, reminders, senders, statistics
+from . import accounts, early, holidays, limit, occasions, own_account, reminders, senders, statistics
 from .push import subscription_keys
 from pywebpush import webpush, WebPushException
 from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES_2
@@ -400,7 +400,7 @@ def action(r, op):
                         .exists()
                     ):
                         return error()
-                    device, _ = devices.update_or_create(
+                    device, new = devices.update_or_create(
                         owner=r.user,
                         endpoint=ep,
                         defaults=dict(
@@ -413,6 +413,8 @@ def action(r, op):
                     # Reminders not sent yet follow the new time on their own;
                     # ones asked for again move with it. Sent ones stay sent.
                     reminders.replan(device, now())
+                    if new:
+                        reminders.begin(device, holidays.of(r.user), now())
         else:
             return error(404)
         return state_data(r)

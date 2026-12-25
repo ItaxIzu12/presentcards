@@ -9,7 +9,7 @@ from django.test import SimpleTestCase
 
 import worker
 from . import calendar, occasions, test_occasion_cards as cards
-from .models import Occasion, OccasionNotice, Person
+from .models import HolidayNotice, Occasion, OccasionNotice, Person
 from .test_occasions import Base
 from .test_reliability import ENV, berlin
 
@@ -74,12 +74,6 @@ class WindowTests(SimpleTestCase):
                              timedelta(days=1, minutes=1), kind)
         born = SimpleNamespace(day=31, month=12, zone="Europe/Berlin")
         self.assertEqual(calendar.card_window(born, 2026), (berlin(2026, 12, 31), berlin(2027, 1, 1, 0, 1)))
-
-    def test_kinds_fit_into_the_push_topic(self):
-        topics = {worker.topic(SimpleNamespace(year=2027, kind=mode), Occasion(kind=kind))
-                  for kind in occasions.SHARED for mode in ("local", "recipient")}
-        self.assertEqual(len(topics), 2 * len(occasions.SHARED))
-        self.assertTrue(all(name.endswith(("2027local", "2027recipient")) for name in topics), topics)
 
 
 class NextDateTests(SimpleTestCase):
@@ -237,11 +231,12 @@ class HolidayPushTests(Base):
         while t < berlin(2027, 1, 2):
             self.assertFalse(self.run_at(t).called, t)
             t += timedelta(minutes=30)
-        self.assertEqual(OccasionNotice.objects.count(), 1)
+        self.assertEqual(HolidayNotice.objects.count(), 1)
 
     def test_caught_up_until_one(self):
         for t, count in ((berlin(2027, 1, 1, 0, 59), 1), (berlin(2027, 1, 1, 1), 0)):
             Occasion.objects.all().delete()
+            HolidayNotice.objects.all().delete()
             self.add("silvester", 31, 12)
             push = self.run_at(t)
             self.assertEqual(push.call_count, count, t)
@@ -249,13 +244,13 @@ class HolidayPushTests(Base):
                 self.assertEqual(push.call_args.kwargs["ttl"], 60 - worker.TRANSIT)
 
     def test_open_reminder_is_given_up_at_one(self):
-        o = self.add("silvester", 31, 12)
-        OccasionNotice.objects.create(device=self.device, occasion=o, year=2026, kind="local", status="retry",
-                                      due_at=berlin(2026, 12, 31, 7), retry_at=berlin(2027, 1, 1, 3), attempts=2)
+        self.add("silvester", 31, 12)
+        HolidayNotice.objects.create(device=self.device, holiday="silvester", year=2026, kind="holiday", status="retry",
+                                     due_at=berlin(2026, 12, 31, 7), retry_at=berlin(2027, 1, 1, 3), attempts=2)
         self.run_at(berlin(2027, 1, 1, 0, 59))
-        self.assertEqual(OccasionNotice.objects.get().status, "retry")
+        self.assertEqual(HolidayNotice.objects.get().status, "retry")
         self.assertFalse(self.run_at(berlin(2027, 1, 1, 1)).called)
-        self.assertEqual(OccasionNotice.objects.get().status, "expired")
+        self.assertEqual(HolidayNotice.objects.get().status, "expired")
 
     def test_no_reminder_is_planned_for_after_midnight(self):
         # Whatever the hour, mode and zones: due on New Year's Eve itself.
@@ -276,6 +271,7 @@ class HolidayPushTests(Base):
     def test_far_time_zones_are_not_missed(self):
         for zone in ("Pacific/Kiritimati", "Etc/GMT+12"):
             Occasion.objects.all().delete()
+            HolidayNotice.objects.all().delete()
             Person.objects.filter(pk=self.person.pk).update(zone=zone)
             self.add("silvester", 31, 12)
             last = datetime(2027, 1, 1, 0, 59, tzinfo=ZoneInfo(zone))
@@ -288,7 +284,7 @@ class HolidayPushTests(Base):
             push = self.run_at(berlin(2026, 12, day, 7))
             self.assertEqual([p["w"] for p in self.sent(push)], [kind])
             self.assertEqual({p["x"] for p in self.sent(push)}, {int(berlin(2026, 12, day + 1, 0, 1).timestamp())})
-            self.assertEqual({c.kwargs["headers"]["Topic"] for c in push.call_args_list}, {f"sealdayg{kind}2026local"})
+            self.assertEqual({c.kwargs["headers"]["Topic"] for c in push.call_args_list}, {f"sealdayg{kind}2026"})
         self.run_at(berlin(2026, 12, 26, 7)).assert_not_called()
 
     def test_a_christmas_reminder_sent_on_the_24th_is_not_repeated(self):
@@ -296,7 +292,9 @@ class HolidayPushTests(Base):
         o = self.add("christmas", 24, 12)
         OccasionNotice.objects.create(occasion=o, device=self.device, year=2026, kind="local", status="delivered",
                                       due_at=berlin(2026, 12, 24, 7))
-        self.run_at(berlin(2026, 12, 25, 7)).assert_not_called()
+        with patch("worker.now", return_value=berlin(2026, 12, 25, 7)), patch("worker.webpush") as push:
+            worker.tick(starting=True)  # as after an update
+        push.assert_not_called()
 
     def test_existing_new_year_cards_are_still_reminded(self):
         self.device.keys["showName"] = True

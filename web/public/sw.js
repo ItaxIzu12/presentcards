@@ -19,7 +19,11 @@ function occasionText(p) {
   };
   if (Object.hasOwn(holidays, p.w)) return holidays[p.w];
   const name = typeof p.name === "string" ? p.name : "";
-  const card = name ? "Die Karte für " + name + " ist bereit." : "Die Karte ist bereit.";
+  const card = name
+    ? "Die Karte für " + name + " ist bereit."
+    : p.n > 1
+      ? "Deine Karten sind bereit."
+      : "Die Karte ist bereit.";
   if (p.w === "mothersday") return ["Muttertag", "Heute ist Muttertag. " + card];
   if (p.w === "fathersday") return ["Vatertag", "Heute ist Vatertag. " + card];
   if (name && p.w === "marriage") return ["Hochzeit", "Heute ist die Hochzeit von " + name + ". Die Karte ist bereit."];
@@ -44,9 +48,11 @@ self.addEventListener("push", (e) => {
   // Payloads: "test", a bare person id (older servers) or JSON
   // {id, y: year, k: kind, r: receipt, x?: expiry in seconds, name?,
   // a?: asked again}. Other occasions add {o: occasion id, w?: which kind,
-  // l?: label, g?: one notification for all cards of a holiday}; w and l
-  // only together with the name, or w for a public holiday. A reminder ahead of the
-  // birthday adds {e: date of the birthday}.
+  // l?: label}, w and l only together with the name. A holiday comes once for
+  // all of its cards: {o, w, g: 1, h?: which holiday ("fathersday-at"), n?:
+  // how many cards}. The server sees to it that there is only one; the tag is
+  // for a repeated delivery of that one. A reminder ahead of the birthday
+  // adds {e: date of the birthday}.
   const text = e.data?.text() || "";
   let id = "";
   let title = "Sealday";
@@ -54,6 +60,7 @@ self.addEventListener("push", (e) => {
   let tag = "";
   let renotify = false;
   let receipt = "";
+  let holiday = "";
   if (text === "test") {
     body = "Test erfolgreich: Dieses Gerät empfängt Sealday-Mitteilungen.";
   } else if (/^\d+$/.test(text)) {
@@ -71,7 +78,8 @@ self.addEventListener("push", (e) => {
         const shared = occasion && p.g === 1 && /^[a-z]{1,12}$/.test(p.w);
         if (occasion) {
           [title, body] = occasionText(p);
-          id = shared ? "occasions" : "o" + occasion;
+          if (shared) holiday = typeof p.h === "string" && /^[a-z]{1,12}(-[a-z]{2})?$/.test(p.h) ? p.h : p.w;
+          id = holiday ? "occasions/" + holiday : "o" + occasion;
         }
         else if (/^\d{4}-\d{2}-\d{2}$/.test(p.e)) body = earlyText(p);
         else if (typeof p.name === "string")
@@ -79,7 +87,7 @@ self.addEventListener("push", (e) => {
         // One notification per birthday and kind: a repeated delivery of
         // the same reminder replaces it quietly instead of stacking up.
         if (/^\d{4}$/.test(String(p.y)) && /^[a-z]{1,12}$/.test(p.k))
-          tag = "sealday-" + (shared ? p.w : id) + "-" + p.y + "-" + p.k;
+          tag = "sealday-" + (holiday || id) + "-" + p.y + "-" + p.k;
         renotify = p.a === 1 && tag !== "";
         if (typeof p.r === "string" && /^\d{1,18}\.[0-9a-f]{32}$/.test(p.r))
           receipt = p.r;
@@ -113,8 +121,8 @@ self.addEventListener("notificationclick", (e) => {
     ? "/#person/" + data
     : /^o\d+$/.test(data)
       ? "/#occasion/" + data.slice(1)
-      : data === "occasions"
-        ? "/#occasions"
+      : /^occasions(\/[a-z-]{1,16})?$/.test(data)
+        ? "/#" + data
         : "/";
   e.waitUntil(clients.openWindow(place));
 });

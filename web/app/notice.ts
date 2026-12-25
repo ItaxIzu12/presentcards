@@ -6,6 +6,7 @@ export type Subject = {
   name: string; // empty if the device does not show names
   occasion?: Pick<Occasion, "kind" | "label">;
   date?: string; // the birthday, only for a reminder ahead of it
+  cards?: number; // how many cards a holiday has, there is one reminder for all
 };
 export type Notice = { title: string; body: string };
 
@@ -29,7 +30,7 @@ export function longDay(date: string) {
  * The notification as it appears on the device, word for word what sw.js
  * shows. The build compares the two (check-notices.mjs).
  */
-export function noticeOf({ name, occasion, date }: Subject): Notice {
+export function noticeOf({ name, occasion, date, cards = 1 }: Subject): Notice {
   if (!occasion) {
     const body = date
       ? name
@@ -40,7 +41,8 @@ export function noticeOf({ name, occasion, date }: Subject): Notice {
   }
   const { kind, label } = occasion;
   if (holidays[kind]) return holidays[kind];
-  const ready = name ? "Die Karte für " + name + " ist bereit." : "Die Karte ist bereit.";
+  const ready =
+    cards > 1 ? "Deine Karten sind bereit." : name ? "Die Karte für " + name + " ist bereit." : "Die Karte ist bereit.";
   if (kind === "mothersday") return { title: "Muttertag", body: "Heute ist Muttertag. " + ready };
   if (kind === "fathersday") return { title: "Vatertag", body: "Heute ist Vatertag. " + ready };
   if (!name) return { title: "Sealday", body: "Heute ist ein Anlass aus deiner Liste." };

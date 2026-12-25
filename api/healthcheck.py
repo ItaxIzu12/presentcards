@@ -42,11 +42,11 @@ def overdue(t):
 
 
 def report(t):
-    from cards.models import EarlyNotice, Notice, OccasionNotice
+    from cards.reminders import TABLES
 
     def ended(status):
         return sum(model.objects.filter(due_at__gte=t - timedelta(days=1), delivered=None, status=status).count()
-                   for model in (Notice, OccasionNotice, EarlyNotice))
+                   for model, _ in TABLES.values())
 
     return dict(
         workerAge=worker_age(t),

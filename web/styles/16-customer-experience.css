@@ -48,6 +48,7 @@
 /* Headings take the focus when an editor opens. They are no controls, so
    they show no ring. */
 h1[tabindex="-1"]:focus,
+h2[tabindex="-1"]:focus,
 main:focus,
 dialog:focus {
   outline: none;

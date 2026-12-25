@@ -52,7 +52,8 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 | `Device` | Push-Abo mit Uhrzeit, Zeitzone, Modus | ja |
 | `Notice` | eine Erinnerung je Gerät, Person, Jahr und Art | indirekt |
 | `Occasion` | Anlass mit seiner Karte: Art, Bezeichnung, Datum, Motiv, Sprache, Texte. Für eine Person oder für einen eigenen Empfänger mit Name und Zeitzone | ja, gehört zur Person oder zum Konto |
-| `OccasionNotice` | wie `Notice`, für einen Anlass | indirekt |
+| `OccasionNotice` | wie `Notice`, für einen persönlichen Anlass | indirekt |
+| `HolidayNotice` | wie `Notice`, eine je Gerät, Feiertag und Jahr für alle Karten (`holidays.py`) | indirekt |
 | `EarlyReminder` | wie viele Tage vor dem Geburtstag zusätzlich erinnert wird. Keine Zeile heißt: gar nicht | ja, gehört zur Person |
 | `EarlyNotice` | wie `Notice`, für diese zusätzliche Erinnerung | indirekt |
 | `CardEvent` | geteilt, geöffnet, Interesse: einmal je Karte und Jahr | nur Bezug zur Person des Absenders |

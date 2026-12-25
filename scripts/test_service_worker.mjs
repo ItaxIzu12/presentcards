@@ -91,10 +91,17 @@ test("each occasion has its own title, holidays share one notification", async (
   assert.equal((await show({ w: "mothersday" })).title, "Muttertag");
   assert.doesNotMatch((await show({ w: "marriage", name: "Lena" })).body, /Geburtstag/);
   const [first, second] = [await show({ w: "christmas", g: 1 }), await show({ o: "10", w: "christmas", g: 1 })];
-  assert.deepEqual([first.title, first.tag, first.data], ["Weihnachten", "sealday-christmas-2027-local", "occasions"]);
+  assert.deepEqual([first.title, first.tag, first.data], ["Weihnachten", "sealday-christmas-2027-local", "occasions/christmas"]);
   assert.match(first.body, /^Heute ist Weihnachten\./);
   assert.equal(first.tag, second.tag);
   assert.equal((await show({ w: "constructor", g: 1 })).title, "Sealday");
+  // As the server sends it now: once for all cards.
+  const group = { k: "holiday", g: 1 };
+  const father = await show({ ...group, w: "fathersday", h: "fathersday-at", n: 3 });
+  assert.deepEqual([father.tag, father.data, father.body],
+    ["sealday-fathersday-at-2027-holiday", "occasions/fathersday-at", "Heute ist Vatertag. Deine Karten sind bereit."]);
+  assert.match((await show({ ...group, w: "mothersday", h: "mothersday", n: 1, name: "Mama" })).body, /Karte für Mama/);
+  assert.equal((await show({ ...group, w: "christmas", h: "//evil", n: 2 })).data, "occasions/christmas");
   const titles = [];
   for (const w of ["holyeve", "christmas", "silvester", "newyear"]) titles.push((await show({ w, g: 1 })).title);
   assert.deepEqual(titles, ["Heiligabend", "Weihnachten", "Silvester", "Neujahr"]);
@@ -115,9 +122,9 @@ test("a tap opens the person, the occasion or the area", async () => {
     clients: { openWindow: (url) => opened.push(url) },
     self: { addEventListener: (n, h) => (handlers[n] = h) },
   });
-  for (const data of ["3", "o9", "occasions", "//evil", ""])
+  for (const data of ["3", "o9", "occasions", "occasions/fathersday-at", "occasions///evil", "//evil", ""])
     handlers.notificationclick({ notification: { data, close() {} }, waitUntil() {} });
-  assert.deepEqual(opened, ["/#person/3", "/#occasion/9", "/#occasions", "/", "/"]);
+  assert.deepEqual(opened, ["/#person/3", "/#occasion/9", "/#occasions", "/#occasions/fathersday-at", "/", "/", "/"]);
 });
 
 test("a reminder ahead of the birthday names the date, never today", async () => {

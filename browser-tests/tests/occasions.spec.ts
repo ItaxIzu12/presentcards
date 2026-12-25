@@ -646,3 +646,23 @@ for (const [zone, end, place] of [["Europe/Berlin", "2027-01-01T01:00:00+01:00",
     await at("01:00:00");
     await expect(lead.getByRole("button", { name: /^Karte teilen/ })).toHaveCount(0);
   });
+
+test("Die Erinnerung an einen Feiertag führt zu allen seinen Karten", async ({ page }) => {
+  const names = ["Anna", "Ben", "Cem", "Dana", "Elif", "Finn"];
+  await signIn(page, seed({ people: [
+    { name: "Mira Beispiel", inDays: 40, occasions: [{ kind: "nameday" }] },
+    ...names.map((name) => ({ name, inDays: 50, occasions: [{ kind: "christmas" }] })),
+  ] }));
+  // What sw.js opens on a tap.
+  await page.goto("about:blank");
+  await page.goto("/#occasions/christmas");
+  await expect(page.getByRole("heading", { name: /Weihnachten/ })).toBeFocused();
+  await expect(page.getByRole("heading", { name: /Weihnachten/ })).toBeInViewport();
+  const group = page.getByRole("group", { name: /Weihnachten/ });
+  for (const name of names) await expect(group.getByRole("heading", { name })).toBeVisible();
+  await expect(group.getByRole("heading", { name: "Mira Beispiel" })).toHaveCount(0);
+  // An unknown one still opens the area.
+  await page.goto("about:blank");
+  await page.goto("/#occasions/ostern");
+  await expect(page.getByRole("heading", { level: 1, name: "Anlässe" })).toBeVisible();
+});

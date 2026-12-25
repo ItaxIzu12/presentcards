@@ -61,8 +61,10 @@ export type Person = {
 export type TodayReminder = {
   person: number | null; // none for an occasion with a recipient of its own
   occasion?: number;
-  kind: "local" | "recipient";
-  status: "planned" | "due" | "skipped" | "scheduled" | "sending" | "retry" | "delivered" | "failed" | "expired";
+  holiday?: string; // "christmas": one reminder for all cards, "occasion" is the first of them
+  cards?: number;
+  kind: "local" | "recipient" | "holiday";
+  status: "planned" | "due" | "skipped" | "passed" | "scheduled" | "sending" | "retry" | "delivered" | "failed" | "expired";
   dueAt: string;
   expires: string;
   deliveredAt: string | null;
@@ -75,9 +77,11 @@ export type TodayReminder = {
 export type NextReminder = {
   person: number | null; // none for an occasion with a recipient of its own
   occasion?: number;
+  holiday?: string;
+  cards?: number;
   early?: number;
   date?: string; // the birthday, only with "early"
-  kind: "local" | "recipient" | "early";
+  kind: "local" | "recipient" | "holiday" | "early";
   at: string;
 };
 export type State = {
