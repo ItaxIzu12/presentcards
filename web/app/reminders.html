@@ -125,7 +125,7 @@
             <i class="bell"></i>{{ senderDown() ? "Geplant, der Versand steht gerade still" : "Geplant" }}
           </p>
         </div>
-        @if (r.reminderDirty()) {
+        @if (r.timeDirty()) {
           <p class="hint after">
             Dieser Termin gilt noch mit deinen gespeicherten Einstellungen. Den
             neuen siehst du nach dem Speichern.

@@ -409,6 +409,7 @@ class PublicLoginSecurityTests(TestCase):
         response = self.browser.get('/api/state', secure=True)
         self.assertEqual(response.json()['people'], [])
         self.assertEqual(response.json()['user'], '')
+        self.assertEqual(response.json()['holidays'], [])
         self.assertIn('no-store', response['Cache-Control'])
         for operation in ('save', 'delete', 'revoke', 'device', 'sync', 'disable', 'logout'):
             self.assertEqual(self.post(operation, {'id': self.person.pk}, self.headers()).status_code, 401)
@@ -420,6 +421,7 @@ class PublicLoginSecurityTests(TestCase):
         response = self.post('login', {'username': 'owner', 'password': 'Test-only-long-password-42!'}, headers)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()['people'][0]['name'], 'Private birthday')
+        self.assertEqual({'kind', 'region', 'date'}, set(response.json()['holidays'][0]))
         cookie = response.cookies[settings.SESSION_COOKIE_NAME]
         self.assertTrue(cookie['secure'])
         self.assertTrue(cookie['httponly'])

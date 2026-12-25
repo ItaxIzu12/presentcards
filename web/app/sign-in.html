@@ -1,99 +1,99 @@
 <div class="welcome" [class.invited]="app.invite">
-<div class="welcome-text">
-  <h1>{{ app.invite ? "Willkommen bei Sealday" : "Für die Menschen, die dir wichtig sind." }}</h1>
-  <p>
-    @if (app.invite) {
-      Leg dir ein Konto an und trag den ersten Geburtstag ein. Sealday erinnert
-      dich, und du verschickst eine Karte mit deinen eigenen Worten.
-    } @else {
-      Sealday erinnert dich an Geburtstage und besondere Tage. Aus deinen
-      Worten wird eine Karte im Umschlag, die sich erst am richtigen Tag
-      öffnen lässt.
-    }
-  </p>
-  <div class="next-mail envelope blank bordeaux" aria-hidden="true">
-    <span class="mail">
-      <span class="mail-back"></span>
-      <span class="mail-pocket"></span>
-      <span class="mail-flap"></span>
-      <span class="mail-seal">S</span>
-    </span>
+  <div class="welcome-text">
+    <h1>{{ app.invite ? "Willkommen bei Sealday" : "Für die Menschen, die dir wichtig sind." }}</h1>
+    <p>
+      @if (app.invite) {
+        Leg dir ein Konto an und trag den ersten Geburtstag ein. Sealday erinnert
+        dich, und du verschickst eine Karte mit deinen eigenen Worten.
+      } @else {
+        Sealday erinnert dich an Geburtstage und besondere Tage. Aus deinen
+        Worten wird eine Karte im Umschlag, die sich erst am richtigen Tag
+        öffnen lässt.
+      }
+    </p>
+    <div class="next-mail envelope blank bordeaux" aria-hidden="true">
+      <span class="mail">
+        <span class="mail-back"></span>
+        <span class="mail-pocket"></span>
+        <span class="mail-flap"></span>
+        <span class="mail-seal">S</span>
+      </span>
+    </div>
   </div>
-</div>
-@if (app.invite) {
-  <form
-    class="login"
-    #signup="ngForm"
-    (ngSubmit)="signup.valid && register()"
-  >
-    <h2>Konto anlegen</h2>
-    <label
-      >Benutzername<input
-        autocomplete="username"
-        autocapitalize="off"
-        spellcheck="false"
-        name="newUser"
-        required
-        maxlength="150"
-        [(ngModel)]="username"
-        [disabled]="registering()"
-    /></label>
-    <label
-      >Passwort<input
-        type="password"
-        autocomplete="new-password"
-        name="newPassword"
-        required
-        minlength="12"
-        maxlength="256"
-        [(ngModel)]="password"
-        [disabled]="registering()"
-    /></label>
-    <label
-      >Passwort wiederholen<input
-        type="password"
-        autocomplete="new-password"
-        name="repeatPassword"
-        required
-        maxlength="256"
-        [(ngModel)]="repeat"
-        [disabled]="registering()"
-    /></label>
-    <small>Mindestens 12 Zeichen. Der Einladungslink gilt nur einmal.</small>
-    <button [disabled]="!signup.valid || registering()">
-      {{ registering() ? "Konto wird angelegt …" : "Konto anlegen" }}
-    </button>
-    <button type="button" class="light" (click)="leaveInvite()">
-      Ich habe schon ein Konto
-    </button>
-  </form>
-} @else {
-  <form
-    class="login"
-    #login="ngForm"
-    (ngSubmit)="login.valid && signIn()"
-  >
-    <h2>Anmelden</h2>
-    <label
-      >Benutzername<input
-        autocomplete="username"
-        name="user"
-        required
-        [(ngModel)]="username"
-    /></label>
-    <label
-      >Passwort<input
-        type="password"
-        autocomplete="current-password"
-        name="password"
-        required
-        [(ngModel)]="password" /></label
-    ><button [disabled]="!login.valid">Anmelden</button>
-    <small class="stat-note">Für die Statistik zählen wir an den Push-Dienst übergebene Erinnerungen sowie geteilte und geöffnete Karten, je Karte einmal. Die Zähler speichern keine Namen, Nachrichten oder Empfänger.</small>
-    <small class="legal-links">
-      <a href="/datenschutz.html">Datenschutz</a> ·
-      <a href="/impressum.html">Impressum</a>
-    </small>
-  </form>
-}
+  @if (app.invite) {
+    <form
+      class="login"
+      #signup="ngForm"
+      (ngSubmit)="signup.valid && register()"
+    >
+      <h2>Konto anlegen</h2>
+      <label
+        >Benutzername<input
+          autocomplete="username"
+          autocapitalize="off"
+          spellcheck="false"
+          name="newUser"
+          required
+          maxlength="150"
+          [(ngModel)]="username"
+          [disabled]="registering()"
+      /></label>
+      <label
+        >Passwort<input
+          type="password"
+          autocomplete="new-password"
+          name="newPassword"
+          required
+          minlength="12"
+          maxlength="256"
+          [(ngModel)]="password"
+          [disabled]="registering()"
+      /></label>
+      <label
+        >Passwort wiederholen<input
+          type="password"
+          autocomplete="new-password"
+          name="repeatPassword"
+          required
+          maxlength="256"
+          [(ngModel)]="repeat"
+          [disabled]="registering()"
+      /></label>
+      <small>Mindestens 12 Zeichen. Der Einladungslink gilt nur einmal.</small>
+      <button [disabled]="!signup.valid || registering()">
+        {{ registering() ? "Konto wird angelegt …" : "Konto anlegen" }}
+      </button>
+      <button type="button" class="light" (click)="leaveInvite()">
+        Ich habe schon ein Konto
+      </button>
+    </form>
+  } @else {
+    <form
+      class="login"
+      #login="ngForm"
+      (ngSubmit)="login.valid && signIn()"
+    >
+      <h2>Anmelden</h2>
+      <label
+        >Benutzername<input
+          autocomplete="username"
+          name="user"
+          required
+          [(ngModel)]="username"
+      /></label>
+      <label
+        >Passwort<input
+          type="password"
+          autocomplete="current-password"
+          name="password"
+          required
+          [(ngModel)]="password" /></label
+      ><button [disabled]="!login.valid">Anmelden</button>
+      <small class="stat-note">Für die Statistik zählen wir an den Push-Dienst übergebene Erinnerungen sowie geteilte und geöffnete Karten, je Karte einmal. Die Zähler speichern keine Namen, Nachrichten oder Empfänger.</small>
+      <small class="legal-links">
+        <a href="/datenschutz.html">Datenschutz</a> ·
+        <a href="/impressum.html">Impressum</a>
+      </small>
+    </form>
+  }
 </div>

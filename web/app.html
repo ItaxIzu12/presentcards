@@ -6,7 +6,7 @@
 >
   <button class="skip-link" (click)="focusContent()">Zum Inhalt</button>
   <header>
-    <a class="brand" href="/" aria-label="Sealday Startseite"
+    <a class="brand" href="/" aria-label="Sealday Startseite" (click)="leaving() || $event.preventDefault()"
       ><img src="/logo.svg" width="36" height="36" alt="" /><strong
         >Sealday</strong
       ></a
@@ -55,7 +55,7 @@
           class="icon"
           aria-label="Abmelden"
           title="Abmelden"
-          (click)="request('logout', {})"
+          (click)="logout()"
         >
           <i class="logout"></i>
         </button>

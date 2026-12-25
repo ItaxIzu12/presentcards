@@ -30,6 +30,10 @@ export class ReminderSettings {
       this.showName !== this.savedShowName
     );
   }
+  /** Whether the next reminder would come at another time once this is saved. */
+  timeDirty() {
+    return this.hour !== this.savedHour || this.mode !== this.savedMode;
+  }
   discard() {
     this.hour = this.savedHour;
     this.mode = this.savedMode;
@@ -324,7 +328,7 @@ export class Reminders {
     });
     return day + ", " + at.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone }) + " Uhr";
   }
-  /** "Lena hat morgen Geburtstag.", "Übermorgen ist Weihnachten." */
+  /** "Lena hat morgen Geburtstag.", "In 2 Tagen ist Weihnachten." */
   private about(next: NextReminder, found: Found) {
     const { name, zone, occasion } = found;
     if (next.date) return name + " hat am " + longDay(next.date) + " Geburtstag.";

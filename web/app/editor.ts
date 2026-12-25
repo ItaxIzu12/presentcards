@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, HostListener, Input, OnInit, inject, viewChild } from "@angular/core";
+import { AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit, inject, viewChild } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
 import { choices, designName, rotate, upcoming } from "./designs";
@@ -17,7 +17,7 @@ import { ZoneField } from "./zone-field";
   imports: [FormsModule, Greeting, Library, Scene, Senders, ZoneField],
   templateUrl: "editor.html",
 })
-export class Editor implements OnInit, AfterViewInit {
+export class Editor implements OnInit, AfterViewInit, OnDestroy {
   app = inject(APP);
   @Input({ required: true }) p!: Person;
   earlyDays = [3, 7, 14]; // as in api/cards/early.py
@@ -38,21 +38,17 @@ export class Editor implements OnInit, AfterViewInit {
   ngOnInit() {
     this.writing = !!this.p.id;
     this.opened = JSON.stringify(this.p);
+    this.app.unsaved = () => JSON.stringify(this.p) !== this.opened;
+  }
+  ngOnDestroy() {
+    this.app.unsaved = () => false;
   }
   ngAfterViewInit() {
     this.title()?.nativeElement.focus({ preventScroll: true });
   }
 
-  // Leaving
-  private changed() {
-    return JSON.stringify(this.p) !== this.opened;
-  }
   close() {
-    if (!this.changed() || confirm("Änderungen verwerfen?")) this.app.back();
-  }
-  @HostListener("window:beforeunload", ["$event"])
-  keep(event: Event) {
-    if (this.changed()) event.preventDefault();
+    if (this.app.leaving()) this.app.back();
   }
   save() {
     if (!this.missing()) this.app.saveGreeting(this.p);

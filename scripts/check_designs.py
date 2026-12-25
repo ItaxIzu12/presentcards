@@ -130,7 +130,11 @@ def check(read):
     rotation = re.search(r"export type Rotation = ([^;]*);", read(TYPES))[1]
     if set(re.findall(r'"(\w+)"', rotation)) != {"fixed", *backend}:
         errors.append(f"Rotation in {TYPES} passt nicht zu den Zyklen")
-    for name, count in re.findall(r'<option value="(\w+)">[^<]*· (\d+) Motive', read(EDITOR)):
+    counts = re.findall(r'<option value="(\w+)">[^<]*, (\d+) Motive', read(EDITOR))
+    # A new wording must not switch this comparison off without a word.
+    if not counts:
+        errors.append(f"In {EDITOR} steht bei keiner Auswahl, wie viele Motive sie hat")
+    for name, count in counts:
         if int(count) != len(backend.get(name, [])):
             errors.append(f"Der Editor nennt {count} Motive für „{name}“, es sind {len(backend.get(name, []))}")
     occasion = {theme for _, designs in constants(read(OCCASIONS))["KINDS"].values() for theme in designs}

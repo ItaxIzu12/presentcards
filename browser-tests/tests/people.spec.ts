@@ -86,6 +86,9 @@ test("Vorschau zeigt, was die Karte gerade kann", async ({ page }) => {
   const menu = sheet.getByRole("button", { name: "Weitere Optionen" });
   await menu.click();
   await expect(sheet.getByRole("button", { name: "Löschen" })).toBeVisible();
+  // The actions come after their button, so Tab leads into the menu.
+  expect(await menu.evaluate((e) => !!(e.compareDocumentPosition(e.parentElement!.querySelector(".options-menu")!)
+    & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   await page.keyboard.press("Escape");
   await expect(sheet.getByRole("button", { name: "Löschen" })).toHaveCount(0);
   await expect(menu).toBeFocused();
@@ -114,3 +117,50 @@ test("Hinweis auf Erinnerungen lässt sich auf diesem Gerät abstellen", async (
   await expect(page.getByRole("button", { name: "Abmelden" })).toBeVisible();
   await expect(hint).toHaveCount(0);
 });
+
+test("Abmelden und Startseite fragen nach, solange etwas ungespeichert ist", async ({ page }) => {
+  await signIn(page, seed());
+  await page.getByRole("button", { name: "Person hinzufügen" }).click();
+  const name = page.getByLabel("Name", { exact: true });
+  await name.fill("Aylin Beispiel");
+  const asked: string[] = [];
+  page.on("dialog", (d) => (asked.push(d.message()), d.dismiss()));
+  await page.getByRole("button", { name: "Abmelden" }).click();
+  await page.getByRole("link", { name: "Sealday Startseite" }).click();
+  await expect(name).toHaveValue("Aylin Beispiel");
+  expect(asked).toEqual(["Änderungen verwerfen?", "Änderungen verwerfen?"]);
+});
+
+// The dates are invented in the answer of the server, the clock in the browser.
+for (const [zone, start] of [["Pacific/Kiritimati", "2027-01-20T00:00:00+14:00"], ["Pacific/Pago_Pago", "2027-01-20T00:00:00-11:00"]])
+  test("Karte öffnet und schließt auf die Minute: " + zone, async ({ page }) => {
+    const begin = Date.parse(start!), end = begin + 86460000;
+    await page.route("**/api/state", async (route) => {
+      const response = await route.fetch();
+      const json = await response.json();
+      if (json.people[0])
+        Object.assign(json.people[0], { zone, day: 20, month: 1, start, expires: new Date(end).toISOString() });
+      await route.fulfill({ json });
+    });
+    const account = seed({ people: [{ name: "Lena Beispiel", inDays: 3, zone }] });
+    await signIn(page, account);
+    const sheet = page.getByRole("dialog");
+    const at = async (time: number) => {
+      await page.clock.setFixedTime(new Date(time));
+      await page.goto("about:blank");
+      await page.goto("/#person/" + account.people[0].id);
+    };
+    const share = sheet.getByRole("button", { name: "Karte teilen" });
+    await at(begin - 1000);
+    await expect(sheet).toContainText("Noch verschlossen");
+    await expect(share).toHaveCount(0);
+    await at(begin);
+    await expect(sheet).toContainText("Jetzt geöffnet, noch 24 Stunden");
+    await expect(share).toBeVisible();
+    await at(end - 1000);
+    await expect(sheet).toContainText("noch 1 Minute");
+    await at(end);
+    await expect(sheet).toContainText("Abgelaufen");
+    await expect(sheet).toContainText("Geburtstag am 20. Januar, vorbei");
+    await expect(share).toHaveCount(0);
+  });

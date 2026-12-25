@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, HostListener, Input, OnInit, inject, signal, viewChild } from "@angular/core";
+import { AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit, inject, signal, viewChild } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
@@ -77,7 +77,7 @@ function suggestion(d: OccasionDraft): Text {
   imports: [FormsModule, NgTemplateOutlet, Greeting, Library, Scene, Senders, ZoneField],
   templateUrl: "occasion-editor.html",
 })
-export class OccasionEditor implements OnInit, AfterViewInit {
+export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
   app = inject(APP);
   @Input({ required: true }) d!: OccasionDraft;
   categories = categories;
@@ -103,7 +103,11 @@ export class OccasionEditor implements OnInit, AfterViewInit {
       };
     else this.suggestVoice();
     this.opened = JSON.stringify(this.d);
+    this.app.unsaved = () => JSON.stringify(this.d) !== this.opened;
     this.saved = this.d.id ? this.d.kind : null;
+  }
+  ngOnDestroy() {
+    this.app.unsaved = () => false;
   }
   private title = viewChild<ElementRef<HTMLElement>>("title");
   ngAfterViewInit() {
@@ -264,6 +268,7 @@ export class OccasionEditor implements OnInit, AfterViewInit {
     const dates = this.kind().dates;
     if (dates === "once") d.year ??= new Date().getFullYear();
     else if (dates !== "either") d.year = null;
+    if (this.chosenDate()) this.fitDay();
     if (!this.labelled()) d.label = "";
     d.region = kind === "fathersday" ? "de" : "";
     // Cards for the new year fit the turn of the year as they are.
@@ -341,15 +346,8 @@ export class OccasionEditor implements OnInit, AfterViewInit {
     this.leave();
     this.app.info.set("Anlass gespeichert.");
   }
-  private changed() {
-    return JSON.stringify(this.d) !== this.opened;
-  }
-  @HostListener("window:beforeunload", ["$event"])
-  keep(event: Event) {
-    if (this.changed()) event.preventDefault();
-  }
   close() {
-    if (!this.changed() || confirm("Änderungen an diesem Anlass verwerfen?")) this.leave();
+    if (this.app.leaving()) this.leave();
   }
   private leave() {
     this.app.occasionDraft.set(null);
