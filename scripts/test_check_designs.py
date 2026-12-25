@@ -46,7 +46,9 @@ class DesignCheckTests(unittest.TestCase):
         self.assertIn("keine Farben", self.problems((c.STYLES, "\n.marble {\n", "\n.marmor {\n")))
 
     def test_editor_and_type(self):
-        self.assertIn("Der Editor nennt 8", self.problems((c.EDITOR, "· 7 Motive", "· 8 Motive")))
+        self.assertIn("Der Editor nennt 8", self.problems((c.EDITOR, ", 7 Motive", ", 8 Motive")))
+        self.assertIn("bei keiner Auswahl", self.problems(
+            (c.EDITOR, ", 7 Motive", ""), (c.EDITOR, ", 12 Motive", "")))
         self.assertIn("Rotation", self.problems((c.TYPES, ' | "all2"', "")))
 
     def test_every_card_has_its_scene(self):

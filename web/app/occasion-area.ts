@@ -68,7 +68,7 @@ export class OccasionArea implements OnInit {
     const when = this.app.when(this.dated(e.cards[0]));
     if (e.cards[0].occasion.label) return when + ": " + e.title;
     const title = kindOf(e.kind).short ?? e.title;
-    return when.startsWith("Noch") ? title + ", " + inline(when) : when + " ist " + title;
+    return /^(Noch|Vorbei)/.test(when) ? title + ", " + inline(when) : when + " ist " + title;
   }
   date(c: Addressed, options: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) {
     return new Date(c.occasion.start).toLocaleDateString("de-DE", { timeZone: c.zone, ...options });

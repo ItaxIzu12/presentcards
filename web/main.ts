@@ -55,6 +55,9 @@ export class App {
           if (this.info() === text) this.info.set("");
         }, this.toastLife());
     });
+    addEventListener("beforeunload", (e) => {
+      if (this.unsaved()) e.preventDefault();
+    });
     addEventListener("hashchange", () => location.reload());
     addEventListener("pageshow", (e) => {
       if (e.persisted) location.reload();
@@ -103,16 +106,14 @@ export class App {
   }
 
   /**
-   * Whether to point at the reminders: this device has none, and nobody has
-   * said that it should stay that way.
+   * Whether to point at the reminders: this account gets none on this device,
+   * and nobody has said that it should stay that way.
    */
-  silent = signal(this.isSilent());
-  private isSilent() {
-    return !localStorage.getItem("push") && !localStorage.getItem("no-push");
+  silent() {
+    return localStorage.getItem("push") !== this.state()?.user && !localStorage.getItem("no-push");
   }
   staySilent() {
     localStorage.setItem("no-push", "1");
-    this.silent.set(false);
   }
 
   // Navigation. View state lives here so it survives the editor and
@@ -141,7 +142,6 @@ export class App {
   }
   switchTab(i: number) {
     this.tab = i;
-    this.silent.set(this.isSilent());
     history.replaceState(null, "", i === 5 ? "/#occasions" : "/");
     this.info.set("");
     this.error.set("");
@@ -157,6 +157,18 @@ export class App {
     if (this.edit) this.settle();
     this.edit = null;
     window.scrollTo(0, 0);
+  }
+
+  /** Set by the open editor: whether it holds something that is not saved. */
+  unsaved = () => false;
+  /** Everything that leaves an editor asks here first. iPhones never fire "beforeunload". */
+  leaving() {
+    if (this.unsaved() && !confirm("Änderungen verwerfen?")) return false;
+    this.unsaved = () => false;
+    return true;
+  }
+  logout() {
+    if (this.leaving()) this.request("logout", {});
   }
 
   /** An editor has closed, and with it the focused element: go on at the content. */

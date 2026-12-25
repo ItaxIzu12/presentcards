@@ -60,6 +60,13 @@ test("Erinnerungen einschalten, ändern und ausschalten", async ({ page }) => {
   const preview = page.getByRole("group", { name: "Vorschau der Benachrichtigung" });
   await expect(preview).toContainText("Heute hat jemand Geburtstag. Die Karte ist bereit.");
 
+  // Showing names changes the text, not the time.
+  await page.getByLabel("Namen in Benachrichtigungen anzeigen").check();
+  await expect(preview).toContainText("Nora Beispiel hat heute Geburtstag.");
+  await expect(page.getByText("Nicht gespeichert")).toBeVisible();
+  await expect(next).not.toContainText("gilt noch mit");
+  await page.getByLabel("Namen in Benachrichtigungen anzeigen").uncheck();
+
   await page.getByRole("button", { name: "20:00" }).click();
   await expect(page.getByText("Nicht gespeichert")).toBeVisible();
   // The date still follows the saved hour, and says so.

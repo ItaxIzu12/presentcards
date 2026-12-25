@@ -195,6 +195,12 @@ dialog:focus {
   border-radius: 0 0 16px 16px;
   background: var(--paper);
 }
+/* A phone held sideways has no room to give away. */
+@media (max-height: 480px) {
+  .editor > .actions {
+    position: static;
+  }
+}
 .missing-hint {
   flex: 1 1 200px;
   font-size: 14px;
@@ -232,6 +238,7 @@ html:has(form.editor) {
   font-size: 14px;
 }
 .sheet-head h2 {
+  hyphens: auto;
   overflow-wrap: anywhere;
 }
 .card-status {

@@ -44,7 +44,7 @@ export class Overview {
       .sort((a, b) => Date.parse(a.start!) - Date.parse(b.start!));
     const open = people.filter((p) => app.active(p));
     if (open.length) return open;
-    const next = people[0];
+    const next = people.find((p) => app.now() < Date.parse(p.expires!)) ?? people[0];
     return people.filter((p) => p.day === next.day && p.month === next.month);
   }
   headline() {
@@ -53,8 +53,10 @@ export class Overview {
       people.length > 3
         ? people.length + " Personen"
         : new Intl.ListFormat("de-DE").format(people.map((p) => p.name));
+    const when = this.app.when(people[0]);
+    if (when === "Vorbei") return names + (people.length === 1 ? " hatte" : " hatten") + " Geburtstag";
     return (
-      this.app.when(people[0]) +
+      when +
       (people.length === 1 ? " hat " : " haben ") +
       names +
       " Geburtstag"

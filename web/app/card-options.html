@@ -1,4 +1,16 @@
 <div class="card-options">
+  <button
+    #button
+    type="button"
+    class="light icon"
+    aria-label="Weitere Optionen"
+    title="Weitere Optionen"
+    aria-controls="card-options"
+    [attr.aria-expanded]="open()"
+    (click)="open.set(!open())"
+  >
+    <i class="ellipsis"></i>
+  </button>
   @if (open()) {
     <div class="options-menu" id="card-options" role="group" aria-label="Weitere Optionen">
       @if (renewable) {
@@ -12,16 +24,4 @@
       </button>
     </div>
   }
-  <button
-    #button
-    type="button"
-    class="light icon"
-    aria-label="Weitere Optionen"
-    title="Weitere Optionen"
-    aria-controls="card-options"
-    [attr.aria-expanded]="open()"
-    (click)="open.set(!open())"
-  >
-    <i class="ellipsis"></i>
-  </button>
 </div>

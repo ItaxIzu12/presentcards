@@ -100,8 +100,10 @@ export function lastHour(p: Dated) {
   return time === "00:01" ? "" : time + "\u00a0Uhr";
 }
 
-/** "Heute", "Morgen" or "In n Tagen", counted in the person's time zone. */
+/** "Heute", "Morgen", "In n Tagen" or "Vorbei", counted in the person's time zone. */
 export function whenLabel(p: Dated, now: number) {
+  // Until the server names the next year, for example while offline.
+  if (now >= Date.parse(p.expires!)) return "Vorbei";
   const day = (t: number) =>
     Date.parse(new Date(t).toLocaleDateString("sv-SE", { timeZone: p.zone }));
   const n = Math.round((day(Date.parse(p.start!)) - day(now)) / 86400000);

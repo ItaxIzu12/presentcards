@@ -95,12 +95,12 @@
               [ngModel]="p.rotation"
               (ngModelChange)="rotate(p, $event)"
             >
-              <option value="luxury2">Jedes Jahr ein anderes von 7 Motiven</option>
-              <option value="all2">Jedes Jahr ein anderes von 12 Motiven</option>
+              <option value="luxury2">Wechselnd, 7 Motive</option>
+              <option value="all2">Wechselnd, 12 Motive</option>
               <option value="fixed">Immer dasselbe Motiv</option>
               @if (p.rotation === "luxury" || p.rotation === "all") {
                 <option [value]="p.rotation">
-                  Bisherige Auswahl mit {{ p.rotation === "luxury" ? "4" : "9" }} Motiven
+                  Wie bisher, {{ p.rotation === "luxury" ? "4" : "9" }} Motive
                 </option>
               }
             </select></label
