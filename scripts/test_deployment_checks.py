@@ -6,6 +6,8 @@ import subprocess
 import sys
 import unittest
 
+import check_domain
+
 SCRIPTS = Path(__file__).resolve().parent
 HOST = "server.example.ts.net"
 
@@ -84,6 +86,38 @@ class DeploymentChecks(unittest.TestCase):
             bad = copy.deepcopy(services)
             mutate(bad)
             self.assertNotEqual(self.run_check("check_private_config.py", {"services": bad}).returncode, 0)
+
+    def test_own_domain_shows_nothing_but_the_cards(self):
+        services = {name: {} for name in ("db", "worker", "migrate")}
+        services.update({
+            "api": {"environment": {"DJANGO_SETTINGS_MODULE": "private_settings"}},
+            "public-api": {"environment": {"DJANGO_SETTINGS_MODULE": "public_settings",
+                                           "PUBLIC_CARD_ORIGIN": "https://karten.example.org",
+                                           "PUBLIC_CARD_OLD_ORIGINS": f"https://{HOST}:8443"}},
+            "web": {"ports": [{"host_ip": "127.0.0.1", "published": "8080", "target": 80}]},
+            "public-web": {"ports": [{"host_ip": "127.0.0.1", "published": "8083", "target": 80}],
+                           "volumes": [{"target": "/etc/caddy/Caddyfile", "source": "/app/web/Caddyfile.public", "read_only": True}]},
+            "edge": {"environment": {"CARD_DOMAIN": "karten.example.org"},
+                     "ports": [{"host_ip": "192.0.2.10", "published": str(n), "target": n} for n in (80, 443)],
+                     "volumes": [{"target": "/etc/caddy/Caddyfile", "source": "/app/web/Caddyfile.domain", "read_only": True}]},
+        })
+        self.assertEqual(self.run_check("check_private_config.py", {"services": services}).returncode, 0)
+        for mutate in (
+            lambda s: s["edge"]["ports"].append({"host_ip": "192.0.2.10", "published": "8080", "target": 80}),
+            lambda s: s["edge"]["volumes"][0].update(source="/app/web/Caddyfile"),
+            lambda s: s["edge"].update(volumes=[]),
+            lambda s: s["edge"]["environment"].update(CARD_DOMAIN=""),
+            lambda s: s["edge"]["environment"].update(CARD_DOMAIN="andere.example.org"),
+            lambda s: s["web"]["ports"][0].update(host_ip="192.0.2.10"),
+        ):
+            bad = copy.deepcopy(services)
+            mutate(bad)
+            self.assertNotEqual(self.run_check("check_private_config.py", {"services": bad}).returncode, 0)
+
+    def test_domain_check_knows_unreachable_addresses(self):
+        for addresses, problems in ((["8.8.8.8"], 0), (["192.168.1.20"], 1), (["100.64.1.2"], 1),
+                                    (["2001:4860:4860::8888"], 1), (["8.8.8.8", "2001:4860:4860::8888"], 0)):
+            self.assertEqual(len(check_domain.judge_addresses(addresses)[0]), problems, addresses)
 
     def staging(self):
         app = {"environment": {"DJANGO_SETTINGS_MODULE": "staging_settings"}}

@@ -31,8 +31,9 @@ docker build -q -t presentcards-web-test ./web >/dev/null
 docker run --rm presentcards-test python init.py localhost test@example.com > "$dir/app/.env"
 {
   echo "COMPOSE_PROJECT_NAME=$name"
-  echo "COMPOSE_PROFILES=public-cards"
+  echo "COMPOSE_PROFILES=public-cards,own-domain"
   echo "PUBLIC_CARD_ORIGIN=https://localhost:18444"
+  echo "CARD_DOMAIN=localhost"
 } >> "$dir/app/.env"
 # The private web server as an existing installation has it.
 mkdir "$dir/app/.private"
@@ -58,6 +59,7 @@ services:
     ports: !reset []
     volumes: ["./.private/Caddyfile:/etc/caddy/Caddyfile:ro"]
   public-web: {image: presentcards-web-test, ports: !reset []}
+  edge: {image: presentcards-web-test, ports: !reset []}
 EOF
 echo "test-passphrase-$name" > "$dir/etc/passphrase"
 cat > "$dir/etc/config" <<EOF
@@ -81,9 +83,9 @@ sql() { dc exec -T db psql -U postgres -d cards -tAc "$1"; }
 manage() { dc run --rm --no-deps -T migrate python -m django "$@" < /dev/null; }
 
 echo "== Start mit Health-Checks"
-dc up -d --no-build --wait --wait-timeout 150 db api worker web public-api public-web >/dev/null 2>&1 \
+dc up -d --no-build --wait --wait-timeout 150 db api worker web public-api public-web edge >/dev/null 2>&1 \
   || { dc ps -a; dc logs --tail 20; fail "Nicht alle Dienste wurden healthy"; }
-ok "alle sechs Dienste sind healthy"
+ok "alle sieben Dienste sind healthy"
 sql "INSERT INTO auth_user (id,username,password,is_superuser,is_staff,is_active,first_name,last_name,email,date_joined)
        VALUES (1,'test','!',false,false,true,'','','',now());
      INSERT INTO cards_person (id,owner_id,name,day,month,zone,theme,rotation,headline,message,salt)
@@ -113,6 +115,61 @@ ok "selbst gesetztes X-Real-IP zählt nicht"
 ok "ein anderer Besucher ist davon nicht betroffen"
 [ "$(visit public-web /api/card "198.51.100.N, 203.0.113.3" x 32)" -ge 2 ] || fail "vorangestellte Adressen umgehen das Limit"
 ok "nur die zuletzt angehängte Adresse zählt"
+
+echo "== Karten unter eigener Domain"
+# Caddy makes its own certificate for "localhost". A real one needs a domain.
+cat > "$dir/etc/edge.py" <<'EOF'
+import http.client, socket, ssl, sys
+def ask(method, path, host="localhost", **headers):
+    context = ssl._create_unverified_context()
+    c = http.client.HTTPSConnection("edge", 443, timeout=10, context=context)
+    c.sock = context.wrap_socket(socket.create_connection(("edge", 443), 10), server_hostname="localhost")
+    c.request(method, path, "{}" if method == "POST" else None, {"Host": host, "Content-Type": "application/json", **headers})
+    r = c.getresponse()
+    return r.status, r.read(), r.headers
+status, body, headers = ask("GET", "/")
+assert status == 200 and b'data-public-card="true"' in body, status
+assert headers.get_all("Strict-Transport-Security") == ["max-age=86400"], headers
+assert ask("GET", "/api/csrf")[2].get_all("Strict-Transport-Security") == ["max-age=86400"]
+for path in ("/api/state", "/api/login", "/api/admin/users", "/api/account/export", "/api/push-receipt", "/app.js", "/sw.js"):
+    for method in ("GET", "POST"):
+        assert ask(method, path)[0] == 404, (method, path)
+c = http.client.HTTPConnection("edge", 80, timeout=10)
+c.request("GET", "/", headers={"Host": "localhost"})
+r = c.getresponse()
+assert r.status == 308 and r.headers["Location"].startswith("https://localhost"), r.status
+# Whatever a visitor claims about the own address, all requests count together.
+codes = [ask("POST", "/api/card", **{"X-Forwarded-For": f"198.51.100.{n}", "X-Real-IP": f"198.51.100.{n}"})[0] for n in range(32)]
+assert codes.count(429) >= 2, codes
+EOF
+fresh_minute
+dc exec -T api python - < "$dir/etc/edge.py" || fail "Karten unter eigener Domain"
+ok "nur Karten, HTTPS erzwungen, Limits je Besucher"
+
+echo "== Eigene Datenbankrolle"
+role() { dc exec -T public-api python -c 'import django; django.setup()
+from django.db import connection
+c = connection.cursor(); c.execute("SELECT current_user"); print(c.fetchone()[0])'; }
+[ "$(role)" = cards_public ] || fail "neue Installation ohne eigene Rolle"
+# As an installation from before: no password in .env and no such role.
+sed -i.bak '/^PUBLIC_DB_PASSWORD=/d' "$dir/app/.env" && rm "$dir/app/.env.bak"
+sql "DROP OWNED BY cards_public; DROP ROLE cards_public" >/dev/null
+dc up -d --no-deps --no-build --wait public-api >/dev/null 2>&1 || fail "läuft ohne eigene Rolle nicht"
+[ "$(role)" = cards ] || fail "Ausgangslage falsch"
+ok "ohne neue Einstellung läuft alles wie bisher"
+out=$(tools bash scripts/enable-public-db-role.sh 2>&1) || { echo "$out"; fail "enable-public-db-role.sh"; }
+[ "$(role)" = cards_public ] || { echo "$out"; fail "Rolle nicht umgestellt"; }
+case "$out" in *"$(sed -n 's/^PUBLIC_DB_PASSWORD=//p' "$dir/app/.env")"*) fail "Passwort ausgegeben" ;; esac
+tools bash scripts/enable-public-db-role.sh | grep -q "schon eingerichtet" || fail "zweiter Aufruf"
+# A role that cannot sign in must not take the cards offline.
+sql "ALTER ROLE cards_public CONNECTION LIMIT 0" >/dev/null
+sed -i.bak '/^PUBLIC_DB_PASSWORD=/d' "$dir/app/.env" && rm "$dir/app/.env.bak"
+tools bash scripts/enable-public-db-role.sh >/dev/null 2>&1 && fail "Fehler nicht bemerkt"
+grep -q PUBLIC_DB_PASSWORD "$dir/app/.env" && fail "Einstellung nach Abbruch nicht zurückgesetzt"
+[ "$(role)" = cards ] || fail "Kartendienst nach Abbruch gestört"
+sql "ALTER ROLE cards_public CONNECTION LIMIT -1" >/dev/null
+tools bash scripts/enable-public-db-role.sh >/dev/null 2>&1 || fail "dritter Aufruf"
+ok "Umstellung geprüft, bei einem Fehler gilt wieder die gemeinsame Rolle"
 
 echo "== Umstellung der privaten Caddyfile"
 fresh_minute
@@ -210,6 +267,9 @@ out=$(echo WIEDERHERSTELLEN | tools bash scripts/restore-backup.sh --live "$dir/
 manage migrate --check >/dev/null 2>&1 || fail "Die Datenbank passt nicht zur installierten Version"
 [ "$(sql "SELECT tableowner FROM pg_tables WHERE tablename = 'cards_person'")" = cards ] || fail "falscher Besitzer"
 tools sh -c "ls $dir/backups/sealday-*.tar.gpg" >/dev/null || fail "Der Stand davor wurde nicht gesichert"
-dc up -d --no-build --wait --wait-timeout 150 api worker web public-api public-web >/dev/null 2>&1 || fail "Dienste nach der Wiederherstellung nicht healthy"
-ok "Daten zurück, Schema aktuell, Dienste healthy, voriger Stand gesichert"
+dc up -d --no-build --wait --wait-timeout 150 api worker web public-api public-web edge >/dev/null 2>&1 || fail "Dienste nach der Wiederherstellung nicht healthy"
+[ "$(role)" = cards_public ] || fail "Kartendienst ohne eigene Rolle"
+[ "$(sql "SELECT has_table_privilege('cards_public', 'cards_person', 'SELECT') AND NOT has_any_column_privilege('cards_public', 'cards_device', 'SELECT')")" = t ] \
+  || fail "Rechte nach der Wiederherstellung falsch"
+ok "Daten zurück, Rechte gesetzt, Schema aktuell, Dienste healthy, voriger Stand gesichert"
 echo "Betriebstest bestanden."

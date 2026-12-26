@@ -111,10 +111,10 @@ Behoben heißt: im Code auf `main`. Auf dem GEEKOM läuft seit dem 23.12.2026 ei
 | R1 | Hinter Tailscale Funnel teilten sich alle Besucher eine IP. 120 Anfragen und 5 Anmeldungen pro Minute galten für alle zusammen | **Behoben** in `cards/limit.py` und `Caddyfile.public`. Für die Anmeldeseite muss auf dem Server einmal `scripts/enable-visitor-limits.sh` laufen |
 | R2 | Nutzer konnten ihr Passwort nicht selbst ändern, ihr Konto nicht löschen und ihre Daten nicht exportieren | **Behoben** mit `cards/own_account.py` und dem Bereich „Mein Konto“. `test_deleting_leaves_no_row_in_any_table` vergleicht alle Tabellen |
 | R3 | Kein zweiter Faktor, obwohl die Anmeldung öffentlich erreichbar sein kann | wird mit privaten Notizen wichtiger |
-| R4 | `public-api` nutzt dieselbe Datenbankrolle wie die Verwaltung | Trennung nur über Routen und Prozesse |
+| R4 | `public-api` nutzte dieselbe Datenbankrolle wie die Verwaltung | **Behoben** mit der Rolle `cards_public`, Rechte in `cards/public_role.py`. Bestehende Installationen brauchen einmal `scripts/enable-public-db-role.sh`. Den `SECRET_KEY` kennt der Dienst weiter, er prüft damit die Links |
 | R5 | Der Push-Versand läuft nacheinander mit 10 s Zeitlimit | reicht für den aktuellen Umfang. Bei vielen gleichzeitigen Erinnerungen und langsamem Push-Dienst kommen die hinteren später |
 | R6 | Für die Oberfläche gab es keine automatischen Tests, nur Typprüfung und Build | **Behoben** mit `browser-tests/` (Chromium und WebKit, echtes Backend, simulierter Push). Nicht abgedeckt: Installation als App, echter Push, Screenreader |
-| R7 | Basisimages und Angular sind nur auf Haupt- bzw. Nebenversion festgelegt | Images ändern sich zwischen zwei Builds; `package-lock.json` hält die npm-Pakete fest |
+| R7 | Basisimages und Angular sind nur auf Haupt- bzw. Nebenversion festgelegt | Images ändern sich zwischen zwei Builds; `package-lock.json` hält die npm-Pakete fest. Seit 26.12.2026 holen die Update-Befehle sie mit `--pull` neu, `scripts/scan_images.sh` prüft sie von Hand |
 | R8 | `compose.override.yaml` und `.private/` standen nur in `.git/info/exclude` des Servers | **Behoben:** beide stehen in `.gitignore` |
 | R9 | Echte Zustellung auf iPhone und Android ist nur von Hand prüfbar | Der Betreiber hat den Gerätetest am 22.12.2026 als bestanden gemeldet. Einzelergebnisse der 18 Abläufe in `GERAETETEST.md` fehlen |
 | R10 | Ein Heimserver ohne Ersatz: SSD, Strom und Internet sind einzelne Ausfallpunkte. Fällt er ganz aus, meldet das niemand | Folgen und Abhilfe in [BETRIEB.md](BETRIEB.md) |

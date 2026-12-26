@@ -105,6 +105,10 @@ assert "no-store" in headers.get("Cache-Control", "")
 assert headers.get("Referrer-Policy") == "no-referrer"
 assert guest.request("/api/card", {"link": link})[0] == 403
 assert guest.request("/api/card", {"link": link}, headers={**auth_headers, "Origin": "https://evil.example"})[0] == 403
+# Links sent before a move name the old address. It still opens them, no other does.
+for host, expected in (("old.example.com:8443", 200), ("evil.example", 403)):
+    moved = {**auth_headers, "Host": host, "Origin": "https://" + host}
+    assert guest.request("/api/card", {"link": link}, headers=moved)[0] == expected, host
 
 person.salt = uuid.uuid4()
 person.save(update_fields=["salt"])

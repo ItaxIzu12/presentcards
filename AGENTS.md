@@ -12,6 +12,7 @@ sh test.sh                            # Django, PostgreSQL, Caddy, öffentliches
 sh browser-tests/run.sh               # Oberfläche in Chromium und WebKit, Barrieren (braucht Docker)
 sh scripts/test_operations.sh         # Health-Checks, Überwachung, Sicherung, Wiederherstellung (braucht Docker)
 sh scripts/test_staging.sh            # Testumgebung, getrennt von der echten App (braucht Docker)
+sh scripts/scan_images.sh              # Bekannte Schwachstellen, von Hand (braucht Docker und Internet)
 python3 scripts/check_wishes.py       # Kartentexte
 python3 scripts/check_designs.py      # Motive und Zyklen in Backend und Frontend
 shellcheck -S warning scripts/*.sh setup.sh test.sh db-init.sh browser-tests/run.sh staging/web.sh
@@ -42,7 +43,7 @@ Die CI führt dieselben Prüfungen bei Pull Requests und auf `main` aus.
 - Fälligkeit und Gültigkeit nur in `calendar.py` und `reminders.py` berechnen. Keine zweite Rechnung im Frontend.
 - Neue Bereiche bekommen ein eigenes Modul und einen eigenen Pfad vor `api/<str:op>`. `action()` in `views.py` nicht weiter vergrößern.
 - Neue Routen und Aktionen in `test_isolation.py` eintragen.
-- Neue Routen sind privat. Öffentlich werden sie nur zusammen in `public_urls.py`, `Caddyfile.public` und `scripts/test_public_gateway.py`. Dateien, die eine Karte braucht, ebenfalls dort freigeben.
+- Neue Routen sind privat. Öffentlich werden sie nur zusammen in `public_urls.py`, `Caddyfile.public` und `scripts/test_public_gateway.py`. Dateien, die eine Karte braucht, ebenfalls dort freigeben, Tabellen in `public_role.py`.
 - Neue private Felder in `show()` nur im Zweig `private`.
 - Keine Namen, Texte, Push-Adressen, Schlüssel oder Kartenlinks protokollieren.
 - Migrationen nur ergänzend, mit `null=True` oder `db_default`, damit die vorige Version nach einem Rückweg weiter schreiben kann. Veröffentlichte Migrationen nicht mehr ändern.

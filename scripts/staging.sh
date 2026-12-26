@@ -52,7 +52,7 @@ create_env() {
   docker_ build -q -t sealday-staging-init ./api >/dev/null
   # Fresh keys: a card link or push subscription from here is worthless there.
   docker_ run --rm sealday-staging-init python init.py "$host" staging@example.com > "$tmp"
-  [ "$(wc -l < "$tmp")" -eq 7 ] || { rm -f "$tmp"; fail "Die Schlüssel ließen sich nicht erzeugen."; }
+  [ "$(wc -l < "$tmp")" -eq 8 ] || { rm -f "$tmp"; fail "Die Schlüssel ließen sich nicht erzeugen."; }
   {
     echo "SEALDAY_STAGING=1"
     cat "$tmp"

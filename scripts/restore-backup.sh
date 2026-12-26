@@ -103,7 +103,9 @@ fi
 # would leave tables of a newer version behind, and its migrations would fail.
 {
   echo 'DROP SCHEMA public CASCADE; CREATE SCHEMA public; GRANT USAGE ON SCHEMA public TO PUBLIC;'
-  docker compose exec -T db pg_restore -f - < "$dump"
+  # Rights are set anew by the migration below. The dump may name a role that
+  # does not exist on this server.
+  docker compose exec -T db pg_restore --no-privileges -f - < "$dump"
 } > "$work/restore.sql" || fail "Der Dump lässt sich nicht lesen, nichts verändert"
 
 # Stop only the app services that actually run; the database stays up.

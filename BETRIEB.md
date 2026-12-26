@@ -60,7 +60,7 @@ Für den Rückweg die genannte Kopie über `.private/Caddyfile` kopieren und `su
 | alle fünf Minuten, automatisch | Prüfung des Zustands |
 | monatlich, automatisch | Probe-Wiederherstellung |
 | wöchentlich | `sudo python3 scripts/check_health.py` ansehen, solange keine Benachrichtigung eingerichtet ist |
-| monatlich | Sicherung an einen anderen Ort kopieren ([BACKUP.md](BACKUP.md)), Ubuntu-Updates einspielen, Images neu bauen |
+| monatlich | Sicherung an einen anderen Ort kopieren ([BACKUP.md](BACKUP.md)), Ubuntu-Updates einspielen, Images neu bauen (siehe unten), auf dem Entwicklungsrechner `sh scripts/scan_images.sh` |
 | jährlich | Wiederherstellung auf einem anderen Rechner durchspielen, mit der Passphrase aus dem Passwortmanager |
 
 ## Zustand ansehen
@@ -84,6 +84,22 @@ Protokolle enthalten Zeitpunkt, Funktion, Statuscode und bei Fehlern die Stelle 
 Neue Branches vorher in der [Testumgebung](TESTUMGEBUNG.md) ausprobieren.
 
 Der Ablauf steht in [ERINNERUNGEN.md](ERINNERUNGEN.md) unter „Deployment auf dem GEEKOM“. Danach nach etwa zwei Minuten `sudo python3 scripts/check_health.py` ausführen.
+
+Images auch ohne neue Version monatlich erneuern, sonst fehlen Sicherheitskorrekturen von Debian, Alpine, Caddy und PostgreSQL. Vorher sichern. App und Datenbank starten dabei kurz neu:
+
+```bash
+sudo docker compose build --pull && sudo docker compose pull db && sudo docker compose up -d
+```
+
+### Eigene Datenbankrolle des Kartendienstes
+
+Einmalig nach dem Update auf den Stand vom 26.12.2026, nur bei Installationen von davor:
+
+```bash
+sudo bash scripts/enable-public-db-role.sh
+```
+
+Das Skript legt die Rolle `cards_public` an, ergänzt `PUBLIC_DB_PASSWORD` in `.env`, startet nur `public-api` neu und prüft die Rechte. Schlägt etwas fehl, gilt wieder die gemeinsame Rolle. Bis dahin läuft der Kartendienst wie bisher.
 
 Nach einem Rückweg auf eine Version ohne `healthcheck.py` zeigt Docker `api`, `worker` und `public-api` als „unhealthy“, obwohl sie laufen. Das ist nur die Anzeige.
 
@@ -135,7 +151,7 @@ Den `SECRET_KEY` nur im äußersten Fall wechseln: Danach sind alle Kartenlinks 
 | GEEKOM | alles steht, bis Ersatz da ist | Wiederherstellung auf neuem Gerät beschrieben, nicht geprobt | jährliche Probe auf einem anderen Rechner |
 | Strom | alles steht. PostgreSQL übersteht einen harten Abbruch in der Regel | Dienste starten nach dem Einschalten selbst | im BIOS das Einschalten nach Stromausfall aktivieren, kleine USV |
 | Internetanschluss | App und Karten nicht erreichbar | Erinnerungen werden nachgeholt | für bezahlte Nutzung ein Server im Rechenzentrum |
-| Tailscale | App und Karten nicht erreichbar | Daten bleiben unberührt | eigene Domain mit Caddy als Ausweichweg |
+| Tailscale | App und Karten nicht erreichbar | Daten bleiben unberührt | eigene Domain für die Karten, vorbereitet in [EIGENE-DOMAIN.md](EIGENE-DOMAIN.md) |
 | Betreiber | niemand kennt die Passphrase | nur auf dem Server und im Passwortmanager | Notfallzugang für eine Vertrauensperson |
 
 Geburtstagskarten gelten nur einen Tag. Dauert ein Ausfall länger, ist die Karte dieses Tages verloren, auch wenn die Daten zurückkommen.

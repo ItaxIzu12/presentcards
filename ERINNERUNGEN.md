@@ -251,7 +251,7 @@ Nur weitermachen, wenn „Probe erfolgreich“ erscheint und die Zahl der Konten
 ### 5. Bauen, migrieren, neu starten
 
 ```bash
-sudo docker compose build migrate api worker web public-api public-web && sudo docker compose run --rm --no-deps migrate && sudo docker compose up -d --no-deps api worker web public-api public-web
+sudo docker compose build --pull migrate api worker web public-api public-web && sudo docker compose run --rm --no-deps migrate && sudo docker compose up -d --no-deps api worker web public-api public-web
 ```
 
 ### 6. Prüfen

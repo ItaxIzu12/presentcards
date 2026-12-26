@@ -63,6 +63,8 @@ def check_ports(containers):
     problems = {}
     for c in containers:
         for port in c.get("Publishers") or []:
+            if c["Service"] == "edge" and port.get("PublishedPort") in (80, 443):
+                continue  # Meant to be public: only the cards, see check_private_config.py.
             if port.get("PublishedPort") and port.get("URL") not in ("127.0.0.1", "::1"):
                 problems["port-" + c["Service"]] = (
                     f"Dienst {c['Service']} ist auf Port {port['PublishedPort']} im Netzwerk erreichbar, "
@@ -200,7 +202,9 @@ def collect(config):
         problems.update(check_report(fetch_report(project)))
         if private:
             problems.update(check_ports(containers))
-            full = run(["docker", "compose", "--profile", "public-cards", "config", "--format", "json"], cwd=project)
+            # Named profiles replace those in .env.
+            profiles = ["--profile", "public-cards"] + (["--profile", "own-domain"] if "edge" in expected else [])
+            full = run(["docker", "compose", *profiles, "config", "--format", "json"], cwd=project)
             checked = run([sys.executable, str(SCRIPTS / "check_private_config.py")], input=full.stdout)
             if checked.returncode:
                 reason = (checked.stderr.strip().splitlines() or ["unbekannt"])[-1]

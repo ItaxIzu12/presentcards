@@ -1,14 +1,14 @@
 # Sicherheitsmodell und Grenzen
 
-Stand: 22.12.2026, abgeglichen mit dem Code. Grundlage sind eigene Prüfungen von Code und Datenfluss und automatisierte Tests. Es gab keinen externen Penetrationstest und es gibt kein Sicherheitszertifikat. Offene Risiken stehen als R1 bis R10 in [ARCHITEKTUR.md](ARCHITEKTUR.md).
+Stand: 26.12.2026, abgeglichen mit dem Code. Grundlage sind eigene Prüfungen von Code und Datenfluss und automatisierte Tests. Es gab keinen externen Penetrationstest und es gibt kein Sicherheitszertifikat. Offene Risiken stehen als R1 bis R10 in [ARCHITEKTUR.md](ARCHITEKTUR.md).
 
 ## Öffentliche Karten
 
-Das optionale Profil `public-cards` startet eine eigene API ohne Session- oder Authentifizierungs-Middleware. Sie kennt genau drei Routen: `GET /api/csrf`, `POST /api/card` und `POST /api/card-interest`. Ein eigener Webserver lässt nur diese Routen und die Kartenansicht samt benötigten statischen Dateien durch. Die private Verwaltungs-API ist kein öffentliches Proxy-Ziel. Die Datenbank bleibt gemeinsam; die Trennung erfolgt auf Prozess-, Routing- und Netzwerkebene, nicht über eine separate Datenbankrolle.
+Das optionale Profil `public-cards` startet eine eigene API ohne Session- oder Authentifizierungs-Middleware. Sie kennt genau drei Routen: `GET /api/csrf`, `POST /api/card` und `POST /api/card-interest`. Ein eigener Webserver lässt nur diese Routen und die Kartenansicht samt benötigten statischen Dateien durch. Die private Verwaltungs-API ist kein öffentliches Proxy-Ziel. Die Datenbank bleibt gemeinsam, der Dienst meldet sich dort aber mit einer eigenen Rolle an: Er liest Personen, Anlässe, Absender und ob ein Konto aktiv ist, zählt Öffnungen und Anfragelimits und kann sonst nichts. Passwort-Hashes, Sitzungen, Einladungen und Push-Adressen sind für ihn gesperrt (`cards/public_role.py`). Installationen von vor dem 26.12.2026 brauchen dafür einmal `scripts/enable-public-db-role.sh`. Wer den Dienst übernimmt, könnte trotzdem alle Namen und Grußtexte lesen und mit dem `SECRET_KEY` Kartenlinks erzeugen.
 
 Kartenname, Überschrift, Grußtext, Design und Ablaufzeit werden nur mit gültiger Signatur im bestehenden Zeitfenster ausgegeben. Ein weitergeleiteter gültiger Kartenlink erlaubt auch dem neuen Empfänger das Lesen. Beim ersten Öffnen speichert Sealday je Karte und Jahr, dass sie geöffnet wurde, ohne Angaben zum Empfänger. Private Sitzungs-Cookies wertet die öffentliche API nicht aus. Öffentliche CSRF-Cookies und Ratenlimits sind von der privaten Verwaltung getrennt.
 
-Einrichten und Abschalten stehen in [PUBLIC-CARDS.md](PUBLIC-CARDS.md).
+Einrichten und Abschalten stehen in [PUBLIC-CARDS.md](PUBLIC-CARDS.md), die vorbereitete eigene Domain in [EIGENE-DOMAIN.md](EIGENE-DOMAIN.md).
 
 ## API
 
@@ -34,6 +34,7 @@ Nur gleiche Herkunft, kein CORS. `GET /api/state` liefert das CSRF-Token, angeme
 | occasions/save | person oder zone (nie beides), kind, label, day, month, year, region, theme, language, plural, formal, we, recipient, headline, message, closing, senders, signature (nur ältere Versionen), optional id und occurrence | Anlass mit seiner Karte für eine eigene Person oder, mit zone und recipient, für einen Empfänger ohne Person anlegen oder ändern, höchstens 10 je Person und 50 je Konto ohne Person |
 | occasions/delete | id | eigenen Anlass löschen |
 | occasions/renew | id | neuen Kartenlink für einen eigenen Anlass, der alte wird ungültig |
+| traditions | kind, on | Feiertag im eigenen Konto ausblenden oder wieder zeigen |
 | account/password | currentPassword, password | eigenes Passwort ändern, beendet alle anderen Sitzungen |
 | account/delete | currentPassword, confirm (Benutzername) | eigenes Konto mit allen Daten löschen, nicht für Superuser und Staff |
 | admin/create, status, password, delete, invite | adminPassword und Angaben zum Konto | Kontenverwaltung, nur Superuser |
@@ -57,7 +58,7 @@ Pro fester UTC-Minute und Besucher (IP-Adresse), bei Passwörtern zusätzlich pr
 
 Datenbankzähler sind atomar, IP-Adressen und Benutzernamen per HMAC pseudonymisiert. Der Worker entfernt alte Zähler. Die Grenzen erlauben kurze Spitzen am Minutenwechsel und wehren keine verteilte Überlastung ab. Caddy begrenzt den Body auf 16 KB und setzt X-Real-IP neu. Den API-Port niemals separat freigeben.
 
-Hinter Tailscale kommt die Adresse des Besuchers aus `X-Forwarded-For`. Tailscale überschreibt diese Kopfzeile, ein Besucher kann sie nicht vorgeben. Caddy vertraut ihr nur dort, wo der Port ausschließlich an `127.0.0.1` gebunden ist: in `Caddyfile.public` und in der privaten Caddyfile nach `scripts/enable-visitor-limits.sh`. In `web/Caddyfile` für den Betrieb mit eigener Domain zählt weiter die Adresse der Verbindung. IPv6-Adressen zählen je /64-Netz.
+Hinter Tailscale kommt die Adresse des Besuchers aus `X-Forwarded-For`. Tailscale überschreibt diese Kopfzeile, ein Besucher kann sie nicht vorgeben. Caddy vertraut ihr nur dort, wo der Port ausschließlich an `127.0.0.1` gebunden ist: in `Caddyfile.public` und in der privaten Caddyfile nach `scripts/enable-visitor-limits.sh`. In `web/Caddyfile` und `web/Caddyfile.domain`, die selbst am Internet stehen, zählt die Adresse der Verbindung. IPv6-Adressen zählen je /64-Netz.
 
 Mit genügend verschiedenen Adressen kann jemand die zehn Anmeldeversuche eines bekannten Benutzernamens verbrauchen und dieses Konto für die laufende Minute sperren. Bestehende Sitzungen laufen weiter.
 
@@ -69,13 +70,13 @@ Mit genügend verschiedenen Adressen kann jemand die zehn Anmeldeversuche eines 
 - Nur freigegebene Push-Hosts. Pro Erinnerung höchstens sechs Zustellversuche mit Wartezeiten von 30 s, 2, 8, 30 und 60 Minuten, nie über den Kartenablauf hinaus. Retry-After in Sekunden oder als HTTP-Datum verlängert die Pause (höchstens 24 h). Abgelaufene Abos bei 404/410 entfernen. Jede Erinnerung wird atomar reserviert; eine Reservierung läuft nach 2 Minuten ab, damit ein Worker-Abbruch keine Erinnerung verschluckt. Bei Timeouts nach Annahme durch den Push-Dienst sind doppelte Zustellungen möglich; Topic-Header und Mitteilungs-Tag fassen sie meist zu einer Anzeige zusammen. TTL bis 20 Sekunden vor Kartenablauf, Urgency high. Der Service Worker verwirft abgelaufene Nachrichten zusätzlich.
 - Empfangsbestätigung: Der Service Worker sendet nach dem Anzeigen ein HMAC-Token aus der verschlüsselten Push-Nachricht an `/api/push-receipt`, ohne Cookie. Das Token gilt nur für die Planung, zu der es gehört. Gespeichert werden nur der Zeitpunkt und, falls die Antwort des Push-Dienstes fehlte, die Übergabe. Der Endpunkt ist CSRF-befreit, weil er keine Sitzung nutzt; ein gefälschtes Token wird mit 404 abgelehnt. Er existiert nur auf dem privaten Gateway, nicht in `cards.public_urls` und nicht im öffentlichen Caddyfile. „Übergeben“ und „bestätigt“ heißen nie „gesehen“ oder „gelesen“.
 - Diagnose: Worker-Protokoll und Admin-Statistik enthalten Notice-IDs, Status- und Fehlercodes, Zeitpunkte und Zähler, aber keine Namen, Grußtexte, Push-Adressen, Schlüssel oder Zugangsdaten. Fehlgeschlagene Anfragen an die API protokolliert `cards/logs.py` mit Zeitpunkt, bekanntem Pfad, Statuscode, Fehlertyp und Stelle im Code, ohne IP-Adresse, Kopfzeilen, Inhalte und Fehlertexte. Docker begrenzt die Protokolle auf 30 MB je Dienst. Fehler im Worker werden nur mit ihrem Typ und den internen Nummern von Person und Gerät protokolliert. Die Zustellstatistik sieht nur der Statistik-Inhaber unter den Superusern.
-- PostgreSQL bleibt intern. Die Anwendung nutzt eine eigene Rolle ohne Clusteradministration. Diese darf für Migrationen das Anwendungsschema ändern. Secrets liegen lokal in .env und im Container-Environment. Docker-Zugriff beschränken.
+- PostgreSQL bleibt intern. Die Anwendung nutzt eine eigene Rolle ohne Clusteradministration, der öffentliche Kartendienst eine zweite mit wenigen Rechten. Alle eigenen Container laufen ohne Linux-Sonderrechte, die Webserver behalten nur das für Ports unter 1024. Diese darf für Migrationen das Anwendungsschema ändern. Secrets liegen lokal in .env und im Container-Environment. Docker-Zugriff beschränken.
 
 ## Automatische Prüfungen
 
 `sh test.sh` und die CI prüfen unter anderem Zugriffstrennung zwischen Konten, Eingabeprüfung, CSRF, Limits, Kontenverwaltung, Linkwiderruf und Ablauf. Ein HTTP-Test mit PostgreSQL 17 und Caddy prüft, dass das öffentliche Gateway nur die freigegebenen Pfade ausliefert. Der Push-Versand ist dabei simuliert. `test_isolation.py` ruft jede Route und Aktion mit fremden Daten auf und scheitert, sobald eine neue nicht eingetragen ist. `sh scripts/test_operations.sh` prüft mit der echten `compose.yaml` Health-Checks, Überwachung, Sicherung und Wiederherstellung.
 
-Nicht automatisch geprüft werden bekannte Schwachstellen in den Abhängigkeiten. Die letzte Prüfung mit npm audit und pip-audit war am 22.12.2026 ohne Befunde, die mit Bandit am 16.12.2026. Die Basisimages wurden nicht gescannt. `check --deploy` meldet W005 und W021: HSTS für Unterdomains und Preload bleiben aus, solange die Domainstruktur ungeklärt ist.
+Nicht automatisch geprüft werden bekannte Schwachstellen in Abhängigkeiten und Images, das macht `sh scripts/scan_images.sh` von Hand. Ergebnis vom 26.12.2026 in [PRODUCTION-READINESS.md](PRODUCTION-READINESS.md). Die letzte Prüfung mit Bandit war am 16.12.2026. `check --deploy` meldet W005 und W021: HSTS für Unterdomains und Preload bleiben aus, solange die Domainstruktur ungeklärt ist.
 
 ## Offene Punkte
 
