@@ -155,7 +155,7 @@ class EarlyReminderTests(Base):
         self.save(at, early=3, zone="Europe/London")
         self.assertEqual(self.run_at(berlin(2027, 3, 12, 7)).call_count, 1)
         self.save(berlin(2027, 3, 12, 8), early=3, day=20, zone="Europe/London")
-        self.assertFalse(EarlyNotice.objects.exists())
+        self.assertFalse(EarlyNotice.objects.exclude(kind__contains="@").exists())
         self.assertEqual(self.run_at(berlin(2027, 3, 17, 7)).call_count, 1)
         self.save(berlin(2027, 3, 17, 8), early=0, day=20, zone="Europe/London")
         self.assertFalse(EarlyReminder.objects.exists() or EarlyNotice.objects.exists())

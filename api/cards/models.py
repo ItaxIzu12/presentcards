@@ -138,7 +138,7 @@ class Reminder(m.Model):
     day is over. "delivered" means the push service accepted the message;
     it never proves that the device showed it or that anyone read it.
     "received" is set only when the service worker confirms it got the push.
-    "passed" is for holidays only: due before this device signed up.
+    "passed" was due before this device signed up and is not sent.
     """
     attempts = m.IntegerField(default=1)
     retry_at = m.DateTimeField(null=True)

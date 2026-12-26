@@ -39,7 +39,7 @@ def export(request):
 
     def reminder(n):
         return dict(
-            device=n.device_id, year=n.year, kind=n.kind, status=n.status, attempts=n.attempts,
+            device=n.device_id, year=n.year, kind=n.kind.split("@")[0], status=n.status, attempts=n.attempts,
             dueAt=n.due_at, retryAt=n.retry_at, deliveredAt=n.delivered, receivedAt=n.received,
             error=n.error)
 

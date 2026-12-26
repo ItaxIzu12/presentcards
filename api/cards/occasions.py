@@ -29,6 +29,7 @@ from .calendar import FIXED, MOVABLE, card_window, day_in, occasion_token, occur
 from .models import Occasion, OccasionNotice, Person
 from . import senders
 from .holidays import KINDS as HOLIDAYS
+from .reminders import day_key, moved as put_aside
 
 # Designs per occasion, the first one is the default. Same lists as in
 # web/app/occasion-cards.ts, compared by scripts/check_designs.py.
@@ -282,7 +283,7 @@ def save(user, person_id, occasion_id, fields, opened=None):
                 return problem("Der Anlass ist inzwischen vorbei. Bitte öffne ihn noch einmal.", 409)
         if fields["kind"] in RETIRED and occasion.kind != fields["kind"]:
             return problem(RETIRED[fields["kind"]], 409)
-        when = slot(occasion)
+        when, day = slot(occasion), "" if occasion_id is None else day_key(occasion)
         printed = "" if occasion_id is None else occasion.recipient or occasion.name
         # One or the other; what belonged to the previous choice goes.
         occasion.person, occasion.account = person, None if person else user
@@ -306,8 +307,8 @@ def save(user, person_id, occasion_id, fields, opened=None):
         occasion.save()
         senders.store(occasion, signers)
         if moved and occasion_id is not None:
-            # A new date starts with an empty history, as for birthdays.
-            OccasionNotice.objects.filter(occasion=occasion, year__gte=current[0]).delete()
+            since = min(current[0], before[0]) if before else current[0]
+            put_aside(OccasionNotice.objects.filter(occasion=occasion, year__gte=since), day, day_key(occasion))
         elif old_zone not in (None, occasion.zone):
             replan(occasion, current[0])
     return None

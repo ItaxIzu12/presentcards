@@ -6,8 +6,8 @@ birthday would count as the birthday's own and hide that it was missed.
 """
 from django.db import transaction
 
-from .calendar import occurrence
 from .models import EarlyNotice, EarlyReminder
+from .reminders import day_key, moved
 
 DAYS = (3, 7, 14)
 
@@ -27,20 +27,26 @@ def show(p):
     return row.days if row else 0
 
 
-def save(p, days, t, moved, rezoned):
-    """Apply the choice and drop reminders planned for a previous date or zone."""
+def save(p, days, before, year, rezoned):
+    """Apply the choice and drop reminders planned for a previous date or zone.
+
+    "before" is the day_key() the birthday had, "year" the first that counts.
+    """
+    after = day_key(p)
     with transaction.atomic():
         if days == 0:
             EarlyReminder.objects.filter(person=p).delete()
             return
-        if days:
-            row, _ = EarlyReminder.objects.get_or_create(person=p, defaults={"days": days})
-            if row.days != days:
-                EarlyReminder.objects.filter(pk=row.pk).update(days=days)
-                moved = True
-        notices = EarlyNotice.objects.filter(early__person=p, year__gte=occurrence(p, t)[0])
-        if moved:
-            # A new day starts with an empty history, as for birthdays.
-            notices.delete()
+        row = EarlyReminder.objects.filter(person=p).first()
+        if days and not row:
+            row = EarlyReminder.objects.create(person=p, days=days)
+        if not row:
+            return
+        old, new = row.days, days or row.days
+        if old != new:
+            EarlyReminder.objects.filter(pk=row.pk).update(days=new)
+        notices = EarlyNotice.objects.filter(early=row, year__gte=year)
+        if (old, before) != (new, after):
+            moved(notices, f"{old}-{before}", f"{new}-{after}")
         elif rezoned:
             notices.exclude(status__in=("sending", "delivered")).delete()

@@ -185,3 +185,38 @@ test("Drei Weihnachtskarten sind eine Erinnerung, und Öffnen meldet nichts dopp
     await expect(page.locator(".toast")).toHaveCount(0);
   }
 });
+
+test("Die nächste Erinnerung folgt Änderungen, ohne neu einzuschalten", async ({ page }) => {
+  await simulatePush(page, 3);
+  await signIn(page, seed({ people: [{ name: "Nora Beispiel", inDays: 60 }] }));
+  const open = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  await open("Erinnerungen");
+  await open("Aktivieren");
+  const next = page.getByRole("group", { name: "Nächste Erinnerung" });
+  await expect(next).toContainText("Nora Beispiel hat in 60 Tagen Geburtstag.");
+  const day = (n: number) => {
+    const d = new Date(Date.now() + n * 86400000);
+    return { day: String(d.getDate()), month: d.toLocaleDateString("de-DE", { month: "long" }) };
+  };
+
+  // Added in the app.
+  await open("Übersicht");
+  await page.getByRole("button", { name: "Person hinzufügen" }).first().click();
+  await newPerson(page, "Ben Beispiel", day(20).day, day(20).month);
+  await open("Speichern");
+  await open("Erinnerungen");
+  await expect(next).toContainText("Ben Beispiel hat in 20 Tagen Geburtstag.");
+
+  // Changed elsewhere while this page stays open, unsaved choices included.
+  await page.getByRole("button", { name: "18:00" }).click();
+  await page.evaluate(async () => {
+    const state = await (await fetch("/api/state")).json();
+    const ben = state.people.find((p: { name: string }) => p.name === "Ben Beispiel");
+    await fetch("/api/delete", { method: "POST", body: JSON.stringify({ id: ben.id }),
+      headers: { "Content-Type": "application/json", "X-CSRFToken": state.csrf } });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(next).toContainText("Nora Beispiel hat in 60 Tagen Geburtstag.");
+  await expect(page.getByText("Nicht gespeichert")).toBeVisible();
+  await expect(page.getByRole("button", { name: "18:00" })).toHaveAttribute("aria-pressed", "true");
+});
