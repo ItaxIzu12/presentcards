@@ -14,6 +14,7 @@ export function openingText(kind: OccasionKind) {
   if (kind === "christmas") return "Der Link gilt am 25. und 26. Dezember.";
   if (kind === "silvester")
     return "Der Link gilt am 31. Dezember und bis 01:00 Uhr am Neujahrstag, in der Zeitzone des Empfängers.";
+  if (kind === "chunjie") return "Der Link gilt vom Vorabend bis zum Ende des dritten Neujahrstags.";
   if (kind === "newyear") return "Der Link gilt vom 1. bis 6. Januar.";
   if (kind === "marriage") return "Der Link gilt ab diesem Tag eine Woche lang.";
   return "Der Link gilt nur an diesem Tag.";

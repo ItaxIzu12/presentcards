@@ -65,7 +65,9 @@ export function keepDay(p: Pick<Person, "day" | "month">) {
 }
 
 /** What a birthday and an occasion have in common. */
-export type Dated = Pick<Person, "start" | "expires" | "zone">;
+export type Dated = Pick<Person, "start" | "expires" | "zone"> & {
+  on?: string; // the day itself, where the card opens before it
+};
 
 /** Whether the day is running right now (start and expiry come from the API). */
 export function isActive(p: Dated, now: number) {
@@ -106,12 +108,14 @@ export function whenLabel(p: Dated, now: number) {
   if (now >= Date.parse(p.expires!)) return "Vorbei";
   const day = (t: number) =>
     Date.parse(new Date(t).toLocaleDateString("sv-SE", { timeZone: p.zone }));
-  const n = Math.round((day(Date.parse(p.start!)) - day(now)) / 86400000);
+  const n = Math.round(((p.on ? Date.parse(p.on) : day(Date.parse(p.start!))) - day(now)) / 86400000);
   // Some cards stay open for days, such as those for Christmas.
   if (isActive(p, now))
     return n < 0 && Date.parse(p.expires!) - Date.parse(p.start!) > 86460000
       ? "Noch bis " + (lastHour(p) || lastDay(p))
-      : "Heute";
+      : n === 1
+        ? "Morgen"
+        : "Heute";
   return n === 1 ? "Morgen" : "In " + n + " Tagen";
 }
 

@@ -25,47 +25,21 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_POST
 
-from .calendar import FIXED, MOVABLE, card_window, day_in, occasion_token, occurrence
+from .calendar import FIXED, card_window, day_in, occasion_token, occurrence
+from .celebrations import CELEBRATIONS, SHARED, having, languages
+from .lunar import TABLES, animal
 from .models import Occasion, OccasionNotice, Person
 from . import senders
-from .holidays import KINDS as HOLIDAYS
 from .reminders import day_key, moved as put_aside
 
-# Designs per occasion, the first one is the default. Same lists as in
-# web/app/occasion-cards.ts, compared by scripts/check_designs.py.
-HOLY_EVE = ("candlelight", "parcel")
-FESTIVE = ("fir", "starlight")
-COUNTDOWN = ("sparkler", "fireworks")
-TURN = ("midnight", "firstlight")
-VOWS = ("wreath", "rings")
-LOVE = ("rosewood", "lantern")
-PARENTS = ("peony", "oak")
-PERSONAL = ("horizon", "paperboat")
-# How each occasion gets its date: "fixed" and "movable" need none, "yearly"
-# is a day and month, "once" has a year as well, "either" leaves the choice.
-KINDS = {
-    "holyeve": ("fixed", HOLY_EVE),
-    "christmas": ("fixed", FESTIVE),
-    "silvester": ("fixed", COUNTDOWN + TURN),  # New Year's Eve and the turn of the year
-    "newyear": ("fixed", TURN),  # retired, see below
-    "marriage": ("once", VOWS),
-    "wedding": ("yearly", LOVE),  # the anniversary; its name is older than "marriage"
-    "anniversary": ("yearly", LOVE),
-    "mothersday": ("movable", PARENTS),
-    "fathersday": ("movable", tuple(reversed(PARENTS))),
-    "milestone": ("once", PERSONAL),
-    "nameday": ("yearly", PERSONAL),
-    "custom": ("either", PERSONAL),
-}
-# New Year's Day became part of "silvester". Cards made for it before keep
-# their date, text and link, and can be edited, but there are no new ones.
+# How each kind gets its date, and its designs.
+KINDS = {kind: (entry["dates"], entry["designs"]) for kind, entry in CELEBRATIONS.items()}
 RETIRED = {"newyear": "Neujahr gehört jetzt zu „Silvester und Jahreswechsel“. Lade Sealday neu und wähle diesen Anlass."}
-LABELLED = ("custom", "milestone")
+LABELLED = tuple(having("labelled"))
 # Everyone knows these dates, so a notification may name them without a name.
 # One reminder counts for all cards of such a day, see holidays.py.
-PUBLIC = HOLIDAYS
-REGIONS = ("de", "at", "ch")
-LANGUAGES = ("de", "en")
+PUBLIC = SHARED
+REGIONS = CELEBRATIONS["fathersday"]["regions"]
 LIMIT = 10  # per person
 OWN_LIMIT = 50  # per account, for recipients without a person
 CARD = {"recipient": 80, "headline": 90, "message": 1200, "closing": 60, "signature": 60}
@@ -78,27 +52,33 @@ def problem(text, status=400):
     return JsonResponse({"error": text}, status=status)
 
 
-def card(o, t):
-    """What is printed on the card, as far as it is still current."""
+def card(o, t, year):
+    """What is printed on the card in that year, as far as it is still current."""
     fresh = o.message_until is not None and o.message_until > t
     return dict(kind=o.kind, theme=o.theme or KINDS[o.kind][1][0], language=o.language,
                 **{name: getattr(o, name) for name in VOICE},
                 headline=o.headline if fresh else "", message=o.message if fresh else "",
                 closing=o.closing if fresh else "", signature=o.signature if fresh else "",
-                senders=senders.show(o, fresh))
+                senders=senders.show(o, fresh), **({"animal": sign} if (sign := animal(o.kind, year)) else {}))
 
 
 def show(o, t):
     """For the owner only."""
     now_or_next = occurrence(o, t)
-    year, start, end = now_or_next or (o.year, *card_window(o, o.year))
+    over = now_or_next is None
+    if over:
+        # Over for good, or after the last year with a verified date.
+        last = o.year or max(TABLES[o.kind])
+        now_or_next = last, *card_window(o, last)
+    year, start, end = now_or_next
     day = day_in(o, year)
-    return dict(card(o, t), id=o.pk, label=o.label, recipient=o.recipient, region=o.region,
-                day=day.day if o.kind in (*MOVABLE, *FIXED) else o.day,
-                month=day.month if o.kind in (*MOVABLE, *FIXED) else o.month,
-                year=year, once=o.year is not None, past=now_or_next is None,
-                start=start.isoformat(), expires=end.isoformat(),
-                link=occasion_token(o, year) if now_or_next else "")
+    return dict(card(o, t, year), id=o.pk, label=o.label, recipient=o.recipient, region=o.region,
+                day=day.day if o.kind in PUBLIC else o.day,
+                month=day.month if o.kind in PUBLIC else o.month,
+                year=year, once=o.year is not None, past=over,
+                # The day itself: the card may open on its eve.
+                on=day.isoformat(), start=start.isoformat(), expires=end.isoformat(),
+                link="" if over else occasion_token(o, year))
 
 
 def holidays(t):
@@ -108,11 +88,16 @@ def holidays(t):
     shows its own date in the recipient's time zone.
     """
     kinds = [(kind, region) for kind in PUBLIC if kind not in RETIRED
-             for region in (REGIONS if kind == "fathersday" else ("",))]
+             for region in CELEBRATIONS[kind].get("regions", ("",))]
     dates = []
     for kind, region in kinds:
         o = Occasion(kind=kind, region=region, own_zone="UTC", day=1, month=1)
-        dates.append(dict(kind=kind, region=region, date=day_in(o, occurrence(o, t)[0]).isoformat()))
+        found = occurrence(o, t)
+        if not found:
+            continue  # no verified date any more
+        sign = animal(kind, found[0])
+        dates.append(dict(kind=kind, region=region, date=day_in(o, found[0]).isoformat(),
+                          **({"animal": sign} if sign else {})))
     return dates
 
 
@@ -135,7 +120,7 @@ def public_card(link):
     year, start, end = current
     if not secrets.compare_digest(occasion_token(o, year), link) or not start <= t < end:
         return None
-    return dict(card(o, t), name=o.recipient or o.name, expires=end.isoformat())
+    return dict(card(o, t, year), name=o.recipient or o.name, expires=end.isoformat())
 
 
 def number(value, low, high):
@@ -169,14 +154,18 @@ def cleaned(data):
     label = text(data.get("label", ""), 60)
     if bool(label) != (kind in LABELLED):
         raise ValueError
-    region = data.get("region") or ("de" if kind == "fathersday" else "")
-    if region not in (REGIONS if kind == "fathersday" else ("",)):
+    regions = CELEBRATIONS[kind].get("regions", ("",))
+    region = data.get("region") or regions[0]
+    if region not in regions:
         raise ValueError
     fields = dict(kind=kind, label=label, region=region, year=None)
     if dates == "fixed":
         fields["day"], fields["month"] = FIXED[kind]
-    elif dates == "movable":
-        this_year = day_in(Occasion(**fields), now().year)
+    elif dates in ("movable", "lunar"):
+        # Only a previous release still reads this one.
+        o = Occasion(**fields, day=1, month=1, own_zone="UTC")
+        found = occurrence(o, now())
+        this_year = day_in(o, found[0] if found else max(TABLES[kind]))
         fields["day"], fields["month"] = this_year.day, this_year.month
     else:
         fields["day"], fields["month"] = number(data["day"], 1, 31), number(data["month"], 1, 12)
@@ -189,7 +178,7 @@ def cleaned(data):
             raise ValueError
         fields["theme"] = data["theme"]
     if "language" in data:
-        if data["language"] not in LANGUAGES:
+        if data["language"] not in languages(kind):
             raise ValueError
         fields["language"] = data["language"]
     for name in VOICE:
@@ -294,10 +283,13 @@ def save(user, person_id, occasion_id, fields, opened=None):
             setattr(occasion, name, value)
         if "theme" not in fields and occasion.theme not in KINDS[occasion.kind][1]:
             # Written out, because a previous release has no default for newer kinds.
-            occasion.theme = KINDS[occasion.kind][1][0] if occasion.kind in FIXED else ""
+            occasion.theme = KINDS[occasion.kind][1][0] if occasion.kind in PUBLIC else ""
+        if occasion.language not in languages(occasion.kind):
+            occasion.language = "de"
         current = occurrence(occasion, t)
         if not current:
-            return problem("Dieser Tag ist schon vorbei. Wähle ein Datum in der Zukunft.")
+            return problem("Dafür kennt Sealday noch kein geprüftes Datum." if occasion.kind in TABLES else
+                           "Dieser Tag ist schon vorbei. Wähle ein Datum in der Zukunft.")
         moved = when != slot(occasion)
         if moved or printed != (occasion.recipient or occasion.name):
             # Links already shared were for another day or another name.

@@ -224,7 +224,8 @@ class NotGroupedTests(HolidayBase):
             region = "de" if kind == "fathersday" else ""
             for i in range(3):
                 self.friend(f"{kind} {i}", kind=kind, region=region)
-            day = berlin(*{"newyear": (2027, 1, 1), "mothersday": (2027, 5, 9), "fathersday": (2027, 5, 6)}.get(
+            day = berlin(*{"newyear": (2027, 1, 1), "mothersday": (2027, 5, 9), "fathersday": (2027, 5, 6),
+                             "valentine": (2027, 2, 14), "chunjie": (2027, 2, 5)}.get(
                 kind, (2026, 12, {"holyeve": 24, "christmas": 25, "silvester": 31}.get(kind))), 7)
             self.assertEqual(self.run_at(day).call_count, 1, kind)
 

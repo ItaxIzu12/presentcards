@@ -10,7 +10,7 @@ const { outputFiles } = await build({
   },
   bundle: true, format: "esm", write: false,
 });
-const { kinds, wordingOf, formOf, textsFor, everySet } = await import(
+const { kinds, wordingOf, formOf, forCouple, textsFor, everySet } = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].contents).toString("base64")
 );
 const word = (list, flags = "iu") => new RegExp("(?<!\\p{L})(" + list + ")(?!\\p{L})", flags);
@@ -22,8 +22,8 @@ const both = word("you both|you two|two of you|pair of you|both of you");
 const problems = [];
 const seen = new Set();
 const bools = [false, true];
-for (const { id } of kinds)
-  for (const language of ["de", "en"])
+for (const { id, languages = ["de", "en"] } of kinds)
+  for (const language of languages)
     for (const plural of bools) for (const formal of bools) for (const we of bools) {
       const voice = { plural, formal, we };
       const form = formOf(id, language, voice);
@@ -37,7 +37,9 @@ for (const { id } of kinds)
       }
       // A couple is still "ihr" to a guest writing to one of them.
       const refused =
-        language === "en" ? [] : form.startsWith("formal") ? [du, ihr] : form.startsWith("several") ? [du, sie] : [sie];
+        language === "en" ? [] : language === "zh" ? { formal: [/你/], several: [/您|你(?!们)/], one: [/您|你们/] }[form] : form.startsWith("formal") ? [du, ihr] : form.startsWith("several") ? [du, sie] : [sie];
+      // Nothing outside ordinary Chinese writing, and no half-width punctuation.
+      if (language === "zh") refused.push(/[A-Za-z,.!?！]/);
       if (form.endsWith("We")) refused.push(ich);
       const { envelope, ...standard } = wordingOf(id, language, voice);
       const texts = [
@@ -54,7 +56,7 @@ for (const { id } of kinds)
       if (language === "de" && form.startsWith("one"))
         for (const [place, text] of texts)
           if (ihr.test(text) && !du.test(text)) problems.push(`${where}, ${place}: spricht mehrere an: „${text.slice(0, 70)}“`);
-      if (language === "en" && form.startsWith("one") && kinds.find((k) => k.id === id).category === "couples")
+      if (language === "en" && form.startsWith("one") && forCouple(id))
         for (const [place, text] of texts) if (both.test(text)) problems.push(`${where}, ${place}: meint ein Paar: „${text.slice(0, 70)}“`);
     }
 if (everySet.size !== seen.size) problems.push(`${everySet.size} Textsammlungen, erreichbar sind ${seen.size}`);

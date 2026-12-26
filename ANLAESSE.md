@@ -33,6 +33,8 @@ Vom Betreiber bestätigt am 23.12.2026. Gerechnet wird in der Zeitzone des Empf�
 | Weihnachten | 25. Dezember | 25. und 26. Dezember |
 | Silvester und Jahreswechsel | 31. Dezember | 31. Dezember, 00:00 Uhr bis 1. Januar, 01:00 Uhr, also 25 Stunden |
 | Neujahr, nur vorhandene Karten | 1. Januar | 1. bis 6. Januar |
+| Valentinstag | 14. Februar | nur am Tag |
+| Chinesisches Neujahr | nach geprüfter Tabelle, 2026 bis 2060 | vom Vorabend bis zum Ende des dritten Neujahrstags, also 4 Tage |
 | Hochzeit | einmal, mit Jahr | ab dem Tag 7 Tage |
 | Hochzeitstag, Jahrestag, Namenstag | jedes Jahr | nur am Tag |
 | Muttertag | zweiter Sonntag im Mai | nur am Tag |
@@ -40,7 +42,7 @@ Vom Betreiber bestätigt am 23.12.2026. Gerechnet wird in der Zeitzone des Empf�
 | Meilenstein | einmal, mit Jahr | nur am Tag |
 | Eigener Anlass | jedes Jahr oder einmal | nur am Tag |
 
-Das Geburtstagsfenster ist unverändert. Die Regeln stehen in `calendar.py` (`FIXED`, `CARD_DAYS`, `GRACE`, `day_in`, `card_window`), die Arten in `occasions.py` (`KINDS`). Erinnert wird immer am ersten Tag. Bei festen Feiertagen zählt nur die Regel, nicht der gespeicherte Tag.
+Das Geburtstagsfenster ist unverändert. Alle Eigenschaften einer Art stehen in `celebrations.py`, gerechnet wird in `calendar.py`. Erinnert wird immer am ersten Tag. Bei festen Feiertagen zählt nur die Regel, nicht der gespeicherte Tag.
 
 **Silvester** gehört bis 01:00 Uhr am Neujahrstag zum alten Jahr: gleicher Link, gleicher Text. Danach löscht der Worker die Texte, und der Anlass zeigt auf das nächste Jahr. Geplant wird die Erinnerung nur für Silvester selbst, nie für die Stunde nach Mitternacht (`latest_hour`). Die Stunde dient allein dem Nachholen, wenn das Gerät aus war oder ein Versuch fehlschlug. Heiligabend und Weihnachten sind zwei Anlässe mit eigener Mitteilung am 24. und am 25. Dezember.
 
@@ -51,6 +53,39 @@ Das Geburtstagsfenster ist unverändert. Die Regeln stehen in `calendar.py` (`FI
 - Im Editor lässt sich eine Neujahrskarte auf „Silvester und Jahreswechsel“ umstellen. Text, Motiv und Unterschriften bleiben, der bisherige Link wird ungültig, weil die Karte dann für einen anderen Tag gilt. Der Editor sagt das vorher.
 - Vorhandene **Weihnachtskarten** mit dem gespeicherten 24. Dezember gelten jetzt ab dem 25. Dezember. Link und Text bleiben, auch nach dem Bearbeiten. Ein schon geteilter Link öffnet sich also einen Tag später als vorher. Eine am 24. Dezember schon gesendete Erinnerung kommt nicht noch einmal.
 - Es gibt keine Migration, in der Datenbank ändert sich nichts.
+
+### Anlassregister
+
+`api/cards/celebrations.py` beschreibt jede Art an einer Stelle: Kategorie, Datumsart, Region, Sprachen, Motive, Öffnungstage, Vorabend, Kulanz. Kalender, Erinnerungen, Prüfung und Vorschläge lesen daraus. Namen, Texte und Animationen stehen in `web/app/occasion-cards.ts`, `scripts/check_designs.py` vergleicht beide Seiten.
+
+| Datumsart | Bedeutung | Beispiele |
+|---|---|---|
+| `fixed` | jedes Jahr derselbe Tag | Valentinstag, Weihnachten |
+| `movable` | Regel in `calendar.py`, auf Wunsch je Region | Muttertag, Vatertag |
+| `lunar` | nur aus einer Tabelle geprüfter Daten (`lunar.py`) | Chinesisches Neujahr |
+| `yearly` | eingetragener Tag, jedes Jahr | Hochzeitstag, Namenstag |
+| `once` | einmal, mit Jahr | Hochzeit, Meilenstein |
+| `either` | wählbar | Eigener Anlass |
+
+**Einen Feiertag ergänzen:** Eintrag in `celebrations.py` und `occasion-cards.ts`, Datum als Tag, Regel oder Tabelle, Texte, mindestens zwei Motive mit Farben, Anordnung und Zeichnung, Text der Benachrichtigung in `sw.js` und `notice.ts`. Build und `check_designs.py` melden, was fehlt. Die Bündelung auf eine Erinnerung gilt von selbst.
+
+**Vorgesehen, noch nicht umgesetzt und nirgends angeboten:** Ostern (`easter()` ist vorhanden), Tết, Seollal, Diwali, Zuckerfest, Abschluss. Tết und Seollal brauchen eigene Tabellen, weil sie nach der Zeit in Hanoi und Seoul gelten und manchmal auf einen anderen Tag fallen. Beim Zuckerfest entscheidet je nach Land die Sichtung des Mondes, dafür braucht es vorher eine Produktentscheidung.
+
+### Chinesisches Neujahr
+
+- **Quelle:** [Umrechnungstabelle des Hong Kong Observatory](https://www.hko.gov.hk/en/gts/time/conversion.htm), gelesen am 26.12.2026. `test_lunar.py` rechnet jedes Datum aus Sonnen- und Mondstand nach (Jean Meeus, Regeln nach GB/T 33661-2017). Beides stimmt für alle Jahre überein.
+- **Warum eine Tabelle:** Der Kalender in Node und Chrome (ICU 78.3) nennt für 2027 und 2030 einen falschen Tag. 2027 liegt der Neumond 4 Minuten vor Mitternacht in Peking, 2030 7 Minuten danach.
+- **Ohne geprüftes Datum** gibt es keine Karte, keinen Link und keine Erinnerung. Die Tabelle endet 2060.
+- **Gültigkeit:** Vorabend bis dritter Neujahrstag ist eine Entscheidung für Sealday, nicht die Dauer des Festes, das traditionell bis zum Laternenfest geht. Sie steht in `celebrations.py` (`eve`, `open`).
+- **Erinnerung:** am Vorabend, wenn sich die Karte öffnet, einmal für alle Karten.
+- **Tierkreiszeichen:** aus dem Jahr der Tabelle, es steht auf der Karte und im Scherenschnitt.
+- **Chinesische Texte** sind übliche Neujahrswünsche in vereinfachten Zeichen. **Sie müssen noch von Muttersprachlern geprüft werden**, der Editor sagt das. Chinesisch hat du (你), ihr (你们) und respektvoll (您), wer schreibt, bleibt offen. Die Schrift kommt vom Gerät.
+
+### Meine Feiertage & Traditionen
+
+Unter Anlässe lässt sich je Konto wählen, welche Feiertage Sealday vorschlägt. Am Anfang sind alle an. Gespeichert wird nur, was jemand ausblendet (`cards_hiddenholiday`). Sealday leitet nichts aus Name, Sprache, Wohnort oder Zeitzone ab. Ausblenden löscht nichts: Vorhandene Karten, Texte, Links und Erinnerungen bleiben. Einschalten legt nichts an.
+
+Unabhängig voneinander sind: Sprache der Oberfläche (bisher nur Deutsch), Sprache der Karte, gewählte Feiertage, Region (nur Vatertag) und Zeitzone des Empfängers.
 
 ## Texte
 
@@ -92,10 +127,12 @@ Geprobt mit `0e5d55f` gegen das neue Schema: Der vorige Stand sendet Geburtstage
 - Neue Feiertagsregeln, geprobt mit `d17e945`: Der vorige Stand zeigt und verschickt alles weiter. Weihnachten richtet sich dort wieder nach dem gespeicherten Tag, neu angelegte Karten gelten also bis 28. Dezember, 00:01 Uhr. Silvesterkarten mit Mitternacht oder Erster Morgen öffnen sich, beim Bearbeiten fällt das Motiv auf Wunderkerze zurück (aus dem Code abgeleitet).
 - Empfänger ohne Person, geprobt mit `cedef78`: Der vorige Stand zeigt sie nicht, erinnert nicht an sie, und ihre Links öffnen sich nicht. Sie bleiben gespeichert und sind nach dem nächsten Update wieder da. Anlässe von Personen und Geburtstage laufen weiter, Konten lassen sich löschen. Der Export von dort enthält sie nicht.
 
+- Valentinstag und chinesisches Neujahr (aus dem Code abgeleitet, nicht geprobt): Der vorige Stand kennt beide nicht und nennt sie „Eigener Anlass“. Das chinesische Neujahr gilt dort nur am zuletzt gespeicherten Datum, und chinesische Karten zeigen keinen Text. Die Auswahl der Feiertage bleibt gespeichert.
+
 ## Grenzen
 
 - Kein Vorlauf für Anlässe, keine Jahreszahl wie „10. Hochzeitstag“.
-- Feiertage nur für Deutschland, Österreich und die Schweiz.
+- Regeln je Region nur für den Vatertag in Deutschland, Österreich und der Schweiz.
 
 # Entwurf der Stufe 2
 

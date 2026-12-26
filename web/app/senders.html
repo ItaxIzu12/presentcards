@@ -12,7 +12,7 @@
             autocomplete="off"
             maxlength="60"
             [id]="'sender-' + $index"
-            [placeholder]="language === 'en' ? 'Anna' : 'Deine Anna'"
+            [placeholder]="language === 'de' ? 'Deine Anna' : 'Anna'"
             [value]="s.name"
             [attr.aria-invalid]="nameMissing(s) || null"
             [attr.aria-describedby]="nameMissing(s) ? 'sender-missing-' + $index : null"

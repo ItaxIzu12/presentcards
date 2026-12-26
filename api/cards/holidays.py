@@ -14,10 +14,9 @@ from datetime import timedelta
 from itertools import groupby
 from types import SimpleNamespace
 
-from .calendar import FIXED, MOVABLE, card_window, day_in, window
+from .calendar import card_window, day_in, happens, window
+from .celebrations import CELEBRATIONS, SHARED as KINDS
 from .models import HolidayNotice, Occasion, OccasionNotice
-
-KINDS = (*FIXED, *MOVABLE)
 
 
 def key_of(o):
@@ -52,11 +51,13 @@ def group(occasions):
 
 def near(first, last):
     """The kinds that can matter between two moments, in any time zone."""
-    first, last = first.date() - timedelta(days=2), last.date() + timedelta(days=2)
+    # One day for the time zones, one for a reminder on the day before, one for an eve.
+    first, last = first.date() - timedelta(days=3), last.date() + timedelta(days=3)
     return [kind for kind in KINDS
-            if any(first <= day_in(SimpleNamespace(kind=kind, region=region), year) <= last
-                   for year in range(first.year, last.year + 1)
-                   for region in (("de", "at", "ch") if kind == "fathersday" else ("",)))]
+            if any(first <= day_in(p, year) <= last
+                   for region in CELEBRATIONS[kind].get("regions", ("",))
+                   for p in [SimpleNamespace(kind=kind, region=region)]
+                   for year in range(first.year, last.year + 1) if happens(p, year))]
 
 
 def of(user):

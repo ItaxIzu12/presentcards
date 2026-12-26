@@ -2,7 +2,7 @@ import { Component, Input } from "@angular/core";
 import { layoutOf } from "./designs";
 import { otherScript } from "./dates";
 import { ink } from "./ink";
-import { wordingOf } from "./occasion-cards";
+import { animalYear, langTag, wordingOf } from "./occasion-cards";
 import { Scene } from "./scene";
 import type { Card, Sender } from "./types";
 
@@ -19,13 +19,18 @@ import type { Card, Sender } from "./types";
     "[class]": "'greeting ' + p.theme",
     "[attr.data-occasion]": "p.kind ?? null",
     "[attr.data-layout]": "layoutOf(p.theme)",
-    "[attr.lang]": "p.language ?? null",
+    "[attr.lang]": "p.language ? langTag(p.language) : null",
   },
 })
 export class Greeting {
   @Input({ required: true }) p!: Card;
   layoutOf = layoutOf;
   otherScript = otherScript;
+  langTag = langTag;
+  /** "Jahr der Ziege", on cards for Chinese New Year. */
+  year() {
+    return animalYear(this.p.animal, this.p.language);
+  }
   /** Unfinished rows in an editor stay away; a server without senders sends only the text. */
   signers() {
     const { senders, signature } = this.p;

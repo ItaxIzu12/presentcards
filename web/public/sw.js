@@ -24,6 +24,9 @@ function occasionText(p) {
     : p.n > 1
       ? "Deine Karten sind bereit."
       : "Die Karte ist bereit.";
+  if (p.w === "valentine") return ["Valentinstag", "Heute ist Valentinstag. " + card];
+  // Comes on New Year's Eve, when the card opens.
+  if (p.w === "chunjie") return ["Chinesisches Neujahr", "Das chinesische Neujahr steht vor der Tür. " + card];
   if (p.w === "mothersday") return ["Muttertag", "Heute ist Muttertag. " + card];
   if (p.w === "fathersday") return ["Vatertag", "Heute ist Vatertag. " + card];
   if (name && p.w === "marriage") return ["Hochzeit", "Heute ist die Hochzeit von " + name + ". Die Karte ist bereit."];

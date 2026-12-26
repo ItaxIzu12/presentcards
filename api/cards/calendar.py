@@ -1,6 +1,8 @@
 from datetime import datetime, date, timedelta
 from zoneinfo import ZoneInfo
 from django.utils.crypto import salted_hmac
+from .celebrations import having
+from .lunar import TABLES
 
 
 def birthday(p, y):
@@ -38,39 +40,46 @@ def fathers_day(p, y):
     return easter(y) + timedelta(days=39)
 
 
-# Holidays whose date changes. Mother's Day is the same in all three countries.
+# Rules for the movable ones. Mother's Day is the same in all three countries.
 MOVABLE = {"mothersday": lambda p, y: sunday(y, 5, 2), "fathersday": fathers_day}
-# Holidays on the same date every year. What an entry has stored for them does
-# not count: older ones hold 24 December for Christmas.
-FIXED = {"holyeve": (24, 12), "christmas": (25, 12), "silvester": (31, 12), "newyear": (1, 1)}
-# Days a card stays open, counted from the day itself. One for everything
+# What an entry has stored for a fixed holiday does not count: older ones hold
+# 24 December for Christmas.
+FIXED = having("day")
+# Days a card stays open, counted from its first day. One for everything
 # else, birthdays included. Confirmed as a product decision, see ANLAESSE.md.
-CARD_DAYS = {"christmas": 2, "newyear": 6, "marriage": 7}
+CARD_DAYS = having("open")
 # How long after the last midnight a card and its reminder still count. New
 # Year's Eve runs into the first hour of the new year, 25 hours altogether.
-GRACE = {"silvester": timedelta(hours=1)}
+GRACE = {kind: timedelta(hours=hours) for kind, hours in having("grace").items()}
+EVE = having("eve")
 
 
 def day_in(p, y):
-    """The day of a birthday or an occasion in that year."""
+    """The day of a birthday or an occasion in that year. Only if it happens()."""
     kind = getattr(p, "kind", None)
     if kind in FIXED:
         day, month = FIXED[kind]
         return date(y, month, day)
+    if kind in TABLES:
+        return date(y, *TABLES[kind][y])
     rule = MOVABLE.get(kind)
     return rule(p, y) if rule else birthday(p, y)
 
 
 def happens(p, y):
-    """False only for the other years of an event that happens once."""
-    return getattr(p, "year", None) in (None, y)
+    """False for the other years of an event that happens once, and for years without a verified date."""
+    kind = getattr(p, "kind", None)
+    return getattr(p, "year", None) in (None, y) and (kind not in TABLES or y in TABLES[kind])
 
 
 def window(p, y, days=1):
-    """The day itself and its grace, for most one minute. Reminders never look further."""
-    start = datetime.combine(day_in(p, y), datetime.min.time(), ZoneInfo(p.zone))
-    grace = GRACE.get(getattr(p, "kind", None), timedelta(minutes=1))
-    return start, start + timedelta(days=days) + grace
+    """The first day and its grace, for most one minute. Reminders never look further.
+
+    For Chinese New Year the first day is New Year's Eve.
+    """
+    kind = getattr(p, "kind", None)
+    start = datetime.combine(day_in(p, y) - timedelta(days=EVE.get(kind, 0)), datetime.min.time(), ZoneInfo(p.zone))
+    return start, start + timedelta(days=days) + GRACE.get(kind, timedelta(minutes=1))
 
 
 def latest_hour(p, y):
@@ -97,16 +106,19 @@ def ahead(p, y, days):
 def occurrence(p, now):
     """Year, start and end of the current or next card.
 
-    None once an event that happens only once is over.
+    None once an event that happens only once is over, or if no date is known.
     """
     if getattr(p, "year", None):
         start, end = card_window(p, p.year)
         return (p.year, start, end) if now < end else None
     year = now.astimezone(ZoneInfo(p.zone)).year
     for y in range(year - 1, year + 2):
+        if not happens(p, y):
+            continue
         start, end = card_window(p, y)
         if now < end:
             return y, start, end
+    return None
 
 
 def token(p, y):

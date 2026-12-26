@@ -5,7 +5,7 @@
 // same: plain and personal, no invented memories, no exclamation marks.
 // scripts/check_wishes.py checks both files.
 import { group, occasions, type Group } from "./wishes";
-import type { Language, OccasionKind } from "./app/occasion-cards";
+import type { OccasionKind } from "./app/occasion-cards";
 
 /** Texts on one subject. Most occasions have one, "custom" has many. */
 export type Topic = { name: string; groups: Group[] };
@@ -405,7 +405,8 @@ const newYearGroupsEn = [
     newyearQuietEn,
 ];
 
-export const occasionTexts: Record<OccasionKind, Record<Language, TextSet>> = {
+/** Valentine's Day and Chinese New Year are in occasion-texts-world.ts. */
+export const occasionTexts: Partial<Record<OccasionKind, Record<"de" | "en", TextSet>>> = {
   holyeve: {
     de: {
       topics: [

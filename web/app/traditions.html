@@ -1,0 +1,50 @@
+<div class="settings traditions">
+  <button type="button" class="text-link" (click)="app.switchTab(5)">Zurück zu den Anlässen</button>
+  <h1>Meine Feiertage & Traditionen</h1>
+  <p class="lead">
+    Wähle, welche Feiertage dir Sealday vorschlägt. Für wen du eine Karte
+    schreibst, entscheidest du bei jedem Anlass selbst.
+  </p>
+  <label class="find"
+    ><i class="search"></i
+    ><input
+      type="search"
+      aria-label="Feiertag suchen"
+      placeholder="Feiertag suchen"
+      [ngModel]="query()"
+      (ngModelChange)="query.set($event)"
+  /></label>
+  @for (c of groups(); track c.id) {
+    <fieldset class="reminder-block">
+      <legend>{{ c.title }}</legend>
+      <div class="mode-list">
+        @for (k of c.kinds; track k.id) {
+          @let count = cards(k);
+          <label class="mode-option" [class.selected]="on(k)">
+            <input
+              type="checkbox"
+              [checked]="on(k)"
+              [disabled]="!!busy()"
+              (change)="choose(k, !on(k))"
+            />
+            <span>
+              <strong>{{ k.title }}</strong>
+              <small
+                >{{ when(k) }}{{
+                  on(k) || !count ? "" : count === 1 ? ". Deine Karte dazu bleibt" : ". Deine " + count + " Karten dazu bleiben"
+                }}</small
+              >
+            </span>
+          </label>
+        }
+      </div>
+    </fieldset>
+  } @empty {
+    <p class="hint">Dazu gibt es noch keinen Feiertag. Du kannst ihn als eigenen Anlass anlegen.</p>
+  }
+  <p class="hint">
+    Sealday schließt nie aus Namen, Sprache oder Zeitzone auf deine Feiertage.
+    Was du ausblendest, wird nicht mehr vorgeschlagen. Vorhandene Karten und
+    ihre Erinnerungen bleiben.
+  </p>
+</div>

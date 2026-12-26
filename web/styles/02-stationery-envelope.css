@@ -171,6 +171,8 @@
 .starlight,
 .candlelight,
 .fireworks,
+.redthread,
+.redlantern,
 .peony {
   --tip: 57%;
   --cut: ellipse(64% 100% at 50% 0);
@@ -185,17 +187,17 @@
 }
 
 /* Linings: pinstripe, dots, scales and diagonal, each in two colours. */
-.onyx, .midnight, .parcel, .champagne, .oak, .firstlight, .horizon {
+.onyx, .midnight, .parcel, .champagne, .oak, .firstlight, .horizon, .tulips {
   --lining: repeating-linear-gradient(90deg, var(--line-ink, var(--gold)) 0 1.5px, transparent 1.5px 11px);
 }
-.night, .rose, .wreath, .starlight, .sparkler, .fireworks, .lantern {
+.night, .rose, .wreath, .starlight, .sparkler, .fireworks, .lantern, .twowindows {
   --lining: radial-gradient(circle, var(--line-ink, var(--gold)) 1.6px, transparent 2px) 0 0 / 15px 15px,
     radial-gradient(circle, var(--line-ink, var(--gold)) 1px, transparent 1.4px) 7.5px 7.5px / 15px 15px;
 }
-.deco, .pearl, .sea, .jade, .peony, .paperboat {
+.deco, .pearl, .sea, .jade, .peony, .paperboat, .redlantern, .papercut {
   --lining: radial-gradient(circle at 50% 100%, transparent 5px, var(--line-ink, var(--gold)) 5.5px 6.3px, transparent 6.8px 10px, var(--line-ink, var(--gold)) 10.5px 11.3px, transparent 11.8px) 0 0 / 24px 12px;
 }
-.bordeaux, .marble, .sage, .alpine, .rings, .rosewood, .fir, .candlelight {
+.bordeaux, .marble, .sage, .alpine, .rings, .rosewood, .fir, .candlelight, .redthread, .plumbranch {
   --lining: repeating-linear-gradient(45deg, var(--line-ink, var(--gold)) 0 1px, transparent 1px 9px),
     repeating-linear-gradient(-45deg, var(--line-ink, var(--gold)) 0 1px, transparent 1px 9px);
 }
@@ -223,13 +225,19 @@
 .rings { --liner: #a9b8c6; --line-ink: #dfe5ea; --wax: #b08d57; }
 .rosewood { --liner: #c98a75; --line-ink: #e6b7a5; --wax: #b8604a; }
 .lantern { --liner: #d9824f; --line-ink: #ffe0ae; --wax: #e39b4c; }
+.redthread { --liner: #a81f2b; --line-ink: #dd8a86; --wax: #a81f2b; --seal-ink: #2c0509; }
+.twowindows { --liner: #f2b56d; --line-ink: #8d5a3c; --wax: #e2a052; }
+.tulips { --liner: #a4344b; --line-ink: #e0909b; --wax: #a4344b; --seal-ink: #30060f; }
+.redlantern { --liner: #ecc277; --line-ink: #a01822; --wax: #dcab58; --seal-ink: #3d1306; }
+.plumbranch { --liner: #a9262d; --line-ink: #dc8078; --wax: #a9262d; --seal-ink: #2c0507; }
+.papercut { --liner: #a01822; --line-ink: #e0a45c; --wax: #a01822; --seal-ink: #2c0406; }
 .peony { --liner: #b8506f; --line-ink: #e9a3b7; --wax: #a83f60; --seal-ink: #35061a; }
 .oak { --liner: #b9803f; --line-ink: #e3bd84; --wax: #c98f47; }
 .horizon { --liner: #1f3f46; --line-ink: #6fa3a4; --wax: #c2673f; }
 .paperboat { --liner: #fff6dc; --line-ink: #cf9a37; --wax: #a2432b; --seal-ink: #2a0703; }
 
 /* How a design sets the name: script, serif or spaced capitals. */
-.onyx, .marble, .jade, .alpine, .sea, .sage, .oak, .horizon, .firstlight, .starlight, .parcel, .fireworks, .paperboat {
+.onyx, .marble, .jade, .alpine, .sea, .sage, .oak, .horizon, .firstlight, .starlight, .parcel, .fireworks, .paperboat, .twowindows, .redlantern, .plumbranch, .papercut {
   --name-font: F, serif;
   --name-weight: 350;
   --name-size: 0.8;

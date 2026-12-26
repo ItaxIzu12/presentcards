@@ -24,11 +24,15 @@
     <label
       >Anlass<select name="kind" [ngModel]="d.kind" (ngModelChange)="pickKind($event)">
         @for (c of categories; track c.id) {
-          <optgroup [label]="c.title">
-            @for (item of kindsIn(c.id); track item.id) {
-              <option [value]="item.id">{{ item.title }}</option>
+          @if (kindsIn(c.id); as items) {
+            @if (items.length) {
+              <optgroup [label]="c.title">
+                @for (item of items; track item.id) {
+                  <option [value]="item.id">{{ item.title }}</option>
+                }
+              </optgroup>
             }
-          </optgroup>
+          }
         }
       </select></label
     >
@@ -117,7 +121,9 @@
     @if (!chosenDate()) {
       <p class="holiday-date">
         <i class="calendar"></i><span><b>{{ holiday() || "Sealday kennt das Datum" }}</b>
-        @if (k.dates === "movable") {
+        @if (k.dates === "lunar") {
+          Das Datum wechselt jedes Jahr, nach dem chinesischen Kalender.
+        } @else if (k.dates === "movable") {
           Das Datum wechselt jedes Jahr. Sealday rechnet es aus.
         } @else {
           Jedes Jahr am selben Tag, du musst nichts eintragen.
@@ -192,10 +198,18 @@
       <h2 id="voice-title">Sprache und Anrede</h2>
       <label
         >Sprache der Karte<select name="language" [ngModel]="d.language" (ngModelChange)="pickLanguage($event)">
-          <option value="de">Deutsch</option>
-          <option value="en">Englisch</option>
+          @for (l of languages(); track l) {
+            <option [value]="l">{{ languageName(l) }}</option>
+          }
         </select></label
       >
+      @if (unchecked()) {
+        <p class="field-hint">
+          Die chinesischen Vorlagen hat noch niemand geprüft, der mit der
+          Sprache aufgewachsen ist. Lies sie vor dem Verschicken noch einmal
+          durch.
+        </p>
+      }
       @if (addresses(); as list) {
         @if (list.length) {
           <fieldset class="address" aria-describedby="address-hint">
@@ -220,6 +234,7 @@
           </fieldset>
         }
       }
+      @if (writers().length) {
       <fieldset class="address" aria-describedby="writer-hint">
         <legend>Wer schreibt?</legend>
         <div class="mode-list">
@@ -238,6 +253,7 @@
         </div>
         <p class="field-hint" id="writer-hint">Sealday schlägt es nach den Unterschriften vor.</p>
       </fieldset>
+      }
       @if (askedAt() === "voice") {
         <ng-container *ngTemplateOutlet="textQuestion" />
       }
@@ -256,7 +272,7 @@
               [attr.aria-label]="design.title"
             />
             <span class="sample" aria-hidden="true"
-              ><pc-scene [theme]="design.id" crop></pc-scene
+              ><pc-scene [theme]="design.id" [animal]="card().animal" crop></pc-scene
             ></span>
             <span class="caption"
               >{{ design.title }}

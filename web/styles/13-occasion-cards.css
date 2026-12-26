@@ -60,6 +60,36 @@
   --text: #f7e9dc;
   --gold: #f0b56a;
 }
+.redthread {
+  --card: #f3e3d6;
+  --text: #4a1c22;
+  --gold: #a81f2b;
+}
+.twowindows {
+  --card: #1c2142;
+  --text: #f8ecdf;
+  --gold: #f2b56d;
+}
+.tulips {
+  --card: #f6dfd4;
+  --text: #4d1e2a;
+  --gold: #a4344b;
+}
+.redlantern {
+  --card: #8f1720;
+  --text: #fdf1da;
+  --gold: #ecc277;
+}
+.plumbranch {
+  --card: #f1e3cd;
+  --text: #33241f;
+  --gold: #a9262d;
+}
+.papercut {
+  --card: #ecc986;
+  --text: #4e1015;
+  --gold: #a01822;
+}
 .peony {
   --card: #f9e3e6;
   --text: #5a2238;
@@ -175,4 +205,100 @@
 }
 .paperboat {
   --accent: #fff6dc;
+}
+/* A single red thread around the envelope, tied in a loose bow. */
+.trim-thread .mail-trim {
+  background: linear-gradient(var(--gold), var(--gold)) 0 58% / 100% 2.5px no-repeat;
+}
+.trim-thread .mail-trim::before,
+.trim-thread .mail-trim::after {
+  content: "";
+  position: absolute;
+  top: calc(58% - 13px);
+  width: 34px;
+  height: 20px;
+  border: 2.5px solid var(--gold);
+  border-radius: 60% 50% 50% 60%;
+}
+.trim-thread .mail-trim::before {
+  right: calc(50% + 24px);
+  transform: rotate(14deg);
+}
+.trim-thread .mail-trim::after {
+  left: calc(50% + 24px);
+  transform: rotate(-14deg);
+}
+/* A band of gold across, with a round plate behind the seal. */
+.trim-knot .mail-trim {
+  background:
+    radial-gradient(circle at 50% 58%, transparent 33px, var(--gold) 33.5px 36px, transparent 36.5px 39px, var(--gold) 39.5px 40.5px, transparent 41px),
+    linear-gradient(90deg, transparent 0 7%, var(--gold) 7% calc(50% - 40px), transparent calc(50% - 40px) calc(50% + 40px), var(--gold) calc(50% + 40px) 93%, transparent 93%) 0 58% / 100% 1.5px no-repeat;
+}
+
+/* The Chinese year, small under the name. */
+.card-year {
+  margin-top: 6px;
+  font: 500 15px / 1.4 F, serif;
+  color: color-mix(in srgb, var(--gold) 60%, var(--text));
+}
+.guest .greeting .card-year {
+  animation: words-in 1s var(--out) 1.4s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .guest .greeting .card-year {
+    animation: show 900ms ease-out 500ms both !important;
+  }
+}
+/* Chinese is set in the serif of the device. No font is loaded for it. */
+.greeting:lang(zh),
+.greeting:lang(zh) :is(small, p, .card-signoff, .card-year) {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
+}
+.greeting:lang(zh) > p {
+  letter-spacing: 0.04em;
+  line-height: 1.95;
+}
+.glyph {
+  font-family: "Kaiti SC", "STKaiti", KaiTi, "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", serif;
+}
+
+/* What Sealday suggests next, and the choice of holidays. */
+.holiday-ideas {
+  margin-top: 48px;
+  max-width: 560px;
+}
+.holiday-ideas h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+.holiday-ideas .entries li {
+  border-top: 1px solid var(--line);
+}
+.holiday-ideas .entries li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.holiday-ideas .brief-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 4px;
+  text-align: left;
+}
+.holiday-ideas .text-link,
+.occasions-empty > .text-link {
+  margin-top: 12px;
+}
+.traditions .find {
+  margin: 24px 0 0;
+}
+.traditions legend {
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.traditions > .hint {
+  margin-top: 28px;
 }

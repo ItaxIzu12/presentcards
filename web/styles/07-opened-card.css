@@ -83,7 +83,7 @@
 .invite.opening .mail-pocket::after {
   animation: leave 260ms ease-out 640ms both;
 }
-.invite.opening:is(.trim-twine, .trim-ribbon, .trim-band) .mail-trim {
+.invite.opening:is(.trim-twine, .trim-ribbon, .trim-band, .trim-thread, .trim-knot) .mail-trim {
   animation: leave 350ms ease-out 220ms both;
 }
 
@@ -104,7 +104,7 @@
 .invite.opening :is(.mail-back, .mail-pocket) {
   animation: envelope-leave 640ms cubic-bezier(0.6, 0, 0.9, 0.5) 2.22s both;
 }
-.invite.opening:not(.trim-twine, .trim-ribbon, .trim-band) .mail-trim {
+.invite.opening:not(.trim-twine, .trim-ribbon, .trim-band, .trim-thread, .trim-knot) .mail-trim {
   animation: envelope-leave 640ms cubic-bezier(0.6, 0, 0.9, 0.5) 2.22s both;
 }
 .guest .invite.opening > :is(small, h1) {

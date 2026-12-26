@@ -21,7 +21,8 @@ from django.utils.timezone import now
 from pywebpush import WebPushException, webpush
 
 from cards import holidays, senders
-from cards.calendar import MOVABLE, birthday
+from cards.calendar import birthday
+from cards.celebrations import having
 from cards.early import DAYS
 from cards.holidays import Holiday
 from cards.models import (Bucket, Device, EarlyNotice, EarlyReminder, HolidayNotice, Notice, Occasion,
@@ -196,10 +197,10 @@ def payload(n, p, d, again, end):
     if isinstance(p, Occasion):
         data["o"] = str(p.pk)
     if isinstance(p, Holiday):
-        # One notification for all cards of that day, so no name. Only a single
-        # card for Mother's or Father's Day is about one person.
+        # One notification for all cards of that day, so no name. Only a lone
+        # card for a day like Mother's Day is about one person.
         data.update(o=str(single.pk), w=p.kind, g=1, h=p.key, n=len(p.cards))
-        if len(p.cards) == 1 and p.kind in MOVABLE and d.keys.get("showName") is True:
+        if len(p.cards) == 1 and p.kind in having("single") and d.keys.get("showName") is True:
             data["name"] = single.name
         return finished(data, again)
     if isinstance(p, EarlyReminder):

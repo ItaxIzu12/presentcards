@@ -4,8 +4,9 @@ import { APP } from "./app-ref";
 import { inline, sealOf, lastDay, lastHour, zoneCity } from "./dates";
 import { CardOptions } from "./card-options";
 import { Greeting } from "./greeting";
-import { categories, kindOf, kinds, occasionDesign, type OccasionKind } from "./occasion-cards";
+import { categories, isHoliday, kindOf, kinds, occasionDesign, type OccasionKind } from "./occasion-cards";
 import { draftOf, newOccasion } from "./occasion-editor";
+import { longDay } from "./notice";
 import { cardOf, events, occasionTitle, type Addressed, type Event } from "./occasion-names";
 import { Toast } from "./toast";
 import type { Occasion } from "./types";
@@ -80,7 +81,8 @@ export class OccasionArea implements OnInit {
   // Wording
   inline = inline;
   kindsIn(category: string) {
-    return kinds.filter((k) => k.category === category && !k.retired);
+    const off = this.app.state()?.hiddenHolidays ?? [];
+    return kinds.filter((k) => k.category === category && !k.retired && !off.includes(k.id));
   }
   dated(c: Addressed) {
     return { ...c.occasion, zone: c.zone };
@@ -96,7 +98,11 @@ export class OccasionArea implements OnInit {
     return /^(Noch|Vorbei)/.test(when) ? title + ", " + inline(when) : when + " ist " + title;
   }
   date(c: Addressed, options: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) {
-    return new Date(c.occasion.start).toLocaleDateString("de-DE", { timeZone: c.zone, ...options });
+    // The day itself: a card for Chinese New Year opens on the eve.
+    const { on, start } = c.occasion;
+    return on
+      ? new Date(on + "T12:00:00Z").toLocaleDateString("de-DE", { timeZone: "UTC", ...options })
+      : new Date(start).toLocaleDateString("de-DE", { timeZone: c.zone, ...options });
   }
   opening(c: Addressed) {
     const hour = lastHour(this.dated(c));
@@ -104,6 +110,7 @@ export class OccasionArea implements OnInit {
     const place = c.zone === this.app.zone ? "" : " (Ortszeit " + zoneCity(c.zone) + ")";
     const last = lastDay(this.dated(c)) + (hour && ", " + hour + place);
     if (this.active(c)) return "Der Kartenlink gilt bis " + last + ".";
+    if (c.occasion.kind === "chunjie") return this.date(c) + ". Der Kartenlink gilt vom Vorabend bis " + last + ".";
     const first = this.date(c, { day: "numeric", month: "long" });
     return this.date(c) + "." + (first === last ? "" : " Der Kartenlink gilt bis " + last + ".");
   }
@@ -118,8 +125,18 @@ export class OccasionArea implements OnInit {
   }
   /** Christmas goes to many people; a wedding anniversary does not. */
   repeatable(e: Event) {
-    const kind = kindOf(e.kind);
-    return kind.category === "holidays" && !kind.retired;
+    return isHoliday(e.kind) && !kindOf(e.kind).retired;
+  }
+  /** The next holidays someone wants to see and has no card for yet. */
+  suggested() {
+    const state = this.app.state();
+    const taken = new Set<string>([...this.all().map((e) => e.kind), ...(state?.hiddenHolidays ?? [])]);
+    return (state?.holidays ?? [])
+      .slice()
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .filter((h) => !taken.has(h.kind) && taken.add(h.kind))
+      .slice(0, 3)
+      .map((h) => ({ ...h, title: kindOf(h.kind).title, day: longDay(h.date) }));
   }
 
   // Actions
@@ -133,8 +150,7 @@ export class OccasionArea implements OnInit {
   }
   /** The occasion most people add next: the holiday ahead that is not there yet. */
   addNext() {
-    const has = (kind: string) => this.all().some((e) => e.kind === kind);
-    this.add(has("christmas") ? "wedding" : "christmas");
+    this.add(this.suggested()[0]?.kind ?? "wedding");
   }
   edit(c: Addressed) {
     this.closePreview();

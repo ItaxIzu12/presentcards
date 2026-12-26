@@ -24,11 +24,12 @@ function payload({ occasion, date, cards = 1 }, name) {
   if (date) data.e = date;
   if (occasion) {
     data.o = "5";
-    const movable = ["mothersday", "fathersday"].includes(occasion.kind);
+    // "single" in api/cards/celebrations.py: a lone card may be named.
+    const single = ["valentine", "mothersday", "fathersday", "chunjie"].includes(occasion.kind);
     const shared = ["holyeve", "christmas", "silvester", "newyear"].includes(occasion.kind);
-    if (movable || shared) {
+    if (single || shared) {
       Object.assign(data, { k: "holiday", w: occasion.kind, g: 1, h: occasion.kind, n: cards });
-      return movable && cards === 1 && name ? { ...data, name } : data;
+      return single && cards === 1 && name ? { ...data, name } : data;
     }
     if (name) Object.assign(data, { w: occasion.kind }, occasion.label ? { l: occasion.label } : {});
   }
@@ -56,7 +57,7 @@ const cases = [
   ...kinds.map(({ id }) => ({
     occasion: { kind: id, label: id === "custom" || id === "milestone" ? "Umzug nach Wien" : "" },
   })),
-  ...kinds.filter(({ dates }) => dates === "fixed" || dates === "movable")
+  ...kinds.filter(({ dates }) => ["fixed", "movable", "lunar"].includes(dates))
     .map(({ id }) => ({ occasion: { kind: id, label: "" }, cards: 10 })),
 ];
 for (const subject of cases)
