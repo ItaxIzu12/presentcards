@@ -74,10 +74,30 @@ Jetzt bündelt der Server (`holidays.py`):
 - **Eine Zeile je Gerät, Feiertag und Jahr** in `cards_holidaynotice`, durch die Datenbank erzwungen. Uhrzeit, Modus, Zeitzone, Zahl der Karten, Neustarts und parallele Worker ändern daran nichts. Versuche, Wartezeiten, Nachholen und Empfangsbestätigung laufen wie bei anderen Erinnerungen, nur einmal für alle Karten.
 - **Welche:** alle Arten in `FIXED` und `MOVABLE` (`calendar.py`), also Heiligabend, Weihnachten, Silvester, Neujahr, Muttertag und Vatertag. Neue Feiertage dort sind ohne weiteres Zutun dabei. Vatertag zählt je Land, weil er auf verschiedene Tage fällt. Geburtstage und persönliche Anlässe werden nie gebündelt, auch nicht bei gleichem Datum und gleicher Bezeichnung.
 - **Wann:** zu der Uhrzeit einer der Karten, und zwar so, dass keine Karte bis dahin abgelaufen ist und möglichst viele schon geöffnet sind. Bei gleichem Ergebnis zählt der frühere Zeitpunkt. Eine zweite Erinnerung um 8 Uhr beim Empfänger gibt es an Feiertagen nicht. Ist zur eigenen Uhrzeit noch gar keine Karte offen, wartet dieser Modus auf den Morgen des ersten Empfängers.
-- **Neue Anmeldung am Feiertag:** Ist die Uhrzeit schon vorbei, kommt keine Erinnerung (Status `passed`). Sonst brächte jedes Aus- und Einschalten dieselbe Nachricht noch einmal, denn mit dem Gerät ist auch sein Verlauf gelöscht. „Heute erneut erinnern“ schickt sie auf Wunsch.
+- **Neue Anmeldung am Feiertag:** wie bei allen Erinnerungen, siehe „Änderungen an der Planung“.
 - **Antippen** öffnet `/#occasions/<feiertag>`, also den Bereich Anlässe bei allen Karten dieses Feiertags.
 - **Übergang:** Beim Start übernimmt der Worker, was der vorige Stand je Karte verschickt hat (`adopt`), damit nach einem Update nichts doppelt kommt. Die alten Zeilen bleiben erhalten, nur offene werden geschlossen.
 - **Rückweg:** Der vorige Stand kennt die neue Tabelle nicht. Am Feiertag selbst würde er nach einem Rückweg noch einmal je Karte erinnern.
+
+## Änderungen an der Planung
+
+Erinnerungen schaltest du je Gerät einmal ein. Es gibt keinen gespeicherten Plan, der veralten könnte: Der Worker berechnet alle 30 Sekunden aus den Personen, Anlässen und Geräteeinstellungen, was fällig ist. Gespeichert wird nur, was schon verschickt oder gescheitert ist.
+
+| Änderung | Wirkung |
+|---|---|
+| Neue Person oder neuer persönlicher Anlass | zählt sofort. Ist die Uhrzeit am selben Tag schon vorbei, kommt die Erinnerung innerhalb von etwa 30 Sekunden |
+| Neue Karte zu einem Feiertag | gehört zur gemeinsamen Erinnerung. War sie schon verschickt, kommt keine zweite |
+| Neues Datum | eigene Erinnerung am neuen Tag. Was für das alte Datum verschickt war, wird beiseitegelegt (`local@0315`) und gilt wieder, falls das Datum zurückgeändert wird |
+| Name, Text, Motiv, Zeitzone | keine Wiederholung |
+| Löschen, „Vorher erinnern“ auf Nein | keine Erinnerung mehr |
+| Neue Uhrzeit oder neuer Modus | nur für noch nicht verschickte Erinnerungen |
+| Aus- und wieder einschalten | nötig ist es nie. Was zur gewählten Uhrzeit schon vorbei war, wird nicht noch einmal verschickt (Status `passed`). „Heute erneut erinnern“ schickt es auf Wunsch, und eine spätere Uhrzeit am selben Tag zählt |
+
+Die Erinnerungsseite liest den Stand jede Minute und beim Zurückkehren in die App neu.
+
+**Bis zum 25.12.2026 falsch:** Ein hin und zurück geändertes Datum und das Aus- und Einschalten verschickten dieselbe Erinnerung noch einmal. Ein abgelehntes Speichern löschte den Versandverlauf. Antwortete der Service Worker beim Speichern der Einstellungen nicht rechtzeitig, verlor das Gerät seine Versionsangabe und bekam bis zum nächsten Öffnen der App keine Anlässe und keinen Vorlauf mehr. „Nächste Erinnerung“ blieb auf dem Stand vom Öffnen der Seite.
+
+**Grenzen:** Eine Person lässt sich nicht einzeln stummschalten, nur der Vorlauf ist je Person wählbar. Wer den Vorlauf am Tag seiner Erinnerung ausschaltet und wieder einschaltet oder eine Person löscht und neu anlegt, bekommt eine neue Erinnerung.
 
 ## Diagnose
 
@@ -169,6 +189,7 @@ Quellen: [Apple, Sending web push notifications](https://developer.apple.com/doc
 | Migration 0008 und Rückweg zur vorigen Version | `NoticeLifecycleMigrationTests` |
 | Weitere Anlässe: Versand, Texte, alte Service Worker, Schaltjahr, Zeitzonen, Ausfall, Trennung von Geburtstagen | `test_occasions.py`, `test_own_recipient.py`, `test_service_worker.mjs` |
 | Heiligabend, Weihnachten und Silvester: alle IANA-Zeitzonen, vorhandene Neujahrskarten, Jahreswechsel, 00:59:59 und 01:00:00 Uhr, Nachholen, Textlöschung | `test_holidays.py` |
+| Neue, geänderte und gelöschte Einträge, Uhrzeit, Aus- und Einschalten: ohne Doppelung, ohne neue Anmeldung | `test_plan_updates.py` |
 | Eine Erinnerung je Gerät, Feiertag und Jahr: zehn Karten, zehnmal öffnen, Neustart, parallele Worker, Wiederholung, Nachholen, Zeitzonen, Übergang vom vorigen Stand | `test_holiday_reminders.py` |
 | Vorlauf: Versand, Texte, alte Service Worker, Jahreswechsel, Schaltjahr, Zeitzonen, spätes Einschalten, Ausfall | `test_early.py`, `test_service_worker.mjs` |
 | Keine Personendaten im Protokoll | `test_logs_hold_no_personal_data` |

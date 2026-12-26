@@ -396,8 +396,16 @@ def replan(d, t):
 
     A reminder waiting for a retry moves too if its new time is still ahead.
     Open reminders of a rule that no longer applies are dropped; the new rule
-    creates its own.
+    creates its own. What had passed when the device signed up is looked at
+    again: a later hour may still be ahead.
     """
+    again = []
+    for model, _ in TABLES.values():
+        for n in model.objects.filter(device=d, status="passed"):
+            if p := subject(n):
+                again.append(p)
+                model.objects.filter(pk=n.pk, status="passed").delete()
+    begin(d, again, t)
     for n in [*Notice.objects.filter(device=d, status__in=("scheduled", "retry")).select_related("person"),
               *OccasionNotice.objects.filter(device=d, status__in=("scheduled", "retry")
                                              ).select_related("occasion__person"),
@@ -421,20 +429,42 @@ def replan(d, t):
 
 
 def begin(d, items, t):
-    """A device has just signed up: no push for a holiday that was due before.
+    """A device has just signed up: no push for what was due before.
 
-    Whoever switches reminders off and on again would get the same one twice,
+    Whoever switches reminders off and on again would get the same ones twice,
     as the old device and its history are gone. And with the app open, nobody
-    needs to be told what day it is. It can still be asked for.
+    needs to be told what day it is. They can still be asked for, and whatever
+    is entered from now on counts as usual.
     """
     for p in items:
-        if not isinstance(p, Holiday):
-            continue
         for year, kind, due, end, _ in plan(d, p, t):
             if due <= t < end:
-                HolidayNotice.objects.get_or_create(
-                    device=d, holiday=p.key, year=year,
-                    defaults=dict(kind=kind, status="passed", due_at=due, attempts=0))
+                key = dict(device=d, **row_of(p), year=year)
+                fields = dict(status="passed", due_at=due, attempts=0)
+                # A holiday has one row whatever its kind, see HolidayNotice.
+                (fields if isinstance(p, Holiday) else key)["kind"] = kind
+                TABLES[type(p)][0].objects.get_or_create(**key, defaults=fields)
+
+
+def day_key(p):
+    """The date of a birthday or an occasion as moved() wants it: "0315"."""
+    return f"{p.month:02}{p.day:02}"
+
+
+def moved(rows, before, after):
+    """The date behind these reminders has changed from one day key to another.
+
+    What was sent for the old date must not block the new one, but has to be
+    known if the date comes back: correcting a mistake is no reason to remind
+    twice. So it is set aside as "local@0315", which nothing else looks for.
+    """
+    rows.exclude(status="delivered").delete()
+    if before == after:
+        return
+    for n in rows.exclude(kind__contains="@"):
+        rows.filter(pk=n.pk).update(kind=f"{n.kind}@{before}")
+    for n in rows.filter(kind__endswith="@" + after):
+        rows.filter(pk=n.pk).update(kind=n.kind.split("@")[0])
 
 
 def upcoming(d, items, t):
@@ -466,8 +496,9 @@ def missed(d, t):
     """Birthdays and occasions of last week this device was never reminded of."""
     rows, sent = {}, set()
     recent = dict(device=d, due_at__gte=t - timedelta(days=7))
-    for n in [*Notice.objects.filter(**recent).select_related("person").order_by("due_at"),
-              *OccasionNotice.objects.filter(**recent).exclude(occasion__kind__in=holidays.KINDS)
+    aside = dict(kind__contains="@")  # for a date that no longer counts, see moved()
+    for n in [*Notice.objects.filter(**recent).exclude(**aside).select_related("person").order_by("due_at"),
+              *OccasionNotice.objects.filter(**recent).exclude(occasion__kind__in=holidays.KINDS).exclude(**aside)
               .select_related("occasion__person").order_by("due_at"),
               *HolidayNotice.objects.filter(**recent).select_related("device").order_by("due_at")]:
         p = subject(n)

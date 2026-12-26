@@ -19,7 +19,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_GET
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from .models import CardEvent, EarlyReminder, Invite, Notice, Occasion, Person, Device, WorkerState
-from . import accounts, early, holidays, limit, occasions, own_account, reminders, senders, statistics
+from . import accounts, early, limit, occasions, own_account, reminders, senders, statistics
 from .push import subscription_keys
 from pywebpush import webpush, WebPushException
 from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES_2
@@ -37,7 +37,7 @@ def summaries(user, t):
     rank = {"delivered": 4, "sending": 3, "scheduled": 3, "retry": 2, "failed": 1, "expired": 1}
     best = {}
     for pid, year, status, delivered in Notice.objects.filter(
-            person__owner=user, year__gte=t.year - 1).values_list("person_id", "year", "status", "delivered"):
+            person__owner=user, year__gte=t.year - 1).exclude(kind__contains="@").values_list("person_id", "year", "status", "delivered"):
         if rank.get(status, 0) > rank.get(best.get((pid, year), {}).get("status"), 0):
             best[(pid, year)] = {"status": "pending" if status in ("sending", "scheduled") else status,
                                  "at": delivered.isoformat() if delivered else None}
@@ -297,21 +297,13 @@ def action(r, op):
                 days = early.wanted(d)
                 signers = senders.wanted(d)
                 moved = bool(p.pk) and (p.day, p.month) != (day, month)
+                before = (reminders.day_key(p), occurrence(p, now())[0]) if p.pk else None
                 new_zone = bool(p.pk) and p.zone != zone
                 rezoned = new_zone and not moved
                 if (p.day, p.month, p.zone, p.name) != (day, month, zone, name):
                     p.salt = uuid.uuid4()
                 p.name, p.day, p.month, p.zone = name, day, month, zone
                 year, _, expiry = occurrence(p, now())
-                if moved:
-                    # A new date is a new birthday: reminders already sent or
-                    # failed for the old date must not block the new one.
-                    Notice.objects.filter(person=p, year__gte=year).delete()
-                elif rezoned:
-                    # Same birthday, corrected place: plan open and failed
-                    # reminders afresh, but never repeat one already sent.
-                    Notice.objects.filter(person=p, year__gte=year).exclude(
-                        status__in=("sending", "delivered")).delete()
                 mode = d.get("rotation", p.rotation)
                 if not isinstance(mode, str) or mode not in ("fixed", *CYCLES):
                     return error()
@@ -328,12 +320,23 @@ def action(r, op):
                 else:
                     p.signature = " ".join(string(d, "signature", 60).split()) if d.get("signature") else ""
                 p.message_until = expiry if p.message or p.headline or p.signature else None
+                after = reminders.day_key(p)
+                old, since = (before[0], min(before[1], year)) if before else (after, year)
+                # All or nothing: a refused change must not cost the history, and
+                # the worker must not see the old date without what was sent for it.
                 with transaction.atomic():
                     p.save()
                     senders.store(p, signers)
-                if new_zone:
-                    occasions.rezoned(p, now())
-                early.save(p, days, now(), moved, new_zone)
+                    if moved:
+                        reminders.moved(Notice.objects.filter(person=p, year__gte=since), old, after)
+                    elif rezoned:
+                        # Same birthday, corrected place: plan open and failed
+                        # reminders afresh, but never repeat one already sent.
+                        Notice.objects.filter(person=p, year__gte=year).exclude(
+                            status__in=("sending", "delivered")).delete()
+                    if new_zone:
+                        occasions.rezoned(p, now())
+                    early.save(p, days, old, since, new_zone)
         elif op in ("push-status", "push-test", "push-reschedule"):
             if op == "push-test":
                 failure = accounts.denied(r)
@@ -394,6 +397,10 @@ def action(r, op):
                         keys["sw"] = number(d, "sw", 1, 1000)
                     if d["mode"] not in ("smart", "local", "recipient"):
                         return error()
+                    if known := devices.first():
+                        # The service worker may take too long to answer. Without
+                        # its version this device would lose all occasions.
+                        keys = {k: v for k, v in known.keys.items() if k == "sw"} | keys
                     if (
                         Device.objects.filter(endpoint=ep)
                         .exclude(owner=r.user)
@@ -414,7 +421,7 @@ def action(r, op):
                     # ones asked for again move with it. Sent ones stay sent.
                     reminders.replan(device, now())
                     if new:
-                        reminders.begin(device, holidays.of(r.user), now())
+                        reminders.begin(device, reminders.subjects(r.user), now())
         else:
             return error(404)
         return state_data(r)

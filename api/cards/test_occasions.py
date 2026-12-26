@@ -170,7 +170,9 @@ class OccasionReminderTests(Base):
         self.run_at(berlin(2027, 6, 12, 9))
         with patch("cards.occasions.now", return_value=berlin(2027, 6, 12, 10)):
             post(self.client, "/api/occasions/save", day=13, **change)
-        self.assertFalse(OccasionNotice.objects.exists())
+        # Set aside for the old date, so nothing counts for the new one.
+        self.assertEqual(OccasionNotice.objects.get().kind, "local@0612")
+        self.assertEqual(self.run_at(berlin(2027, 6, 13, 7)).call_count, 1)
 
     def test_logs_hold_no_label(self):
         self.add("custom", 12, 6, "Todestag von Opa")

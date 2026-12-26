@@ -1,4 +1,4 @@
-import { Component, inject, signal } from "@angular/core";
+import { Component, effect, inject, signal, untracked } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
 import { inline, zoneCity } from "./dates";
@@ -90,11 +90,27 @@ export class Reminders {
 
   constructor() {
     void this.checkPush();
+    // What is planned changes while this page is open: a reminder goes out, a
+    // birthday is added on another device, the time zone changes. So it is
+    // read again with the state, every minute and on coming back to the app.
+    effect(() => {
+      this.app.now();
+      this.app.state();
+      untracked(() => void this.follow());
+    });
+  }
+  private following = false;
+  private async follow() {
+    if (this.pushState() !== "on" || this.pushBusy() || this.following || document.hidden) return;
+    this.following = true;
+    await this.checkPush(true);
+    this.following = false;
   }
   modeTitle(id: string) {
     return this.reminderModes.find((m) => m.id === id)?.title ?? "";
   }
-  async checkPush() {
+  /** "quiet" keeps the page as it is if there is no answer, or if someone is saving. */
+  async checkPush(quiet = false) {
     if (
       !("Notification" in window) ||
       !("serviceWorker" in navigator) ||
@@ -113,6 +129,7 @@ export class Reminders {
       const status = await this.app.api("push-status", {
         endpoint: sub.endpoint,
       });
+      if (quiet && this.pushBusy()) return;
       this.apply(status);
       if (status.active) {
         localStorage.setItem("push", this.app.state()?.user ?? "");
@@ -129,7 +146,7 @@ export class Reminders {
       }
       this.pushState.set(status.active ? "on" : "off");
     } catch {
-      this.pushState.set("error");
+      if (!quiet) this.pushState.set("error");
     }
   }
   async testPush() {
