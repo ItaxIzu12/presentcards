@@ -89,6 +89,15 @@ class Occasion(m.Model):
         return self.person.name if self.person else self.recipient
 
 
+class HiddenHoliday(m.Model):
+    """A holiday an account does not want to be offered, see traditions.py."""
+    owner = m.ForeignKey(User, on_delete=m.CASCADE)
+    kind = m.CharField(max_length=12)
+
+    class Meta:
+        unique_together = ("owner", "kind")
+
+
 class Signer(m.Model):
     """One sender on a birthday card or on the card of an occasion, see senders.py."""
     person = m.ForeignKey(Person, null=True, on_delete=m.CASCADE, related_name="signers")

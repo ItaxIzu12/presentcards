@@ -18,10 +18,11 @@ export type Card = Voice & {
   senders?: Sender[];
   kind?: OccasionKind;
   language?: Language;
+  animal?: string; // of the Chinese year, only for that holiday
   expires?: string;
 };
 /** An occasion besides the birthday, with a card of its own. */
-export type Occasion = Required<Omit<Card, "name">> & {
+export type Occasion = Required<Omit<Card, "name" | "animal">> & Pick<Card, "animal"> & {
   id: number;
   label: string; // custom and milestone; private, never on the card
   recipient: string; // name on the card, empty as long as it is the person's
@@ -32,6 +33,7 @@ export type Occasion = Required<Omit<Card, "name">> & {
   year: number; // of the current or next card
   once: boolean; // happens in that year only
   past: boolean; // happened once and its card has closed
+  on?: string; // the day itself, "2027-02-06"; the card may open on its eve
   start: string;
   link: string;
 };
@@ -94,6 +96,7 @@ export type State = {
   key: string;
   people: Person[];
   occasions?: Occasion[]; // for recipients without a person
-  holidays?: { kind: OccasionKind; region: string; date: string }[]; // the next day of each
+  holidays?: { kind: OccasionKind; region: string; date: string; animal?: string }[]; // the next day of each
+  hiddenHolidays?: OccasionKind[]; // switched off by hand, see traditions.ts
   publicCardOrigin?: string;
 };

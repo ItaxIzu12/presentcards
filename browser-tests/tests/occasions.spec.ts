@@ -487,7 +487,7 @@ test("Der Bereich ordnet nach Ereignis, filtert und trennt Vergangenes ab", asyn
   await expect(page.getByText("Meisterprüfung")).toBeHidden();
   await page.getByText("Vergangen").click();
   await expect(page.getByText("Meisterprüfung")).toBeVisible();
-  await page.getByRole("button", { name: "Hochzeit und Liebe" }).click();
+  await page.getByRole("button", { name: "Liebe & Partnerschaft" }).click();
   await expect(lead).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "In 3 Tagen ist Hochzeitstag" })).toBeVisible();
 });
@@ -570,12 +570,12 @@ test("Ein erneuerter Link macht den alten ungültig", async ({ page, allowed }) 
 test("Heiligabend, Weihnachten und Silvester: eigene Karten, Texte und Gültigkeit", async ({ page }) => {
   await signIn(page, seed({ people: [{ name: "Lena Beispiel", inDays: 5 }] }));
   await area(page);
-  await expect(page.getByRole("button", { name: "Neujahr" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Neujahr", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Silvester und Jahreswechsel" }).click();
   await expect(card(page)).toHaveClass(/\bsparkler\b/);
   await expect(card(page)).toContainText("Guten Rutsch");
   await expect(page.getByText(/am 31\. Dezember und bis 01:00 Uhr am Neujahrstag/)).toBeVisible();
-  await expect(kind(page).locator("option", { hasText: "Neujahr" })).toHaveCount(0);
+  await expect(kind(page).locator("option", { hasText: /^Neujahr$/ })).toHaveCount(0);
   await page.getByText("Textvorlagen", { exact: true }).click();
   await expect(page.locator(".occasion-editor")).toContainText("Neues Jahr");
   await kind(page).selectOption({ label: "Weihnachten" });

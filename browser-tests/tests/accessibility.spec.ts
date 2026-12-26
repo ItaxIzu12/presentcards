@@ -26,16 +26,19 @@ for (const colorScheme of ["light", "dark"] as const)
   test.describe(colorScheme === "light" ? "hell" : "dunkel", () => {
     test.use({ colorScheme, contextOptions: { reducedMotion: "reduce" } });
 
-    // Two tests, because one walk through every screen came close to the time
-    // limit on slow machines.
-    test("Übersicht, Kalender und Anlässe ohne Barrieren", async ({ page }) => {
-      const account = seed({
+    // Several tests, because one walk through every screen came close to the
+    // time limit on slow machines.
+    const invented = () =>
+      seed({
         people: [
           { name: "Lena Beispiel", message: "Bis heute Abend.", theme: "champagne",
             occasions: [{ kind: "wedding" }, { kind: "custom", label: "Umzug nach Wien", inDays: 20 }] },
           { name: "Tomasz Muster", inDays: 12, zone: "Asia/Tokyo", theme: "jade" },
         ],
       });
+
+    test("Anmeldung und Übersicht ohne Barrieren", async ({ page }) => {
+      const account = invented();
       await page.goto("/");
       await expect(page.getByLabel("Benutzername")).toBeVisible();
       await check(page, "Anmeldung");
@@ -47,6 +50,10 @@ for (const colorScheme of ["light", "dark"] as const)
       await check(page, "Vorschau");
       await page.keyboard.press("Escape");
       await page.keyboard.press("Escape");
+    });
+
+    test("Kalender und Anlässe ohne Barrieren", async ({ page }) => {
+      await signIn(page, invented());
       await page.getByRole("button", { name: "Kalender" }).click();
       await check(page, "Kalender");
       await page.getByRole("button", { name: "Lena Beispiel, Hochzeitstag bearbeiten" }).click();
@@ -90,6 +97,9 @@ for (const colorScheme of ["light", "dark"] as const)
       await check(page, "Leere Übersicht");
       await page.getByRole("button", { name: "Anlässe", exact: true }).click();
       await check(page, "Anlässe ohne Personen");
+      await page.getByRole("button", { name: "Meine Feiertage & Traditionen" }).click();
+      await check(page, "Meine Feiertage & Traditionen");
+      await page.getByRole("button", { name: "Zurück zu den Anlässen" }).click();
       await page.getByRole("button", { name: "Weihnachten" }).click();
       await page.getByLabel("Name auf der Karte").fill("Familie Beispiel");
       await page.getByRole("button", { name: "Alle Zeitzonen anzeigen" }).click();
@@ -122,16 +132,17 @@ const themes = {
   holyeve: ["candlelight", "parcel"], christmas: ["fir", "starlight"],
   silvester: ["sparkler", "fireworks", "midnight", "firstlight"], newyear: ["midnight", "firstlight"],
   marriage: ["wreath", "rings"],
-  wedding: ["rosewood", "lantern"], mothersday: ["peony", "oak"], custom: ["horizon", "paperboat"],
+  wedding: ["rosewood", "lantern"], mothersday: ["peony", "oak"],
+  valentine: ["redthread", "twowindows", "tulips"], chunjie: ["redlantern", "plumbranch", "papercut"], custom: ["horizon", "paperboat"],
 };
 for (const [kind, designs] of Object.entries(themes))
   test("Anlasskarte ohne Barrieren: " + kind, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const [i, theme] of designs.entries()) {
-      const language = i % 2 ? "en" : "de";
+      const language = kind === "chunjie" && i === 1 ? "zh" : i % 2 ? "en" : "de";
       // Holidays are not open today, so the answer of the server is invented.
       await page.route("**/api/card", (r) => r.fulfill({
-        json: { name: "Mira", kind, theme, language, headline: "", message: "", closing: "", signature: "Anna, Ben",
+        json: { name: "Mira", kind, theme, language, ...(kind === "chunjie" ? { animal: "goat" } : {}), headline: "", message: "", closing: "", signature: "Anna, Ben",
           senders: [{ name: "Anna", style: "drawn", drawing: DRAWING }, { name: "Ben", style: "caveat", drawing: "" }] },
       }));
       await page.goto("about:blank");
@@ -197,6 +208,9 @@ test("Alle Bereiche passen auf 320 Pixel", async ({ page }) => {
     expect.soft(wide, screen).toBeLessThanOrEqual(0);
   };
   await fits("Übersicht");
+  await page.getByRole("button", { name: "Anlässe", exact: true }).click();
+  await page.getByRole("button", { name: "Meine Feiertage & Traditionen" }).click();
+  await fits("Traditionen");
   for (const name of ["Kalender", "Anlässe", "Erinnerungen", "Mein Konto"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await fits(name);

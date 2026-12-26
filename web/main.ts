@@ -19,12 +19,13 @@ import { ReminderSettings, Reminders } from "./app/reminders";
 import { SignIn } from "./app/sign-in";
 import { copySenders, finished } from "./app/signers";
 import { Toast } from "./app/toast";
+import { Traditions } from "./app/traditions";
 import type { Person, State } from "./app/types";
 import { workerVersion } from "./app/worker-version";
 
 @Component({
   selector: "pc-root",
-  imports: [Account, Admin, CardOptions, Editor, Greeting, OccasionArea, OccasionEditor, Overview, Reminders, SignIn, Toast],
+  imports: [Account, Admin, CardOptions, Editor, Greeting, OccasionArea, OccasionEditor, Overview, Reminders, SignIn, Toast, Traditions],
   templateUrl: "app.html",
   providers: [{ provide: APP, useExisting: forwardRef(() => App) }],
 })
@@ -118,7 +119,7 @@ export class App {
 
   // Navigation. View state lives here so it survives the editor and
   // switching between overview and calendar.
-  // 3 is the account administration, 4 the own account.
+  // 3 is the account administration, 4 the own account, 6 the choice of holidays.
   places = [
     { tab: 0, title: "Übersicht", icon: "home" },
     { tab: 1, title: "Kalender", icon: "calendar" },

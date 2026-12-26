@@ -3,7 +3,7 @@ import { birthdayFall } from "./designs";
 import { otherScript, sealOf } from "./dates";
 import { Effect, type Fall } from "./effects";
 import { Greeting } from "./greeting";
-import { kindOf, occasionDesign } from "./occasion-cards";
+import { langTag, occasionDesign, wordingOf } from "./occasion-cards";
 import type { Card } from "./types";
 
 /**
@@ -32,9 +32,18 @@ export class PublicCard {
   /** The words around the card, in the language of the card. */
   words(p: Card) {
     const english = p.language === "en";
+    if (p.language === "zh")
+      return {
+        envelope: wordingOf(p.kind!, "zh").envelope,
+        open: "打开贺卡",
+        sent: "由 Sealday 寄出。",
+        about: "Sealday 帮人们记住重要的日子，并把祝福做成这样一张贺卡。",
+        privacy: "隐私说明（德语）",
+        imprint: "网站信息（德语）",
+      };
     return {
       envelope: p.kind
-        ? kindOf(p.kind).wording[p.language ?? "de"].envelope
+        ? wordingOf(p.kind, p.language).envelope
         : "Eine Geburtstagskarte für",
       open: english ? "Open your card" : "Deine Karte öffnen",
       sent: english ? "Sent with Sealday." : "Mit Sealday verschickt.",
@@ -82,7 +91,7 @@ export class PublicCard {
       this.csrf = (await this.api("csrf")).csrf;
       const p = await this.api("card", { link: location.hash.slice(3) });
       this.card.set(p);
-      document.documentElement.lang = p.language ?? "de";
+      document.documentElement.lang = langTag(p.language);
       const expire = () => {
         if (Date.now() >= Date.parse(p.expires)) {
           this.card.set(null);

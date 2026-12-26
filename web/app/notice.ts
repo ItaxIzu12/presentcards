@@ -43,6 +43,9 @@ export function noticeOf({ name, occasion, date, cards = 1 }: Subject): Notice {
   if (holidays[kind]) return holidays[kind];
   const ready =
     cards > 1 ? "Deine Karten sind bereit." : name ? "Die Karte für " + name + " ist bereit." : "Die Karte ist bereit.";
+  if (kind === "valentine") return { title: "Valentinstag", body: "Heute ist Valentinstag. " + ready };
+  if (kind === "chunjie")
+    return { title: "Chinesisches Neujahr", body: "Das chinesische Neujahr steht vor der Tür. " + ready };
   if (kind === "mothersday") return { title: "Muttertag", body: "Heute ist Muttertag. " + ready };
   if (kind === "fathersday") return { title: "Vatertag", body: "Heute ist Vatertag. " + ready };
   if (!name) return { title: "Sealday", body: "Heute ist ein Anlass aus deiner Liste." };

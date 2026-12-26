@@ -3,8 +3,10 @@ import { birthdays } from "./artwork/birthdays";
 import { festive } from "./artwork/festive";
 import { life } from "./artwork/life";
 import { type Drawing, type El, h, Kit } from "./artwork/kit";
+import { world } from "./artwork/world";
+import { animalSign } from "./occasion-cards";
 
-const drawings: Record<string, Drawing> = { ...birthdays, ...festive, ...life };
+const drawings: Record<string, Drawing> = { ...birthdays, ...festive, ...life, ...world };
 let count = 0;
 
 /**
@@ -15,6 +17,8 @@ let count = 0;
 @Component({ selector: "pc-scene", template: "" })
 export class Scene implements OnChanges, AfterViewInit, OnDestroy {
   @Input({ required: true }) theme = "";
+  /** Of the Chinese year, for the one drawing that shows its sign. */
+  @Input() animal?: string;
   /** Fills its box and cuts off the sides, for the small cards in the editors. */
   @Input({ transform: booleanAttribute }) crop = false;
   private host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -44,7 +48,7 @@ export class Scene implements OnChanges, AfterViewInit, OnDestroy {
     // Gradients are found by id, and an editor shows many cards at once.
     const id = "a" + ++count + "-";
     const kit = new Kit();
-    const parts = drawing.draw(kit);
+    const parts = drawing.draw(kit, animalSign(this.animal));
     for (const [name, def] of kit.defs) def.attrs["id"] = id + name;
     const svg = h(
       "svg",
@@ -59,6 +63,10 @@ export class Scene implements OnChanges, AfterViewInit, OnDestroy {
 function create({ tag, attrs, children, vars }: El, id: string): SVGElement {
   const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [name, value] of Object.entries(attrs)) {
+    if (name === "text") {
+      el.textContent = String(value);
+      continue;
+    }
     const text = String(value);
     el.setAttribute(name, text.startsWith("@") ? `url(#${id}${text.slice(1)})` : text);
   }

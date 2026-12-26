@@ -76,6 +76,7 @@
     </p>
     <div class="kind-choice">
       @for (c of categories; track c.id) {
+        @if (kindsIn(c.id).length) {
         <div role="group" [attr.aria-labelledby]="'kinds-' + c.id">
           <h3 [id]="'kinds-' + c.id">{{ c.title }}</h3>
           @for (k of kindsIn(c.id); track k.id) {
@@ -84,8 +85,10 @@
             </button>
           }
         </div>
+        }
       }
     </div>
+    <button type="button" class="text-link" (click)="app.switchTab(6)">Meine Feiertage & Traditionen</button>
   </div>
 }
 
@@ -140,6 +143,27 @@
           <ng-container *ngTemplateOutlet="entry; context: { $implicit: c }" />
         }
       </ul>
+    </div>
+  }
+}
+
+@if (next.length || past().length) {
+  @if (suggested(); as ideas) {
+    <div class="holiday-ideas" role="group" aria-labelledby="holiday-ideas">
+      <h2 id="holiday-ideas">{{ ideas.length ? "Kommende Feiertage" : "Feiertage" }}</h2>
+      @if (ideas.length) {
+        <ul class="entries">
+          @for (h of ideas; track h.kind) {
+            <li>
+              <button type="button" class="brief-row" (click)="add(h.kind)">
+                <span>{{ h.title }}<small>{{ h.day }}</small></span>
+                <i class="plus"></i>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      <button type="button" class="text-link" (click)="app.switchTab(6)">Meine Feiertage & Traditionen</button>
     </div>
   }
 }

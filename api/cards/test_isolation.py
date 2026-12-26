@@ -14,14 +14,14 @@ from django.test import Client, TestCase
 from django.utils.timezone import now
 
 from . import public_urls, views
-from .models import CardEvent, Device, EarlyNotice, EarlyReminder, HolidayNotice, Invite, Notice, Occasion, OccasionNotice, Person, Signer
+from .models import CardEvent, Device, EarlyNotice, EarlyReminder, HiddenHoliday, HolidayNotice, Invite, Notice, Occasion, OccasionNotice, Person, Signer
 from .test_own_account import post, rows
 
 PASSWORD = "Victim-Unique-Long-Passphrase-61!"
 ROUTES = {
     "api/admin/statistics", "api/admin/users", "api/admin/<str:operation>",
     "api/account/export", "api/account/<str:operation>", "api/occasions/<str:operation>",
-    "api/csrf", "api/state", "api/push-receipt", "api/<str:op>",
+    "api/traditions", "api/csrf", "api/state", "api/push-receipt", "api/<str:op>",
 }
 # Work without a session: they need a password, an invite or a signed link.
 GUEST = {"login", "register", "card", "card-interest"}
@@ -62,6 +62,7 @@ class IsolationTests(TestCase):
         early = EarlyReminder.objects.create(person=self.person, days=7)
         EarlyNotice.objects.create(device=self.device, early=early, year=t.year, kind="early", status="failed", due_at=t)
         CardEvent.objects.create(person=self.person, year=t.year, kind="shared")
+        HiddenHoliday.objects.create(owner=self.victim, kind="christmas")
         Invite.objects.create(digest="0" * 64, created_by=self.victim, expires=t + timedelta(days=1))
         self.stranger = User.objects.create_user("stranger")
         self.staff = User.objects.create_user("staff", is_staff=True)
@@ -142,6 +143,14 @@ class IsolationTests(TestCase):
                 self.check(post(self.browser(user), "/api/occasions/" + op, **data), 404, op)
         for op, data in self.occasion_attacks():
             self.check(post(self.browser(), "/api/occasions/" + op, **data), 401, op)
+        self.assertEqual(self.state(), before)
+
+    def test_traditions_are_private(self):
+        before = self.state()
+        self.check(post(self.browser(), "/api/traditions", kind="christmas", on=True), 401, "guest")
+        for on in (True, True):
+            response = post(self.browser(self.stranger), "/api/traditions", kind="christmas", on=on)
+            self.assertEqual(response.json()["hiddenHolidays"], [])
         self.assertEqual(self.state(), before)
 
     def test_guests_get_nothing(self):

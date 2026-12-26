@@ -17,10 +17,10 @@ DESIGNS = "web/app/designs.ts"
 TYPES = "web/app/types.ts"
 EDITOR = "web/app/editor.html"
 STYLES = "web/styles"
-OCCASIONS = "api/cards/occasions.py"
+OCCASIONS = "api/cards/celebrations.py"
 OCCASION_CARDS = "web/app/occasion-cards.ts"
 # The drawings, one entry per design.
-ARTWORK = ["web/app/artwork/birthdays.ts", "web/app/artwork/festive.ts", "web/app/artwork/life.ts"]
+ARTWORK = ["web/app/artwork/birthdays.ts", "web/app/artwork/festive.ts", "web/app/artwork/life.ts", "web/app/artwork/world.ts"]
 
 # Stored people refer to positions in these cycles: changing one changes cards
 # that already exist. A new edition is a new cycle, added here on release.
@@ -67,13 +67,19 @@ def backend_cycles(source):
 def check_occasions(read, birthday_designs):
     """Kinds with their dates and designs, the same on both sides."""
     source, errors = read(OCCASION_CARDS), []
-    backend = {kind: (dates, list(designs)) for kind, (dates, designs) in constants(read(OCCASIONS))["KINDS"].items()}
-    frontend = {kind: (dates, re.findall(r'"(\w+)"', designs)) for kind, dates, designs in re.findall(
-        r'\n    id: "(\w+)",.*?\n    dates: "(\w+)",\n    designs: \[(.*?)\]', source, re.S)}
+    backend = {kind: (entry["category"], entry["dates"], list(entry["designs"]), list(entry.get("languages", ("de", "en"))))
+               for kind, entry in constants(read(OCCASIONS))["CELEBRATIONS"].items()}
+    frontend = {}
+    for kind, rest in re.findall(r'\n    id: "(\w+)",(.*?)(?=\n    id: "|\Z)', source, re.S):
+        found = re.search(r'\n    category: "(\w+)",\n.*?    dates: "(\w+)",\n    designs: \[(.*?)\],\n(?:    languages: \[(.*?)\],\n)?', rest, re.S)
+        if found:
+            category, dates, designs, languages = found.groups()
+            frontend[kind] = (category, dates, re.findall(r'"(\w+)"', designs),
+                              re.findall(r'"(\w+)"', languages) if languages else ["de", "en"])
     for kind in sorted({*backend, *frontend}):
         if backend.get(kind) != frontend.get(kind):
             errors.append(f"Anlass „{kind}“ ist verschieden: Backend {backend.get(kind)}, Frontend {frontend.get(kind)}")
-    used = {design for _, designs in backend.values() for design in designs}
+    used = {design for _, _, designs, _ in backend.values() for design in designs}
     listed = re.findall(r'\{ id: "(\w+)", title: "[^"]+", trim:', source)
     if len(listed) != len(set(listed)) or set(listed) != used:
         errors.append(f"Motivliste in {OCCASION_CARDS} passt nicht zu den Anlässen: {sorted(set(listed) ^ used) or 'doppelter Eintrag'}")
@@ -137,7 +143,7 @@ def check(read):
     for name, count in counts:
         if int(count) != len(backend.get(name, [])):
             errors.append(f"Der Editor nennt {count} Motive für „{name}“, es sind {len(backend.get(name, []))}")
-    occasion = {theme for _, designs in constants(read(OCCASIONS))["KINDS"].values() for theme in designs}
+    occasion = {theme for entry in constants(read(OCCASIONS))["CELEBRATIONS"].values() for theme in entry["designs"]}
     return errors + check_occasions(read, used) + check_scenes(read, used | occasion)
 
 

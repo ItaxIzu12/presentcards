@@ -1,5 +1,5 @@
 @let standard = wording();
-<pc-scene [theme]="p.theme"></pc-scene>
+<pc-scene [theme]="p.theme" [animal]="p.animal"></pc-scene>
 <small>{{ p.headline?.trim() || standard.headline }}</small>
 <h2
   [class.long]="p.name.trim().length > 10"
@@ -7,6 +7,9 @@
 >
   {{ p.name.trim() || "Deine Karte" }}
 </h2>
+@if (year(); as text) {
+  <div class="card-year">{{ text }}</div>
+}
 <p>{{ p.message.trim() || standard.message }}</p>
 <div class="card-signoff">{{ p.closing?.trim() || standard.closing }}</div>
 @let senders = signers();

@@ -7,12 +7,12 @@ import { Greeting } from "./greeting";
 import { Library } from "./library";
 import { Senders } from "./senders";
 import { copySenders, finished, sendersReady } from "./signers";
-import { categories, kindOf, kinds, occasionDesigns, wordingOf, type Language, type OccasionKind } from "./occasion-cards";
+import { categories, kindOf, kinds, occasionDesigns, wordingOf, type Language, type OccasionKind, forCouple } from "./occasion-cards";
 import { addressed, namesSeveral, occasionTitle, openingText, severalSign, type Addressed } from "./occasion-names";
 import { Scene } from "./scene";
 import type { Card, Occasion } from "./types";
 import { ZoneField } from "./zone-field";
-import { everySet, textsFor } from "../occasion-library";
+import { everySet, textsFor, unchecked } from "../occasion-library";
 
 type Address = "one" | "several" | "formal";
 type Text = { headline: string; message: string; closing: string };
@@ -144,7 +144,11 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
     this.suggestVoice();
   }
   kindsIn(category: string) {
-    return kinds.filter((k) => k.category === category && (!k.retired || k.id === this.saved));
+    // What is switched off stays for the occasion that already has it.
+    const off = this.app.state()?.hiddenHolidays ?? [];
+    return kinds.filter(
+      (k) => k.category === category && ((!k.retired && !off.includes(k.id)) || k.id === this.saved || k.id === this.d.kind),
+    );
   }
   kind() {
     return kindOf(this.d.kind);
@@ -163,25 +167,40 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
    * "you", so there only the texts for a couple are different.
    */
   addresses(): { id: Address; title: string }[] {
-    const couple = this.kind().category === "couples";
-    if (this.d.language === "de")
-      return [
-        { id: "one", title: "Eine Person (du)" },
-        { id: "several", title: couple ? "Das Paar (ihr)" : "Mehrere (ihr)" },
-        { id: "formal", title: "Formell (Sie)" },
-      ];
-    return couple ? [{ id: "one", title: "Eine Person" }, { id: "several", title: "Das Paar" }] : [];
+    const { language, kind } = this.d;
+    const couple = forCouple(kind);
+    if (language === "en")
+      return couple ? [{ id: "one", title: "Eine Person" }, { id: "several", title: "Das Paar" }] : [];
+    const [one, several, formal] = language === "zh" ? ["你", "你们", "您"] : ["du", "ihr", "Sie"];
+    const list: { id: Address; title: string }[] = [
+      { id: "one", title: `Eine Person (${one})` },
+      { id: "several", title: couple ? `Das Paar (${several})` : `Mehrere (${several})` },
+      { id: "formal", title: `${language === "zh" ? "Respektvoll" : "Formell"} (${formal})` },
+    ];
+    return this.kind().informal ? list.slice(0, 2) : list;
   }
   address(): Address {
-    if (this.d.formal && this.d.language === "de") return "formal";
+    if (this.d.formal && this.d.language !== "en" && !this.kind().informal) return "formal";
     return this.d.plural ? "several" : "one";
   }
+  /** Chinese texts leave out who is writing, so there is nothing to choose. */
   writers() {
+    if (this.d.language === "zh") return [];
     const [one, several] = this.d.language === "de" ? ["ich", "wir"] : ["I", "we"];
     return [
       { we: false, title: `Eine Person (${one})` },
       { we: true, title: `Mehrere (${several})` },
     ];
+  }
+  languages() {
+    return this.kind().languages ?? ["de", "en"];
+  }
+  languageName(language: Language) {
+    return { de: "Deutsch", en: "Englisch", zh: "Chinesisch (vereinfacht)" }[language];
+  }
+  /** Texts nobody who grew up with the language has read yet. */
+  unchecked() {
+    return unchecked.includes(this.d.language);
   }
   /**
    * Suggests "du" or "ihr" from the name on the card, "ich" or "wir" from the
@@ -211,7 +230,9 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
     this.follow(title);
   }
   card(): Card {
-    return { ...this.d, name: this.d.recipient.trim() || this.person()?.name || "" };
+    const { kind } = this.d;
+    const animal = this.app.state()?.holidays?.find((h) => h.kind === kind)?.animal;
+    return { ...this.d, animal, name: this.d.recipient.trim() || this.person()?.name || "" };
   }
 
   // The date. Holidays have none to choose; the server knows theirs.
@@ -271,6 +292,8 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
     if (this.chosenDate()) this.fitDay();
     if (!this.labelled()) d.label = "";
     d.region = kind === "fathersday" ? "de" : "";
+    if (!this.languages().includes(d.language)) d.language = "de";
+    if (this.kind().informal) d.formal = false;
     // Cards for the new year fit the turn of the year as they are.
     if (this.converting()) return this.question.set(null);
     this.follow(before, "kind");
@@ -280,8 +303,9 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
     return this.saved === "newyear" && this.d.kind === "silvester";
   }
   pickLanguage(language: Language) {
+    const before = this.languageName(this.d.language);
     this.d.language = language;
-    this.follow(language === "en" ? "Deutsch" : "Englisch");
+    this.follow(before);
   }
   labelled() {
     return this.d.kind === "custom" || this.d.kind === "milestone";

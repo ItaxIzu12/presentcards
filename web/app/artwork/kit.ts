@@ -23,6 +23,9 @@ export const ellipse = (cx: number, cy: number, rx: number, ry: number, fill: st
 export const rect = (x: number, y: number, width: number, height: number, fill: string, attrs: Attrs = {}) =>
   h("rect", { x: round(x), y: round(y), width: round(width), height: round(height), fill, ...attrs });
 export const group = (...children: El[]) => h("g", {}, ...children);
+/** One Chinese character, centred. The typeface comes from the device, see .glyph. */
+export const glyph = (sign: string, x: number, y: number, size: number, fill: string) =>
+  h("text", { x, y, fill, "font-size": size, "text-anchor": "middle", "dominant-baseline": "central", class: "glyph", text: sign });
 
 /** Places a part. Its own origin becomes the point it grows, turns or hangs from. */
 export function at(x: number, y: number, how: { turn?: number; size?: number; flip?: boolean }, ...children: El[]): El {
@@ -452,5 +455,6 @@ function key(stops: Stop[], ...line: number[]) {
   return [...stops.flat(), ...line].join("_").replace(/[^\w]/g, "");
 }
 
-/** One drawing: how high it is on a card 400 wide, and its parts from back to front. */
-export type Drawing = { height: number; width?: number; draw: (k: Kit) => El[] };
+/** One drawing: how high it is on a card 400 wide, and its parts from back to front.
+ *  "sign" is the character of the Chinese year, for the one that shows it. */
+export type Drawing = { height: number; width?: number; draw: (k: Kit, sign?: string) => El[] };

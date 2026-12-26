@@ -308,8 +308,10 @@ def active(p, t):
     if isinstance(p, EarlyReminder):
         return None
     for year in (t.year - 1, t.year, t.year + 1):
+        if not happens(p.cards[0] if isinstance(p, Holiday) else p, year):
+            continue
         start, end = day_of(p, year)
-        if (isinstance(p, Holiday) or happens(p, year)) and start <= t < end:
+        if start <= t < end:
             return year
     return None
 

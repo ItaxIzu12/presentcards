@@ -85,6 +85,7 @@ class NextDateTests(SimpleTestCase):
     def test_every_holiday_that_can_be_chosen_has_its_next_day(self):
         days = self.days(2026, 12, 20)
         self.assertEqual(days, {
+            ("valentine", ""): "2027-02-14", ("chunjie", ""): "2027-02-06",
             ("holyeve", ""): "2026-12-24", ("christmas", ""): "2026-12-25", ("silvester", ""): "2026-12-31",
             ("mothersday", ""): "2027-05-09", ("fathersday", "de"): "2027-05-06",
             ("fathersday", "at"): "2027-06-13", ("fathersday", "ch"): "2027-06-06"})

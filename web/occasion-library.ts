@@ -8,11 +8,14 @@ import { formalWeTexts } from "./occasion-texts-formal-we";
 import { pluralTexts, pluralTextsEn } from "./occasion-texts-plural";
 import { pluralWeTexts, pluralWeTextsEn } from "./occasion-texts-plural-we";
 import { weTexts, weTextsEn } from "./occasion-texts-we";
+import { worldTexts } from "./occasion-texts-world";
+
+export { unchecked } from "./occasion-texts-world";
 
 type Sets = Partial<Record<OccasionKind, TextSet>>;
 const single = (language: Language): Sets =>
-  Object.fromEntries(Object.entries(occasionTexts).map(([kind, sets]) => [kind, sets[language]]));
-const written: Record<Language, Partial<Record<Form, Sets>>> = {
+  Object.fromEntries(Object.entries(occasionTexts).map(([kind, sets]) => [kind, sets?.[language as "de"]]));
+const written: Partial<Record<Language, Partial<Record<Form, Sets>>>> = {
   de: {
     one: single("de"), several: pluralTexts, formal: formalTexts,
     oneWe: weTexts, severalWe: pluralWeTexts, formalWe: formalWeTexts,
@@ -52,12 +55,13 @@ function joined(kind: OccasionKind, own: TextSet, single: TextSet): TextSet {
 }
 
 const library = new Map<string, TextSet>();
-for (const language of ["de", "en"] as const)
+for (const language of ["de", "en", "zh"] as const)
   for (const { id } of kinds)
-    for (const [form, sets] of Object.entries(written[language])) {
-      const own = sets[id];
+    for (const form of ["one", "several", "formal", "oneWe", "severalWe", "formalWe"] as const) {
+      const texts = (f: Form) => written[language]?.[f]?.[id] ?? worldTexts[id]?.[language]?.[f];
+      const own = texts(form);
       if (!own) continue;
-      const lone = form.endsWith("We") && written[language][form.slice(0, -2) as Form]?.[id];
+      const lone = form.endsWith("We") && texts(form.slice(0, -2) as Form);
       library.set([id, language, form].join(" "), lone ? joined(id, own, lone) : own);
     }
 

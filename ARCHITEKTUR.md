@@ -34,6 +34,7 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 |---|---|
 | `cards/calendar.py` | Geburtstagsfenster, Schaltjahr, Kartenlink-Signatur, Motivzyklen |
 | `cards/reminders.py` | Fälligkeit und Lebenszyklus der Erinnerungen, genutzt von Worker und API |
+| `cards/celebrations.py`, `cards/lunar.py` | Register aller Anlassarten und geprüfte Daten des chinesischen Kalenders |
 | `cards/views.py` | Zustand, Karten, Personen, Geräte, Push. `action()` verteilt fast alle POST-Aktionen |
 | `cards/accounts.py` | Kontenverwaltung für Superuser, Einladungen |
 | `cards/own_account.py` | eigenes Passwort ändern, eigene Daten exportieren, eigenes Konto löschen |
@@ -53,6 +54,7 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 | `Notice` | eine Erinnerung je Gerät, Person, Jahr und Art | indirekt |
 | `Occasion` | Anlass mit seiner Karte: Art, Bezeichnung, Datum, Motiv, Sprache, Texte. Für eine Person oder für einen eigenen Empfänger mit Name und Zeitzone | ja, gehört zur Person oder zum Konto |
 | `OccasionNotice` | wie `Notice`, für einen persönlichen Anlass | indirekt |
+| `HiddenHoliday` | ein Feiertag, den ein Konto nicht vorgeschlagen haben will (`traditions.py`) | direkt |
 | `HolidayNotice` | wie `Notice`, eine je Gerät, Feiertag und Jahr für alle Karten (`holidays.py`) | indirekt |
 | `EarlyReminder` | wie viele Tage vor dem Geburtstag zusätzlich erinnert wird. Keine Zeile heißt: gar nicht | ja, gehört zur Person |
 | `EarlyNotice` | wie `Notice`, für diese zusätzliche Erinnerung | indirekt |

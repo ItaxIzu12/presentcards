@@ -19,7 +19,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_GET
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from .models import CardEvent, EarlyReminder, Invite, Notice, Occasion, Person, Device, WorkerState
-from . import accounts, early, limit, occasions, own_account, reminders, senders, statistics
+from . import accounts, early, limit, occasions, own_account, reminders, senders, statistics, traditions
 from .push import subscription_keys
 from pywebpush import webpush, WebPushException
 from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES_2
@@ -121,7 +121,8 @@ def state(r):
     if not r.META.get("CSRF_COOKIE"):
         get_token(r)  # Bind the first response to the cookie it will set.
     identity = (r.user.pk, r.user.username, r.user.is_superuser,
-                statistics.allowed(r.user), r.META.get("CSRF_COOKIE"), versions)
+                statistics.allowed(r.user), r.META.get("CSRF_COOKIE"), versions,
+                traditions.hidden(r.user))
 
     def tag(until):
         signature = salted_hmac("state-v2", repr((identity, until)), algorithm="sha256")
@@ -169,6 +170,7 @@ def state_data(r, people=None, own=None, **extra):
             # Those of a person are with the person.
             occasions=own,
             holidays=occasions.holidays(t) if r.user.is_authenticated else [],
+            hiddenHolidays=traditions.hidden(r.user) if r.user.is_authenticated else [],
         )
     )
 
@@ -495,6 +497,7 @@ urlpatterns = [
     path("api/account/export", own_account.export),
     path("api/account/<str:operation>", own_account.change),
     path("api/occasions/<str:operation>", occasions.change),
+    path("api/traditions", traditions.change),
     path("api/csrf", csrf),
     path("api/state", state),
     path("api/push-receipt", push_receipt),

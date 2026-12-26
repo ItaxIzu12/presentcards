@@ -15,7 +15,7 @@
       <nav aria-label="Hauptnavigation">
         @for (place of places; track place.tab) {
           <button
-            [attr.aria-current]="tab === place.tab ? 'page' : null"
+            [attr.aria-current]="tab === place.tab || (tab === 6 && place.tab === 5) ? 'page' : null"
             (click)="switchTab(place.tab)"
           >
             <i [class]="place.icon"></i>{{ place.title }}
@@ -74,6 +74,8 @@
         <pc-admin [csrf]="s.csrf" [canViewStats]="s.canViewStats" [designs]="designs"></pc-admin>
       } @else if (tab === 4) {
         <pc-account></pc-account>
+      } @else if (tab === 6) {
+        <pc-traditions></pc-traditions>
       } @else if (tab === 5) {
         <pc-occasion-area></pc-occasion-area>
       } @else if (tab === 2) {

@@ -61,7 +61,11 @@ class DesignCheckTests(unittest.TestCase):
         self.assertIn("Anlass „christmas“ ist verschieden",
                       self.problems((c.OCCASION_CARDS, 'designs: ["fir", "starlight"]', 'designs: ["fir", "onyx"]')))
         self.assertIn("Anlass „marriage“ ist verschieden",
-                      self.problems((c.OCCASIONS, '"marriage": ("once"', '"marriage": ("yearly"')))
+                      self.problems((c.OCCASIONS, '"dates": "once", "designs": VOWS', '"dates": "yearly", "designs": VOWS')))
+        self.assertIn("Anlass „chunjie“ ist verschieden",
+                      self.problems((c.OCCASION_CARDS, 'languages: ["de", "en", "zh"]', 'languages: ["de", "en"]')))
+        self.assertIn("Anlass „valentine“ ist verschieden",
+                      self.problems((c.OCCASIONS, '"valentine": {"category": "love"', '"valentine": {"category": "family"')))
         self.assertIn("müssen getrennt sein", self.problems((c.OCCASIONS, '"starlight"', '"onyx"')))
         self.assertIn("„fir“ hat keine Farben", self.problems((c.STYLES, "\n.fir {\n", "\n.tanne {\n")))
 
