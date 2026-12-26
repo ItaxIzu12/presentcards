@@ -9,7 +9,7 @@ docker build -t presentcards-init ./api
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 docker run --rm presentcards-init python init.py "$1" "$2" >| "$tmp"
-test "$(wc -l < "$tmp")" -eq 7
+test "$(wc -l < "$tmp")" -eq 8
 cat "$tmp" > .env
 docker compose config -q
 docker compose up -d --build

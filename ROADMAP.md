@@ -76,7 +76,7 @@ Umgesetzt am 23.12.2026 auf Wunsch des Betreibers. Regeln, Aufbau und Rückweg: 
 
 ## Stufe 5: Größerer Nutzerkreis
 
-Impressum und Datenschutzerklärung ausfüllen und rechtlich prüfen lassen, zweiter Faktor (R3), eigene Datenbankrolle für `public-api` (R4), festgelegte Imageversionen (R7), Überwachung von außen und ein ausfallsicherer Standort (R10). Die Überwachung von Worker und Backup auf dem Server ist umgesetzt ([BETRIEB.md](BETRIEB.md)). Vor diesem Schritt keine offene Registrierung.
+Impressum und Datenschutzerklärung ausfüllen und rechtlich prüfen lassen, zweiter Faktor (R3), festgelegte Imageversionen (R7), Überwachung von außen und ein ausfallsicherer Standort (R10). Die Überwachung von Worker und Backup auf dem Server ist umgesetzt ([BETRIEB.md](BETRIEB.md)). Die eigene Datenbankrolle (R4) und Karten unter eigener Domain ([EIGENE-DOMAIN.md](EIGENE-DOMAIN.md)) sind vorbereitet, auf dem Server aber noch nicht eingeschaltet. Vor diesem Schritt keine offene Registrierung.
 
 ## Offene Entscheidungen
 

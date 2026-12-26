@@ -348,7 +348,7 @@ umask 077
 if [ ! -e .env ]; then
   sudo docker run --rm presentcards-init \
     python init.py localhost DEINE-EMAIL@example.com > .env.new
-  test "$(wc -l < .env.new)" -eq 7
+  test "$(wc -l < .env.new)" -eq 8
   mv .env.new .env
 else
   echo "Vorhandene .env bleibt erhalten."

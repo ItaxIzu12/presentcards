@@ -27,3 +27,4 @@ print(
     sep="\n",
 )
 print("POSTGRES_PASSWORD=" + secrets.token_hex(32))
+print("PUBLIC_DB_PASSWORD=" + secrets.token_hex(32))

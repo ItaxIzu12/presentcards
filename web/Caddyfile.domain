@@ -1,0 +1,14 @@
+# The greeting cards under a domain of their own, on the standard port 443.
+# Profile "own-domain" in compose.yaml, steps in EIGENE-DOMAIN.md.
+#
+# Only passes on to public-web, which decides what is public (Caddyfile.public).
+# The management app is not reachable here. This server faces the internet
+# itself, so it trusts no X-Forwarded-For and writes its own.
+{$CARD_DOMAIN} {
+ # One day, as for the app. Longer only once the address is final.
+ header >Strict-Transport-Security "max-age=86400"
+ request_body {
+  max_size 16KB
+ }
+ reverse_proxy public-web:80
+}

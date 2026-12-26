@@ -10,6 +10,35 @@ Stand: 22.12.2026, Branch `feature/production-readiness`. Geprüft wurden Code u
 | Viele Testnutzer | R1 ist behoben, ein Lasttest fehlt |
 | Zahlende Kunden | nicht bereit. Ein einzelner Heimserver, fehlender zweiter Faktor und offene rechtliche Texte sprechen dagegen |
 
+## Nachtrag vom 26.12.2026
+
+Zweite Prüfung, Branch `feature/own-domain-readiness`. Die Abschnitte darunter beschreiben weiter den Stand vom 22.12.2026.
+
+**Neu:**
+
+| Punkt | Ergebnis |
+|---|---|
+| R4, Datenbankrolle | behoben. `public-api` liest nur, was eine Karte braucht. Auf dem GEEKOM erst nach `scripts/enable-public-db-role.sh` |
+| Eigene Domain auf Port 443 | für die Karten vorbereitet, nicht eingeschaltet ([EIGENE-DOMAIN.md](EIGENE-DOMAIN.md)). Alte Kartenadressen gelten weiter |
+| Container | ohne Linux-Sonderrechte, `pip` ist im fertigen Image nicht mehr enthalten |
+
+**F8, gefunden und behoben:** Kein Update-Befehl der Anleitungen holte die Basisimages neu. Der Server hätte Sicherheitskorrekturen von Debian, Alpine, Caddy und PostgreSQL nie bekommen. Die Befehle enthalten jetzt `--pull`.
+
+**Code seit dem 23.12.2026 durchgesehen** (Anlässe, Feiertage, Absender, gezeichnete Unterschriften, Service Worker, öffentliche Route): keine Lücke gefunden. Jede Abfrage filtert nach dem Konto, Zeichnungen sind auf Zahlenpaare begrenzt, nichts wird als HTML eingefügt. Das war eine eigene Durchsicht, kein Penetrationstest.
+
+**Images, geprüft mit Trivy:** nur Funde der Stufen hoch und kritisch.
+
+| Image | Funde | Einschätzung |
+|---|---|---|
+| npm- und Python-Pakete | keine | |
+| `api` (Debian) | 53, für keinen gibt es eine Korrektur | vor allem Systemwerkzeuge wie `mount` und `login`, die Sealday nicht aufruft, dazu einige in glibc, SQLite und Perl. Mit dem nächsten Bau erneut prüfen |
+| `web` (Alpine und Caddy) | 22, für 21 gibt es eine Korrektur | 13 in Alpine-Paketen, die Caddy nicht benutzt. 9 in Caddy selbst, meist Überlastung durch besondere Anfragen. Es braucht eine neue Caddy-Version, die eingesetzte 2.11.9 ist die neueste im Image `caddy:2-alpine` |
+| `db` (PostgreSQL 17.12) | 33, davon 1 kritisch | 30 in `gosu`, einem Startprogramm ohne Netzwerk, darunter der kritische. 3 in `busybox`. Die Datenbank ist von außen nicht erreichbar |
+
+Die Einschätzungen beruhen auf den Beschreibungen der Funde, nicht auf Angriffsversuchen.
+
+**Weiter offen, braucht deine Entscheidung:** zweiter Speicherort, Meldung bei Totalausfall, zweiter Faktor (R3), rechtliche Texte, Standort für zahlende Kunden.
+
 ## Gefundene Fehler, behoben
 
 | # | Fehler | Folge | Nachweis |

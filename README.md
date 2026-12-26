@@ -22,6 +22,7 @@ Die laufende Installation steht auf einem Mini-PC im Tailscale-Netz. Anmeldung u
 
 - Einrichtung über Tailscale: [TAILSCALE-HOSTING-ANLEITUNG.md](TAILSCALE-HOSTING-ANLEITUNG.md)
 - Öffentliche Kartenlinks: [PUBLIC-CARDS.md](PUBLIC-CARDS.md)
+- Karten unter eigener Domain (vorbereitet): [EIGENE-DOMAIN.md](EIGENE-DOMAIN.md)
 - Konten, Einladungen und Statistik: [ADMINISTRATION.md](ADMINISTRATION.md)
 - Tägliche verschlüsselte Sicherung und Wiederherstellung: [BACKUP.md](BACKUP.md)
 - Überwachung, Updates und Notfälle: [BETRIEB.md](BETRIEB.md)
@@ -40,8 +41,10 @@ Das Skript erzeugt die `.env` mit Datenbankpasswörtern, Signaturschlüssel und 
 Updates: erst sichern, dann bauen.
 
 ```bash
-sudo systemctl start sealday-backup.service && git pull --ff-only origin main && docker compose up -d --build
+sudo systemctl start sealday-backup.service && git pull --ff-only origin main && docker compose build --pull && docker compose pull db && docker compose up -d
 ```
+
+`--pull` holt die Basisimages neu. Ohne das kommen deren Sicherheitskorrekturen nie an. Der letzte Schritt startet auch die Datenbank kurz neu.
 
 Migrationen laufen beim Start automatisch im Dienst `migrate`. Ein Wechsel des Signaturschlüssels entwertet alle Kartenlinks und Sitzungen.
 
@@ -57,6 +60,7 @@ Bei jedem Push auf `main` und bei Pull Requests laufen auf GitHub:
 - `test.sh`: Backend-Tests mit einer Wegwerf-Datenbank, Caddy-Konfiguration und der öffentliche Kartendienst samt Pfadsperren
 - `browser-tests/`: Anmelden, Personen, weitere Anlässe, Karte, Erinnerungen, „Mein Konto“, Bedienung per Tastatur und Barrieren (axe, WCAG 2.2 AA) in Chromium und WebKit
 - `scripts/test_operations.sh`: Health-Checks, Überwachung, Sicherung und Wiederherstellung mit der echten `compose.yaml`
+- `scripts/scan_images.sh` (nur von Hand): bekannte Schwachstellen in Paketen und Images
 - `scripts/test_staging.sh`: Testumgebung startet und bleibt von der echten Installation getrennt
 
 Lokal:

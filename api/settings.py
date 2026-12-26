@@ -4,12 +4,24 @@ from django.core.exceptions import ImproperlyConfigured
 from cards.logs import CONFIG as LOGGING
 
 env = os.environ
-PUBLIC_CARD_ORIGIN = env.get("PUBLIC_CARD_ORIGIN", "").rstrip("/")
-if PUBLIC_CARD_ORIGIN:
-    origin = urlsplit(PUBLIC_CARD_ORIGIN)
+
+
+def https_origin(name, value):
+    value = value.rstrip("/")
+    origin = urlsplit(value)
     if (origin.scheme != "https" or not origin.hostname or origin.path
             or origin.query or origin.fragment or origin.username or origin.password):
-        raise ImproperlyConfigured("PUBLIC_CARD_ORIGIN must be an HTTPS origin without a path")
+        raise ImproperlyConfigured(name + " must be an HTTPS origin without a path")
+    return value
+
+
+# New card links name this address.
+PUBLIC_CARD_ORIGIN = env.get("PUBLIC_CARD_ORIGIN", "")
+if PUBLIC_CARD_ORIGIN:
+    PUBLIC_CARD_ORIGIN = https_origin("PUBLIC_CARD_ORIGIN", PUBLIC_CARD_ORIGIN)
+# Addresses in links that were sent earlier. They keep working after a move.
+PUBLIC_CARD_OLD_ORIGINS = [https_origin("PUBLIC_CARD_OLD_ORIGINS", value)
+                           for value in env.get("PUBLIC_CARD_OLD_ORIGINS", "").replace(",", " ").split()]
 SECRET_KEY = env["SECRET_KEY"]
 ALLOWED_HOSTS = [env["DOMAIN"], "localhost"]
 ROOT_URLCONF = "cards.views"
@@ -25,7 +37,7 @@ DATABASES = {
         ENGINE="django.db.backends.postgresql",
         HOST=env.get("DB_HOST", "db"),
         NAME=env.get("DB_NAME", "cards"),
-        USER="cards",
+        USER=env.get("DB_USER") or "cards",
         PASSWORD=env["DB_PASSWORD"],
     )
 }

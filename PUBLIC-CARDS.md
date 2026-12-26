@@ -15,6 +15,8 @@ Die Startseite der öffentlichen Adresse zeigt keine Anmeldung und keine Persone
 
 Alte Links ohne `:8443` bleiben privat. Nach der Einrichtung die App neu laden und die gewünschte Karte nochmals über **Teilen** versenden. Texte und Freischaltzeiten bleiben unverändert: ab 00:00 Uhr am Geburtstag bis 00:01 Uhr des Folgetags in der Zeitzone des Empfängers. Ein bereits abgelaufener Geburtstag wird durch die öffentliche Adresse nicht wieder freigegeben.
 
+Für eine Adresse ohne `:8443` siehe [EIGENE-DOMAIN.md](EIGENE-DOMAIN.md).
+
 ## Voraussetzung
 
 - Die private GEEKOM-Installation aus `TAILSCALE-HOSTING-ANLEITUNG.md` läuft bereits.

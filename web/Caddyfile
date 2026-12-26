@@ -10,6 +10,8 @@
   Cache-Control "no-cache"
   X-Robots-Tag "noindex, nofollow"
  }
+ # Django sends it with its answers, this covers the pages.
+ header >Strict-Transport-Security "max-age=86400"
  handle /api/* {
   header >Cache-Control "no-store"
   request_body {

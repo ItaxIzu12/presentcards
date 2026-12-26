@@ -33,6 +33,14 @@ class HealthRules(unittest.TestCase):
         for address in ("0.0.0.0", "::"):
             self.assertIn("port-web", h.check_ports(self.changed("web", Publishers=[{"URL": address, "PublishedPort": 443}])))
 
+    def test_only_the_cards_may_be_open_under_an_own_domain(self):
+        def ports(service, *numbers):
+            return [{"Service": service, "State": "running",
+                     "Publishers": [{"URL": "192.0.2.10", "PublishedPort": n} for n in numbers]}]
+        self.assertEqual(h.check_ports(ports("edge", 80, 443)), {})
+        self.assertIn("port-edge", h.check_ports(ports("edge", 443, 2019)))
+        self.assertIn("port-web", h.check_ports(ports("web", 443)))
+
     def test_worker_and_reminders(self):
         self.assertEqual(h.check_report(GOOD), {})
         self.assertIn("report", h.check_report(None))
