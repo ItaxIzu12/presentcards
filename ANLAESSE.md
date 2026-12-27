@@ -229,7 +229,7 @@ Sealday erinnert dich daran. Eine Karte gibt es nur zum Geburtstag.
       [Speichern] [Abbrechen]
 ```
 
-**Übersicht:** Der große Umschlag oben bleibt dem nächsten Geburtstag vorbehalten, denn dort geht es um die Karte. Anlässe von heute stehen direkt darunter in einer eigenen Zeile. Kommende Anlässe reihen sich nach Datum in die Monatslisten ein, mit einem Kalendersymbol statt des Umschlags und ohne „Teilen“.
+**Übersicht (ursprünglicher Entwurf, seit dem 27.12.2026 überholt):** Heute steht oben, was gerade ansteht, auch ein Anlass. Geburtstage gehen am selben Tag vor. Danach folgt eine gemeinsame Liste nach Datum, in der mehrere Karten zum selben Anlass eine Zeile sind. Der erste Entwurf sah vor: Der große Umschlag oben bleibt dem nächsten Geburtstag vorbehalten, denn dort geht es um die Karte. Anlässe von heute stehen direkt darunter in einer eigenen Zeile. Kommende Anlässe reihen sich nach Datum in die Monatslisten ein, mit einem Kalendersymbol statt des Umschlags und ohne „Teilen“.
 
 ```text
 Juni

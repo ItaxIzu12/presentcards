@@ -354,9 +354,6 @@ html:has(form.editor) {
   align-items: center;
   gap: 4px 16px;
 }
-.reminder-nudge + .occasion-brief {
-  margin-top: 0;
-}
 @media (max-width: 760px) {
   .reminder-nudge {
     flex-wrap: wrap;

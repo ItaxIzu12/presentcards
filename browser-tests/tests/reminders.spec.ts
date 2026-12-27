@@ -1,47 +1,4 @@
-import { createECDH, randomBytes } from "node:crypto";
-import type { Page } from "@playwright/test";
-import { expect, newPerson, seed, signIn, test, unfold } from "./sealday";
-
-/** A push subscription, and a service worker that reports this version. */
-async function simulatePush(page: Page, version = 0) {
-  // The browser side of push is simulated, the server stores a real device.
-  const ecdh = createECDH("prime256v1");
-  const subscription = {
-    endpoint: "https://web.push.apple.com/test-" + randomBytes(8).toString("hex"),
-    keys: {
-      p256dh: ecdh.generateKeys("base64url"),
-      auth: randomBytes(16).toString("base64url"),
-    },
-  };
-  await page.addInitScript(({ json, version }) => {
-    const make = () => ({
-      endpoint: json.endpoint,
-      toJSON: () => json,
-      unsubscribe: async () => (sessionStorage.removeItem("sub"), true),
-    });
-    const registration = {
-      // Service workers from before occasions do not answer.
-      active: version
-        ? { postMessage: (_: string, [port]: MessagePort[]) => port.postMessage(version) }
-        : null,
-      update: async () => {},
-      pushManager: {
-        getSubscription: async () => (sessionStorage.getItem("sub") ? make() : null),
-        subscribe: async () => (sessionStorage.setItem("sub", "1"), make()),
-      },
-    };
-    Object.defineProperty(navigator, "serviceWorker", {
-      value: {
-        addEventListener: () => {},
-        register: async () => registration,
-        getRegistration: async () => registration,
-        ready: Promise.resolve(registration),
-      },
-    });
-    Object.defineProperty(Notification, "permission", { value: "granted" });
-    Notification.requestPermission = async () => "granted";
-  }, { json: subscription, version });
-}
+import { expect, newPerson, seed, signIn, simulatePush, test, unfold } from "./sealday";
 
 test("Erinnerungen einschalten, ändern und ausschalten", async ({ page }) => {
   await simulatePush(page);
@@ -219,4 +176,23 @@ test("Die nächste Erinnerung folgt Änderungen, ohne neu einzuschalten", async 
   await expect(next).toContainText("Nora Beispiel hat in 60 Tagen Geburtstag.");
   await expect(page.getByText("Nicht gespeichert")).toBeVisible();
   await expect(page.getByRole("button", { name: "18:00" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("Die nächste Erinnerung steht in der Übersicht, wenn dieses Gerät erinnert", async ({ page }) => {
+  await simulatePush(page);
+  await signIn(page, seed({ people: [{ name: "Nora Beispiel", inDays: 2 }] }));
+  await expect(page.locator(".reminder-nudge")).toBeVisible();
+  await page.getByRole("button", { name: "Jetzt einrichten" }).click();
+  await page.getByRole("button", { name: "Aktivieren", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Erinnerungen sind an" })).toBeVisible();
+  await page.getByRole("button", { name: "Übersicht" }).click();
+  const line = page.locator(".reminder-line");
+  await expect(line).toContainText(/Nächste Erinnerung auf diesem Gerät: \S+, \d+\. \S+( \d{4})?, 08:00 Uhr\. Nora Beispiel hat in 2 Tagen Geburtstag\./);
+  await expect(page.locator(".reminder-nudge")).toHaveCount(0);
+  // The subscription is gone without anyone switching it off.
+  await page.evaluate(() => sessionStorage.removeItem("sub"));
+  await page.reload();
+  await expect(line).toContainText("nicht mehr aktiv");
+  await line.getByRole("button", { name: "Prüfen" }).click();
+  await expect(page.getByRole("heading", { name: "Erinnerungen sind aus" })).toBeVisible();
 });

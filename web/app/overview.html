@@ -1,7 +1,6 @@
 @let s = app.state()!;
 @let rows = this.rows();
-@let ahead = nextOccasions();
-@let first = heroes();
+@let first = lead();
 
 <!-- The envelope recipients open later, sealed, in the colours of the card. -->
 <ng-template #mail let-initial>
@@ -23,63 +22,93 @@
   }
 </ng-template>
 
-<ng-template #facts let-p>
+<!-- What to know about a card on top of the page, and what to do with it. -->
+<ng-template #facts let-e let-named="named">
   <div class="next-facts">
-    @if (app.active(p)) {
-      <p>Der Kartenlink gilt bis {{ openUntil(p) }}.</p>
-    } @else {
-      <p>{{ fullDate(p) }}</p>
+    @if (e.card && !named) {
+      <p>Karte für {{ e.name }}.</p>
     }
-    @if (p.zone !== app.zone) {
-      <p>In {{ app.city(p) }} ist es {{ app.time(p) }} Uhr.</p>
+    @if (app.active(e)) {
+      <p>{{ e.card ? app.status(e).detail : "Der Kartenlink gilt bis " + openUntil(e) + "." }}</p>
+    } @else {
+      <p>{{ fullDate(e) }}</p>
+    }
+    @if (e.zone !== app.zone) {
+      <p>In {{ app.city(e) }} ist es {{ app.time(e) }} Uhr.</p>
     }
     <p>
       {{
-        hasGreeting(p)
+        hasText(e)
           ? "Dein Gruß ist geschrieben."
           : "Noch ohne eigenen Gruß. Auf der Karte steht der Standardtext."
       }}
     </p>
-    <ng-container *ngTemplateOutlet="missed; context: { $implicit: p }" />
+    @if (e.person) {
+      <ng-container *ngTemplateOutlet="missed; context: { $implicit: e.person }" />
+    }
   </div>
   <div class="next-actions">
-    @if (app.active(p)) {
-      <button type="button" (click)="app.share(p)">
+    @if (app.active(e)) {
+      <button type="button" [attr.aria-label]="e.card || named ? 'Karte teilen: ' + e.name : null" (click)="share(e)">
         <i class="send"></i>Karte teilen
       </button>
     }
     <button
       type="button"
-      [class.light]="app.active(p) || hasGreeting(p)"
-      [attr.aria-label]="
-        (hasGreeting(p) ? 'Bearbeiten: ' : 'Gruß schreiben: ') + p.name
-      "
-      (click)="app.change(p)"
+      [class.light]="app.active(e) || hasText(e)"
+      [attr.aria-label]="(hasText(e) ? 'Bearbeiten: ' : 'Gruß schreiben: ') + e.name"
+      (click)="edit(e)"
     >
-      <i class="pencil"></i>{{ hasGreeting(p) ? "Bearbeiten" : "Gruß schreiben" }}
+      <i class="pencil"></i>{{ hasText(e) ? "Bearbeiten" : "Gruß schreiben" }}
     </button>
     <button
       type="button"
       class="light"
       aria-haspopup="dialog"
-      [attr.aria-label]="'Vorschau: ' + p.name"
-      (click)="app.preview(p)"
+      [attr.aria-label]="'Vorschau: ' + e.name"
+      (click)="preview(e)"
     >
       <i class="eye"></i>Vorschau
     </button>
   </div>
 </ng-template>
 
-<ng-template #entry let-e>
+<!-- Several cards for one occasion on one day: one row, not one for each. -->
+<ng-template #several let-e>
+  <li class="entry" [id]="e.key">
+    <div class="entry-date">
+      <b>{{ dayOf(e) }}</b><span>{{ weekdayOf(e) }}</span>
+    </div>
+    <button type="button" class="brief-row" (click)="openEvent(e.event)">
+      <span [class]="'mini-mail ' + e.card.occasion.theme" aria-hidden="true"></span>
+      <span>
+        <b>{{ e.name }}</b>
+        <small>
+          <span>{{ names(e.event) }}</span>
+          <span>{{ app.when(e) }}</span>
+          @if (prepared(e); as text) {
+            <span>{{ text }}</span>
+          }
+        </small>
+      </span>
+      <i class="chevron-right"></i>
+    </button>
+  </li>
+</ng-template>
+
+<!-- "bare" leaves out what the heading next to the row already says. -->
+<ng-template #entry let-e let-bare="bare">
   @let p = e.person;
   @let o = e.card?.occasion;
   <li class="entry" [id]="e.key">
-    <div class="entry-date">
-      <b>{{ dayOf(e) }}</b>
-      @if (!app.tab) {
-        <span>{{ weekdayOf(e) }}</span>
-      }
-    </div>
+    @if (!bare) {
+      <div class="entry-date">
+        <b>{{ dayOf(e) }}</b>
+        @if (!app.tab) {
+          <span>{{ weekdayOf(e) }}</span>
+        }
+      </div>
+    }
     @if (o) {
       <button
         type="button"
@@ -105,10 +134,15 @@
     <div class="entry-who">
       <h3>{{ e.name }}</h3>
       <p>
-        @if (o) {
-          <span>{{ occasionTitle(o) }}</span>
+        @if (!bare) {
+          <span>{{ o ? occasionTitle(o) : "Geburtstag" }}</span>
+          <span>{{ app.when(e) }}</span>
         }
-        <span>{{ app.when(e) }}</span>
+        @if (prepared(e); as text) {
+          <span>{{ text }}</span>
+        } @else if (bare) {
+          <span>Noch ohne eigenen Text</span>
+        }
         @if (!group() && relationTitle(p ?? e.card?.person ?? {}); as title) {
           <span>{{ title }}</span>
         }
@@ -120,8 +154,8 @@
         <ng-container *ngTemplateOutlet="missed; context: { $implicit: p }" />
       }
     </div>
-    @if (!o && app.active(p)) {
-      <button type="button" class="entry-share" (click)="app.share(p)">
+    @if (app.active(e)) {
+      <button type="button" class="entry-share" [class.light]="bare" [attr.aria-label]="'Karte teilen: ' + e.name" (click)="share(e)">
         <i class="send"></i>Teilen
       </button>
     }
@@ -137,6 +171,19 @@
   </li>
 </ng-template>
 
+<ng-template #cards let-block>
+  <div>
+    <ul class="entries">
+      @for (e of block.cards; track e.key) {
+        <ng-container *ngTemplateOutlet="entry; context: { $implicit: e, bare: true }" />
+      }
+    </ul>
+    @if (block.more) {
+      <button type="button" class="text-link" (click)="openEvent(block.event)">Alle {{ block.more }} Karten ansehen</button>
+    }
+  </div>
+</ng-template>
+
 @if (app.tab) {
   <div class="heading">
     <h1>Kalender</h1>
@@ -148,14 +195,16 @@
       <i class="plus"></i><span>Person hinzufügen</span>
     </button>
   </div>
-} @else if (!s.people.length && !filtered()) {
+} @else if (filtered()) {
+  <h1>{{ app.query ? "Suche" : group() }}</h1>
+} @else if (!first) {
   <div class="next">
     <div class="next-text">
       <h1>Wem möchtest du als Erstes gratulieren?</h1>
       <div class="next-facts">
         <p>
-          Trag einen Geburtstag ein. Sealday erinnert dich an dem Tag, und
-          die Karte dazu liegt schon bereit.
+          Name und Geburtstag genügen. Am Tag selbst liegt eine Karte zum
+          Teilen bereit, und auf Wunsch erinnert dich dieses Gerät daran.
         </p>
       </div>
       <div class="next-actions">
@@ -172,69 +221,62 @@
       <ng-container *ngTemplateOutlet="mail; context: { $implicit: 'S' }" />
     </div>
   </div>
-} @else if (first.length === 1) {
-  @let p = first[0];
-  <div class="next" [id]="'p' + p.id">
+} @else if (first.cards.length === 1) {
+  @let e = first.cards[0]!;
+  <div class="next" [id]="e.key">
     <div class="next-text">
-      <h1>{{ headline() }}</h1>
-      <ng-container *ngTemplateOutlet="facts; context: { $implicit: p }" />
+      <h1>{{ first.title }}</h1>
+      <ng-container *ngTemplateOutlet="facts; context: { $implicit: e }" />
     </div>
-    <div [class]="'next-mail envelope ' + p.theme" (click)="app.preview(p)">
-      <ng-container
-        *ngTemplateOutlet="mail; context: { $implicit: initial(p) }"
-      />
+    <div [class]="'next-mail envelope ' + theme(e)" (click)="preview(e)">
+      <ng-container *ngTemplateOutlet="mail; context: { $implicit: initial(e) }" />
     </div>
   </div>
-} @else if (!filtered()) {
-  <h1>{{ headline() }}</h1>
-  <ul class="next-several">
-    @for (p of first; track p.id) {
-      <li [id]="'p' + p.id">
-        <div [class]="'next-mail envelope ' + p.theme" (click)="app.preview(p)">
-          <ng-container
-            *ngTemplateOutlet="mail; context: { $implicit: initial(p) }"
-          />
-        </div>
-        <h2>{{ p.name }}</h2>
-        <ng-container *ngTemplateOutlet="facts; context: { $implicit: p }" />
-      </li>
-    }
-  </ul>
 } @else {
-  <h1>{{ app.query ? "Suche" : group() }}</h1>
-}
-
-@if (!app.tab && !filtered() && app.silent() && (s.people.length || ahead.length)) {
-  <div class="reminder-nudge">
-    <i class="bell-off"></i>
-    <p>Auf diesem Gerät meldet sich Sealday noch nicht, wenn es so weit ist.</p>
-    <div>
-      <button type="button" class="light" (click)="app.switchTab(2)">Jetzt einrichten</button>
-      <button type="button" class="text-link" (click)="app.staySilent()">Hier nicht</button>
+  <h1>{{ first.title }}</h1>
+  @if (first.more) {
+    <!-- Christmas can mean many cards: then rows are easier to use than envelopes. -->
+    <div class="also lead">
+      <p>{{ app.active(first.cards[0]!) ? app.status(first.cards[0]!).detail : fullDate(first.cards[0]!) }}</p>
+      <ng-container *ngTemplateOutlet="cards; context: { $implicit: first }" />
     </div>
-  </div>
-}
-
-@if (ahead.length) {
-  <div class="occasion-brief" role="group" aria-labelledby="occasion-brief">
-    <h2 id="occasion-brief">Anlässe</h2>
-    <ul class="entries">
-      @for (e of ahead.slice(0, 3); track e.key) {
-        <li>
-          <button type="button" class="brief-row" (click)="openOccasion(e)">
-            <span [class]="'mini-mail ' + e.cards[0].occasion.theme" aria-hidden="true"></span>
-            <span>{{ e.title }}<small>{{ names(e) }}, {{ whenOf(e) }}</small></span>
-            <i class="chevron-right"></i>
-          </button>
-        </li>
-      }
-      @if (ahead.length > 3) {
-        <li>
-          <button type="button" class="text-link" (click)="app.switchTab(5)">Alle Anlässe</button>
+  } @else {
+    <ul class="next-several">
+      @for (e of first.cards; track e.key) {
+        <li [id]="e.key">
+          <div [class]="'next-mail envelope ' + theme(e)" (click)="preview(e)">
+            <ng-container *ngTemplateOutlet="mail; context: { $implicit: initial(e) }" />
+          </div>
+          <h2>{{ e.name }}</h2>
+          <ng-container *ngTemplateOutlet="facts; context: { $implicit: e, named: true }" />
         </li>
       }
     </ul>
-  </div>
+  }
+}
+
+@if (first) {
+  @for (a of also(); track a.event.key) {
+    <div class="also event" role="group" [attr.aria-label]="a.title">
+      <div class="event-when">
+        <h2>{{ a.title }}</h2>
+        <p>{{ app.when(a.cards[0]!) }}</p>
+      </div>
+      <ng-container *ngTemplateOutlet="cards; context: { $implicit: a }" />
+    </div>
+  }
+  @if (app.silent()) {
+    <div class="reminder-nudge">
+      <i class="bell-off"></i>
+      <p>Auf diesem Gerät meldet sich Sealday noch nicht, wenn es so weit ist.</p>
+      <div>
+        <button type="button" class="light" (click)="app.switchTab(2)">Jetzt einrichten</button>
+        <button type="button" class="text-link" (click)="app.staySilent()">Hier nicht</button>
+      </div>
+    </div>
+  } @else {
+    <pc-next-reminder></pc-next-reminder>
+  }
 }
 
 <div class="people-feed" [class.by-month]="!app.tab">
@@ -376,7 +418,7 @@
         <h2 [id]="'m' + g.key">{{ g.title }}</h2>
         <ul class="entries" [attr.aria-labelledby]="'m' + g.key">
           @for (e of g.entries; track e.key) {
-            <ng-container *ngTemplateOutlet="entry; context: { $implicit: e }" />
+            <ng-container *ngTemplateOutlet="e.event ? several : entry; context: { $implicit: e }" />
           }
         </ul>
       </div>

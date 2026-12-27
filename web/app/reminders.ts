@@ -331,6 +331,7 @@ export class Reminders {
       name: this.name(next),
       about: this.about(next, found),
       date: this.moment(at, there ? found.zone : app.zone),
+      here: this.moment(at, app.zone),
       place: there
         ? "Ortszeit in " + app.city(found) + ". Bei dir ist es dann " + this.moment(at, app.zone) + "."
         : "Deine Ortszeit",
