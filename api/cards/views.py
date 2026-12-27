@@ -19,7 +19,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_GET
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from .models import CardEvent, EarlyReminder, Invite, Notice, Occasion, Person, Device, WorkerState
-from . import accounts, early, limit, occasions, own_account, reminders, senders, statistics, traditions
+from . import accounts, early, limit, occasions, own_account, relations, reminders, senders, statistics, traditions
 from .push import subscription_keys
 from pywebpush import webpush, WebPushException
 from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES_2
@@ -45,7 +45,7 @@ def summaries(user, t):
 
 
 def people_of(user):
-    return Person.objects.filter(owner=user).order_by("month", "day").select_related("early").prefetch_related(
+    return Person.objects.filter(owner=user).order_by("month", "day").select_related("early", "relation").prefetch_related(
         "signers", Prefetch("occasion_set", Occasion.objects.order_by("month", "day", "pk").prefetch_related("signers")))
 
 
@@ -59,6 +59,7 @@ def show(p, t, private=False, summary=None):
         signature=p.signature if p.message_until and p.message_until > t else "",
         senders=senders.show(p, p.message_until and p.message_until > t),
         expires=end.isoformat(),
+        **relations.printed(p),
     )
     if private:
         data.update(
@@ -72,6 +73,7 @@ def show(p, t, private=False, summary=None):
             link=token(p, y),
             occasions=[occasions.show(o, t) for o in p.occasion_set.all()],
             early=early.show(p),
+            **relations.show(p),
         )
         if summary is not None and start <= t < end and (p.pk, y) in summary:
             data["reminder"] = summary[(p.pk, y)]
@@ -108,6 +110,12 @@ def state(r):
         cursor.execute("""
             SELECT string_agg(e.id::text || ':' || e.xmin::text, ',' ORDER BY e.id)
             FROM cards_earlyreminder e JOIN cards_person p ON p.id = e.person_id
+            WHERE p.owner_id = %s
+        """, [r.user.pk])
+        versions = (*versions, cursor.fetchone()[0])
+        cursor.execute("""
+            SELECT string_agg(f.id::text || ':' || f.xmin::text, ',' ORDER BY f.id)
+            FROM cards_relation f JOIN cards_person p ON p.id = f.person_id
             WHERE p.owner_id = %s
         """, [r.user.pk])
         versions = (*versions, cursor.fetchone()[0])
@@ -291,13 +299,16 @@ def action(r, op):
                 p.save(update_fields=["salt"])
             else:
                 if p.pk and "occurrenceYear" in d and d["occurrenceYear"] != occurrence(p, now())[0]:
-                    return error(409)
+                    return JsonResponse({"error": "Der Geburtstag ist inzwischen vorbei. "
+                                         "Bitte zurückgehen und die Person erneut öffnen."}, status=409)
                 day, month = number(d, "day", 1, 31), number(d, "month", 1, 12)
                 date(2000, month, day)
                 zone = ZoneInfo(string(d, "zone", 64)).key
                 name = string(d, "name", 80).strip()
                 days = early.wanted(d)
                 signers = senders.wanted(d)
+                voice, relation = relations.wanted(d)
+                was = Person(pk=p.pk, owner=r.user, name=p.name, day=p.day, month=p.month)
                 moved = bool(p.pk) and (p.day, p.month) != (day, month)
                 before = (reminders.day_key(p), occurrence(p, now())[0]) if p.pk else None
                 new_zone = bool(p.pk) and p.zone != zone
@@ -305,6 +316,8 @@ def action(r, op):
                 if (p.day, p.month, p.zone, p.name) != (day, month, zone, name):
                     p.salt = uuid.uuid4()
                 p.name, p.day, p.month, p.zone = name, day, month, zone
+                for field, value in voice.items():
+                    setattr(p, field, value)
                 year, _, expiry = occurrence(p, now())
                 mode = d.get("rotation", p.rotation)
                 if not isinstance(mode, str) or mode not in ("fixed", *CYCLES):
@@ -327,7 +340,11 @@ def action(r, op):
                 # All or nothing: a refused change must not cost the history, and
                 # the worker must not see the old date without what was sent for it.
                 with transaction.atomic():
+                    refusal = relations.twice(was, name, day, month)
+                    if refusal:
+                        return refusal
                     p.save()
+                    relations.store(p, relation)
                     senders.store(p, signers)
                     if moved:
                         reminders.moved(Notice.objects.filter(person=p, year__gte=since), old, after)

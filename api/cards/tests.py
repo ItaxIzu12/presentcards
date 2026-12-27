@@ -34,7 +34,7 @@ class Tests(TestCase):
             self.assertEqual(self.post("save", **d).status_code, 400)
 
     def test_save(self):
-        r = self.post("save", **self.data)
+        r = self.post("save", **{**self.data, "name": "B"})
         self.assertEqual(len(r.json()["people"]), 2)
         self.assertNotIn("year", r.json()["people"][0])
 
@@ -189,12 +189,12 @@ class Tests(TestCase):
 
     def test_card_assignment(self):
         for theme in ("rose", "night", "sage", "alpine", "sea", "deco"):
-            data = {**self.data, "theme": theme, "name": "Yuki"}
+            data = {**self.data, "theme": theme, "name": "Yuki " + theme}
             result = self.post("save", **data).json()
-            other = next(p for p in result["people"] if p["name"] == "Yuki" and p["theme"] == theme)
+            other = next(p for p in result["people"] if p["name"] == "Yuki " + theme and p["theme"] == theme)
             with patch("cards.views.now",return_value=datetime(2027,3,15,12,tzinfo=timezone.utc)):
                 card = self.post("card",link=token(Person.objects.get(pk=other["id"]),2027)).json()
-                self.assertEqual((card["name"],card["theme"]), ("Yuki",theme))
+                self.assertEqual((card["name"],card["theme"]), ("Yuki " + theme,theme))
         self.p.refresh_from_db()
         self.assertEqual(self.p.theme,"sage")
         self.assertEqual(self.post("save",**{**self.data,"theme":"unknown"}).status_code,400)
@@ -294,8 +294,9 @@ class Tests(TestCase):
 
     def test_greeting_limits(self):
         for key, length in (("message",1200), ("headline",90), ("signature",60)):
-            self.assertEqual(self.post("save",**self.data,**{key:"a"*length}).status_code,200)
-            self.assertEqual(self.post("save",**self.data,**{key:"a"*(length+1)}).status_code,400)
+            data = {**self.data, "name": key}
+            self.assertEqual(self.post("save",**data,**{key:"a"*(length+1)}).status_code,400)
+            self.assertEqual(self.post("save",**data,**{key:"a"*length}).status_code,200)
 
     @override_settings(PUBLIC_CARD_ORIGIN="https://cards.example.com:8443")
     def test_share_origin_is_only_returned_to_owner(self):

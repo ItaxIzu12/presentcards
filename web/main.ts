@@ -17,6 +17,7 @@ import { OccasionEditor, type OccasionDraft } from "./app/occasion-editor";
 import { Overview } from "./app/overview";
 import { ReminderSettings, Reminders } from "./app/reminders";
 import { SignIn } from "./app/sign-in";
+import { settled } from "./app/relations";
 import { copySenders, finished } from "./app/signers";
 import { Toast } from "./app/toast";
 import { Traditions } from "./app/traditions";
@@ -130,6 +131,8 @@ export class App {
   query = "";
   pageSize = 8;
   shown = 8;
+  /** Only show people of this group, "" for everyone. */
+  group = "";
   calYear = new Date().getFullYear();
   calMonth = new Date().getMonth();
   edit: Person | null = null;
@@ -150,6 +153,7 @@ export class App {
     this.error.set("");
     this.resetShown();
     this.query = "";
+    this.group = "";
     this.closePreview();
     window.scrollTo(0, 0);
   }
@@ -160,6 +164,29 @@ export class App {
     if (this.edit) this.settle();
     this.edit = null;
     window.scrollTo(0, 0);
+  }
+
+  // Occasions opened from a person lead back to that person.
+  private from = 0;
+  cameBack = false;
+  openOccasion(p: Person, draft: OccasionDraft) {
+    if (!this.leaving()) return;
+    this.from = p.id!;
+    this.edit = null;
+    this.occasionDraft.set(draft);
+    window.scrollTo(0, 0);
+  }
+  leaveOccasion() {
+    this.occasionDraft.set(null);
+    const person = this.state()?.people.find((p) => p.id === this.from);
+    this.from = 0;
+    if (person) {
+      this.cameBack = true;
+      this.change(person);
+    } else {
+      this.settle();
+      window.scrollTo(0, 0);
+    }
   }
 
   /** Set by the open editor: whether it holds something that is not saved. */
@@ -214,6 +241,10 @@ export class App {
       theme: suggestion(this.state()?.people ?? []),
       rotation: "luxury2",
       early: 0,
+      relation: "",
+      relationLabel: "",
+      language: "de",
+      formal: false,
       message: "",
       senders: [],
     };
@@ -225,6 +256,7 @@ export class App {
   async saveGreeting(p: Person) {
     const saved = await this.request("save", {
       ...p,
+      ...settled(p),
       occasions: undefined, // saved on their own
       headline: p.headline?.trim() || "",
       message: p.message.trim(),
@@ -323,7 +355,9 @@ export class App {
       ? [400, 403]
       : op.startsWith("occasions/")
         ? [400, 409]
-        : [];
+        : op === "save"
+          ? [409]
+          : [];
     const reason =
       !res.ok && explained.includes(res.status)
         ? (await res.json().catch(() => ({}))).error

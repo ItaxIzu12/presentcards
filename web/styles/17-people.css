@@ -1,0 +1,24 @@
+/* What belongs to a person besides the birthday, and the filter by relation. */
+.known {
+  margin-top: 12px;
+}
+.own-occasions {
+  margin-top: 4px;
+}
+.own-occasions li + li {
+  border-top: 1px solid var(--line);
+}
+.add-occasion {
+  margin-top: 16px;
+}
+.list-tools .group-filter {
+  flex: 0 1 220px;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .list-tools .group-filter {
+    flex: 1 1 100%;
+  }
+}

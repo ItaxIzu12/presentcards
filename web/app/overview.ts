@@ -7,6 +7,7 @@ import { calendarCells, inline, sealOf, monthNames, weekdays, type Dated } from 
 import { kindOf } from "./occasion-cards";
 import { draftOf } from "./occasion-editor";
 import { addressed, events, occasionTitle, type Addressed, type Event } from "./occasion-names";
+import { groupsOf, relationTitle } from "./relations";
 import type { Occasion, Person } from "./types";
 
 /** One row or calendar mark: a birthday, or an occasion if one is given. */
@@ -34,10 +35,22 @@ export class Overview {
   weekdays = weekdays;
   occasionTitle = occasionTitle;
 
+  relationTitle = relationTitle;
+  groups() {
+    return groupsOf(this.app.state()?.people ?? []);
+  }
+  /** The chosen group, as long as someone is in it. */
+  group() {
+    return this.groups().includes(this.app.group) ? this.app.group : "";
+  }
+  /** Whether the overview is a plain list of what was asked for. */
+  filtered() {
+    return !!this.app.query || (!this.app.tab && !!this.group());
+  }
   /** Everyone whose card is open now, otherwise everyone on the next date. */
   heroes() {
     const app = this.app;
-    if (app.tab || app.query) return [];
+    if (app.tab || this.filtered()) return [];
     const people = app
       .state()!
       .people.slice()
@@ -65,7 +78,7 @@ export class Overview {
   /** The next occasions for the block that leads to their own area. */
   nextOccasions() {
     const app = this.app;
-    if (app.tab || app.query) return [];
+    if (app.tab || this.filtered()) return [];
     return events(app.state()).filter((e) => !e.cards[0].occasion.past);
   }
   names(e: Event) {
@@ -145,7 +158,8 @@ export class Overview {
   }
   private entries() {
     const state = this.app.state();
-    return [
+    const group = this.group();
+    const all = [
       ...(state?.people ?? []).map((p): Entry => ({
         key: "p" + p.id,
         name: p.name,
@@ -169,19 +183,22 @@ export class Overview {
         expires: c.occasion.expires,
       })),
     ];
+    return group ? all.filter((e) => relationTitle(e.person ?? e.card?.person ?? {}) === group) : all;
   }
   private listed(o: Occasion) {
     const { tab, query, calYear } = this.app;
-    if (o.past || (!tab && !query)) return false;
+    if (o.past || (!tab && !this.filtered())) return false;
     // A date that holds for one year only belongs in that year's calendar.
-    return !!query || o.year === calYear || !(o.once || kindOf(o.kind).dates === "movable");
+    return !tab || !!query || o.year === calYear || !(o.once || kindOf(o.kind).dates === "movable");
   }
   /** Birthdays and occasions, filtered and sorted for the current view. */
   list() {
     const app = this.app;
     const query = app.query.toLocaleLowerCase().trim();
     const found = this.entries().filter((e) =>
-      (e.name + (e.card ? " " + occasionTitle(e.card.occasion) : ""))
+      [e.name, e.card && occasionTitle(e.card.occasion), relationTitle(e.person ?? e.card?.person ?? {})]
+        .filter(Boolean)
+        .join(" ")
         .toLocaleLowerCase()
         .includes(query),
     );

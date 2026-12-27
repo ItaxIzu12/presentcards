@@ -41,6 +41,7 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 | `cards/statistics.py` | Zähler, Zustelldiagnose |
 | `cards/occasions.py` | Arten von Anlässen, ihre Karten, anlegen, ändern, löschen, Link erneuern |
 | `cards/early.py` | zusätzliche Erinnerung einige Tage vor dem Geburtstag, je Person |
+| `cards/relations.py` | freiwillige Angaben zur Person: Beziehung, Sprache, Anrede. Verhindert doppelte Einträge |
 | `cards/limit.py` | Anfragelimits pro IP und Minute in PostgreSQL |
 | `cards/public_urls.py` | die drei öffentlichen Routen: `csrf`, `card`, `card-interest` |
 | `db_tuning` | PostgreSQL-Indizes, getrennt von den Modellmigrationen |
@@ -49,7 +50,8 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 
 | Tabelle | Zweck | Personenbezug |
 |---|---|---|
-| `Person` | Name, Tag, Monat, Zeitzone, Motiv, Gruß, `salt` | ja, gehört genau einem Konto |
+| `Person` | Name, Tag, Monat, Zeitzone, Motiv, Gruß, Sprache und Anrede der Geburtstagskarte, `salt` | ja, gehört genau einem Konto |
+| `Relation` | Beziehung zur Person: Art und bei eigenen die Bezeichnung. Keine Zeile heißt: keine Angabe | ja, gehört zur Person, nie öffentlich |
 | `Device` | Push-Abo mit Uhrzeit, Zeitzone, Modus | ja |
 | `Notice` | eine Erinnerung je Gerät, Person, Jahr und Art | indirekt |
 | `Occasion` | Anlass mit seiner Karte: Art, Bezeichnung, Datum, Motiv, Sprache, Texte. Für eine Person oder für einen eigenen Empfänger mit Name und Zeitzone | ja, gehört zur Person oder zum Konto |
@@ -145,7 +147,7 @@ Empfänger ─► public-web ─► public-api   (nur gültige Karten, eigene Fr
 
 ### 1. Person bleibt der Anker
 
-`Person` steht schon heute für die Beziehung. Es kommt keine zweite Kontakt- oder Beziehungstabelle dazu. Der Geburtstag bleibt in `Person`, damit Links, Erinnerungen und Backups unverändert funktionieren.
+`Person` steht schon heute für die Beziehung. Es kommt keine zweite Kontakttabelle dazu. `Relation` ist nur eine private Angabe zu einer Person und liegt für sich, weil der öffentliche Kartendienst jede Spalte von `Person` lesen darf. Der Geburtstag bleibt in `Person`, damit Links, Erinnerungen und Backups unverändert funktionieren.
 
 ### 2. Weitere Anlässe als eigene Tabelle
 
@@ -173,7 +175,7 @@ Occasion
 
 ### 3. Privates bleibt privat
 
-Notizen, Geschenkideen und Anlässe gehören nur dem Absender. `show()` baut die öffentliche Antwort als feste Feldliste auf (`name`, `theme`, `headline`, `message`, `signature`, `senders`, `expires`; bei Anlässen dazu `kind`, `language`, `plural`, `formal`, `we`, `closing`). Neue Felder kommen ausschließlich in den privaten Teil, und der Gateway-Test vergleicht die öffentlichen Felder exakt.
+Notizen, Geschenkideen und Anlässe gehören nur dem Absender. `show()` baut die öffentliche Antwort als feste Feldliste auf (`name`, `theme`, `headline`, `message`, `signature`, `senders`, `expires`; bei Geburtstagen dazu `language` und `formal`, wenn sie von Deutsch mit „du“ abweichen; bei Anlässen dazu `kind`, `language`, `plural`, `formal`, `we`, `closing`). Neue Felder kommen ausschließlich in den privaten Teil, und der Gateway-Test vergleicht die öffentlichen Felder exakt.
 
 Texte liegen unverschlüsselt in der Datenbank. Wer den Server verwaltet, kann sie lesen. Das muss in der Datenschutzerklärung stehen, bevor es Notizen gibt. Der Entwurf dafür steht in [PERSOENLICHER-KONTEXT.md](PERSOENLICHER-KONTEXT.md).
 

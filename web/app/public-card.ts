@@ -1,4 +1,5 @@
 import { Component, signal } from "@angular/core";
+import { birthdayWords } from "./birthday-words";
 import { birthdayFall } from "./designs";
 import { otherScript, sealOf } from "./dates";
 import { Effect, type Fall } from "./effects";
@@ -40,20 +41,30 @@ export class PublicCard {
         about: "Sealday 帮人们记住重要的日子，并把祝福做成这样一张贺卡。",
         privacy: "隐私说明（德语）",
         imprint: "网站信息（德语）",
+        wish: "", thanks: "", // only below birthday cards, which are not in Chinese
       };
     return {
       envelope: p.kind
         ? wordingOf(p.kind, p.language).envelope
-        : "Eine Geburtstagskarte für",
-      open: english ? "Open your card" : "Deine Karte öffnen",
+        : birthdayWords(p.language, p.formal).envelope,
+      open: english ? "Open your card" : p.formal ? "Ihre Karte öffnen" : "Deine Karte öffnen",
       sent: english ? "Sent with Sealday." : "Mit Sealday verschickt.",
       about: !p.kind
-        ? "Sealday erinnert an die Geburtstage der Menschen, die dir wichtig sind, und macht daraus eine Karte wie diese."
+        ? english
+          ? "Sealday reminds people of the birthdays of those they care about, and turns them into a card like this one."
+          : `Sealday erinnert an die Geburtstage der Menschen, die ${p.formal ? "Ihnen" : "dir"} wichtig sind, und macht daraus eine Karte wie diese.`
         : english
           ? "Sealday reminds people of the days that matter to someone they care about, and turns them into a card like this one."
           : "Sealday erinnert an die Tage, die Menschen wichtig sind, und macht daraus eine Karte wie diese.",
       privacy: english ? "Privacy (German)" : "Datenschutz",
       imprint: english ? "Legal notice (German)" : "Impressum",
+      wish: english ? "I'd like to use Sealday too" : "Ich möchte Sealday auch nutzen",
+      thanks: english
+        ? "Good to hear. Sealday is in a small, private test right now. Tell the person who sent you the card, they can ask for an invitation for you. Only a number is counted, nothing about you is stored."
+        : "Schön. Sealday ist gerade in einem kleinen, privaten Test. " +
+          (p.formal
+            ? "Sagen Sie der Person, die Ihnen die Karte geschickt hat, Bescheid, sie kann eine Einladung für Sie anfragen. Gespeichert wird dabei nur ein Zähler, nichts über Sie."
+            : "Sag der Person, die dir die Karte geschickt hat, Bescheid, sie kann eine Einladung für dich anfragen. Gespeichert wird dabei nur ein Zähler, nichts über dich."),
     };
   }
   otherScript = otherScript;

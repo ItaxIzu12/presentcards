@@ -11,7 +11,7 @@ from django.test import Client, TestCase
 from django.utils.timezone import now
 
 from .calendar import occurrence, token
-from .models import Bucket, CardEvent, Device, EarlyNotice, EarlyReminder, HolidayNotice, Invite, Notice, Occasion, OccasionNotice, Person, ThemeTotal
+from .models import Bucket, CardEvent, Device, EarlyNotice, EarlyReminder, HolidayNotice, Invite, Notice, Occasion, OccasionNotice, Person, Relation, ThemeTotal
 
 ADMIN_PASSWORD = "Owner-Only-Long-Passphrase-37!"
 PASSWORD = "Friend-Unique-Long-Passphrase-92!"
@@ -55,6 +55,7 @@ class OwnAccountTests(TestCase):
                                            day=today.day, month=today.month)
         OccasionNotice.objects.create(device=device, occasion=occasion, year=today.year, kind="local",
                                       status="delivered", delivered=today)
+        Relation.objects.create(person=person, kind="custom", label="Verein")
         early = EarlyReminder.objects.create(person=person, days=7)
         EarlyNotice.objects.create(device=device, early=early, year=today.year, kind="early",
                                    status="delivered", delivered=today)
@@ -121,6 +122,7 @@ class OwnAccountTests(TestCase):
         person, = data["people"]
         self.assertEqual((person["name"], person["headline"], person["message"]),
                          ("Mira", "Alles Gute", "Bis bald, Mira"))
+        self.assertEqual((person["relation"], person["relationLabel"]), ("custom", "Verein"))
         self.assertEqual(person["reminders"][0]["status"], "delivered")
         self.assertEqual(person["cardEvents"][0]["kind"], "shared")
         device, = data["devices"]

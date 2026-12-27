@@ -17,6 +17,8 @@ export class Library implements OnChanges {
   @Input({ required: true }) p!: Pick<Card, "headline" | "message">;
   @Input() topics: { name: string; groups: Group[] }[] = birthdayTopics;
   @Input() topicLabel = "Für wen";
+  /** The topic to begin with, where there is one of this name. */
+  @Input() start = "";
   apply = output<Text>();
   topic = 0;
   tone = 0;
@@ -28,7 +30,8 @@ export class Library implements OnChanges {
     return this.wishes[this.tone].texts[this.choice];
   }
   ngOnChanges(changes: SimpleChanges) {
-    if (changes["topics"]) this.selectTopic(0);
+    if (changes["topics"] || changes["start"])
+      this.selectTopic(Math.max(0, this.topics.findIndex((t) => t.name === this.start)));
   }
   selectTopic(i: number) {
     this.topic = i;

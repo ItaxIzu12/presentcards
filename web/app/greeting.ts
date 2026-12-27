@@ -1,4 +1,5 @@
 import { Component, Input } from "@angular/core";
+import { birthdayWords } from "./birthday-words";
 import { layoutOf } from "./designs";
 import { otherScript } from "./dates";
 import { ink } from "./ink";
@@ -47,11 +48,6 @@ export class Greeting {
   wording() {
     return this.p.kind
       ? wordingOf(this.p.kind, this.p.language, this.p)
-      : {
-          headline: "Alles Liebe zum Geburtstag",
-          message:
-            "Ich denke heute an dich und wünsche dir einen wunderschönen Tag. Für dein neues Lebensjahr Gesundheit, Glück und ganz viel Freude.",
-          closing: "Von Herzen",
-        };
+      : birthdayWords(this.p.language, this.p.formal);
   }
 }

@@ -219,6 +219,7 @@ class RecipientMigrationTests(TransactionTestCase):
         self.assertEqual([{k: v for k, v in row.items() if k not in ("account_id", "own_zone", "plural", "formal", "we")} for row in after], before)
         self.assertEqual({(row["account_id"], row["own_zone"], row["plural"], row["formal"], row["we"]) for row in after},
                          {(None, "", False, False, False)})
+        self.migrate("0026_relation_cascade")  # the code of today needs the tables of today
         kept = list(Occasion.objects.order_by("pk"))
         self.assertEqual([calendar.occasion_token(o, 2026) for o in kept], links)
         self.assertEqual([(o.zone, o.owner_id) for o in kept], [("Asia/Tokyo", user.pk)] * 2)

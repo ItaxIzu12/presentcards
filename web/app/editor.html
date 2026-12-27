@@ -17,6 +17,22 @@
         autocomplete="off"
         [(ngModel)]="p.name"
     /></label>
+    @if (known(); as twin) {
+      <div class="text-question known" role="status">
+        <p>
+          @if (twin.exact) {
+            {{ twin.person.name }} steht mit diesem Geburtstag schon in deiner Liste.
+          } @else {
+            {{ twin.person.name }} steht schon in deiner Liste, Geburtstag am
+            {{ twin.person.day }}. {{ monthNames[twin.person.month - 1] }}. Ist es jemand
+            anderes, hilft dir später ein Zusatz im Namen.
+          }
+        </p>
+        <div class="actions">
+          <button type="button" class="light" (click)="open(twin.person)">Vorhandenen Eintrag öffnen</button>
+        </div>
+      </div>
+    }
     <fieldset class="date-fields" [attr.aria-describedby]="leapDay() ? 'leap-hint' : null">
       <legend>Geburtstag</legend>
       <div class="occasion-date">
@@ -48,12 +64,72 @@
     </p>
 
     <div class="folds">
-      <h2>{{ p.id ? "Karte und Erinnerung" : "Wenn du möchtest" }}</h2>
+      <h2>{{ p.id ? "Karte, Anlässe und Erinnerung" : "Wenn du möchtest" }}</h2>
+      <details class="fold">
+        <summary>
+          <span><b>Beziehung und Anrede</b><small>{{ relationSummary() }}</small></span>
+        </summary>
+        <label
+          >Beziehung<select
+            name="relation"
+            aria-describedby="relation-hint"
+            [ngModel]="relationValue()"
+            (ngModelChange)="naming = $event === 'custom'; pickRelation($event)"
+          >
+            <option value="">Keine Angabe</option>
+            @for (r of relations; track r.id) {
+              <option [value]="r.id">{{ r.title }}</option>
+            }
+            @for (title of ownGroups(); track title) {
+              <option [value]="'custom:' + title">{{ title }}</option>
+            }
+            <option value="custom">Eigene Bezeichnung</option>
+          </select></label
+        >
+        @if (relationValue() === "custom") {
+          <label
+            >Bezeichnung<input
+              name="relationLabel"
+              maxlength="30"
+              autocomplete="off"
+              placeholder="Nachbarn"
+              [ngModel]="p.relationLabel"
+              (ngModelChange)="naming = true; p.relationLabel = $event"
+          /></label>
+        }
+        <p class="field-hint" id="relation-hint">
+          Nur für dich, sie steht nie auf der Karte. Damit kannst du deine Liste
+          filtern, und Sealday schlägt passende Texte zuerst vor.
+        </p>
+        <label
+          >Sprache der Karte<select name="language" [(ngModel)]="p.language">
+            <option value="de">Deutsch</option>
+            <option value="en">Englisch</option>
+          </select></label
+        >
+        @if (p.language !== "en") {
+          <label
+            >Anrede<select name="formal" [(ngModel)]="p.formal">
+              <option [ngValue]="false">du</option>
+              <option [ngValue]="true">Sie</option>
+            </select></label
+          >
+        }
+        <p class="field-hint">
+          Gilt für die Geburtstagskarte und als Vorauswahl für neue Anlässe.
+          Vorhandene Anlasskarten bleiben, wie sie sind.
+        </p>
+        @if (textToCheck()) {
+          <p class="field-hint" role="status">
+            Dein eigener Text bleibt unverändert. Schau nach, ob er noch passt.
+          </p>
+        }
+      </details>
       <details class="fold" [open]="writing">
         <summary>
           <span><b>Glückwunsch und Unterschrift</b><small>{{ textSummary() }}</small></span>
         </summary>
-        <pc-library [p]="p" (apply)="applyWish($event)"></pc-library>
+        <pc-library [p]="p" [topics]="topics()" [start]="relationTopic(p)" (apply)="applyWish($event)"></pc-library>
         @if (previous) {
           <button class="light undo" type="button" (click)="undoWish(p)">
             Vorigen Entwurf wiederherstellen
@@ -63,7 +139,7 @@
           >Überschrift<input
             name="headline"
             maxlength="90"
-            placeholder="Alles Liebe zum Geburtstag"
+            [placeholder]="standard().headline"
             [(ngModel)]="p.headline"
         /></label>
         <label
@@ -147,6 +223,36 @@
         </fieldset>
         }
       </details>
+      @if (p.id) {
+        <details class="fold" [open]="gathered">
+          <summary>
+            <span><b>Anlässe</b><small>{{ occasionSummary() }}</small></span>
+          </summary>
+          @if (occasions(); as list) {
+            @if (list.length) {
+              <ul class="entries own-occasions">
+                @for (o of list; track o.id) {
+                  <li>
+                    <button type="button" class="brief-row" (click)="openOccasion(o)">
+                      <span [class]="'mini-mail ' + o.theme" aria-hidden="true"></span>
+                      <span>{{ occasionTitle(o) }}<small>{{ occasionWhen(o) }}</small></span>
+                      <i class="chevron-right"></i>
+                    </button>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="field-hint">
+                Zum Beispiel ein Hochzeitstag oder Weihnachten. Jeder Anlass
+                bekommt eine eigene Karte und Erinnerung.
+              </p>
+            }
+          }
+          <button type="button" class="light add-occasion" (click)="addOccasion()">
+            <i class="plus"></i>Anlass hinzufügen
+          </button>
+        </details>
+      }
       <details class="fold">
         <summary>
           <span><b>Erinnerung</b><small>{{ reminderSummary() }}</small></span>
@@ -175,7 +281,7 @@
     <article pcGreeting [p]="p"></article>
   </div>
   <div class="actions">
-    <button [disabled]="!!missing()" [attr.aria-describedby]="missing() ? 'missing' : null">Speichern</button
+    <button [disabled]="busy() || !!missing()" [attr.aria-describedby]="missing() ? 'missing' : null">Speichern</button
     ><button type="button" class="light" (click)="close()">Abbrechen</button>
     @if (missing(); as text) {
       <p class="missing-hint" id="missing">{{ text }}</p>
