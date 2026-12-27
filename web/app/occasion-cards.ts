@@ -61,6 +61,7 @@ export type Form = "one" | "several" | "formal" | "oneWe" | "severalWe" | "forma
  * The form of a text, by the rules of its language. German has three ways to
  * address someone, and so has Chinese. English says "you" to everybody, so
  * there only a card for a couple differs from one for a single person.
+ * Birthdays are no kind of occasion, but follow the same rules.
  */
 export function formOf(id: string, language: Language = "de", { plural, formal, we }: Voice = {}): Form {
   const { informal } = kindOf(id);

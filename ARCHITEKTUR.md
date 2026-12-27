@@ -52,7 +52,7 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 
 | Tabelle | Zweck | Personenbezug |
 |---|---|---|
-| `Person` | Name, Tag, Monat, Zeitzone, Motiv, Gruß, Sprache und Anrede der Geburtstagskarte, `salt` | ja, gehört genau einem Konto |
+| `Person` | Name, Tag, Monat, Zeitzone, Motiv, Gruß, Sprache, Anrede und Absenderform der Geburtstagskarte, `salt` | ja, gehört genau einem Konto |
 | `Relation` | Beziehung zur Person: Art und bei eigenen die Bezeichnung. Keine Zeile heißt: keine Angabe | ja, gehört zur Person, nie öffentlich |
 | `Device` | Push-Abo mit Uhrzeit, Zeitzone, Modus | ja |
 | `Notice` | eine Erinnerung je Gerät, Person, Jahr und Art | indirekt |
@@ -180,7 +180,7 @@ Occasion
 
 ### 3. Privates bleibt privat
 
-Notizen, Geschenkideen und Anlässe gehören nur dem Absender. `show()` baut die öffentliche Antwort als feste Feldliste auf (`name`, `theme`, `headline`, `message`, `signature`, `senders`, `expires`; bei Geburtstagen dazu `language` und `formal`, wenn sie von Deutsch mit „du“ abweichen; bei Anlässen dazu `kind`, `language`, `plural`, `formal`, `we`, `closing`). Neue Felder kommen ausschließlich in den privaten Teil, und der Gateway-Test vergleicht die öffentlichen Felder exakt.
+Notizen, Geschenkideen und Anlässe gehören nur dem Absender. `show()` baut die öffentliche Antwort als feste Feldliste auf (`name`, `theme`, `headline`, `message`, `signature`, `senders`, `expires`; bei Geburtstagen dazu `language`, `formal`, `plural` und `we`, wenn sie von Deutsch mit „ich“ und „du“ abweichen; bei Anlässen dazu `kind`, `language`, `plural`, `formal`, `we`, `closing`). Neue Felder kommen ausschließlich in den privaten Teil, und der Gateway-Test vergleicht die öffentlichen Felder exakt.
 
 Texte liegen unverschlüsselt in der Datenbank. Wer den Server verwaltet, kann sie lesen. Das muss in der Datenschutzerklärung stehen, bevor es Notizen gibt. Der Entwurf dafür steht in [PERSOENLICHER-KONTEXT.md](PERSOENLICHER-KONTEXT.md).
 

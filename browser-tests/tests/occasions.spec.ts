@@ -230,12 +230,12 @@ test("Die Anrede folgt dem Namen, bis man selbst wählt", async ({ page }) => {
   await expect(ihr).toBeChecked();
   await expect(message).toHaveValue(/\beuch\b/);
   await page.getByRole("radio", { name: /Individueller Empfänger/ }).check();
-  for (const one of ["", "Oma Erika", "Tom", "Anne-Marie von Bergen", "Die Chefin", "Undine", "Dr. Teamer"]) {
+  for (const one of ["", "Oma Erika", "Tom", "Anne-Marie von Bergen", "Die Chefin", "Undine", "Dr. Teamer", "Müller, Anna", "Paul Kinder", "Anna (Verein)"]) {
     await name.fill(one);
     await expect(du, one).toBeChecked();
   }
   await expect(message).toHaveValue(/\b(du|dir|dich)\b/i);
-  for (const several of ["Lena und Tom", "Anna, Ben", "Mia+Jo", "Familie Müller", "Unser Team", "Die Müllers", "Liebe Nachbarn"]) {
+  for (const several of ["Lena und Tom", "Anna, Ben, Tom", "Mia+Jo", "Familie Müller", "Unser Team", "Die Müllers", "Liebe Nachbarn"]) {
     await name.fill(several);
     await expect(ihr, several).toBeChecked();
   }

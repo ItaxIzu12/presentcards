@@ -1,7 +1,7 @@
 """What an account notes about a person besides the birthday: all of it optional.
 
-Language and form of address are printed on the card, so they are columns of
-the person. How the two know each other is nobody else's business: it has a
+Language, form of address and who writes are printed on the card, so they are
+columns of the person. How the two know each other is nobody else's business: it has a
 table of its own, which the public card service cannot read (public_role.py).
 
 A relation sorts the list and picks fitting texts. It is no judgement: there
@@ -15,6 +15,7 @@ from .models import Person, Relation
 KINDS = ("family", "partner", "friend", "colleague", "acquaintance", "custom")
 LANGUAGES = ("de", "en")  # those with birthday texts
 LABEL = 30
+VOICE = ("plural", "formal", "we")  # as for occasions: "ihr", "Sie" and "wir"
 
 
 def wanted(data):
@@ -24,10 +25,11 @@ def wanted(data):
         if data["language"] not in LANGUAGES:
             raise ValueError
         card["language"] = data["language"]
-    if "formal" in data:
-        if type(data["formal"]) is not bool:
-            raise ValueError
-        card["formal"] = data["formal"]
+    for name in VOICE:
+        if name in data:
+            if type(data[name]) is not bool:
+                raise ValueError
+            card[name] = data[name]
     if "relation" in data:
         kind, label = data["relation"], data.get("relationLabel", "")
         if kind not in ("", *KINDS) or not isinstance(label, str) or "\0" in label:
@@ -59,13 +61,14 @@ def store(p, relation):
 def show(p):
     """For the owner only."""
     row = getattr(p, "relation", None)
-    return dict(language=p.language, formal=p.formal,
+    return dict(language=p.language, **{name: getattr(p, name) for name in VOICE},
                 relation=row.kind if row else "", relationLabel=row.label if row else "")
 
 
 def printed(p):
-    """What the card needs to know. German with "du" goes without saying."""
-    return {**({"language": p.language} if p.language != "de" else {}), **({"formal": True} if p.formal else {})}
+    """What the card needs to know. German with "ich" and "du" goes without saying."""
+    return {**({"language": p.language} if p.language != "de" else {}),
+            **{name: True for name in VOICE if getattr(p, name)}}
 
 
 def same(name):

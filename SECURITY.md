@@ -19,7 +19,7 @@ Nur gleiche Herkunft, kein CORS. `GET /api/state` liefert das CSRF-Token, angeme
 | login | username, password | Sitzung öffnen |
 | register | invite, username, password | Konto mit gültiger Einladung anlegen und anmelden |
 | logout | leeres Objekt | Sitzung schließen |
-| save | name, day, month, zone, theme, optional rotation, headline, message, senders (name, style, drawing), signature (nur ältere Versionen), early (0, 3, 7 oder 14), remind (`usual`, `never` oder Stunde 0 bis 23), id, occurrenceYear | hinzufügen oder bearbeiten |
+| save | name, day, month, zone, theme, optional rotation, headline, message, senders (name, style, drawing), signature (nur ältere Versionen), early (0, 3, 7 oder 14), remind (`usual`, `never` oder Stunde 0 bis 23), relation, relationLabel, language, formal, plural, we, id, occurrenceYear | hinzufügen oder bearbeiten |
 | delete, revoke | id | Kontakt löschen oder Link ersetzen |
 | card | link | öffentlicher Abruf ohne Konto |
 | card-interest | link | Empfänger möchte Sealday auch nutzen, zählt einmal je Karte und Jahr |

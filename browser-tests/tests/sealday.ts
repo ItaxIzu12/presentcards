@@ -52,6 +52,8 @@ type Wanted = {
     message?: string;
     signature?: string;
     senders?: Sender[];
+    plural?: boolean;
+    we?: boolean;
     early?: 3 | 7 | 14;
     remind?: number | "never";
     relation?: string;

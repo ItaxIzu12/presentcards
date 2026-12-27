@@ -47,6 +47,8 @@ export type Person = {
   relationLabel?: string; // only for "custom"
   language?: Language; // of the birthday card, and the first choice for new occasion cards
   formal?: boolean; // "Sie", likewise
+  plural?: boolean; // twins or a couple: "ihr"
+  we?: boolean; // several senders: "wir"
   early?: number; // days before the birthday for an extra reminder, 0 for none
   remind?: Remind; // on the day itself
   rotation?: Rotation;

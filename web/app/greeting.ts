@@ -48,6 +48,6 @@ export class Greeting {
   wording() {
     return this.p.kind
       ? wordingOf(this.p.kind, this.p.language, this.p)
-      : birthdayWords(this.p.language, this.p.formal);
+      : birthdayWords(this.p.language, this.p);
   }
 }

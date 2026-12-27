@@ -140,6 +140,7 @@ test("Geburtstagskarte auf Englisch und mit Sie", async ({ page }) => {
     { name: "Emma Example", language: "en", relation: "custom", relationLabel: "Geheime Gruppe" },
     { name: "Frau Muster", formal: true },
     { name: "Lena Beispiel" },
+    { name: "Lena & Tom", plural: true, we: true },
   ] });
   const answers: string[] = [];
   page.on("response", async (r) => r.url().endsWith("/api/card") && answers.push(await r.text()));
@@ -147,6 +148,7 @@ test("Geburtstagskarte auf Englisch und mit Sie", async ({ page }) => {
     [0, "en", "A birthday card for", "Open your card", "Happy birthday"],
     [1, "de", "Eine Geburtstagskarte für", "Ihre Karte öffnen", "Ich wünsche Ihnen"],
     [2, "de", "Eine Geburtstagskarte für", "Deine Karte öffnen", "wünsche dir"],
+    [3, "de", "Eine Geburtstagskarte für", "Eure Karte öffnen", "Wir denken heute an euch"],
   ] as const) {
     await page.goto("about:blank");
     await page.goto(CARDS + "/#c/" + account.people[i]!.link);
@@ -156,6 +158,94 @@ test("Geburtstagskarte auf Englisch und mit Sie", async ({ page }) => {
     await expect(page.locator(".guest .greeting")).toContainText(text);
   }
   expect(answers.join()).not.toContain("Geheime Gruppe");
+});
+
+test("Geburtstag: ihr und wir folgen Name und Unterschriften, eigene Worte bleiben", async ({ page }) => {
+  await signIn(page, seed());
+  await page.getByRole("button", { name: "Person hinzufügen" }).click();
+  await newPerson(page, "Müller, Anna");
+  await unfold(page, "Beziehung und Anrede");
+  const address = page.getByRole("combobox", { name: "Anrede" });
+  const writer = page.getByRole("combobox", { name: "Wer schreibt?" });
+  const card = page.locator(".editor-preview article");
+  // One person, however the name is written.
+  await expect(address).toHaveValue("one");
+  await page.getByLabel("Name", { exact: true }).fill("Lena & Tom");
+  await expect(address).toHaveValue("several");
+  await expect(card).toContainText("Ich denke heute an euch");
+  await unfold(page, "Glückwunsch und Unterschrift");
+  for (const [i, name] of ["Mia", "Jonas"].entries()) {
+    await page.getByRole("button", { name: "Absender hinzufügen" }).click();
+    await page.locator("#sender-" + i).fill(name);
+  }
+  await expect(writer.locator("option:checked")).toHaveText("Mehrere (wir)");
+  await expect(card).toContainText("Wir denken heute an euch");
+
+  // A template follows the form, and the last draft can come back.
+  await page.getByText("Textvorlagen").click();
+  await page.getByRole("button", { name: "Variante 1 übernehmen" }).click();
+  await expect(card).toContainText("Wir denken heute an euch und wünschen euch einen wunderschönen Tag. Lasst euch feiern.");
+  await writer.selectOption({ label: "Eine Person (ich)" });
+  await expect(card).toContainText("Ich denke heute an euch und hoffe");
+  await expect(page.getByRole("button", { name: "Vorigen Entwurf wiederherstellen" })).toBeVisible();
+
+  // Decided by hand: another signature or name no longer changes it.
+  await page.getByRole("button", { name: "Absender hinzufügen" }).click();
+  await page.locator("#sender-2").fill("Pia");
+  await expect(writer.locator("option:checked")).toHaveText("Eine Person (ich)");
+  await page.getByLabel("Persönliche Nachricht").fill("Ganz eigene Worte.");
+  await address.selectOption("one");
+  await expect(card).toContainText("Ganz eigene Worte.");
+  await expect(page.getByText("Dein eigener Text bleibt unverändert.", { exact: false })).toBeVisible();
+  await page.getByLabel("Name", { exact: true }).fill("Familie Beispiel");
+  await expect(address).toHaveValue("one");
+  await save(page).click();
+  await page.getByRole("button", { name: /(Gruß schreiben|Bearbeiten): Familie Beispiel/ }).first().click();
+  await unfold(page, "Beziehung und Anrede");
+  await expect(address).toHaveValue("one");
+  await expect(card).toContainText("Ganz eigene Worte.");
+});
+
+test("Vorlagen passen zur Beziehung, alle bleiben erreichbar", async ({ page }) => {
+  await signIn(page, seed({ people: [
+    { name: "Tomasz Muster", inDays: 12, relation: "colleague" }, { name: "Mira Muster", inDays: 20 },
+  ] }));
+  const romance = page.getByRole("button", { name: "Partnerschaft", exact: true });
+  await page.locator("nav").getByRole("button", { name: "Anlässe" }).click();
+  await page.getByRole("button", { name: /Anlass hinzufügen|Weihnachten/ }).first().click();
+  await page.getByRole("combobox", { name: "Anlass", exact: true }).selectOption({ label: "Weihnachten" });
+  const message = page.getByRole("textbox", { name: "Nachricht" });
+  await page.getByRole("combobox", { name: "Person" }).selectOption({ label: "Mira Muster" });
+  await page.getByText("Textvorlagen").click();
+  await expect(romance).toBeVisible();
+  const usual = await message.inputValue();
+  // Another person: the untouched text follows.
+  await page.getByRole("combobox", { name: "Person" }).selectOption({ label: "Tomasz Muster" });
+  await expect(page.getByRole("button", { name: "Kollegial" })).toHaveAttribute("aria-pressed", "true");
+  await expect(romance).toHaveCount(0);
+  await expect(message).not.toHaveValue(usual);
+  await expect(page.getByText("Auf der Karte", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Alle zeigen" }).click();
+  await expect(romance).toBeVisible();
+  await page.getByRole("button", { name: "Nur passende zeigen" }).click();
+  await expect(romance).toHaveCount(0);
+  // Own words stay whoever it is for.
+  await message.fill("Danke für alles.");
+  await page.getByRole("combobox", { name: "Person" }).selectOption({ label: "Mira Muster" });
+  await expect(message).toHaveValue("Danke für alles.");
+});
+
+test("Vorlagen beginnen mit dem zuletzt übernommenen Stil", async ({ page }) => {
+  await signIn(page, seed({ people: [{ name: "Mira Muster", inDays: 20 }] }));
+  await page.getByRole("button", { name: "Gruß schreiben: Mira Muster" }).click();
+  await page.getByText("Textvorlagen").click();
+  await page.getByRole("button", { name: "Humorvoll" }).click();
+  await page.getByRole("button", { name: "Variante 1 übernehmen" }).click();
+  await save(page).click();
+  await page.reload();
+  await page.getByRole("button", { name: /(Gruß schreiben|Bearbeiten): Mira Muster/ }).first().click();
+  await page.getByText("Textvorlagen").click();
+  await expect(page.getByRole("button", { name: "Humorvoll" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("Gespeicherte Person statt derselben von Hand", async ({ page }) => {

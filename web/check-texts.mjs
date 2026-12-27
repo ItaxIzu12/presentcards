@@ -4,13 +4,13 @@
 import { build } from "esbuild";
 const { outputFiles } = await build({
   stdin: {
-    contents: 'export * from "./occasion-library"; export * from "./app/occasion-cards"; export { birthdayTexts } from "./wishes"; export { birthdayWords } from "./app/birthday-words";',
+    contents: 'export * from "./occasion-library"; export * from "./app/occasion-cards"; export { birthdayTexts, birthdayForm, everyBirthdaySet } from "./birthday-library"; export { fitting } from "./app/fitting"; export { namesSeveral } from "./app/occasion-names"; export { birthdayWords } from "./app/birthday-words";',
     resolveDir: import.meta.dirname,
     loader: "ts",
   },
   bundle: true, format: "esm", write: false,
 });
-const { kinds, wordingOf, formOf, forCouple, textsFor, everySet, birthdayTexts, birthdayWords } = await import(
+const { kinds, wordingOf, formOf, forCouple, textsFor, everySet, birthdayTexts, birthdayForm, everyBirthdaySet, birthdayWords, fitting, namesSeveral } = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].contents).toString("base64")
 );
 const word = (list, flags = "iu") => new RegExp("(?<!\\p{L})(" + list + ")(?!\\p{L})", flags);
@@ -59,15 +59,49 @@ for (const { id, languages = ["de", "en"] } of kinds)
       if (language === "en" && form.startsWith("one") && forCouple(id))
         for (const [place, text] of texts) if (both.test(text)) problems.push(`${where}, ${place}: meint ein Paar: „${text.slice(0, 70)}“`);
     }
-// Birthdays have texts of their own, and a set for "Sie" as well.
-for (const text of [
-  Object.values(birthdayWords("de", true)).join(" "),
-  ...birthdayTexts("de", true).flatMap((t) => t.groups.flatMap((g) => g.texts.map((x) => x.headline + " " + x.message))),
-])
-  for (const rule of [du, ihr]) if (rule.test(text)) problems.push(`Geburtstag mit „Sie“: „${text.slice(0, 70)}“`);
+// Birthdays have texts of their own, in the same forms.
+const birthdays = new Set();
+for (const language of ["de", "en"])
+  for (const plural of bools) for (const formal of bools) for (const we of bools) {
+    const voice = { plural, formal, we };
+    const form = birthdayForm(language, voice);
+    const where = "Geburtstag " + language + " " + form;
+    if (birthdays.has(where)) continue;
+    birthdays.add(where);
+    const topics = birthdayTexts(language, voice);
+    if (!topics?.length || topics.some((t) => !t.groups.length || t.groups.some((g) => g.texts.length < 2))) problems.push(where + ": zu wenige Texte");
+    const refused = [
+      ...(language === "en" ? [] : form.startsWith("formal") ? [du, ihr] : form.startsWith("several") ? [du, sie] : [sie]),
+      ...(form.endsWith("We") ? [ich] : []),
+    ];
+    const { envelope, ...standard } = birthdayWords(language, voice);
+    for (const text of [Object.values(standard).join(" "), ...topics.flatMap((t) => t.groups.flatMap((g) => g.texts.map((x) => x.headline + " " + x.message)))]) {
+      for (const rule of refused) {
+        const found = (rule === sie ? text.replace(/(^|[.:?]\s+)(Sie|Ihre?)(?=\s)/g, "$1") : text).match(rule);
+        if (found) problems.push(`${where}: „${found[0]}“ in „${text.slice(0, 70)}“`);
+      }
+      if (language === "de" && form.startsWith("one") && ihr.test(text) && !du.test(text)) problems.push(`${where}: spricht mehrere an: „${text.slice(0, 70)}“`);
+    }
+  }
+if (everyBirthdaySet.length !== birthdays.size) problems.push("Geburtstagstexte, die niemand erreicht");
+// Romance stays with partners, and every relation still finds a text.
+const romance = /^(Partnerschaft|Romantisch|Ehe|Fernbeziehung|Frisch verliebt|For your partner|Romantic)$/;
+for (const [key, topics] of [...[...everySet].map(([key, set]) => [key, set.topics]), ...everyBirthdaySet.map((t) => ["Geburtstag", t])])
+  for (const relation of ["family", "partner", "friend", "colleague", "acquaintance"]) {
+    const fit = fitting(topics, relation);
+    if (!fit.length) problems.push(`${key}, ${relation}: kein Text`);
+    if (relation !== "partner" && fit !== topics && fit.some((t) => romance.test(t.name) || t.groups.some((g) => romance.test(g.tone))))
+      problems.push(`${key}, ${relation}: romantischer Text`);
+    if (relation !== "partner" && fit === topics && topics.some((t) => t.groups.some((g) => romance.test(g.tone)))) console.log("nur Romantisches:", key, relation);
+  }
+// Who is one person and who are several. In doubt it is one.
+for (const name of ["Lena & Tom", "Anna und Ben", "Anna/Ben", "Anna, Ben, Tom", "Familie Müller", "Die Müllers", "Unser Team", "Team Einkauf", "Marketing-Team", "Meine Eltern", "Deine Kollegen", "Liebe Nachbarn", "Oma und Opa", "Eheleute Kern", "Zwillinge", "The Miller family", "The Smiths"])
+  if (!namesSeveral(name)) problems.push(name + ": als eine Person gelesen");
+for (const name of ["", "Oma Erika", "Anna-Lena", "Müller, Anna", "Hans Müller, Berlin", "Tom Klasse", "Paul Kinder", "Kinder, Paul", "Eva Team", "Max Enkel", "Enkel Max", "Anna (Verein)", "Lena (Tom & Co)", "Die Iris", "Mein Schatz", "Hundertwasser", "Alleyne"])
+  if (namesSeveral(name)) problems.push(name + ": als Gruppe gelesen");
 if (everySet.size !== seen.size) problems.push(`${everySet.size} Textsammlungen, erreichbar sind ${seen.size}`);
 if (problems.length) throw Error("Anrede in den Kartentexten:\n  " + problems.join("\n  "));
-console.log(`Anrede geprüft: ${seen.size} Kombinationen aus Anlass, Sprache, Empfänger und Absender`);
+console.log(`Anrede geprüft: ${seen.size} Kombinationen und ${birthdays.size} für Geburtstage, aus Anlass, Sprache, Empfänger und Absender`);
 if (process.argv.includes("--list"))
   for (const [key, set] of everySet)
     if (key.endsWith("We"))

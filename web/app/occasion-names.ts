@@ -39,18 +39,29 @@ export function addressed(state: State | null): Addressed[] {
 }
 
 const groups = new Set(
-  ("familie fam team eltern großeltern schwiegereltern kinder enkel geschwister freunde freundinnen nachbarn " +
-    "kollegen kolleginnen mädels jungs ehepaar verein klasse abteilung").split(" "),
+  ("familie fam family team eltern großeltern schwiegereltern kinder enkelkinder geschwister zwillinge drillinge " +
+    "freunde freundinnen nachbarn kollegen kolleginnen mädels jungs eheleute ehepaar paar brautpaar verein klasse " +
+    "abteilung alle everyone").split(" "),
 );
-/** Whether a name clearly stands for several people. Only a suggestion: nobody can tell from every name. */
+const before = /^(die|der|das|the|unsere?|our|meine?|my|deine?|your|eure?|ihre?|liebe[srn]?|dear|ganzer?|ganzen?|whole)$/;
+/** First names that end like "die Müllers". */
+const women = new Set("agnes alis avis doris els gladys ines iris lis phyllis thais".split(" "));
+/**
+ * Whether a name clearly stands for several people. Only a suggestion, and one
+ * person where in doubt: "Müller, Anna" and "Paul Kinder" are one.
+ */
 export function namesSeveral(name: string) {
-  const words = name.toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? [];
-  return (
-    /\S\s*[&+,/]\s*\S/.test(name) || // "Lena & Tom", "Anna, Ben"
-    /\S\s(und|u\.|and)\s\S/i.test(name) ||
-    words.some((word) => groups.has(word)) ||
-    (words.length === 2 && words[0] === "die" && words[1]!.endsWith("s")) // "Die Müllers"
-  );
+  const plain = name.replace(/\(.*?\)/g, " ").trim(); // "Anna (Verein)"
+  if (/\S\s*[&+/]\s*\S/.test(plain) || /\S\s(und|u\.|and)\s\S/i.test(plain)) return true;
+  if (plain.split(",").filter((part) => part.trim()).length > 2) return true; // "Anna, Ben, Tom"
+  const words = plain.toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? [];
+  const article = words[0] === "die" || words[0] === "the";
+  if (words.length === 2 && article && words[1]!.endsWith("s") && !women.has(words[1]!)) return true; // "Die Müllers"
+  // A group is named first, "Familie Müller". At the end it is a surname,
+  // unless it is part of a compound or English: "Marketing-Team", "The Miller family".
+  while (words.length > 1 && before.test(words[0]!)) words.shift();
+  if (/^\s*\p{L}+,/u.test(plain)) return words[0] === "familie";
+  return groups.has(words[0] ?? "") || words.at(-1) === "family" || /-team$/i.test(plain);
 }
 
 /** Whether the signatures stand for several people: more than one name, or one like "Familie Beispiel". */

@@ -9,6 +9,8 @@ import { Library } from "./library";
 import { isHoliday, kindOf } from "./occasion-cards";
 import { draftOf, newOccasion } from "./occasion-editor";
 import { occasionTitle } from "./occasion-names";
+import { namesSeveral, severalSign } from "./occasion-names";
+import { fitting, startOf } from "./fitting";
 import { groupsOf, namesakes, relations, relationTitle, relationTopic, type RelationKind } from "./relations";
 import { Scene } from "./scene";
 import { ReminderChoice, choiceText } from "./reminder-choice";
@@ -16,7 +18,17 @@ import { Senders } from "./senders";
 import { sendersReady } from "./signers";
 import type { Occasion, Person } from "./types";
 import { ZoneField } from "./zone-field";
-import { birthdayTexts } from "../wishes";
+import { birthdayForm, birthdayTexts, everyBirthdaySet } from "../birthday-library";
+
+const pair = (t: { headline?: string; message: string }) => (t.headline ?? "").trim() + "\n" + t.message.trim();
+/** Every birthday template and where it stands, to tell them from words someone wrote. */
+const templates = new Map(
+  everyBirthdaySet.flatMap((topics) =>
+    topics.flatMap((t) =>
+      t.groups.flatMap((g) => g.texts.map((x, variant) => [pair(x), { topic: t.name, tone: g.tone, variant }] as const)),
+    ),
+  ),
+);
 
 /** Name, birthday and time zone first; everything else on demand. */
 @Component({
@@ -50,6 +62,12 @@ export class Editor implements OnInit, AfterViewInit, OnDestroy {
     this.app.cameBack = false;
     this.writing = !!this.p.id && !this.gathered;
     this.voice = this.spoken();
+    // What was saved differently from the suggestion was somebody's decision.
+    if (this.p.id)
+      this.chosen = {
+        address: !!this.p.formal || !!this.p.plural !== namesSeveral(this.p.name),
+        sender: !!this.p.we !== severalSign(this.p.senders ?? []),
+      };
     this.opened = JSON.stringify(this.p);
     this.app.unsaved = () => JSON.stringify(this.p) !== this.opened;
   }
@@ -122,17 +140,64 @@ export class Editor implements OnInit, AfterViewInit, OnDestroy {
   }
   naming = false;
   topics() {
-    return birthdayTexts(this.p.language, this.p.formal);
+    return birthdayTexts(this.p.language, this.p);
   }
   standard() {
-    return birthdayWords(this.p.language, this.p.formal);
+    return birthdayWords(this.p.language, this.p);
   }
   private spoken() {
-    return this.p.language === "en" ? "en" : this.p.formal ? "formal" : "de";
+    return this.p.language + " " + birthdayForm(this.p.language, this.p);
+  }
+  /** From then on neither the name nor the signatures decide any more. */
+  private chosen = { address: false, sender: false };
+  /** The note on words that may not fit appears next to what was changed. */
+  noteAt: "voice" | "senders" = "voice";
+  address() {
+    return this.p.formal ? "formal" : this.p.plural ? "several" : "one";
+  }
+  pickLanguage(language: "de" | "en") {
+    this.change(() => (this.p.language = language));
+  }
+  pickAddress(address: "one" | "several" | "formal") {
+    this.chosen.address = true;
+    this.change(() => {
+      this.p.formal = address === "formal";
+      if (address !== "formal") this.p.plural = address === "several";
+    });
+  }
+  pickWriter(we: boolean) {
+    this.chosen.sender = true;
+    this.change(() => (this.p.we = we));
+  }
+  /** "ihr" for a name like "Lena & Tom", "wir" for more than one signature. */
+  suggestVoice(at: "voice" | "senders") {
+    this.change(() => {
+      if (!this.chosen.address) this.p.plural = namesSeveral(this.p.name);
+      if (!this.chosen.sender) this.p.we = severalSign(this.p.senders ?? []);
+    }, at);
+  }
+  /** A template follows the new form, words someone wrote stay. */
+  private change(how: () => void, at: "voice" | "senders" = "voice") {
+    const before = this.spoken();
+    how();
+    if (this.spoken() === before) return;
+    this.noteAt = at;
+    const place = templates.get(pair(this.p));
+    const holds = (topics: ReturnType<Editor["topics"]>) =>
+      topics.some((t) => t.groups.some((g) => g.texts.some((x) => pair(x) === pair(this.p))));
+    if (!place || holds(this.topics())) return;
+    const topics = fitting(this.topics(), this.p.relation);
+    const { groups } = topics.find((t) => t.name === place.topic) ?? topics[0]!;
+    const { texts } = groups.find((g) => g.tone === place.tone) ?? groups[startOf(groups, this.p.relation)]!;
+    this.applyWish(texts[place.variant] ?? texts[0]!);
+  }
+  /** The form the words on the card were last written in. */
+  written() {
+    this.voice = this.spoken();
   }
   /** Words someone wrote are never changed, so they may no longer fit. */
   textToCheck() {
-    return this.spoken() !== this.voice && !!(this.p.headline?.trim() || this.p.message.trim());
+    return this.spoken() !== this.voice && !!(this.p.headline?.trim() || this.p.message.trim()) && !templates.has(pair(this.p));
   }
 
   // Occasions of this person
@@ -160,9 +225,10 @@ export class Editor implements OnInit, AfterViewInit, OnDestroy {
 
   // What a closed section holds
   relationSummary() {
-    const { language, formal } = this.p;
+    const { language, formal, plural, we } = this.p;
+    const address = formal ? "Anrede mit „Sie“" : plural ? "Anrede mit „ihr“" : "";
     return (
-      [relationTitle(this.p), language === "en" ? "Karte auf Englisch" : formal ? "Anrede mit „Sie“" : ""]
+      [relationTitle(this.p), language === "en" ? "Karte auf Englisch" : address, we ? "von mehreren" : ""]
         .filter(Boolean)
         .join(", ") || "Keine Angabe"
     );
@@ -192,6 +258,7 @@ export class Editor implements OnInit, AfterViewInit, OnDestroy {
   applyWish(text: { headline: string; message: string }) {
     this.previous = { headline: this.p.headline ?? "", message: this.p.message };
     Object.assign(this.p, text);
+    this.written();
   }
   undoWish(p: Person) {
     if (this.previous) Object.assign(p, this.previous);
