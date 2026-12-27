@@ -2,7 +2,7 @@
   class="page"
   [class.dark]="dark"
   [class.signed-in]="!!state()?.user"
-  [class.editing]="!!edit || !!occasionDraft()"
+  [class.editing]="!!edit || !!occasionDraft() || importing()"
 >
   <button class="skip-link" (click)="focusContent()">Zum Inhalt</button>
   <header>
@@ -11,7 +11,7 @@
         >Sealday</strong
       ></a
     >
-    @if (state()?.user && !edit && !occasionDraft()) {
+    @if (state()?.user && !edit && !occasionDraft() && !importing()) {
       <nav aria-label="Hauptnavigation">
         @for (place of places; track place.tab) {
           <button
@@ -40,7 +40,7 @@
         <i [class]="dark ? 'sun' : 'moon'"></i>
       </button>
       @if (state()?.user) {
-        @if (!edit && !occasionDraft()) {
+        @if (!edit && !occasionDraft() && !importing()) {
           <button
             class="icon"
             aria-label="Mein Konto"
@@ -66,6 +66,8 @@
     @if (state(); as s) {
       @if (!s.user) {
         <pc-sign-in></pc-sign-in>
+      } @else if (importing()) {
+        <pc-people-import></pc-people-import>
       } @else if (edit) {
         <!-- Another person gets a form of its own, not the one still open. -->
         @for (p of [edit]; track p) {

@@ -67,6 +67,8 @@ def scopes(r):
     if r.path in ("/api/login", "/api/register") or (
             r.path.startswith(("/api/admin/", "/api/account/")) and r.method == "POST"):
         yield "login", 5
+    elif r.path == "/api/people/import":
+        yield "people-import", 30
     elif r.path == "/api/push-test":
         yield "push-test", 3
     elif r.path == "/api/push-reschedule":

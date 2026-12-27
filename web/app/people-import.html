@@ -1,0 +1,248 @@
+@let v = view();
+<div class="settings people-import">
+  <div class="form-head">
+    <h1 #title tabindex="-1">Personen importieren</h1>
+    <button type="button" class="icon close" aria-label="Schließen" title="Schließen" [disabled]="!!busy()" (click)="close()">
+      <i class="x"></i>
+    </button>
+  </div>
+  <p class="lead">
+    Übernimm Geburtstage aus deinen Kontakten, einem Kalender oder einer
+    Tabelle. Du wählst aus, wen Sealday speichert.
+  </p>
+
+  <input #file type="file" hidden aria-hidden="true" (change)="open(file)" />
+  @if (problem()) {
+    <p class="form-error" role="alert"><i class="circle-alert"></i>{{ problem() }}</p>
+  }
+  @if (!fileName()) {
+    <div class="actions">
+      <button type="button" [disabled]="!!busy()" (click)="file.click()">Datei auswählen</button>
+    </div>
+    <p class="field-hint">
+      Kontakte (VCF), Kalender (ICS), Tabelle (CSV) oder ein Export aus Sealday.
+      Die Datei wird nur auf diesem Gerät gelesen. Telefonnummern, Adressen und
+      Geburtsjahre übernimmt Sealday nicht.
+    </p>
+    <div class="folds">
+      <h2>So kommst du an die Datei</h2>
+      <details class="fold">
+        <summary><span><b>iPhone und iPad</b><small>Aus der App „Kontakte“</small></span></summary>
+        <ol>
+          <li>Öffne „Kontakte“ und tippe oben links auf „Listen“.</li>
+          <li>Halte eine Liste gedrückt, zum Beispiel „Alle Kontakte“, und wähle „Exportieren“.</li>
+          <li>Lass nur Name und Geburtstag ausgewählt, falls du gefragt wirst, und sichere die Datei in „Dateien“.</li>
+          <li>Komm hierher zurück und wähle die Datei aus.</li>
+        </ol>
+      </details>
+      <details class="fold">
+        <summary><span><b>Android</b><small>Aus der App „Kontakte“ von Google</small></span></summary>
+        <ol>
+          <li>Öffne „Kontakte“ und tippe auf „Verwalten“ oder „Organisieren“.</li>
+          <li>Wähle „In Datei exportieren“. Die Datei liegt danach meist unter „Downloads“.</li>
+          <li>Komm hierher zurück und wähle die Datei aus.</li>
+        </ol>
+        <p class="field-hint">Bei anderen Herstellern heißen die Menüs etwas anders.</p>
+      </details>
+      <details class="fold">
+        <summary><span><b>Computer</b><small>Google, iCloud, Outlook, Excel</small></span></summary>
+        <ul>
+          <li>Google Kontakte und iCloud: Kontakte markieren und als vCard oder CSV exportieren.</li>
+          <li>Outlook: Kontakte als CSV exportieren.</li>
+          <li>Excel und andere Tabellen: als CSV speichern, mit einer Spalte für den Namen und einer für den Geburtstag.</li>
+          <li>Kalender: den Kalender mit den Geburtstagen als ICS exportieren.</li>
+        </ul>
+      </details>
+    </div>
+    <p class="field-hint">
+      Sealday greift nicht auf dein Adressbuch zu und gleicht nichts im
+      Hintergrund ab. Browser geben Geburtstage aus den Kontakten nicht direkt
+      weiter, deshalb der Umweg über eine Datei.
+    </p>
+  } @else {
+    <div class="import-file">
+      <p #result tabindex="-1"><b>{{ fileName() }}</b>
+        @if (busy() === "reading") {
+          <span role="status">Wird gelesen …</span>
+        }
+      </p>
+      <button type="button" class="light" [disabled]="!!busy()" (click)="file.click()">Andere Datei</button>
+    </div>
+
+    @if (table(); as t) {
+      <details class="fold" [open]="mapping">
+        <summary><span><b>Spalten</b><small>{{ mappingSummary() }}</small></span></summary>
+        <p class="field-hint">Welche Spalte enthält was? Alle anderen Spalten übernimmt Sealday nicht.</p>
+        <div class="import-columns">
+          @for (c of columns; track c.id) {
+            <div>
+              <label
+                >{{ c.title }}<select
+                  [name]="c.id"
+                  [disabled]="!!busy()"
+                  [attr.aria-describedby]="sample(map[c.id]) ? 'sample-' + c.id : null"
+                  [(ngModel)]="map[c.id]"
+                  (ngModelChange)="mapped()"
+                >
+                  <option [ngValue]="-1">{{ c.none }}</option>
+                  @for (head of t.head; track $index) {
+                    <option [ngValue]="$index">{{ head }}</option>
+                  }
+                </select></label
+              >
+              @if (sample(map[c.id]); as text) {
+                <p class="field-hint" [id]="'sample-' + c.id">Zum Beispiel: {{ text }}</p>
+              }
+            </div>
+          }
+        </div>
+      </details>
+      @if (example) {
+        <fieldset class="import-order">
+          <legend>Welcher Tag ist {{ example }}?</legend>
+          <p class="field-hint">In der Datei lässt sich das nicht erkennen. Deine Antwort gilt für alle Daten darin.</p>
+          <label><input type="radio" name="order" value="dmy" [(ngModel)]="order" (ngModelChange)="reread()" />{{ either("dmy") }}</label>
+          <label><input type="radio" name="order" value="mdy" [(ngModel)]="order" (ngModelChange)="reread()" />{{ either("mdy") }}</label>
+        </fieldset>
+      }
+    }
+
+    @if (busy() !== "reading" && (!table() || (ready() && order))) {
+      @if (v.open.length) {
+        <h2>Wen möchtest du übernehmen?</h2>
+        <p class="field-hint">
+          Als Zeitzone gilt {{ app.city({ zone: app.zone }) }}, wenn nichts anderes dabeisteht. Du kannst sie später bei
+          jeder Person ändern.
+        </p>
+        @if (v.open.length > 12) {
+          <label class="import-find"
+            >In der Datei suchen<input type="search" name="query" autocomplete="off" [(ngModel)]="query" (ngModelChange)="shown = 50"
+          /></label>
+        }
+        <div class="import-all">
+          @if (v.clear.length) {
+            <button type="button" class="light" [disabled]="!!busy()" (click)="chooseAll(!v.all)">
+              {{ v.all ? "Auswahl aufheben" : v.clear.length === 1 ? "Eine auswählen" : "Alle " + v.clear.length + " auswählen" }}
+            </button>
+          }
+          @if (v.matching.length > v.clear.length) {
+            <p class="field-hint">
+              {{ v.matching.length - v.clear.length === 1 ? "Ein Eintrag hat einen Hinweis." : v.matching.length - v.clear.length + " Einträge haben einen Hinweis." }}
+              Entscheide dort einzeln.
+            </p>
+          }
+        </div>
+        <ul class="entries import-rows">
+          @for (o of v.matching.slice(0, shown); track o.row.id) {
+            <li>
+              <label class="import-row">
+                <input
+                  type="checkbox"
+                  [name]="'row' + o.row.id"
+                  [disabled]="!!busy()"
+                  [attr.aria-describedby]="o.doubt ? 'doubt' + o.row.id : null"
+                  [(ngModel)]="o.row.chosen"
+                />
+                <span>
+                  <b>{{ o.row.name || "Ohne Namen" }}</b>
+                  <small>
+                    <span>{{ o.row.day }}. {{ monthNames[o.row.month - 1] }}</span>
+                    @if (relationTitle(o.row); as title) {
+                      <span>{{ title }}</span>
+                    }
+                    @if (o.row.language === "en") {
+                      <span>Karte auf Englisch</span>
+                    } @else if (o.row.formal) {
+                      <span>Anrede „Sie“</span>
+                    }
+                    @if (o.row.zone !== app.zone) {
+                      <span>Zeitzone {{ app.city({ zone: o.row.zone! }) }}</span>
+                    }
+                  </small>
+                </span>
+              </label>
+              @if (o.doubt) {
+                <p class="import-doubt" [id]="'doubt' + o.row.id">
+                  @switch (o.doubt) {
+                    @case ("saved") {
+                      {{ o.saved!.name }} steht schon in deiner Liste, mit Geburtstag am {{ o.saved!.day }}.
+                      {{ monthNames[o.saved!.month - 1] }}. Wählst du diesen Eintrag aus, kommt eine zweite Person
+                      dazu. Die vorhandene bleibt, wie sie ist.
+                    }
+                    @case ("twice") {
+                      Dieser Name kommt in der Datei mit verschiedenen Geburtstagen vor. Wähle nur die richtigen.
+                    }
+                    @case ("unsure") {
+                      Ist das ein Geburtstag, und stimmt der Name?
+                    }
+                  }
+                </p>
+                @if (o.doubt === "unsure") {
+                  <label class="import-name"
+                    >Name<input
+                      [name]="'name' + o.row.id"
+                      maxlength="80"
+                      autocomplete="off"
+                      [disabled]="!!busy()"
+                      [(ngModel)]="o.row.name"
+                  /></label>
+                }
+              }
+            </li>
+          } @empty {
+            <li><p class="field-hint">Keine Person mit diesem Namen in der Datei.</p></li>
+          }
+        </ul>
+        @if (v.matching.length > shown) {
+          <button type="button" class="light" (click)="shown = shown + 50">Weitere anzeigen</button>
+        }
+      } @else {
+        <div class="import-none" role="status">
+          {{
+            v.there.length
+              ? "Alle Personen mit Geburtstag aus dieser Datei stehen schon in deiner Liste."
+              : "In dieser Datei hat Sealday keinen Geburtstag gefunden."
+          }}
+        </div>
+      }
+      @if (v.there.length) {
+        <details class="fold">
+          <summary><span><b>Schon in deiner Liste</b><small>{{ v.there.length === 1 ? "1 Person" : v.there.length + " Personen" }}, bleiben unverändert</small></span></summary>
+          <ul class="import-left">
+            @for (p of v.there; track p.id) {
+              <li>{{ p.name }}<small>{{ p.day }}. {{ monthNames[p.month - 1] }}</small></li>
+            }
+          </ul>
+        </details>
+      }
+      @if (left().length) {
+        <details class="fold">
+          <summary><span><b>Nicht möglich</b><small>{{ left().length === 1 ? "1 Eintrag" : left().length + " Einträge" }}, zum Beispiel ohne Geburtstag</small></span></summary>
+          <ul class="import-left">
+            @for (l of left().slice(0, 200); track $index) {
+              <li>{{ l.name }}<small>{{ l.reason }}</small></li>
+            }
+          </ul>
+          @if (left().length > 200) {
+            <p class="field-hint">Und {{ left().length - 200 }} weitere.</p>
+          }
+        </details>
+      }
+    }
+    <div class="actions import-save">
+      <p class="missing-hint" id="import-summary" aria-live="polite">
+        @if (v.nameless) {
+          Bei einem ausgewählten Eintrag fehlt der Name.
+        } @else if (v.chosen) {
+          Gespeichert wird, was hier in der Liste steht. Vorhandene Einträge bleiben unverändert.
+        } @else {
+          Noch niemand ausgewählt.
+        }
+      </p>
+      <button type="button" aria-describedby="import-summary" [disabled]="!!busy() || !v.chosen || v.nameless" (click)="save()">
+        {{ busy() === "saving" ? "Wird gespeichert …" : v.chosen === 1 ? "1 Person speichern" : v.chosen ? v.chosen + " Personen speichern" : "Speichern" }}
+      </button>
+      <button type="button" class="light" [disabled]="!!busy()" (click)="close()">Abbrechen</button>
+    </div>
+  }
+</div>

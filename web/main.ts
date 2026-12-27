@@ -15,6 +15,7 @@ import { Greeting } from "./app/greeting";
 import { OccasionArea } from "./app/occasion-area";
 import { OccasionEditor, type OccasionDraft } from "./app/occasion-editor";
 import { Overview } from "./app/overview";
+import { PeopleImport } from "./app/people-import";
 import { ReminderSettings, Reminders } from "./app/reminders";
 import { SignIn } from "./app/sign-in";
 import { settled } from "./app/relations";
@@ -26,7 +27,7 @@ import { workerVersion } from "./app/worker-version";
 
 @Component({
   selector: "pc-root",
-  imports: [Account, Admin, CardOptions, Editor, Greeting, OccasionArea, OccasionEditor, Overview, Reminders, SignIn, Toast, Traditions],
+  imports: [Account, Admin, CardOptions, Editor, Greeting, OccasionArea, OccasionEditor, Overview, PeopleImport, Reminders, SignIn, Toast, Traditions],
   templateUrl: "app.html",
   providers: [{ provide: APP, useExisting: forwardRef(() => App) }],
 })
@@ -166,6 +167,21 @@ export class App {
     window.scrollTo(0, 0);
   }
 
+  // Importing covers the screen like an editor and leads back to where it began.
+  importing = signal(false);
+  openImport() {
+    if (!this.leaving()) return;
+    this.edit = null;
+    this.dismissToast();
+    this.importing.set(true);
+    window.scrollTo(0, 0);
+  }
+  leaveImport(tab = this.tab) {
+    this.importing.set(false);
+    this.switchTab(tab);
+    this.settle();
+  }
+
   // Occasions opened from a person lead back to that person.
   private from = 0;
   cameBack = false;
@@ -198,7 +214,9 @@ export class App {
     return true;
   }
   logout() {
-    if (this.leaving()) this.request("logout", {});
+    if (!this.leaving()) return;
+    this.importing.set(false);
+    this.request("logout", {});
   }
 
   /** An editor has closed, and with it the focused element: go on at the content. */
@@ -357,7 +375,9 @@ export class App {
         ? [400, 409]
         : op === "save"
           ? [409]
-          : [];
+          : op === "people/import"
+            ? [400, 409]
+            : [];
     const reason =
       !res.ok && explained.includes(res.status)
         ? (await res.json().catch(() => ({}))).error

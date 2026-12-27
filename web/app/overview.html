@@ -166,6 +166,7 @@
           <i class="calendar-heart"></i>Karte zu einem Anlass
         </button>
       </div>
+      <button type="button" class="text-link import-link" (click)="app.openImport()">Mehrere aus einer Datei importieren</button>
     </div>
     <div class="next-mail envelope blank bordeaux">
       <ng-container *ngTemplateOutlet="mail; context: { $implicit: 'S' }" />

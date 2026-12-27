@@ -8,6 +8,7 @@
     </div>
     @if (!p.id) {
       <p class="lead">Name und Geburtstag genügen. Alles andere kannst du später ergänzen.</p>
+      <button type="button" class="text-link import-link" (click)="app.openImport()">Mehrere aus einer Datei importieren</button>
     }
     <label
       >Name<input

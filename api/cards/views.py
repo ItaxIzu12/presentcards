@@ -19,7 +19,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_GET
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from .models import CardEvent, EarlyReminder, Invite, Notice, Occasion, Person, Device, WorkerState
-from . import accounts, early, limit, occasions, own_account, relations, reminders, senders, statistics, traditions
+from . import accounts, early, limit, occasions, own_account, people_import, relations, reminders, senders, statistics, traditions
 from .push import subscription_keys
 from pywebpush import webpush, WebPushException
 from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES_2
@@ -514,6 +514,7 @@ urlpatterns = [
     path("api/account/export", own_account.export),
     path("api/account/<str:operation>", own_account.change),
     path("api/occasions/<str:operation>", occasions.change),
+    path("api/people/import", people_import.add),
     path("api/traditions", traditions.change),
     path("api/csrf", csrf),
     path("api/state", state),

@@ -21,7 +21,7 @@ PASSWORD = "Victim-Unique-Long-Passphrase-61!"
 ROUTES = {
     "api/admin/statistics", "api/admin/users", "api/admin/<str:operation>",
     "api/account/export", "api/account/<str:operation>", "api/occasions/<str:operation>",
-    "api/traditions", "api/csrf", "api/state", "api/push-receipt", "api/<str:op>",
+    "api/people/import", "api/traditions", "api/csrf", "api/state", "api/push-receipt", "api/<str:op>",
 }
 # Work without a session: they need a password, an invite or a signed link.
 GUEST = {"login", "register", "card", "card-interest"}
@@ -145,6 +145,18 @@ class IsolationTests(TestCase):
         for op, data in self.occasion_attacks():
             self.check(post(self.browser(), "/api/occasions/" + op, **data), 401, op)
         self.assertEqual(self.state(), before)
+
+    def test_import_reaches_only_the_own_account(self):
+        same = dict(name=self.person.name, day=self.person.day, month=self.person.month, zone="UTC")
+        before = self.state()
+        self.check(post(self.browser(), "/api/people/import", people=[same]), 401, "import")
+        for extra in ({"id": self.person.pk}, {"owner": self.victim.pk}):
+            self.check(post(self.browser(self.stranger), "/api/people/import", people=[{**same, **extra}]), 400, "import")
+        self.assertEqual(self.state(), before)
+        answer = post(self.browser(self.stranger), "/api/people/import", people=[same])
+        self.assertEqual(answer.json(), {"created": 1, "known": 0})  # as if nobody knew this person
+        self.assertEqual(Person.objects.filter(owner=self.victim).count(), 1)
+        self.assertEqual(Person.objects.exclude(owner=self.victim).get().owner, self.stranger)
 
     def test_traditions_are_private(self):
         before = self.state()

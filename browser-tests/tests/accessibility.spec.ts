@@ -215,7 +215,7 @@ test("Alle Bereiche passen auf 320 Pixel", async ({ page }) => {
     await page.getByRole("button", { name, exact: true }).click();
     await fits(name);
   }
-  await page.getByRole("button", { name: "Kalender" }).click();
+  await page.getByRole("button", { name: "Kalender", exact: true }).click();
   await page.getByRole("button", { name: "Person hinzufügen" }).first().click();
   await fits("Editor");
   await page.getByRole("button", { name: "Abbrechen" }).click();
