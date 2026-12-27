@@ -61,6 +61,37 @@
   </form>
 
   <div class="account-part">
+    <h2>Personen importieren</h2>
+    <p>
+      Aus Kontakten, einem Kalender oder einer Tabelle. Du siehst vorher, was
+      in der Datei steht, und wählst aus.
+    </p>
+    <div class="actions">
+      <button type="button" class="light" [disabled]="!!busy()" (click)="app.openImport()">
+        <i class="users"></i>Personen importieren
+      </button>
+    </div>
+  </div>
+
+  <div class="account-part">
+    <h2>Geburtstage mitnehmen</h2>
+    @if (s.people.length) {
+      <p>
+        Für andere Programme, mit Name, Tag und Monat. In der Tabelle stehen
+        auch Zeitzone und Beziehung. Kartentexte und Anlässe sind nur in der
+        vollständigen Datei darunter.
+      </p>
+      <div class="actions">
+        <button type="button" class="light" (click)="people('vcf')"><i class="download"></i>Kontakte (VCF)</button>
+        <button type="button" class="light" (click)="people('ics')"><i class="download"></i>Kalender (ICS)</button>
+        <button type="button" class="light" (click)="people('csv')"><i class="download"></i>Tabelle (CSV)</button>
+      </div>
+    } @else {
+      <p>Sobald du Personen eingetragen hast, bekommst du sie hier als Datei.</p>
+    }
+  </div>
+
+  <div class="account-part">
     <h2>Deine Daten herunterladen</h2>
     <p>
       Du bekommst eine JSON-Datei mit deinen Geburtstagen, Kartentexten,

@@ -42,6 +42,7 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 | `cards/occasions.py` | Arten von Anlässen, ihre Karten, anlegen, ändern, löschen, Link erneuern |
 | `cards/early.py` | zusätzliche Erinnerung einige Tage vor dem Geburtstag, je Person |
 | `cards/relations.py` | freiwillige Angaben zur Person: Beziehung, Sprache, Anrede. Verhindert doppelte Einträge |
+| `cards/people_import.py` | mehrere neue Personen auf einmal: `POST /api/people/import`, höchstens 100 je Anfrage, alle oder keine. Ändert nie vorhandene Einträge und lehnt unbekannte Felder ab, auch ein Geburtsjahr |
 | `cards/limit.py` | Anfragelimits pro IP und Minute in PostgreSQL |
 | `cards/public_urls.py` | die drei öffentlichen Routen: `csrf`, `card`, `card-interest` |
 | `db_tuning` | PostgreSQL-Indizes, getrennt von den Modellmigrationen |
@@ -70,6 +71,7 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 - `main.ts` hält den gemeinsamen Zustand, `app/` je Bildschirm eine Komponente. Sie erreichen die Wurzel über das Token `APP`.
 - Zwei Seiten mit eigenem Einstieg: `index.html` lädt `app.js` (`main.ts`), `card.html` lädt `card.js` (`card.ts`, Wurzel `PublicCard`). `build.mjs` bricht ab, wenn Module der Verwaltung in `card.js` landen. Beide teilen sich `style.css`.
 - Öffnet jemand `/#c/` auf der Adresse der App, leitet `theme.js` vor dem Start auf `card.html` um.
+- `app/people-files.ts` liest Kontakte (VCF), Kalender (ICS), Tabellen (CSV) und den eigenen JSON-Export und schreibt VCF, ICS und CSV. Alles im Browser: Die Datei geht nie an den Server, nur ausgewählte Personen. `check-files.mjs` prüft das bei jedem Build mit Beispielen und auf dem Hin- und Rückweg.
 - Der Service Worker behandelt nur Push. Es gibt keinen Offline-Modus und keinen Cache.
 
 ## Verträge, die nicht brechen dürfen

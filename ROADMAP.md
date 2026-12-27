@@ -58,6 +58,7 @@ Entwurf, Reihenfolge und Entscheidungen: [PERSOENLICHER-KONTEXT.md](PERSOENLICHE
 2. **Vorlauf (umgesetzt):** optionale Erinnerung einige Tage vorher, etwa um ein Geschenk zu besorgen. Standard ist aus.
 3. **Rückblick:** ob in den Vorjahren eine Karte geteilt wurde, aus `CardEvent`.
 4. **Beziehung, Sprache und Anrede (umgesetzt am 27.12.2026):** freiwillig je Person, dazu ein Filter, die Anlässe direkt bei der Person und ein Schutz vor doppelten Einträgen. Einzelheiten in [PERSOENLICHER-KONTEXT.md](PERSOENLICHER-KONTEXT.md).
+5. **Import und Export von Personen (umgesetzt am 27.12.2026):** aus Kontakten, Kalendern und Tabellen, mit Vorschau und Auswahl, dazu Dateien für andere Programme. Keine Migration. Offen: Exporte echter iPhones und Android-Geräte sowie das Öffnen der Dateien in Kontakte-, Kalender- und Tabellenprogrammen.
 
 **Abnahme:** Notizen tauchen in keiner öffentlichen Antwort, keiner Mitteilung, keinem Protokoll und keiner Statistik auf. Die Tests prüfen das ausdrücklich.
 

@@ -1,6 +1,7 @@
 import { Component, inject, signal } from "@angular/core";
 import { FormsModule, type NgForm } from "@angular/forms";
 import { APP } from "./app-ref";
+import { toCalendar, toCards, toTable } from "./people-files";
 
 /** The user's own account: change the password, download or delete everything. */
 @Component({
@@ -54,21 +55,29 @@ export class Account {
     this.busy.set("export");
     try {
       const data = await this.app.api("account/export");
-      const url = URL.createObjectURL(
-        new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
-      );
-      const link = document.createElement("a");
-      link.href = url;
-      link.download =
-        "sealday-daten-" + new Date().toLocaleDateString("sv-SE") + ".json";
-      link.click();
-      // Some browsers read the file only after the click has returned.
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      this.hand("sealday-daten", "json", "application/json", JSON.stringify(data, null, 2));
     } catch (e) {
       this.exportError.set((e as Error).message);
     } finally {
       this.busy.set("");
     }
+  }
+
+  /** Only names, birthdays and what other programs understand. Made on this device. */
+  people(format: "vcf" | "ics" | "csv") {
+    const people = this.app.state()?.people ?? [];
+    if (format === "vcf") this.hand("sealday-geburtstage", format, "text/vcard", toCards(people));
+    else if (format === "ics") this.hand("sealday-geburtstage", format, "text/calendar", toCalendar(people, new Date()));
+    else this.hand("sealday-geburtstage", format, "text/csv", toTable(people));
+  }
+  private hand(name: string, ending: string, type: string, content: string) {
+    const url = URL.createObjectURL(new Blob([content], { type: type + ";charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name + "-" + new Date().toLocaleDateString("sv-SE") + "." + ending;
+    link.click();
+    // Some browsers read the file only after the click has returned.
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
   // Deletion runs in a native modal dialog (Escape, focus return and the
