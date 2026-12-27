@@ -4,9 +4,10 @@ import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
 import { designName } from "./designs";
 import { calendarCells, inline, sealOf, monthNames, weekdays, type Dated } from "./dates";
-import { kindOf } from "./occasion-cards";
+import { NextReminderLine } from "./next-reminder";
+import { isHoliday, kindOf, occasionDesign } from "./occasion-cards";
 import { draftOf } from "./occasion-editor";
-import { addressed, events, occasionTitle, type Addressed, type Event } from "./occasion-names";
+import { addressed, cardOf, eventHeadline, events, holidayOf, occasionTitle, written, type Addressed, type Event } from "./occasion-names";
 import { groupsOf, relationTitle } from "./relations";
 import type { Occasion, Person } from "./types";
 
@@ -17,15 +18,20 @@ type Entry = Required<Pick<Person, "start" | "expires" | "zone" | "day" | "month
   name: string;
   person?: Person; // always for a birthday
   card?: Addressed; // only for an occasion
+  on?: string; // the day itself, where a card opens on its eve
+  event?: Event; // several cards for the same day and occasion, as one row
 };
+/** More cards than this for one occasion are a list, and the rest is in their own area. */
+const CARDS = 4;
 
 /**
- * Overview and calendar tabs. The overview lists birthdays and only points to
- * the next occasions; calendar and search show both.
+ * Overview and calendar tabs. The overview starts with what is on today, or
+ * else next, and goes on in order of time. Birthdays and occasions share one
+ * list. An occasion with many cards is one row there, never one for each card.
  */
 @Component({
   selector: "pc-overview",
-  imports: [FormsModule, NgTemplateOutlet],
+  imports: [FormsModule, NextReminderLine, NgTemplateOutlet],
   templateUrl: "overview.html",
 })
 export class Overview {
@@ -47,53 +53,99 @@ export class Overview {
   filtered() {
     return !!this.app.query || (!this.app.tab && !!this.group());
   }
-  /** Everyone whose card is open now, otherwise everyone on the next date. */
-  heroes() {
+  /** Birthdays and occasions ahead by time, a birthday before an occasion on the same day. */
+  moments() {
+    const state = this.app.state();
+    return [
+      ...(state?.people ?? []).map((p) => this.birthdayEntry(p)),
+      ...events(state)
+        .filter((e) => !e.cards[0]!.occasion.past)
+        .map((e): Entry => {
+          const first = this.occasionEntry(e.cards[0]!);
+          return e.cards.length === 1 ? first : { ...first, key: "e" + e.cards[0]!.occasion.id, name: e.title, event: e };
+        }),
+    ].sort((a, b) => Date.parse(a.start) - Date.parse(b.start) || Number(!!a.card) - Number(!!b.card));
+  }
+  /** What the page starts with: everything whose card is open now, otherwise the next day with something on it. */
+  focus() {
     const app = this.app;
     if (app.tab || this.filtered()) return [];
-    const people = app
-      .state()!
-      .people.slice()
-      .sort((a, b) => Date.parse(a.start!) - Date.parse(b.start!));
-    const open = people.filter((p) => app.active(p));
+    const all = this.moments();
+    const open = all.filter((e) => app.active(e));
     if (open.length) return open;
-    const next = people.find((p) => app.now() < Date.parse(p.expires!)) ?? people[0];
-    return people.filter((p) => p.day === next.day && p.month === next.month);
+    const next = all.find((e) => app.now() < Date.parse(e.expires)) ?? all[0];
+    return all.filter((e) => e.day === next!.day && e.month === next!.month && e.year === next!.year);
   }
-  headline() {
-    const people = this.heroes();
+  /** The headline and its cards: the birthdays, or the first occasion if it is nobody's. */
+  lead() {
+    const focus = this.focus();
+    const birthdays = focus.filter((e) => e.person);
+    if (birthdays.length)
+      return { title: this.birthdayHeadline(birthdays), cards: birthdays, more: 0, event: undefined };
+    const first = focus[0];
+    return first && { ...this.block(first), title: eventHeadline(this.eventOf(first), this.app.when(first)) };
+  }
+  /** Occasions of the same day below it. */
+  also() {
+    const focus = this.focus();
+    return focus.filter((e) => e.card).slice(focus.some((e) => e.person) ? 0 : 1).map((e) => this.block(e));
+  }
+  private block(e: Entry) {
+    const event = this.eventOf(e);
+    const many = event.cards.length > CARDS;
+    return {
+      title: event.title,
+      event,
+      cards: event.cards.slice(0, CARDS).map((c) => this.occasionEntry(c)),
+      more: many ? event.cards.length : 0,
+    };
+  }
+  private eventOf(e: Entry): Event {
+    return e.event ?? { key: e.key, title: occasionTitle(e.card!.occasion), kind: e.card!.occasion.kind, cards: [e.card!] };
+  }
+  private birthdayHeadline(people: Entry[]) {
     const names =
       people.length > 3
         ? people.length + " Personen"
         : new Intl.ListFormat("de-DE").format(people.map((p) => p.name));
-    const when = this.app.when(people[0]);
-    if (when === "Vorbei") return names + (people.length === 1 ? " hatte" : " hatten") + " Geburtstag";
-    return (
-      when +
-      (people.length === 1 ? " hat " : " haben ") +
-      names +
-      " Geburtstag"
-    );
+    const when = this.app.when(people[0]!);
+    const one = people.length === 1;
+    if (when === "Vorbei") return names + (one ? " hatte" : " hatten") + " Geburtstag";
+    return when + (one ? " hat " : " haben ") + names + " Geburtstag";
   }
-  /** The next occasions for the block that leads to their own area. */
-  nextOccasions() {
-    const app = this.app;
-    if (app.tab || this.filtered()) return [];
-    return events(app.state()).filter((e) => !e.cards[0].occasion.past);
-  }
+  inline = inline;
   names(e: Event) {
     const names = e.cards.map((c) => c.name);
     return names.length > 3
       ? names.length + " Karten"
       : new Intl.ListFormat("de-DE").format(names);
   }
-  whenOf(e: Event) {
-    const { zone, occasion } = e.cards[0];
-    return inline(this.app.when({ ...occasion, zone }));
+  /** Whether the card says something of its own, or for several cards how many do. */
+  prepared(e: Entry) {
+    if (!e.event) return this.hasText(e) ? "Text steht" : "";
+    const n = e.event.cards.filter((c) => written(c.occasion)).length;
+    return n === e.event.cards.length ? "Alle Texte stehen" : n ? n + " von " + e.event.cards.length + " Texten " + (n === 1 ? "steht" : "stehen") : "";
   }
-  openOccasion(e: Event) {
-    if (e.cards.length === 1) this.app.showOccasion(e.cards[0].occasion.id);
-    else this.app.switchTab(5);
+  hasText(e: Entry) {
+    return e.card ? written(e.card.occasion) : !!(e.person!.headline?.trim() || e.person!.message.trim());
+  }
+  theme(e: Entry) {
+    return e.card ? e.card.occasion.theme + " trim-" + occasionDesign(e.card.occasion.theme).trim : e.person!.theme;
+  }
+  initial(e: Entry) {
+    return sealOf(e.card ? cardOf(e.card).name : e.name);
+  }
+  share(e: Entry) {
+    return e.card ? this.app.share(e.card.occasion, false) : this.app.share(e.person!);
+  }
+  preview(e: Entry) {
+    if (e.card) this.app.showOccasion(e.card.occasion.id);
+    else this.app.preview(e.person!);
+  }
+  openEvent(e: Event) {
+    // Leads to the holiday itself, not just to the page.
+    this.app.switchTab(5);
+    if (isHoliday(e.kind)) this.app.holidayWanted.set(holidayOf(e));
   }
   edit(e: Entry) {
     if (!e.card) return this.app.change(e.person!);
@@ -102,7 +154,7 @@ export class Overview {
   }
   /** What the list below shows: everything that is not already above it. */
   rows() {
-    const above = new Set(this.heroes().map((p) => "p" + p.id));
+    const above = new Set(this.focus().map((e) => e.key));
     return this.list().filter((e) => !above.has(e.key));
   }
   /** The rows grouped by month. */
@@ -126,12 +178,13 @@ export class Overview {
   // Dates come from the API's start time, so 29 February shows the day the
   // card really opens.
   private date(p: Dated, options: Intl.DateTimeFormatOptions) {
-    return new Date(p.start!).toLocaleDateString("de-DE", {
-      timeZone: p.zone,
+    // A card that opens on the eve still belongs to the day itself.
+    return new Date(p.on ? p.on + "T12:00:00Z" : p.start!).toLocaleDateString("de-DE", {
+      timeZone: p.on ? "UTC" : p.zone,
       ...options,
     });
   }
-  fullDate(p: Person) {
+  fullDate(p: Dated) {
     return this.date(p, { weekday: "long", day: "numeric", month: "long" });
   }
   weekdayOf(p: Dated) {
@@ -141,7 +194,7 @@ export class Overview {
     return this.app.tab ? p.day : parseInt(this.date(p, { day: "numeric" }));
   }
   /** End of the card link in the sender's own time. */
-  openUntil(p: Person) {
+  openUntil(p: Dated) {
     return (
       new Date(p.expires!).toLocaleString("de-DE", {
         weekday: "long",
@@ -150,50 +203,42 @@ export class Overview {
       }) + "\u00a0Uhr"
     );
   }
-  hasGreeting(p: Person) {
-    return !!(p.headline?.trim() || p.message.trim());
+  private birthdayEntry(p: Person): Entry {
+    return {
+      key: "p" + p.id,
+      name: p.name,
+      person: p,
+      zone: p.zone,
+      day: p.day,
+      month: p.month,
+      year: p.occurrenceYear!,
+      start: p.start!,
+      expires: p.expires!,
+    };
   }
-  initial(p: Person) {
-    return sealOf(p.name);
+  private occasionEntry(c: Addressed): Entry {
+    const { id, day, month, year, start, expires, on } = c.occasion;
+    return { key: "o" + id, name: c.name, card: c, zone: c.zone, day, month, year, start, expires, on };
   }
   private entries() {
     const state = this.app.state();
     const group = this.group();
     const all = [
-      ...(state?.people ?? []).map((p): Entry => ({
-        key: "p" + p.id,
-        name: p.name,
-        person: p,
-        zone: p.zone,
-        day: p.day,
-        month: p.month,
-        year: p.occurrenceYear!,
-        start: p.start!,
-        expires: p.expires!,
-      })),
-      ...addressed(state).filter((c) => this.listed(c.occasion)).map((c): Entry => ({
-        key: "o" + c.occasion.id,
-        name: c.name,
-        card: c,
-        zone: c.zone,
-        day: c.occasion.day,
-        month: c.occasion.month,
-        year: c.occasion.year,
-        start: c.occasion.start,
-        expires: c.occasion.expires,
-      })),
+      ...(state?.people ?? []).map((p) => this.birthdayEntry(p)),
+      ...addressed(state).filter((c) => this.listed(c.occasion)).map((c) => this.occasionEntry(c)),
     ];
     return group ? all.filter((e) => relationTitle(e.person ?? e.card?.person ?? {}) === group) : all;
   }
   private listed(o: Occasion) {
     const { tab, query, calYear } = this.app;
-    if (o.past || (!tab && !this.filtered())) return false;
+    if (o.past) return false;
     // A date that holds for one year only belongs in that year's calendar.
     return !tab || !!query || o.year === calYear || !(o.once || kindOf(o.kind).dates === "movable");
   }
   /** Birthdays and occasions, filtered and sorted for the current view. */
   list() {
     const app = this.app;
+    if (!app.tab && !this.filtered()) return this.moments();
     const query = app.query.toLocaleLowerCase().trim();
     const found = this.entries().filter((e) =>
       [e.name, e.card && occasionTitle(e.card.occasion), relationTitle(e.person ?? e.card?.person ?? {})]

@@ -1,5 +1,6 @@
 // Occasions as the account side names, dates and groups them. Not part of
 // the recipients' page.
+import { inline } from "./dates";
 import { kindOf, type OccasionKind } from "./occasion-cards";
 import type { Card, Occasion, Person, Sender, State } from "./types";
 
@@ -65,6 +66,22 @@ export type Event = {
   kind: OccasionKind;
   cards: Addressed[];
 };
+
+/** "Morgen ist Weihnachten", "In 3 Tagen: Umzug nach Wien". The first part is what App.when() says. */
+export function eventHeadline(e: Event, when: string) {
+  if (e.cards[0].occasion.label) return when + ": " + e.title;
+  const title = kindOf(e.kind).short ?? e.title;
+  return /^(Noch|Vorbei)/.test(when) ? title + ", " + inline(when) : when + " ist " + title;
+}
+/** "christmas", "fathersday-at", as holidays.py names them. */
+export function holidayOf({ kind, cards }: Event) {
+  const { region } = cards[0].occasion;
+  return region ? kind + "-" + region : kind;
+}
+/** Whether the card has a text of its own. */
+export function written(o: Occasion) {
+  return !!(o.headline || o.message);
+}
 
 /** Everybody's occasions by day, the next one first, past ones last. */
 export function events(state: State | null): Event[] {

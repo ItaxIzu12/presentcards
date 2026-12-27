@@ -104,7 +104,7 @@ Die Erinnerungsseite liest den Stand jede Minute und beim Zurückkehren in die A
 - **Erinnerungen → Heute:** Status jeder heutigen Erinnerung auf diesem Gerät, geplante Zeit, Übergabezeit, Empfangsbestätigung, nächster Versuch und Fehlergrund.
 - **Erinnerungen → Nächste Erinnerung:** vom Server nach denselben Regeln berechnet, die der Worker nutzt.
 - **Erinnerungen → Nicht erinnert:** Personen der letzten 7 Tage, deren Karte ablief, ohne dass auch nur eine Erinnerung übergeben wurde. Wer während eines Ausfalls mit einem schon vergangenen Geburtstag neu eingetragen wird, kann hier ebenfalls stehen, weil Sealday kein Anlagedatum speichert. Steht der Worker länger als 5 Minuten, sagt der Status das ebenfalls.
-- **Übersicht:** Ist die heutige Erinnerung fehlgeschlagen oder wird wiederholt, steht das unter dem Namen, mit Link zu den Erinnerungen.
+- **Übersicht:** Eine Zeile nennt die nächste Erinnerung dieses Geräts, mit derselben Antwort vom Server wie im Bereich „Erinnerungen“. Waren Erinnerungen hier an und sind es nicht mehr, steht das dort. Ist die heutige Erinnerung fehlgeschlagen oder wird wiederholt, steht das unter dem Namen, mit Link zu den Erinnerungen.
 - **Admin → Statistik → Zustellung:** übergeben, offen, fehlgeschlagen, abgelaufen, mit Wiederholung, Median und Maximum der Verzögerung (geplant bis übergeben), Empfangsbestätigungen, Fehlercodes, ungültige Abos, letzter Heartbeat und Ausfälle des Workers. Nur Zahlen, keine Namen, Push-Adressen oder Schlüssel.
 - **Worker-Protokoll:** `sudo docker compose logs --tail 100 worker`. Einträge enthalten Notice-ID, Versuch, Fehlercode und Verzögerung. Keine Namen, Grußtexte, Push-Adressen oder Schlüssel.
 

@@ -114,7 +114,7 @@ test("Eine Karte für eine Familie, ganz ohne Geburtstagskontakt", async ({ page
 
   // Overview, search and calendar know it as well.
   await page.getByRole("button", { name: "Übersicht" }).click();
-  await expect(page.getByRole("group", { name: "Anlässe" })).toContainText("Familie Müller");
+  await expect(page.getByRole("main")).toContainText("Familie Müller");
   await page.getByLabel("Person suchen").fill("müller");
   await expect(page.getByRole("heading", { name: "1 Treffer" })).toBeVisible();
   await page.getByRole("button", { name: "Familie Müller, Weihnachten bearbeiten" }).click();
@@ -498,10 +498,11 @@ test("Übersicht fasst Anlässe zusammen, Suche und Kalender finden sie", async 
     { name: "Tomasz Muster", inDays: 40, occasions: [{ kind: "custom", label: "Umzug nach Wien", inDays: 60 }] },
   ] }));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Heute hat Mira Beispiel Geburtstag");
-  const brief = page.getByRole("group", { name: "Anlässe" });
-  await expect(brief.getByRole("button")).toHaveCount(2);
-  // The list below is for birthdays only.
-  await expect(page.locator(".people-feed")).not.toContainText("Umzug nach Wien");
+  // Today's occasion right below, the later one in the same list as the birthdays.
+  const today = page.getByRole("group", { name: "Hochzeitstag" });
+  await expect(today.getByRole("button", { name: "Karte teilen: Mira Beispiel" })).toBeVisible();
+  await expect(page.locator(".people-feed .entry h3")).toHaveText(["Tomasz Muster", "Tomasz Muster"]);
+  await expect(page.locator(".people-feed .entry").nth(1)).toContainText("Umzug nach Wien");
   await page.getByLabel("Person suchen").fill("umzug");
   await expect(page.getByRole("heading", { name: "1 Treffer" })).toBeVisible();
   await page.getByLabel("Person suchen").fill("");
@@ -512,7 +513,7 @@ test("Übersicht fasst Anlässe zusammen, Suche und Kalender finden sie", async 
   await page.getByRole("button", { name: "Abbrechen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Kalender" })).toBeVisible();
   await page.getByRole("button", { name: "Übersicht" }).click();
-  await brief.getByRole("button", { name: /Hochzeitstag/ }).click();
+  await today.getByRole("button", { name: /Hochzeitstag/ }).first().click();
   await expect(page.getByRole("dialog")).toContainText("Mira Beispiel");
   await expect(page).toHaveURL(/#occasions$/);
 });

@@ -56,8 +56,7 @@ button.event-mail {
 .event-who p {
   font-size: 14px;
 }
-.event,
-.occasion-brief {
+.event {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
   gap: 0 24px;
@@ -67,8 +66,7 @@ button.event-mail {
 .event-when {
   padding-top: 16px;
 }
-.event-when h2,
-.occasion-brief > h2 {
+.event-when h2 {
   font-size: 16px;
   letter-spacing: 0;
   overflow-wrap: anywhere;
@@ -184,13 +182,6 @@ button.kind i {
 }
 
 /* In the overview: the next few, in a block of their own. */
-.occasion-brief {
-  margin-top: 8px;
-  border-bottom: 1px solid var(--line);
-}
-.occasion-brief > h2 {
-  padding-top: 28px;
-}
 button.brief-row {
   width: 100%;
   min-height: 72px;
@@ -219,9 +210,6 @@ button.brief-row {
 .brief-row > i {
   color: var(--muted);
 }
-.occasion-brief li + li {
-  border-top: 1px solid var(--line);
-}
 
 .cal-name.occasion::before {
   content: "";
@@ -233,12 +221,8 @@ button.brief-row {
   border-radius: 2px;
 }
 @media (max-width: 760px) {
-  .event,
-  .occasion-brief {
+  .event {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .occasion-brief > h2 {
-    padding-top: 12px;
   }
   .event-mails {
     grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));

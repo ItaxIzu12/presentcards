@@ -7,7 +7,7 @@ import { Greeting } from "./greeting";
 import { categories, isHoliday, kindOf, kinds, occasionDesign, type OccasionKind } from "./occasion-cards";
 import { draftOf, newOccasion } from "./occasion-editor";
 import { longDay } from "./notice";
-import { cardOf, events, occasionTitle, type Addressed, type Event } from "./occasion-names";
+import { cardOf, eventHeadline, events, holidayOf, occasionTitle, written, type Addressed, type Event } from "./occasion-names";
 import { Toast } from "./toast";
 import type { Occasion } from "./types";
 
@@ -53,7 +53,7 @@ export class OccasionArea implements OnInit {
       const holiday = this.app.holidayWanted();
       if (!holiday || !this.app.state()?.user) return;
       untracked(() => {
-        const event = this.coming().find((e) => this.holidayOf(e) === holiday);
+        const event = this.coming().find((e) => holidayOf(e) === holiday);
         this.app.holidayWanted.set("");
         if (event)
           setTimeout(() => {
@@ -66,12 +66,6 @@ export class OccasionArea implements OnInit {
   }
   ngOnInit() {
     history.replaceState(null, "", "/#occasions");
-  }
-
-  /** "christmas", "fathersday-at", as holidays.py names them. */
-  holidayOf({ kind, cards }: Event) {
-    const { region } = cards[0].occasion;
-    return region ? kind + "-" + region : kind;
   }
 
   headingId(e: Event) {
@@ -92,10 +86,7 @@ export class OccasionArea implements OnInit {
   }
   /** "Morgen ist Weihnachten" */
   headline(e: Event) {
-    const when = this.app.when(this.dated(e.cards[0]));
-    if (e.cards[0].occasion.label) return when + ": " + e.title;
-    const title = kindOf(e.kind).short ?? e.title;
-    return /^(Noch|Vorbei)/.test(when) ? title + ", " + inline(when) : when + " ist " + title;
+    return eventHeadline(e, this.app.when(this.dated(e.cards[0])));
   }
   date(c: Addressed, options: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) {
     // The day itself: a card for Chinese New Year opens on the eve.
@@ -114,9 +105,7 @@ export class OccasionArea implements OnInit {
     const first = this.date(c, { day: "numeric", month: "long" });
     return this.date(c) + "." + (first === last ? "" : " Der Kartenlink gilt bis " + last + ".");
   }
-  written(o: Occasion) {
-    return !!(o.headline || o.message);
-  }
+  written = written;
   initial(c: Addressed) {
     return sealOf(cardOf(c).name);
   }

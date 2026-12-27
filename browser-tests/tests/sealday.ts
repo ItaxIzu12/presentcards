@@ -1,5 +1,6 @@
 // Shared set-up: an invented account per test, and checks no page may fail.
 import { execFileSync } from "node:child_process";
+import { createECDH, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test as base, expect, type Page } from "@playwright/test";
@@ -139,3 +140,44 @@ export const test = base.extend<{ problems: string[]; allowed: RegExp[] }>({
     { auto: true },
   ],
 });
+
+/** A push subscription, and a service worker that reports this version. */
+export async function simulatePush(page: Page, version = 0) {
+  // The browser side of push is simulated, the server stores a real device.
+  const ecdh = createECDH("prime256v1");
+  const subscription = {
+    endpoint: "https://web.push.apple.com/test-" + randomBytes(8).toString("hex"),
+    keys: {
+      p256dh: ecdh.generateKeys("base64url"),
+      auth: randomBytes(16).toString("base64url"),
+    },
+  };
+  await page.addInitScript(({ json, version }) => {
+    const make = () => ({
+      endpoint: json.endpoint,
+      toJSON: () => json,
+      unsubscribe: async () => (sessionStorage.removeItem("sub"), true),
+    });
+    const registration = {
+      // Service workers from before occasions do not answer.
+      active: version
+        ? { postMessage: (_: string, [port]: MessagePort[]) => port.postMessage(version) }
+        : null,
+      update: async () => {},
+      pushManager: {
+        getSubscription: async () => (sessionStorage.getItem("sub") ? make() : null),
+        subscribe: async () => (sessionStorage.setItem("sub", "1"), make()),
+      },
+    };
+    Object.defineProperty(navigator, "serviceWorker", {
+      value: {
+        addEventListener: () => {},
+        register: async () => registration,
+        getRegistration: async () => registration,
+        ready: Promise.resolve(registration),
+      },
+    });
+    Object.defineProperty(Notification, "permission", { value: "granted" });
+    Notification.requestPermission = async () => "granted";
+  }, { json: subscription, version });
+}

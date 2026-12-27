@@ -1,0 +1,66 @@
+/* The overview in order of time: today on top, then what else is on that day,
+   one line on the next reminder, and one list of birthdays and occasions. */
+.also.lead {
+  padding-bottom: 16px;
+}
+.also.lead > p {
+  margin: 12px 0;
+}
+.next-several + .also,
+.next + .also {
+  margin-top: 8px;
+}
+.reminder-line {
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 8px 0;
+  font-size: 14px;
+}
+.reminder-line > i {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+.reminder-line > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* A row for several cards has the measures of any other row. */
+.entry > .brief-row {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0;
+}
+.entry > .brief-row b {
+  font-size: 16px;
+  font-weight: 500;
+}
+.entry > .brief-row small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+.entry > .brief-row > i {
+  margin-right: 12px;
+}
+.entry > .brief-row .mini-mail {
+  margin: 0 5px 0 4px;
+}
+@media (max-width: 760px) {
+  .entry > .brief-row {
+    gap: 10px;
+  }
+}
+/* Without a date in front there is room for sharing next to the name. */
+@media (min-width: 380px) and (max-width: 760px) {
+  .also .entry {
+    flex-wrap: nowrap;
+  }
+  .also .entry-share {
+    order: 0;
+    flex-basis: auto;
+  }
+}
