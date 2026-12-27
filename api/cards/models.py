@@ -17,6 +17,16 @@ class Person(m.Model):
     signature = m.CharField(max_length=60, blank=True, default="", db_default="")
     message_until = m.DateTimeField(null=True)
     salt = m.UUIDField(default=uuid.uuid4)
+    # The voice of the card, see relations.py. Printed, so not private.
+    language = m.CharField(max_length=2, default="de", db_default="de")
+    formal = m.BooleanField(default=False, db_default=False)
+
+
+class Relation(m.Model):
+    """How the account knows this person. No row means nobody said. Never public."""
+    person = m.OneToOneField(Person, on_delete=m.CASCADE, related_name="relation")
+    kind = m.CharField(max_length=12)  # see KINDS in relations.py
+    label = m.CharField(max_length=30, blank=True, default="", db_default="")  # only for "custom"
 
 
 class Device(m.Model):

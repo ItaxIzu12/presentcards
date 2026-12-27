@@ -627,6 +627,85 @@ export const birthdayTopics: { name: string; groups: Group[] }[] = [
   },
 ];
 
+/** For everyone addressed as "Sie". The group from "Beruf" comes first. */
+const formalGroups: Group[] = [
+  ...birthdayTopics.flatMap((t) => t.groups).filter((g) => g.tone === "Mit „Sie“"),
+  group(
+    "Herzlich",
+    [
+      "Alles Gute zu Ihrem Geburtstag",
+      "Heute denke ich besonders an Sie. Lassen Sie sich feiern und genießen Sie den Tag.",
+    ],
+    [
+      "Von Herzen alles Gute",
+      "Bleiben Sie gesund und zuversichtlich. Haben Sie einen schönen Geburtstag.",
+    ],
+    [
+      "Herzliche Grüße zum Geburtstag",
+      "Schön, dass wir uns kennen. Für das neue Lebensjahr wünsche ich Ihnen viele gute Tage und liebe Menschen um Sie herum.",
+    ],
+  ),
+  group(
+    "Kurz",
+    [
+      "Alles Gute zum Geburtstag",
+      "Haben Sie einen schönen Tag. Kommen Sie gut ins neue Lebensjahr.",
+    ],
+    [
+      "Herzlichen Glückwunsch",
+      "Viel Gesundheit und Freude im neuen Lebensjahr. Lassen Sie es sich heute gut gehen.",
+    ],
+    [
+      "Beste Wünsche zum Geburtstag",
+      "Feiern Sie schön. Ihnen alles Gute für das, was Sie sich vorgenommen haben.",
+    ],
+  ),
+];
+const englishGroups: Group[] = [
+  group(
+    "Warm",
+    [
+      "Happy birthday",
+      "I'm so glad you're in my life. Have a wonderful day and let people make a fuss of you.",
+    ],
+    [
+      "Thinking of you today",
+      "I hope your birthday is full of good food and good people. Sending you a big hug.",
+    ],
+    [
+      "Lots of love on your birthday",
+      "Here's to you. I hope the next year brings you plenty of reasons to smile.",
+    ],
+  ),
+  group(
+    "Short",
+    ["Happy birthday to you", "Have a great day and enjoy the cake."],
+    ["All the best on your birthday", "Hope today is a really good one."],
+    ["Many happy returns", "Take it easy today. You've earned it."],
+  ),
+  group(
+    "For a colleague",
+    [
+      "Happy birthday from work",
+      "It's a pleasure working with you. Have a lovely day and leave the emails for tomorrow.",
+    ],
+    [
+      "Best wishes on your birthday",
+      "Thank you for all your help. I hope you have time to celebrate properly.",
+    ],
+    [
+      "Wishing you a happy birthday",
+      "All the best for the year ahead, at work and everywhere else.",
+    ],
+  ),
+];
+const formalTopics = [{ name: "Mit „Sie“", groups: formalGroups }];
+const englishTopics = [{ name: "Englisch", groups: englishGroups }];
+/** The same list every time, so an open library keeps its place. */
+export function birthdayTexts(language = "de", formal = false) {
+  return language === "en" ? englishTopics : formal ? formalTopics : birthdayTopics;
+}
+
 export const occasions: Occasion[] = [
   { name: "Geburtstag", groups: wishes },
   {

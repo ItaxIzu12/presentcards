@@ -11,7 +11,7 @@ Jede Stufe ist für sich nutzbar und wird einzeln freigegeben. Eine Stufe beginn
 | 0 | Erinnerungen zuverlässig, belegte Fehler behoben | 0008 (PR 1) | erledigt |
 | 1 | Nutzer verwalten ihr Konto selbst, Tests schützen das Frontend | keine erwartet | in Arbeit |
 | 2 | Weitere Anlässe mit Erinnerung | 0009 und 0010, nur neue Tabellen | erledigt, abgenommen am 23.12.2026 |
-| 3 | Persönlicher Kontext: Notizen, Vorlauf, Rückblick | 0011 und 0012 für den Vorlauf, nur neue Tabellen | in Arbeit |
+| 3 | Persönlicher Kontext: Notizen, Vorlauf, Rückblick | 0011 und 0012 für den Vorlauf, 0025 und 0026 für Beziehung, Sprache und Anrede, nur ergänzend | in Arbeit |
 | 4 | Eigener Bereich „Anlässe“ mit Karten, Unterschriften mehrerer Absender | 0013 und 0014 nur neue Spalten, 0015 und 0016 eine neue Tabelle, 0017 bis 0020 fünf Spalten | umgesetzt, noch nicht installiert |
 | 5 | Bereit für Nutzer außerhalb des Bekanntenkreises | offen | nur nach Entscheidung |
 
@@ -57,6 +57,7 @@ Entwurf, Reihenfolge und Entscheidungen: [PERSOENLICHER-KONTEXT.md](PERSOENLICHE
 1. **Notiz zur Person:** ein freies Feld, zum Beispiel für Geschenkideen. Vorher Datenschutzhinweis ergänzen und R3 (zweiter Faktor) entscheiden.
 2. **Vorlauf (umgesetzt):** optionale Erinnerung einige Tage vorher, etwa um ein Geschenk zu besorgen. Standard ist aus.
 3. **Rückblick:** ob in den Vorjahren eine Karte geteilt wurde, aus `CardEvent`.
+4. **Beziehung, Sprache und Anrede (umgesetzt am 27.12.2026):** freiwillig je Person, dazu ein Filter, die Anlässe direkt bei der Person und ein Schutz vor doppelten Einträgen. Einzelheiten in [PERSOENLICHER-KONTEXT.md](PERSOENLICHER-KONTEXT.md).
 
 **Abnahme:** Notizen tauchen in keiner öffentlichen Antwort, keiner Mitteilung, keinem Protokoll und keiner Statistik auf. Die Tests prüfen das ausdrücklich.
 

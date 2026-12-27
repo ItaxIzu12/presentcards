@@ -1,6 +1,6 @@
 # Persönlicher Kontext: Stufe 3
 
-Stand: 23.12.2026. **Freigegeben am 23.12.2026. Der Vorlauf ist umgesetzt, zweiter Faktor, Notiz und Rückblick noch nicht.** Grundlage sind [ROADMAP.md](ROADMAP.md) (Stufe 3) und [ARCHITEKTUR.md](ARCHITEKTUR.md) (Zielarchitektur).
+Stand: 23.12.2026. **Freigegeben am 23.12.2026. Der Vorlauf ist umgesetzt, seit dem 27.12.2026 auch Beziehung, Sprache und Anrede (Abschnitt 5). Zweiter Faktor, Notiz und Rückblick noch nicht.** Grundlage sind [ROADMAP.md](ROADMAP.md) (Stufe 3) und [ARCHITEKTUR.md](ARCHITEKTUR.md) (Zielarchitektur).
 
 ## Ziel
 
@@ -98,6 +98,21 @@ Beide Routen sind privat, filtern nach `owner=r.user` und kommen in `test_isolat
 - „Geteilt“ heißt: Das Teilen-Menü wurde abgeschlossen oder der Link kopiert. Ob die Karte ankam, weiß Sealday nicht, und die Zählung kann ausfallen. Deshalb behauptet die App nie, eine Karte sei nicht geteilt worden.
 - Ob die Karte geöffnet wurde, bleibt außen vor. Der Empfänger soll nicht nachverfolgt werden, und auch dein eigenes Öffnen des Links zählt mit.
 - `datenschutz.html` nennt diese Einträge bisher „Zähler für die Testphase“. Der neue Zweck muss dort vorher stehen.
+
+## 5. Beziehung, Sprache und Anrede
+
+Umgesetzt am 27.12.2026 in `api/cards/relations.py` und `web/app/relations.ts`. Alles ist freiwillig und liegt im Formular in einem geschlossenen Abschnitt.
+
+- **Beziehung:** Familie, Partner oder Partnerin, Freunde, Arbeitskollegen, Bekannte oder eine eigene Bezeichnung mit höchstens 30 Zeichen. Sie filtert Übersicht und Kalender, die Suche findet sie, und die Textvorlagen beginnen mit dem passenden Thema. Es gibt keine Rangfolge, keine Punkte und keine Auswertung.
+- **Eigene Bezeichnungen** gibt es je Konto nur in einer Schreibweise. Wer „familie“ eintippt, bekommt „Familie“.
+- **Sprache und Anrede** gelten für die Geburtstagskarte (Deutsch oder Englisch, „du“ oder „Sie“) und als Vorauswahl für neue Anlasskarten. Vorhandene Anlasskarten und selbst geschriebene Texte ändern sich nie.
+- **Speicherung:** Sprache und Anrede sind Spalten von `Person`, denn sie stehen auf der Karte. Die Beziehung hat eine eigene Tabelle, die die Datenbankrolle des Kartendienstes nicht lesen darf. Alles gehört zum Export und verschwindet mit der Person.
+- **Öffentliche Antwort:** `language` und `formal` nur, wenn sie von Deutsch mit „du“ abweichen. Karten ohne Angabe antworten wie bisher.
+- **Keine Doppelten:** Gleicher Name (ohne Groß- und Kleinschreibung) am selben Tag wird mit 409 abgelehnt. Bei gleichem Namen und anderem Tag erscheint nur ein Hinweis. Schon vorhandene Doppelte bleiben bearbeitbar. Wer bei einem Anlass den Namen einer gespeicherten Person eintippt, bekommt diese angeboten.
+- **Anlässe bei der Person:** Das Formular listet sie auf und führt nach dem Speichern dorthin zurück.
+- **Bewusst nicht dabei:** Chinesisch für Geburtstagskarten (keine geprüften Texte), weitere Erinnerungsarten je Person. Dafür gibt es den Vorlauf.
+
+**Rückweg:** Der vorige Stand kennt Spalten und Tabelle nicht. Er kann Personen weiter anlegen, speichern und löschen. Geburtstagskarten erscheinen dort wieder auf Deutsch mit „du“.
 
 ## Datenschutz
 

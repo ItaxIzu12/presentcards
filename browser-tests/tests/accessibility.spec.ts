@@ -31,7 +31,7 @@ for (const colorScheme of ["light", "dark"] as const)
     const invented = () =>
       seed({
         people: [
-          { name: "Lena Beispiel", message: "Bis heute Abend.", theme: "champagne",
+          { name: "Lena Beispiel", message: "Bis heute Abend.", theme: "champagne", relation: "family",
             occasions: [{ kind: "wedding" }, { kind: "custom", label: "Umzug nach Wien", inDays: 20 }] },
           { name: "Tomasz Muster", inDays: 12, zone: "Asia/Tokyo", theme: "jade" },
         ],

@@ -4,13 +4,13 @@
 import { build } from "esbuild";
 const { outputFiles } = await build({
   stdin: {
-    contents: 'export * from "./occasion-library"; export * from "./app/occasion-cards";',
+    contents: 'export * from "./occasion-library"; export * from "./app/occasion-cards"; export { birthdayTexts } from "./wishes"; export { birthdayWords } from "./app/birthday-words";',
     resolveDir: import.meta.dirname,
     loader: "ts",
   },
   bundle: true, format: "esm", write: false,
 });
-const { kinds, wordingOf, formOf, forCouple, textsFor, everySet } = await import(
+const { kinds, wordingOf, formOf, forCouple, textsFor, everySet, birthdayTexts, birthdayWords } = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].contents).toString("base64")
 );
 const word = (list, flags = "iu") => new RegExp("(?<!\\p{L})(" + list + ")(?!\\p{L})", flags);
@@ -59,6 +59,12 @@ for (const { id, languages = ["de", "en"] } of kinds)
       if (language === "en" && form.startsWith("one") && forCouple(id))
         for (const [place, text] of texts) if (both.test(text)) problems.push(`${where}, ${place}: meint ein Paar: „${text.slice(0, 70)}“`);
     }
+// Birthdays have texts of their own, and a set for "Sie" as well.
+for (const text of [
+  Object.values(birthdayWords("de", true)).join(" "),
+  ...birthdayTexts("de", true).flatMap((t) => t.groups.flatMap((g) => g.texts.map((x) => x.headline + " " + x.message))),
+])
+  for (const rule of [du, ihr]) if (rule.test(text)) problems.push(`Geburtstag mit „Sie“: „${text.slice(0, 70)}“`);
 if (everySet.size !== seen.size) problems.push(`${everySet.size} Textsammlungen, erreichbar sind ${seen.size}`);
 if (problems.length) throw Error("Anrede in den Kartentexten:\n  " + problems.join("\n  "));
 console.log(`Anrede geprüft: ${seen.size} Kombinationen aus Anlass, Sprache, Empfänger und Absender`);

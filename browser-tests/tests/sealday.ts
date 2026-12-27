@@ -50,6 +50,10 @@ type Wanted = {
     signature?: string;
     senders?: Sender[];
     early?: 3 | 7 | 14;
+    relation?: string;
+    relationLabel?: string;
+    language?: "de" | "en";
+    formal?: boolean;
     occasions?: WantedOccasion[];
   }[];
 };

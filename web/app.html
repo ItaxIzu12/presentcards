@@ -66,8 +66,11 @@
     @if (state(); as s) {
       @if (!s.user) {
         <pc-sign-in></pc-sign-in>
-      } @else if (edit; as p) {
-        <pc-editor [p]="p"></pc-editor>
+      } @else if (edit) {
+        <!-- Another person gets a form of its own, not the one still open. -->
+        @for (p of [edit]; track p) {
+          <pc-editor [p]="p"></pc-editor>
+        }
       } @else if (occasionDraft(); as d) {
         <pc-occasion-editor [d]="d"></pc-occasion-editor>
       } @else if (tab === 3 && s.isAdmin) {

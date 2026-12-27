@@ -9,6 +9,7 @@ import { Senders } from "./senders";
 import { copySenders, finished, sendersReady } from "./signers";
 import { categories, kindOf, kinds, occasionDesigns, wordingOf, type Language, type OccasionKind, forCouple } from "./occasion-cards";
 import { addressed, namesSeveral, occasionTitle, openingText, severalSign, type Addressed } from "./occasion-names";
+import { savedAs } from "./relations";
 import { Scene } from "./scene";
 import type { Card, Occasion } from "./types";
 import { ZoneField } from "./zone-field";
@@ -88,7 +89,7 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
   years = Array.from({ length: 6 }, (_, i) => new Date().getFullYear() + i);
   private opened = "";
   /** Someone chose the form of address, or who writes. From then on no name decides that any more. */
-  private chosen = { address: false, sender: false };
+  private chosen = { address: false, sender: false, language: false };
   /** The kind this occasion had when it was opened. */
   saved: OccasionKind | null = null;
 
@@ -100,6 +101,7 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
       this.chosen = {
         address: this.d.formal || this.d.plural !== namesSeveral(this.d.recipient),
         sender: this.d.we !== severalSign(this.d.senders),
+        language: true,
       };
     else this.suggestVoice();
     this.opened = JSON.stringify(this.d);
@@ -209,9 +211,25 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
   suggestVoice() {
     const d = this.d;
     const before = this.texts();
+    this.adopt();
     if (!this.chosen.address) d.plural = namesSeveral(d.recipient);
     if (!this.chosen.sender) d.we = severalSign(d.senders);
     if (this.texts() !== before && (d.headline + d.message + d.closing).trim() && !this.ownText()) this.useSuggestion();
+  }
+  /** A new card starts with the language and the form of address saved with the person. */
+  private adopt() {
+    if (this.d.id) return;
+    const { language = "de", formal = false } = this.person() ?? {};
+    if (!this.chosen.language) this.d.language = this.languages().includes(language) ? language : "de";
+    if (!this.chosen.address) this.d.formal = formal && !this.kind().informal;
+  }
+  /** Someone with a birthday entry is about to be entered by hand a second time. */
+  alreadySaved() {
+    return this.d.person === null ? savedAs(this.d.recipient, this.people()) : undefined;
+  }
+  useSaved(id: number) {
+    this.aside = null;
+    this.pickPerson(id);
   }
   pickAddress(address: Address) {
     const before = this.address();
@@ -294,6 +312,7 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
     d.region = kind === "fathersday" ? "de" : "";
     if (!this.languages().includes(d.language)) d.language = "de";
     if (this.kind().informal) d.formal = false;
+    this.adopt();
     // Cards for the new year fit the turn of the year as they are.
     if (this.converting()) return this.question.set(null);
     this.follow(before, "kind");
@@ -304,6 +323,7 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
   }
   pickLanguage(language: Language) {
     const before = this.languageName(this.d.language);
+    this.chosen.language = true;
     this.d.language = language;
     this.follow(before);
   }
@@ -374,8 +394,6 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
     if (this.app.leaving()) this.leave();
   }
   private leave() {
-    this.app.occasionDraft.set(null);
-    this.app.settle();
-    window.scrollTo(0, 0);
+    this.app.leaveOccasion();
   }
 }

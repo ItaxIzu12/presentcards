@@ -109,6 +109,9 @@
           <span>{{ occasionTitle(o) }}</span>
         }
         <span>{{ app.when(e) }}</span>
+        @if (!group() && relationTitle(p ?? e.card?.person ?? {}); as title) {
+          <span>{{ title }}</span>
+        }
         @if (e.zone !== app.zone) {
           <span>In {{ app.city(e) }} ist es {{ app.time(e) }} Uhr</span>
         }
@@ -145,7 +148,7 @@
       <i class="plus"></i><span>Person hinzufügen</span>
     </button>
   </div>
-} @else if (!s.people.length && !app.query) {
+} @else if (!s.people.length && !filtered()) {
   <div class="next">
     <div class="next-text">
       <h1>Wem möchtest du als Erstes gratulieren?</h1>
@@ -168,7 +171,7 @@
       <ng-container *ngTemplateOutlet="mail; context: { $implicit: 'S' }" />
     </div>
   </div>
-} @else if (first.length === 1 && !app.query) {
+} @else if (first.length === 1) {
   @let p = first[0];
   <div class="next" [id]="'p' + p.id">
     <div class="next-text">
@@ -181,7 +184,7 @@
       />
     </div>
   </div>
-} @else if (!app.query) {
+} @else if (!filtered()) {
   <h1>{{ headline() }}</h1>
   <ul class="next-several">
     @for (p of first; track p.id) {
@@ -197,10 +200,10 @@
     }
   </ul>
 } @else {
-  <h1>Suche</h1>
+  <h1>{{ app.query ? "Suche" : group() }}</h1>
 }
 
-@if (!app.tab && !app.query && app.silent() && (s.people.length || ahead.length)) {
+@if (!app.tab && !filtered() && app.silent() && (s.people.length || ahead.length)) {
   <div class="reminder-nudge">
     <i class="bell-off"></i>
     <p>Auf diesem Gerät meldet sich Sealday noch nicht, wenn es so weit ist.</p>
@@ -251,6 +254,21 @@
           [(ngModel)]="app.query"
           (ngModelChange)="app.resetShown()"
       /></label>
+      @if (groups(); as list) {
+        @if (list.length) {
+          <select
+            class="group-filter"
+            aria-label="Nach Beziehung filtern"
+            [ngModel]="group()"
+            (ngModelChange)="app.group = $event; app.resetShown()"
+          >
+            <option value="">Alle Beziehungen</option>
+            @for (title of list; track title) {
+              <option [value]="title">{{ title }}</option>
+            }
+          </select>
+        }
+      }
       @if (!app.tab) {
         <button type="button" class="light" (click)="app.create()">
           <i class="plus"></i>Person hinzufügen
@@ -345,10 +363,13 @@
       </p>
     } @else {
       <p class="month-empty">
-        Im {{ monthNames[app.calMonth] }} hat niemand Geburtstag.
+        Im {{ monthNames[app.calMonth] }} hat {{ group() ? "aus dieser Gruppe " : "" }}niemand Geburtstag.
       </p>
     }
   } @else {
+    @if (filtered()) {
+      <h2 class="list-title">{{ countLabel(rows) }}</h2>
+    }
     @for (g of months(); track g.key) {
       <div class="month-group">
         <h2 [id]="'m' + g.key">{{ g.title }}</h2>

@@ -1,4 +1,5 @@
 import type { Language, OccasionKind, Voice } from "./occasion-cards";
+import type { RelationKind } from "./relations";
 
 export type Rotation = "fixed" | "luxury" | "all" | "luxury2" | "all2";
 /** One signature on a card. A drawn one is stored as lines, see ink.ts. */
@@ -39,6 +40,10 @@ export type Occasion = Required<Omit<Card, "name" | "animal">> & Pick<Card, "ani
 };
 export type Person = {
   occasions?: Occasion[];
+  relation?: RelationKind | ""; // private, never on the card
+  relationLabel?: string; // only for "custom"
+  language?: Language; // of the birthday card, and the first choice for new occasion cards
+  formal?: boolean; // "Sie", likewise
   early?: number; // days before the birthday for an extra reminder, 0 for none
   rotation?: Rotation;
   occurrenceYear?: number;

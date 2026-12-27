@@ -17,7 +17,7 @@ from django.contrib.auth.models import User
 from django.utils.timezone import now
 from cards import senders
 from cards.calendar import occasion_token, occurrence, token
-from cards.models import Bucket, EarlyReminder, Occasion, Person
+from cards.models import Bucket, EarlyReminder, Occasion, Person, Relation
 from cards.occasions import FIXED, KINDS, VOICE
 
 wanted = json.loads(sys.argv[1])
@@ -52,7 +52,8 @@ for entry in wanted.get("people", []):
     person = Person(owner=user, name=entry["name"], day=day.day, month=day.month,
                     zone=entry.get("zone", "Europe/Berlin"), theme=entry.get("theme", "bordeaux"),
                     headline=entry.get("headline", ""), message=entry.get("message", ""),
-                    signature=entry.get("signature", ""))
+                    signature=entry.get("signature", ""),
+                    language=entry.get("language", "de"), formal=entry.get("formal", False))
     signers = senders.cleaned(entry["senders"]) if "senders" in entry else None
     if signers:
         person.signature = senders.summary(signers)
@@ -61,6 +62,8 @@ for entry in wanted.get("people", []):
         person.message_until = expiry
     person.save()
     senders.store(person, signers)
+    if entry.get("relation"):
+        Relation.objects.create(person=person, kind=entry["relation"], label=entry.get("relationLabel", ""))
     if entry.get("early"):
         EarlyReminder.objects.create(person=person, days=entry["early"])
     links = [occasion_for(item, person=person) for item in entry.get("occasions", [])]

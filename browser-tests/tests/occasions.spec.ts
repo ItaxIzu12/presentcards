@@ -535,7 +535,11 @@ test("Der Geburtstagseditor kennt nur Geburtstage", async ({ page }) => {
   await page.getByRole("button", { name: "Gruß schreiben: Lena Beispiel" }).click();
   await page.getByText("Textvorlagen", { exact: true }).click();
   await expect(page.getByRole("combobox", { name: "Thema" })).toHaveCount(0);
-  await expect(page.locator("form.editor")).not.toContainText(/Hochzeit|Weihnacht|Neujahr/);
+  // The person's own occasions are listed in a section of their own. Everything else is about the birthday.
+  const sections = page.locator("form.editor details").filter({ hasNot: page.locator(".own-occasions") });
+  await expect(sections.filter({ hasText: "Textvorlagen" }).first()).toBeVisible();
+  for (const text of await sections.allTextContents()) expect(text).not.toMatch(/Hochzeit|Weihnacht|Neujahr/);
+  await expect(page.locator(".editor-preview")).not.toContainText(/Hochzeit|Weihnacht|Neujahr/);
 });
 
 test("Empfänger öffnet eine englische Hochzeitskarte ohne Geburtstagstexte", async ({ page }) => {

@@ -16,7 +16,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from .accounts import end_sessions, erase
 from .limit import confirm_exceeded
-from . import senders, traditions
+from . import relations, senders, traditions
 from .models import CardEvent, Device, EarlyNotice, EarlyReminder, HolidayNotice, Notice, Occasion, OccasionNotice, Person
 
 
@@ -66,8 +66,8 @@ def export(request):
             rotation=p.rotation, rotationStart=p.rotation_start, headline=p.headline,
             message=p.message, signature=p.signature, senders=senders.rows(p), messageUntil=p.message_until,
             reminders=reminders.get(p.pk, []), cardEvents=events.get(p.pk, []),
-            occasions=occasions.get(p.pk, []), early=ahead.get(p.pk),
-        ) for p in Person.objects.filter(owner=user).prefetch_related("signers").order_by("month", "day", "name", "pk")],
+            occasions=occasions.get(p.pk, []), early=ahead.get(p.pk), **relations.show(p),
+        ) for p in Person.objects.filter(owner=user).select_related("relation").prefetch_related("signers").order_by("month", "day", "name", "pk")],
         occasions=occasions.get(None, []),
         hiddenHolidays=traditions.hidden(user),
         devices=[dict(

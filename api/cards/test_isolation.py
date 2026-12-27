@@ -14,7 +14,7 @@ from django.test import Client, TestCase
 from django.utils.timezone import now
 
 from . import public_urls, views
-from .models import CardEvent, Device, EarlyNotice, EarlyReminder, HiddenHoliday, HolidayNotice, Invite, Notice, Occasion, OccasionNotice, Person, Signer
+from .models import CardEvent, Device, EarlyNotice, EarlyReminder, HiddenHoliday, HolidayNotice, Invite, Notice, Occasion, OccasionNotice, Person, Relation, Signer
 from .test_own_account import post, rows
 
 PASSWORD = "Victim-Unique-Long-Passphrase-61!"
@@ -59,6 +59,7 @@ class IsolationTests(TestCase):
                                      status="failed", due_at=t)
         for card in (dict(person=self.person), dict(occasion=self.occasion)):
             Signer.objects.create(position=0, name="Geheime Anna", style="drawn", drawing="AAAA", **card)
+        Relation.objects.create(person=self.person, kind="custom", label="Geheime Gruppe")
         early = EarlyReminder.objects.create(person=self.person, days=7)
         EarlyNotice.objects.create(device=self.device, early=early, year=t.year, kind="early", status="failed", due_at=t)
         CardEvent.objects.create(person=self.person, year=t.year, kind="shared")
