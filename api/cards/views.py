@@ -18,8 +18,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_GET
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
-from .models import CardEvent, EarlyReminder, Invite, Notice, Occasion, Person, Device, WorkerState
-from . import accounts, early, limit, occasions, own_account, people_import, relations, reminders, senders, statistics, traditions
+from .models import CardEvent, EarlyReminder, Invite, Notice, Occasion, OccasionLead, Person, Device, WorkerState
+from . import accounts, choices, early, limit, occasions, own_account, people_import, relations, reminders, senders, statistics, traditions
 from .push import subscription_keys
 from pywebpush import webpush, WebPushException
 from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES_2
@@ -45,8 +45,9 @@ def summaries(user, t):
 
 
 def people_of(user):
-    return Person.objects.filter(owner=user).order_by("month", "day").select_related("early", "relation").prefetch_related(
-        "signers", Prefetch("occasion_set", Occasion.objects.order_by("month", "day", "pk").prefetch_related("signers")))
+    return Person.objects.filter(owner=user).order_by("month", "day").select_related("early", "choice", "relation").prefetch_related(
+        "signers", Prefetch("occasion_set", Occasion.objects.order_by("month", "day", "pk").select_related(
+            "early", "choice").prefetch_related("signers")))
 
 
 def show(p, t, private=False, summary=None):
@@ -73,6 +74,7 @@ def show(p, t, private=False, summary=None):
             link=token(p, y),
             occasions=[occasions.show(o, t) for o in p.occasion_set.all()],
             early=early.show(p),
+            remind=choices.show(p),
             **relations.show(p),
         )
         if summary is not None and start <= t < end and (p.pk, y) in summary:
@@ -119,6 +121,15 @@ def state(r):
             WHERE p.owner_id = %s
         """, [r.user.pk])
         versions = (*versions, cursor.fetchone()[0])
+        for table in ("cards_occasionlead", "cards_reminderchoice"):
+            whose = "o.person_id" if table == "cards_occasionlead" else "COALESCE(c.person_id, o.person_id)"
+            cursor.execute(f"""
+                SELECT string_agg(c.id::text || ':' || c.xmin::text, ',' ORDER BY c.id)
+                FROM {table} c LEFT JOIN cards_occasion o ON o.id = c.occasion_id
+                LEFT JOIN cards_person p ON p.id = {whose}
+                WHERE COALESCE(p.owner_id, o.account_id) = %s
+            """, [r.user.pk])
+            versions = (*versions, cursor.fetchone()[0])
         cursor.execute("""
             SELECT string_agg(s.id::text || ':' || s.xmin::text, ',' ORDER BY s.id)
             FROM cards_signer s LEFT JOIN cards_occasion o ON o.id = s.occasion_id
@@ -305,7 +316,7 @@ def action(r, op):
                 date(2000, month, day)
                 zone = ZoneInfo(string(d, "zone", 64)).key
                 name = string(d, "name", 80).strip()
-                days = early.wanted(d)
+                days, remind = early.wanted(d), choices.wanted(d)
                 signers = senders.wanted(d)
                 voice, relation = relations.wanted(d)
                 was = Person(pk=p.pk, owner=r.user, name=p.name, day=p.day, month=p.month)
@@ -356,6 +367,7 @@ def action(r, op):
                     if new_zone:
                         occasions.rezoned(p, now())
                     early.save(p, days, old, since, new_zone)
+                    choices.store(p, remind, now())
         elif op in ("push-status", "push-test", "push-reschedule"):
             if op == "push-test":
                 failure = accounts.denied(r)
@@ -469,6 +481,7 @@ def push_status(user, device, **extra):
         # Until this device has loaded the new service worker, occasions stay silent.
         occasionsReady=bool(device and reminders.understands(device, Occasion)),
         earlyReady=bool(device and reminders.understands(device, EarlyReminder)),
+        leadReady=bool(device and reminders.understands(device, OccasionLead)),
         today=reminders.today(device, items, t) if device else [],
         next=reminders.upcoming(device, items, t) if device else None,
         missed=reminders.missed(device, t) if device else [],

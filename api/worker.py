@@ -21,20 +21,20 @@ from django.utils.timezone import now
 from pywebpush import WebPushException, webpush
 
 from cards import holidays, senders
-from cards.calendar import birthday
+from cards.calendar import day_in
 from cards.celebrations import having
 from cards.early import DAYS
 from cards.holidays import Holiday
-from cards.models import (Bucket, Device, EarlyNotice, EarlyReminder, HolidayNotice, Notice, Occasion,
-                          OccasionNotice, Person, WorkerState)
+from cards.models import (Bucket, Device, EarlyNotice, EarlyReminder, HolidayNotice, LeadNotice, Notice,
+                          Occasion, OccasionLead, OccasionNotice, Person, WorkerState)
 from cards.push import subscription_keys
-from cards.reminders import (OPEN, TABLES, claim, claimable, closes, covered, next_try, other, plan, receipt,
+from cards.reminders import (EARLY, OPEN, TABLES, claim, claimable, closes, covered, next_try, other, plan, receipt,
                              reminders_of, subject)
 
 log = logging.getLogger("sealday.worker")
 TICK = 30
 # Keeps the topics of the tables apart, their numbers overlap.
-TOPIC = {Notice: "", OccasionNotice: "o", EarlyNotice: "e"}
+TOPIC = {Notice: "", OccasionNotice: "o", EarlyNotice: "e", LeadNotice: "l"}
 # A heartbeat older than this means the worker or the server was down.
 GAP = timedelta(minutes=2)
 # Taken off the TTL: the push service counts from the moment it accepts the
@@ -78,11 +78,13 @@ def around(t, since=None, days_ahead=0, place=""):
 
 
 def nearby(t, since=None):
-    return Person.objects.filter(around(t, since)).only("id", "owner_id", "name", "day", "month", "zone")
+    return Person.objects.filter(around(t, since)).select_related("choice").only(
+        "id", "owner_id", "name", "day", "month", "zone", "choice__hour", "choice__muted")
 
 
 def nearby_occasions(t, since=None):
-    return Occasion.objects.filter(around(t, since)).exclude(kind__in=holidays.KINDS).select_related("person")
+    return Occasion.objects.filter(around(t, since)).exclude(kind__in=holidays.KINDS).select_related(
+        "person", "choice")
 
 
 def candidates(t):
@@ -98,7 +100,13 @@ def occasion_candidates(t):
 def early_candidates(t):
     """The same for reminders ahead of a birthday."""
     rows = EarlyReminder.objects.filter(around(t, days_ahead=max(DAYS), place="person__"))
-    return pending(t, rows.select_related("person"), EarlyReminder)
+    return pending(t, rows.select_related("person__choice"), EarlyReminder)
+
+
+def lead_candidates(t):
+    """The same for reminders ahead of a personal occasion."""
+    rows = OccasionLead.objects.filter(around(t, days_ahead=max(DAYS), place="occasion__"))
+    return pending(t, rows.select_related("occasion__person", "occasion__choice"), OccasionLead)
 
 
 def device_holidays(t, since=None):
@@ -135,7 +143,8 @@ def holiday_candidates(t):
 
 
 def every_candidate(t):
-    return chain(candidates(t), occasion_candidates(t), holiday_candidates(t), early_candidates(t))
+    return chain(candidates(t), occasion_candidates(t), holiday_candidates(t), early_candidates(t),
+                 lead_candidates(t))
 
 
 def pending(t, rows, kind_of):
@@ -191,11 +200,11 @@ def payload(n, p, d, again, end):
     # An occasion without a person has "0" there. Service workers want a number
     # and go by "o" for every occasion.
     # A holiday counts as the first of its cards there.
-    single = p.cards[0] if isinstance(p, Holiday) else p
+    single = p.cards[0] if isinstance(p, Holiday) else p.occasion if isinstance(p, OccasionLead) else p
     person = single if isinstance(single, Person) else single.person
     data = {"id": str(person.pk if person else 0), "y": n.year, "k": n.kind, "r": receipt(n), "x": int(end.timestamp())}
-    if isinstance(p, Occasion):
-        data["o"] = str(p.pk)
+    if isinstance(p, (Occasion, OccasionLead)):
+        data["o"] = str(single.pk)
     if isinstance(p, Holiday):
         # One notification for all cards of that day, so no name. Only a lone
         # card for a day like Mother's Day is about one person.
@@ -203,16 +212,16 @@ def payload(n, p, d, again, end):
         if len(p.cards) == 1 and p.kind in having("single") and d.keys.get("showName") is True:
             data["name"] = single.name
         return finished(data, again)
-    if isinstance(p, EarlyReminder):
+    if isinstance(p, EARLY):
         # The date, not "in 7 days": the push may arrive later than planned.
-        data["e"] = birthday(p, n.year).isoformat()
+        data["e"] = day_in(p, n.year).isoformat()
     if d.keys.get("showName") is True:
-        data["name"] = p.name if isinstance(p, Occasion) else person.name
-        if isinstance(p, Occasion):
+        data["name"] = single.name if isinstance(single, Occasion) else person.name
+        if isinstance(single, Occasion):
             # What the occasion is about is as private as the name.
-            data["w"] = p.kind
-            if p.label:
-                data["l"] = p.label
+            data["w"] = single.kind
+            if single.label:
+                data["l"] = single.label
     return finished(data, again)
 
 
@@ -238,8 +247,9 @@ def current(d, p, year, kind, t):
     if isinstance(p, Holiday):
         p = holidays.find(p.owner_id, p.key)
     else:
-        rows = type(p).objects.filter(pk=p.pk)
-        p = (rows if isinstance(p, Person) else rows.select_related("person")).first()
+        related = {Person: ["choice"], Occasion: ["person", "choice"], EarlyReminder: ["person__choice"],
+                   OccasionLead: ["occasion__person", "occasion__choice"]}
+        p = type(p).objects.filter(pk=p.pk).select_related(*related[type(p)]).first()
     if d and p:
         for y, k, at, end, until in planned(d, p, t):
             if (y, k) == (year, kind) and at <= t < end:
@@ -313,8 +323,9 @@ def expire(t):
         "pk", "status", "year", "person__day", "person__month", "person__zone")
     occasions = OccasionNotice.objects.filter(status__in=OPEN).select_related("occasion__person")
     ahead = EarlyNotice.objects.filter(status__in=OPEN).select_related("early__person")
+    leads = LeadNotice.objects.filter(status__in=OPEN).select_related("lead__occasion__person")
     shared = HolidayNotice.objects.filter(status__in=OPEN).select_related("device")
-    for n in chain(birthdays, occasions, shared, ahead):
+    for n in chain(birthdays, occasions, shared, ahead, leads):
         try:
             p = subject(n)
             if p is None:  # Every card of that holiday was deleted.

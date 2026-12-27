@@ -334,6 +334,17 @@
       <pc-senders [list]="d.senders" [language]="d.language" (namesChange)="suggestVoice()"></pc-senders>
       <p class="field-hint">Sobald der Link abgelaufen ist, löscht Sealday Text und Unterschriften.</p>
     </div>
+    <!-- Holidays have one reminder for all cards, at the usual hour. -->
+    @if (chosenDate()) {
+      <div class="folds">
+        <details class="fold">
+          <summary>
+            <span><b>Erinnerung</b><small>{{ reminderSummary() }}</small></span>
+          </summary>
+          <pc-reminder-choice [p]="d" dayLabel="Am Tag selbst"></pc-reminder-choice>
+        </details>
+      </div>
+    }
   </div>
   <div class="editor-preview">
     <h2>Vorschau</h2>

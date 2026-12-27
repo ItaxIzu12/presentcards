@@ -82,6 +82,12 @@
         Sealday ganz und öffne es noch einmal.
       </p>
     }
+    @if (!leadReady() && hasLead()) {
+      <p class="hint notice-gap">
+        Vor einem Anlass erinnert dieses Gerät noch nicht. Schließe Sealday
+        ganz und öffne es noch einmal.
+      </p>
+    }
     @if (today().length || missed().length) {
       <div class="reminder-block today-reminders">
         <h3>Heute</h3>
@@ -197,6 +203,26 @@
     </div>
   </div>
 
+  @if (exceptions(); as list) {
+    @if (list.length) {
+      <div class="reminder-block" role="group" aria-labelledby="own-label">
+        <h3 id="own-label">Eigene Einstellungen</h3>
+        <p class="hint">Hier gilt etwas anderes als oben, auf allen deinen Geräten.</p>
+        <ul class="entries own-reminders">
+          @for (x of list; track x.key) {
+            <li>
+              <button type="button" class="brief-row" (click)="x.open()">
+                <i class="bell"></i>
+                <span>{{ x.name }}<small>{{ x.text }}</small></span>
+                <i class="chevron-right"></i>
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  }
+
   <div class="reminder-block">
     <h3>Auf dem Sperrbildschirm</h3>
     <label class="mode-option" [class.selected]="r.showName">
@@ -262,13 +288,14 @@
           Person gibt es dort nicht.
         </li>
         <li>
-          Bei jeder Person kannst du unter „Vorher erinnern“ eine zusätzliche
-          Erinnerung 3, 7 oder 14 Tage vor dem Geburtstag einschalten. Sie
-          kommt immer zu deiner Uhrzeit.
+          Bei jeder Person und jedem persönlichen Anlass kannst du unter
+          „Erinnerung“ eine andere Uhrzeit wählen, den Tag selbst stumm lassen
+          oder zusätzlich 3, 7 oder 14 Tage vorher erinnert werden. Der
+          Hinweis vorher richtet sich immer nach deiner Ortszeit.
         </li>
         <li>
-          Uhrzeit und Zeitzone gelten für alle Personen, aber nur auf diesem
-          Gerät. Auf einem anderen Gerät schaltest du Erinnerungen dort ein.
+          Uhrzeit und Zeitzone auf dieser Seite gelten für alles ohne eigene
+          Einstellung, aber nur auf diesem Gerät. Auf einem anderen Gerät schaltest du Erinnerungen dort ein.
         </li>
         <li>
           Die zweite Erinnerung um 8 Uhr bei der Person kommt nur, wenn das

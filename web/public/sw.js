@@ -2,8 +2,9 @@ self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(clients.claim()));
 // The app asks which payloads this version understands (worker-version.ts).
 // 2: reminders of occasions besides the birthday. 3: reminders ahead of one.
+// 4: reminders ahead of an occasion.
 self.addEventListener("message", (e) => {
-  if (e.data === "version") e.ports[0]?.postMessage(3);
+  if (e.data === "version") e.ports[0]?.postMessage(4);
 });
 // Title and text of an occasion's notification. Holidays arrive without a
 // name for all their cards at once. "Heute bei …" is neutral on purpose: an
@@ -36,16 +37,24 @@ function occasionText(p) {
   if (name && typeof p.l === "string") return ["Sealday", "Heute bei " + name + ": " + p.l];
   return ["Sealday", "Heute ist ein Anlass aus deiner Liste."];
 }
-// The date instead of "in 7 days", because the push may arrive days later.
+// Title and text. The date instead of "in 7 days", because the push may arrive days later.
 function earlyText(p) {
   const day = new Date(p.e + "T12:00:00Z").toLocaleDateString("de-DE", {
     day: "numeric",
     month: "long",
     timeZone: "UTC",
   });
-  return typeof p.name === "string"
+  if (/^\d+$/.test(p.o)) {
+    const what = { marriage: "die Hochzeit", wedding: "der Hochzeitstag", anniversary: "der Jahrestag", nameday: "der Namenstag" };
+    if (typeof p.name === "string" && Object.hasOwn(what, p.w))
+      return [what[p.w].slice(4), "Am " + day + " ist " + what[p.w] + " von " + p.name + "."];
+    if (typeof p.name === "string" && typeof p.l === "string")
+      return ["Sealday", "Am " + day + " bei " + p.name + ": " + p.l];
+    return ["Sealday", "Am " + day + " ist ein Anlass aus deiner Liste."];
+  }
+  return ["Sealday", typeof p.name === "string"
     ? p.name + " hat am " + day + " Geburtstag."
-    : "Am " + day + " hat jemand aus deiner Liste Geburtstag.";
+    : "Am " + day + " hat jemand aus deiner Liste Geburtstag."];
 }
 self.addEventListener("push", (e) => {
   // Payloads: "test", a bare person id (older servers) or JSON
@@ -55,7 +64,7 @@ self.addEventListener("push", (e) => {
   // all of its cards: {o, w, g: 1, h?: which holiday ("fathersday-at"), n?:
   // how many cards}. The server sees to it that there is only one; the tag is
   // for a repeated delivery of that one. A reminder ahead of the birthday
-  // adds {e: date of the birthday}.
+  // or a personal occasion adds {e: date of that day}.
   const text = e.data?.text() || "";
   let id = "";
   let title = "Sealday";
@@ -80,11 +89,11 @@ self.addEventListener("push", (e) => {
         const occasion = /^\d+$/.test(p.o) ? String(p.o) : "";
         const shared = occasion && p.g === 1 && /^[a-z]{1,12}$/.test(p.w);
         if (occasion) {
-          [title, body] = occasionText(p);
+          [title, body] = /^\d{4}-\d{2}-\d{2}$/.test(p.e) ? earlyText(p) : occasionText(p);
           if (shared) holiday = typeof p.h === "string" && /^[a-z]{1,12}(-[a-z]{2})?$/.test(p.h) ? p.h : p.w;
           id = holiday ? "occasions/" + holiday : "o" + occasion;
         }
-        else if (/^\d{4}-\d{2}-\d{2}$/.test(p.e)) body = earlyText(p);
+        else if (/^\d{4}-\d{2}-\d{2}$/.test(p.e)) [title, body] = earlyText(p);
         else if (typeof p.name === "string")
           body = p.name + " hat heute Geburtstag. Die Karte ist bereit.";
         // One notification per birthday and kind: a repeated delivery of

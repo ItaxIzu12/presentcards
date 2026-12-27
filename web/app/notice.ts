@@ -5,7 +5,7 @@ import type { Occasion } from "./types";
 export type Subject = {
   name: string; // empty if the device does not show names
   occasion?: Pick<Occasion, "kind" | "label">;
-  date?: string; // the birthday, only for a reminder ahead of it
+  date?: string; // the birthday or occasion, only for a reminder ahead of it
   cards?: number; // how many cards a holiday has, there is one reminder for all
 };
 export type Notice = { title: string; body: string };
@@ -40,6 +40,14 @@ export function noticeOf({ name, occasion, date, cards = 1 }: Subject): Notice {
     return { title: "Sealday", body };
   }
   const { kind, label } = occasion;
+  if (date) {
+    // Only personal occasions have one, see api/cards/early.py.
+    const day = "Am " + longDay(date);
+    if (!name) return { title: "Sealday", body: day + " ist ein Anlass aus deiner Liste." };
+    if (label) return { title: "Sealday", body: day + " bei " + name + ": " + label };
+    const title = occasionTitle(occasion);
+    return { title, body: day + " ist " + (kind === "marriage" ? "die " : "der ") + title + " von " + name + "." };
+  }
   if (holidays[kind]) return holidays[kind];
   const ready =
     cards > 1 ? "Deine Karten sind bereit." : name ? "Die Karte für " + name + " ist bereit." : "Die Karte ist bereit.";

@@ -28,8 +28,8 @@ from django.views.decorators.http import require_POST
 from .calendar import FIXED, card_window, day_in, occasion_token, occurrence
 from .celebrations import CELEBRATIONS, SHARED, having, languages
 from .lunar import TABLES, animal
-from .models import Occasion, OccasionNotice, Person
-from . import senders
+from .models import LeadNotice, Occasion, OccasionNotice, Person
+from . import choices, early, senders
 from .reminders import day_key, moved as put_aside
 
 # How each kind gets its date, and its designs.
@@ -45,7 +45,7 @@ OWN_LIMIT = 50  # per account, for recipients without a person
 CARD = {"recipient": 80, "headline": 90, "message": 1200, "closing": 60, "signature": 60}
 VOICE = ("plural", "formal", "we")  # whom the standard texts address, and who writes
 FIELDS = {"person", "zone", "id", "kind", "label", "day", "month", "year", "region", "occurrence",
-          "theme", "language", *VOICE, "senders", *CARD}
+          "theme", "language", *VOICE, "senders", *CARD, "early", "remind"}
 
 
 def problem(text, status=400):
@@ -77,6 +77,7 @@ def show(o, t):
                 month=day.month if o.kind in PUBLIC else o.month,
                 year=year, once=o.year is not None, past=over,
                 # The day itself: the card may open on its eve.
+                early=early.show(o), remind=choices.show(o),
                 on=day.isoformat(), start=start.isoformat(), expires=end.isoformat(),
                 link="" if over else occasion_token(o, year))
 
@@ -103,7 +104,8 @@ def holidays(t):
 
 def without_person(user, t):
     """The account's occasions for recipients of their own, as shown to the owner."""
-    rows = Occasion.objects.filter(account=user).order_by("month", "day", "pk").prefetch_related("signers")
+    rows = Occasion.objects.filter(account=user).order_by("month", "day", "pk").select_related(
+        "early", "choice").prefetch_related("signers")
     return [dict(show(o, t), zone=o.own_zone) for o in rows]
 
 
@@ -192,6 +194,9 @@ def cleaned(data):
     if (signers := senders.wanted(data)) is not None:
         fields["senders"] = signers
         fields["signature"] = senders.summary(fields["senders"])
+    # Holidays have one reminder for all cards, so a single card has no say.
+    fields["early"] = 0 if kind in PUBLIC else early.wanted(data)
+    fields["remind"] = choices.USUAL if kind in PUBLIC else choices.wanted(data)
     return fields
 
 
@@ -251,7 +256,7 @@ def slot(o):
 def save(user, person_id, occasion_id, fields, opened=None):
     """Create or change an occasion. Without a person it belongs to the account itself."""
     t = now()
-    signers = fields.pop("senders", None)
+    signers, days, remind = fields.pop("senders", None), fields.pop("early"), fields.pop("remind")
     with transaction.atomic():
         # Locked, so parallel requests cannot pass the limit together.
         if person_id is None:
@@ -303,13 +308,16 @@ def save(user, person_id, occasion_id, fields, opened=None):
             put_aside(OccasionNotice.objects.filter(occasion=occasion, year__gte=since), day, day_key(occasion))
         elif old_zone not in (None, occasion.zone):
             replan(occasion, current[0])
+        early.save(occasion, days, day or day_key(occasion),
+                   min(current[0], before[0]) if before else current[0], False)
+        choices.store(occasion, remind, t)
     return None
 
 
 def replan(occasion, year):
     """Another time zone: plan afresh, but never repeat a reminder already sent."""
-    OccasionNotice.objects.filter(occasion=occasion, year__gte=year).exclude(
-        status__in=("sending", "delivered")).delete()
+    for rows in (OccasionNotice.objects.filter(occasion=occasion), LeadNotice.objects.filter(lead__occasion=occasion)):
+        rows.filter(year__gte=year).exclude(status__in=("sending", "delivered")).delete()
 
 
 def rezoned(person, t):

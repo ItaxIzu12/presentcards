@@ -131,7 +131,7 @@ Geprobt mit `0e5d55f` gegen das neue Schema: Der vorige Stand sendet Geburtstage
 
 ## Grenzen
 
-- Kein Vorlauf für Anlässe, keine Jahreszahl wie „10. Hochzeitstag“.
+- Kein Vorlauf für Anlässe (seit dem 27.12.2026 für persönliche Anlässe möglich, siehe [ERINNERUNGEN.md](ERINNERUNGEN.md)), keine Jahreszahl wie „10. Hochzeitstag“.
 - Regeln je Region nur für den Vatertag in Deutschland, Österreich und der Schweiz.
 
 # Entwurf der Stufe 2

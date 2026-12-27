@@ -20,6 +20,9 @@ class NoticeLifecycleMigrationTests(TransactionTestCase):
         return MigrationExecutor(connection).loader.project_state([("cards", name)]).apps
 
     def tearDown(self):
+        self.latest()
+
+    def latest(self):
         executor = MigrationExecutor(connection)
         executor.migrate(executor.loader.graph.leaf_nodes())
 
@@ -45,7 +48,7 @@ class NoticeLifecycleMigrationTests(TransactionTestCase):
         self.assertEqual((kept.message, Device.objects.count()), ("Hallo", 3))
         self.assertEqual(token(kept, 2027), link)
         # The worker of today needs the tables of today.
-        self.migrate("0026_relation_cascade")
+        self.latest()
         with patch.dict("os.environ", VAPID_PRIVATE="x", CONTACT="x"), \
                 patch("worker.now", return_value=T), patch("worker.webpush") as push:
             worker.tick()

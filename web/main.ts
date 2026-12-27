@@ -259,6 +259,7 @@ export class App {
       theme: suggestion(this.state()?.people ?? []),
       rotation: "luxury2",
       early: 0,
+      remind: "usual",
       relation: "",
       relationLabel: "",
       language: "de",

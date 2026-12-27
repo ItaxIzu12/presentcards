@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, newPerson, seed, signIn, simulatePush, test, unfold } from "./sealday";
 
 test("Erinnerungen einschalten, ändern und ausschalten", async ({ page }) => {
@@ -76,7 +77,7 @@ test("Vorher erinnern: je Person einschalten, Vorschau nennt das Datum", async (
   const early = page.getByRole("combobox", { name: "Vorher erinnern" });
   await unfold(page, "Erinnerung");
   await expect(early).toHaveValue(/0/);
-  await expect(early).toHaveAccessibleDescription(/Am Geburtstag erinnert Sealday dich trotzdem/);
+  await expect(early).toHaveAccessibleDescription(/Eine zusätzliche Erinnerung/);
   await early.selectOption({ label: "14 Tage vorher" });
   await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Änderungen gespeichert");
@@ -196,3 +197,81 @@ test("Die nächste Erinnerung steht in der Übersicht, wenn dieses Gerät erinne
   await line.getByRole("button", { name: "Prüfen" }).click();
   await expect(page.getByRole("heading", { name: "Erinnerungen sind aus" })).toBeVisible();
 });
+
+test("Eigene Uhrzeit und stiller Tag je Person, ohne neues Einschalten", async ({ page }) => {
+  await simulatePush(page, 4);
+  await signIn(page, seed({ people: [{ name: "Nora Beispiel", inDays: 30 }, { name: "Ben Beispiel", inDays: 40 }] }));
+  await page.getByRole("button", { name: "Erinnerungen" }).click();
+  await page.getByRole("button", { name: "Aktivieren", exact: true }).click();
+  const next = page.getByRole("group", { name: "Nächste Erinnerung" });
+  await expect(next).toContainText("08:00 Uhr");
+  const own = page.getByRole("group", { name: "Eigene Einstellungen" });
+  await expect(own).toHaveCount(0);
+
+  const choose = async (label: string) => {
+    await page.getByRole("combobox", { name: "Am Geburtstag" }).selectOption({ label });
+    await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  };
+  await page.getByRole("button", { name: "Übersicht" }).click();
+  await page.getByRole("button", { name: "Gruß schreiben: Nora Beispiel" }).click();
+  await unfold(page, "Erinnerung");
+  await choose("Um 18:00 Uhr erinnern");
+  await page.getByRole("button", { name: "Erinnerungen" }).click();
+  await expect(next).toContainText("Nora Beispiel");
+  await expect(next).toContainText("18:00 Uhr");
+  await expect(page.getByText("Nicht gespeichert")).toHaveCount(0);
+
+  // From the list straight to the entry and back.
+  await own.getByRole("button", { name: /Nora Beispiel.*Am Geburtstag um 18:00 Uhr/ }).click();
+  await unfold(page, "Erinnerung");
+  await choose("Nicht erinnern");
+  await expect(own.getByRole("button", { name: /Nora Beispiel.*Keine Erinnerung/ })).toBeVisible();
+  await expect(next).toContainText("Ben Beispiel");
+  await expect(next).toContainText("08:00 Uhr");
+});
+
+test("Vorher erinnern auch bei einem Anlass, bei Feiertagen nicht", async ({ page }) => {
+  await simulatePush(page, 4);
+  await signIn(page, seed({ people: [{ name: "Nora Beispiel", inDays: 60, occasions: [{ kind: "wedding", inDays: 30 }] }] }));
+  await page.getByRole("button", { name: "Erinnerungen" }).click();
+  await page.getByLabel("Namen in Benachrichtigungen anzeigen").check();
+  await page.getByRole("button", { name: "Aktivieren", exact: true }).click();
+  await page.getByRole("button", { name: "Übersicht" }).click();
+  await page.locator(".next").getByRole("button", { name: /Gruß schreiben/ }).click();
+  await unfold(page, "Erinnerung");
+  await page.getByRole("combobox", { name: "Vorher erinnern" }).selectOption({ label: "7 Tage vorher" });
+  await expect(page.getByText("7 Tage vorher und am Tag selbst")).toBeVisible();
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Erinnerungen" }).click();
+  await expect(page.getByRole("group", { name: "Vorschau der Benachrichtigung" }))
+    .toContainText(/Am \d+\. \S+ ist der Hochzeitstag von Nora Beispiel\./);
+  await page.getByRole("button", { name: /Nora Beispiel, Hochzeitstag/ }).click();
+  await expect(page.locator("pc-occasion-editor summary", { hasText: "Erinnerung" })).toBeVisible();
+  await page.getByRole("combobox", { name: "Anlass" }).selectOption("christmas");
+  await expect(page.locator("pc-occasion-editor")).toHaveCount(1);
+  await expect(page.locator("pc-occasion-editor summary", { hasText: "Erinnerung" })).toHaveCount(0);
+});
+
+for (const colorScheme of ["light", "dark"] as const)
+  for (const width of [320, 1280])
+    test(`Eigene Einstellungen ohne Barrieren, ${colorScheme}, ${width}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.setViewportSize({ width, height: 900 });
+      await simulatePush(page, 4);
+      await signIn(page, seed({ people: [
+        { name: "Friederike von Hohenstein-Rautenberg", inDays: 20, remind: 18, early: 7,
+          occasions: [{ kind: "custom", label: "Donaudampfschifffahrtsgesellschaftsjubiläum", inDays: 9, remind: "never" }] },
+      ] }));
+      const check = async () => {
+        const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+        expect.soft(violations.flatMap((v) => v.nodes.map((n) => v.id + ": " + n.target.join(" ")))).toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+      };
+      await page.getByRole("button", { name: "Erinnerungen" }).click();
+      const own = page.getByRole("group", { name: "Eigene Einstellungen" });
+      await expect(own.getByRole("button")).toHaveCount(2);
+      await check();
+      await own.getByRole("button").nth(1).click();
+      await unfold(page, "Erinnerung");
+      await check();
+    });

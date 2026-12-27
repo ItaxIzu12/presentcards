@@ -14,7 +14,7 @@ from django.test import Client, TestCase
 from django.utils.timezone import now
 
 from . import public_urls, views
-from .models import CardEvent, Device, EarlyNotice, EarlyReminder, HiddenHoliday, HolidayNotice, Invite, Notice, Occasion, OccasionNotice, Person, Relation, Signer
+from .models import CardEvent, Device, EarlyNotice, EarlyReminder, HiddenHoliday, HolidayNotice, Invite, LeadNotice, Notice, Occasion, OccasionLead, OccasionNotice, Person, Relation, ReminderChoice, Signer
 from .test_own_account import post, rows
 
 PASSWORD = "Victim-Unique-Long-Passphrase-61!"
@@ -62,6 +62,10 @@ class IsolationTests(TestCase):
         Relation.objects.create(person=self.person, kind="custom", label="Geheime Gruppe")
         early = EarlyReminder.objects.create(person=self.person, days=7)
         EarlyNotice.objects.create(device=self.device, early=early, year=t.year, kind="early", status="failed", due_at=t)
+        lead = OccasionLead.objects.create(occasion=self.occasion, days=7)
+        LeadNotice.objects.create(device=self.device, lead=lead, year=t.year, kind="early", status="failed", due_at=t)
+        for entry in (dict(person=self.person), dict(occasion=self.occasion)):
+            ReminderChoice.objects.create(hour=20, **entry)
         CardEvent.objects.create(person=self.person, year=t.year, kind="shared")
         HiddenHoliday.objects.create(owner=self.victim, kind="christmas")
         Invite.objects.create(digest="0" * 64, created_by=self.victim, expires=t + timedelta(days=1))
@@ -83,7 +87,7 @@ class IsolationTests(TestCase):
 
     def attacks(self):
         """Every operation, aimed at the victim's person and device: (data, status)."""
-        person = {"id": self.person.pk, "name": "X", "day": 1, "month": 1, "zone": "UTC", "theme": "onyx", "early": 3,
+        person = {"id": self.person.pk, "name": "X", "day": 1, "month": 1, "zone": "UTC", "theme": "onyx", "early": 3, "remind": "never",
                   "senders": [{"name": "X", "style": "caveat"}]}
         endpoint = {"endpoint": self.device.endpoint}
         forged = {"link": f"{self.person.pk}.{self.year}.{'0' * 64}"}
@@ -127,7 +131,7 @@ class IsolationTests(TestCase):
 
     def occasion_attacks(self, own=None):
         """Occasions aimed at the victim, also mixed with an own person."""
-        fields = dict(kind="wedding", day=1, month=1, senders=[dict(name="X", style="caveat")])
+        fields = dict(kind="wedding", day=1, month=1, early=3, remind="never", senders=[dict(name="X", style="caveat")])
         yield "delete", {"id": self.occasion.pk}
         yield "renew", {"id": self.occasion.pk}
         for person in filter(None, (self.person, own)):

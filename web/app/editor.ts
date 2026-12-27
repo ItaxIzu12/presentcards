@@ -11,6 +11,7 @@ import { draftOf, newOccasion } from "./occasion-editor";
 import { occasionTitle } from "./occasion-names";
 import { groupsOf, namesakes, relations, relationTitle, relationTopic, type RelationKind } from "./relations";
 import { Scene } from "./scene";
+import { ReminderChoice, choiceText } from "./reminder-choice";
 import { Senders } from "./senders";
 import { sendersReady } from "./signers";
 import type { Occasion, Person } from "./types";
@@ -20,13 +21,12 @@ import { birthdayTexts } from "../wishes";
 /** Name, birthday and time zone first; everything else on demand. */
 @Component({
   selector: "pc-editor",
-  imports: [FormsModule, Greeting, Library, Scene, Senders, ZoneField],
+  imports: [FormsModule, Greeting, Library, Scene, Senders, ZoneField, ReminderChoice],
   templateUrl: "editor.html",
 })
 export class Editor implements OnInit, AfterViewInit, OnDestroy {
   app = inject(APP);
   @Input({ required: true }) p!: Person;
-  earlyDays = [3, 7, 14]; // as in api/cards/early.py
   choices = choices;
   designName = designName;
   rotate = rotate;
@@ -184,7 +184,7 @@ export class Editor implements OnInit, AfterViewInit, OnDestroy {
     return designName(this.p.theme) + (this.p.rotation === "fixed" ? ", jedes Jahr" : ", danach jedes Jahr ein anderes");
   }
   reminderSummary() {
-    return this.p.early ? this.p.early + " Tage vorher und am Geburtstag" : "Am Geburtstag";
+    return choiceText(this.p, "am Geburtstag");
   }
 
   // A template replaces both text fields; the last draft can come back.

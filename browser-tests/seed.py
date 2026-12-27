@@ -17,7 +17,7 @@ from django.contrib.auth.models import User
 from django.utils.timezone import now
 from cards import senders
 from cards.calendar import occasion_token, occurrence, token
-from cards.models import Bucket, EarlyReminder, Occasion, Person, Relation
+from cards.models import Bucket, EarlyReminder, Occasion, OccasionLead, Person, Relation, ReminderChoice
 from cards.occasions import FIXED, KINDS, VOICE
 
 wanted = json.loads(sys.argv[1])
@@ -26,6 +26,13 @@ Bucket.objects.all().delete()
 password = "Erfundenes-Testpasswort-" + uuid.uuid4().hex[:8]
 make = User.objects.create_superuser if wanted.get("admin") else User.objects.create_user
 user = make("test-" + uuid.uuid4().hex[:10], password=password)
+
+
+def choose(item, **whose):
+    """Another hour, or "never"."""
+    if "remind" in item:
+        never = item["remind"] == "never"
+        ReminderChoice.objects.create(muted=never, hour=None if never else item["remind"], **whose)
 
 
 def occasion_for(item, **whose):
@@ -43,6 +50,9 @@ def occasion_for(item, **whose):
     current = occurrence(occasion, now())
     occasion.message_until = current[2] if current and any(text.values()) else None
     occasion.save()
+    choose(item, occasion=occasion)
+    if item.get("early"):
+        OccasionLead.objects.create(occasion=occasion, days=item["early"])
     return occasion_token(occasion, current[0]) if current else ""
 
 
@@ -62,6 +72,7 @@ for entry in wanted.get("people", []):
         person.message_until = expiry
     person.save()
     senders.store(person, signers)
+    choose(entry, person=person)
     if entry.get("relation"):
         Relation.objects.create(person=person, kind=entry["relation"], label=entry.get("relationLabel", ""))
     if entry.get("early"):
