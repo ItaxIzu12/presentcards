@@ -264,6 +264,8 @@ export class App {
       relationLabel: "",
       language: "de",
       formal: false,
+      plural: false,
+      we: false,
       message: "",
       senders: [],
     };
@@ -430,7 +432,7 @@ export class App {
   }
   /** The account is gone on the server: forget it on this device as well. */
   async accountDeleted() {
-    for (const key of ["push", "no-push", "hour", "mode"]) localStorage.removeItem(key);
+    for (const key of ["push", "no-push", "hour", "mode", "style"]) localStorage.removeItem(key);
     try {
       const reg = await navigator.serviceWorker?.getRegistration();
       await (await reg?.pushManager?.getSubscription())?.unsubscribe();

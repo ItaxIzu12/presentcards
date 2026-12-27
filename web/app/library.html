@@ -13,6 +13,14 @@
       </select></label
     >
   }
+  @if (hidden()) {
+    <p class="field-hint">
+      {{ everything ? "Alle Vorlagen." : "Nur Vorlagen, die zur Beziehung passen." }}
+      <button type="button" class="text-link" (click)="showAll(!everything)">
+        {{ everything ? "Nur passende zeigen" : "Alle zeigen" }}
+      </button>
+    </p>
+  }
   <div class="tones" aria-label="Stil" role="group">
     @for (group of wishes; track group.tone) {
       <button
@@ -50,7 +58,7 @@
   <div class="actions">
     <button
       type="button"
-      (click)="apply.emit(example)"
+      (click)="use()"
       [disabled]="
         p.headline === example.headline && p.message === example.message
       "

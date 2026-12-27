@@ -9,8 +9,9 @@ import { Senders } from "./senders";
 import { copySenders, finished, sendersReady } from "./signers";
 import { categories, kindOf, kinds, occasionDesigns, wordingOf, type Language, type OccasionKind, forCouple } from "./occasion-cards";
 import { addressed, namesSeveral, occasionTitle, openingText, severalSign, type Addressed } from "./occasion-names";
+import { fitting, startOf } from "./fitting";
 import { ReminderChoice, choiceText } from "./reminder-choice";
-import { savedAs } from "./relations";
+import { savedAs, type RelationKind } from "./relations";
 import { Scene } from "./scene";
 import type { Card, Occasion } from "./types";
 import { ZoneField } from "./zone-field";
@@ -65,11 +66,11 @@ export function draftOf({ person, zone, occasion: o }: Addressed): OccasionDraft
   };
 }
 /** A template in place of the current one, on the same subject where there is one. */
-function suggestion(d: OccasionDraft): Text {
+function suggestion(d: OccasionDraft, relation: RelationKind | "" = "", place: Place | null = templates.get(pair(d)) ?? null): Text {
   const set = textsFor(d.kind, d.language, d);
-  const place = templates.get(pair(d));
-  const { groups } = set.topics.find((t) => t.name === place?.topic) ?? set.topics[0];
-  const { texts } = groups.find((g) => g.tone === place?.tone) ?? groups[0];
+  const topics = fitting(set.topics, relation);
+  const { groups } = topics.find((t) => t.name === place?.topic) ?? topics[0];
+  const { texts } = groups.find((g) => g.tone === place?.tone) ?? groups[startOf(groups, relation)];
   return { ...(texts[place?.variant ?? 0] ?? texts[0]), closing: set.closings[0] };
 }
 
@@ -104,7 +105,10 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
         sender: this.d.we !== severalSign(this.d.senders),
         language: true,
       };
-    else this.suggestVoice();
+    else {
+      this.automatic = pair(this.d);
+      this.suggestVoice();
+    }
     this.opened = JSON.stringify(this.d);
     this.app.unsaved = () => JSON.stringify(this.d) !== this.opened;
     this.saved = this.d.id ? this.d.kind : null;
@@ -122,11 +126,16 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
   person() {
     return this.people().find((p) => p.id === this.d.person);
   }
+  relation() {
+    return this.person()?.relation ?? "";
+  }
+  /** The text Sealday put on a new card by itself. Nobody has chosen it yet. */
+  private automatic: string | null = null;
   /** The name follows the person. Changing it afterwards only concerns this card. */
   pickPerson(id: number) {
     this.d.person = id;
     this.d.recipient = this.person()?.name ?? "";
-    this.suggestVoice();
+    this.suggestVoice(true);
   }
   // Either a saved person or a recipient of its own, never both. What was
   // entered for the other choice waits here until the form closes.
@@ -144,7 +153,7 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
       if (recipient.trim() === this.person()?.name) d.recipient = "";
       d.person = null;
     }
-    this.suggestVoice();
+    this.suggestVoice(true);
   }
   kindsIn(category: string) {
     // What is switched off stays for the occasion that already has it.
@@ -208,14 +217,25 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
   /**
    * Suggests "du" or "ihr" from the name on the card, "ich" or "wir" from the
    * signatures. Only templates follow, without a question while someone types.
+   * For another person a new card also gets a text that fits the relation.
    */
-  suggestVoice() {
+  suggestVoice(another = false) {
     const d = this.d;
     const before = this.texts();
     this.adopt();
-    if (!this.chosen.address) d.plural = namesSeveral(d.recipient);
+    if (!this.chosen.address) {
+      const person = this.person();
+      d.plural = namesSeveral(d.recipient) || (!!person?.plural && d.recipient.trim() === person.name);
+    }
     if (!this.chosen.sender) d.we = severalSign(d.senders);
-    if (this.texts() !== before && (d.headline + d.message + d.closing).trim() && !this.ownText()) this.useSuggestion();
+    if (!(d.headline + d.message + d.closing).trim() || this.ownText()) return;
+    const fits = () =>
+      fitting(this.texts().topics, this.relation()).some((t) => t.groups.some((g) => g.texts.some((x) => pair(x) === pair(d))));
+    const untouched = pair(d) === this.automatic && pair(this.suggested()) !== this.automatic;
+    if (this.texts() !== before || untouched || (another && !d.id && !fits())) this.useSuggestion();
+  }
+  private suggested() {
+    return suggestion(this.d, this.relation(), pair(this.d) === this.automatic ? null : undefined);
   }
   /** A new card starts with the language and the form of address saved with the person. */
   private adopt() {
@@ -351,8 +371,12 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
     const { headline, message, closing } = this.d;
     // A subject this form has no texts for would be lost without a word.
     const topic = templates.get(pair(this.d))?.topic;
-    const keep = this.ownText() || (!!topic && !this.texts().topics.some((t) => t.name === topic));
-    Object.assign(this.d, suggestion(this.d));
+    const automatic = pair(this.d) === this.automatic;
+    const text = this.suggested();
+    const lost = !!topic && !automatic && !fitting(this.texts().topics, this.relation()).some((t) => t.name === topic);
+    const keep = this.ownText() || lost;
+    Object.assign(this.d, text);
+    if (automatic) this.automatic = pair(this.d);
     this.previous = keep ? { headline, message, closing } : null;
     this.question.set(null);
   }

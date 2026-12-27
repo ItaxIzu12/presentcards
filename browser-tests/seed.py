@@ -63,7 +63,8 @@ for entry in wanted.get("people", []):
                     zone=entry.get("zone", "Europe/Berlin"), theme=entry.get("theme", "bordeaux"),
                     headline=entry.get("headline", ""), message=entry.get("message", ""),
                     signature=entry.get("signature", ""),
-                    language=entry.get("language", "de"), formal=entry.get("formal", False))
+                    language=entry.get("language", "de"),
+                    **{name: entry.get(name, False) for name in VOICE})
     signers = senders.cleaned(entry["senders"]) if "senders" in entry else None
     if signers:
         person.signature = senders.summary(signers)

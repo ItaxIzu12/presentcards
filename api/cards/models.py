@@ -20,6 +20,8 @@ class Person(m.Model):
     # The voice of the card, see relations.py. Printed, so not private.
     language = m.CharField(max_length=2, default="de", db_default="de")
     formal = m.BooleanField(default=False, db_default=False)
+    plural = m.BooleanField(default=False, db_default=False)  # twins or a couple: "ihr" instead of "du"
+    we = m.BooleanField(default=False, db_default=False)  # from several senders: "wir" instead of "ich"
 
 
 class Relation(m.Model):

@@ -46,13 +46,13 @@ export class PublicCard {
     return {
       envelope: p.kind
         ? wordingOf(p.kind, p.language).envelope
-        : birthdayWords(p.language, p.formal).envelope,
-      open: english ? "Open your card" : p.formal ? "Ihre Karte öffnen" : "Deine Karte öffnen",
+        : birthdayWords(p.language, p).envelope,
+      open: english ? "Open your card" : p.formal ? "Ihre Karte öffnen" : p.plural ? "Eure Karte öffnen" : "Deine Karte öffnen",
       sent: english ? "Sent with Sealday." : "Mit Sealday verschickt.",
       about: !p.kind
         ? english
           ? "Sealday reminds people of the birthdays of those they care about, and turns them into a card like this one."
-          : `Sealday erinnert an die Geburtstage der Menschen, die ${p.formal ? "Ihnen" : "dir"} wichtig sind, und macht daraus eine Karte wie diese.`
+          : `Sealday erinnert an die Geburtstage der Menschen, die ${p.formal ? "Ihnen" : p.plural ? "euch" : "dir"} wichtig sind, und macht daraus eine Karte wie diese.`
         : english
           ? "Sealday reminds people of the days that matter to someone they care about, and turns them into a card like this one."
           : "Sealday erinnert an die Tage, die Menschen wichtig sind, und macht daraus eine Karte wie diese.",
@@ -64,6 +64,8 @@ export class PublicCard {
         : "Schön. Sealday ist gerade in einem kleinen, privaten Test. " +
           (p.formal
             ? "Sagen Sie der Person, die Ihnen die Karte geschickt hat, Bescheid, sie kann eine Einladung für Sie anfragen. Gespeichert wird dabei nur ein Zähler, nichts über Sie."
+            : p.plural
+              ? "Sagt der Person, die euch die Karte geschickt hat, Bescheid, sie kann eine Einladung für euch anfragen. Gespeichert wird dabei nur ein Zähler, nichts über euch."
             : "Sag der Person, die dir die Karte geschickt hat, Bescheid, sie kann eine Einladung für dich anfragen. Gespeichert wird dabei nur ein Zähler, nichts über dich."),
     };
   }

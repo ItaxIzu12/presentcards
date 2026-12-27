@@ -14,7 +14,7 @@ from pathlib import Path
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 PLURAL = "occasion-texts-plural.ts"
-SOURCES = ("wishes.ts", *sorted(path.name for path in WEB.glob("occasion-texts*.ts")))
+SOURCES = ("wishes.ts", "birthday-texts.ts", *sorted(path.name for path in WEB.glob("occasion-texts*.ts")))
 STRING = r'"((?:[^"\\]|\\.)*)"'
 PAIR = re.compile(r"\[\s*" + STRING + r"\s*,\s*" + STRING + r"\s*,?\s*\]")
 GROUP = re.compile(r"group\(\s*" + STRING)
@@ -60,7 +60,7 @@ def main() -> int:
             errors.append(f"Text kommt {count}-mal vor: {message[:60]}…")
 
     birthdays = (WEB / "wishes.ts").read_text(encoding="utf-8").split("export const occasions")[0]
-    others = text.replace(birthdays, "")
+    others = text.replace(birthdays, "").replace((WEB / "birthday-texts.ts").read_text(encoding="utf-8"), "")
     for word in ("Geburtstag", "Lebensjahr", "birthday"):
         for headline, message in PAIR.findall(others):
             if word.lower() in (headline + message).lower():

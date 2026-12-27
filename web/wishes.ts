@@ -699,13 +699,8 @@ const englishGroups: Group[] = [
     ],
   ),
 ];
-const formalTopics = [{ name: "Mit „Sie“", groups: formalGroups }];
-const englishTopics = [{ name: "Englisch", groups: englishGroups }];
-/** The same list every time, so an open library keeps its place. */
-export function birthdayTexts(language = "de", formal = false) {
-  return language === "en" ? englishTopics : formal ? formalTopics : birthdayTopics;
-}
-
+export const formalTopics = [{ name: "Mit „Sie“", groups: formalGroups }];
+export const englishTopics = [{ name: "Englisch", groups: englishGroups }];
 export const occasions: Occasion[] = [
   { name: "Geburtstag", groups: wishes },
   {

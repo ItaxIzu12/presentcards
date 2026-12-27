@@ -68,7 +68,8 @@ class RelationTests(Base, TestCase):
         for data in ({"relation": "enemy"}, {"relation": None}, {"relation": ["family"]}, {"relation": "custom"},
                      {"relation": "custom", "relationLabel": "  "}, {"relation": "custom", "relationLabel": "x" * 31},
                      {"relation": "custom", "relationLabel": 5}, {"relation": "custom", "relationLabel": "a\0b"},
-                     {"language": "fr"}, {"language": None}, {"formal": 1}, {"formal": "true"}):
+                     {"language": "fr"}, {"language": None}, {"formal": 1}, {"formal": "true"},
+                     {"plural": 1}, {"plural": None}, {"we": "true"}):
             with self.subTest(data=data):
                 self.save(400, **data)
         self.assertFalse(Person.objects.exists())
@@ -91,9 +92,22 @@ class RelationTests(Base, TestCase):
         self.assertEqual(set(shown), usual | {"language", "formal"})
         self.assertEqual((shown["language"], shown["formal"]), ("en", True))
 
+    def test_voice_is_kept_and_printed(self):
+        p = self.one(self.save(plural=True, we=True, **self.today))
+        self.assertEqual((p["plural"], p["we"], p["formal"]), (True, True, False))
+        shown = post(Client(), "/api/card", link=p["link"]).json()
+        self.assertEqual((shown["plural"], shown["we"]), (True, True))
+        self.assertNotIn("formal", shown)
+        # The previous version does not send them and must not reset them.
+        p = self.one(self.save(id=p["id"], message="Hallo", **self.today))
+        self.assertEqual((p["plural"], p["we"]), (True, True))
+        # Nor does a name decide: that is only a suggestion of the form.
+        tom = self.one(self.save(name="Lena & Tom"), "Lena & Tom")
+        self.assertEqual((tom["plural"], tom["we"]), (False, False))
+
     def test_links_survive(self):
         before = self.one(self.save())
-        after = self.one(self.save(id=before["id"], relation="family", language="en", formal=True))
+        after = self.one(self.save(id=before["id"], relation="family", language="en", formal=True, plural=True, we=True))
         self.assertEqual(before["link"], after["link"])
 
     def test_nobody_is_entered_twice(self):

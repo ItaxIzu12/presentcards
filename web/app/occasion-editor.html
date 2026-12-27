@@ -295,7 +295,7 @@
 
     <div class="writing">
       <h2>Glückwunsch</h2>
-      <pc-library [p]="d" [topics]="texts().topics" topicLabel="Thema" (apply)="apply($event)"></pc-library>
+      <pc-library [p]="d" [topics]="texts().topics" topicLabel="Thema" [relation]="relation()" (apply)="apply($event)"></pc-library>
       @if (previous) {
         <button class="light undo" type="button" (click)="undo()">Vorigen Text wiederherstellen</button>
       }

@@ -44,7 +44,7 @@ class NoticeLifecycleMigrationTests(TransactionTestCase):
         self.migrate("0008_notice_lifecycle")
         self.assertEqual(list(Notice.objects.order_by("device_id").values_list("status", "attempts", "delivered")),
                          [("delivered", 1, T), ("retry", 2, None), ("failed", 1, None)])
-        kept = Person.objects.defer("signature", "language", "formal").get()  # later columns
+        kept = Person.objects.only("message", "salt").get()  # without any later column
         self.assertEqual((kept.message, Device.objects.count()), ("Hallo", 3))
         self.assertEqual(token(kept, 2027), link)
         # The worker of today needs the tables of today.

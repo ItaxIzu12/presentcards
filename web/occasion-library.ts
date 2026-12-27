@@ -27,22 +27,21 @@ const written: Partial<Record<Language, Partial<Record<Form, Sets>>>> = {
 // it is offered for both. Between two people in love there is only one.
 const alone = /\b(ich|mir|mich|mein(e[mnrs]?)?|I|me|my|mine|myself)\b/i;
 const intimate = ["Partnerschaft", "Romantisch", "For your partner", "Romantic"];
+/** The groups without a single sender. What is left of a group can be empty. */
+export const impersonal = (topics: Topic[]): Topic[] =>
+  topics.map((t) => ({
+    name: t.name,
+    groups: t.groups
+      .filter((g) => !intimate.includes(g.tone))
+      .map((g) => ({ tone: g.tone, texts: g.texts.filter((x) => !alone.test(x.headline + " " + x.message)) })),
+  }));
 const shareable = (kind: OccasionKind, topics: Topic[]): Topic[] =>
-  kind === "anniversary"
-    ? []
-    : topics
-        .filter((t) => t.name !== "Valentinstag")
-        .map((t) => ({
-          name: t.name,
-          groups: t.groups
-            .filter((g) => !intimate.includes(g.tone))
-            .map((g) => ({ tone: g.tone, texts: g.texts.filter((x) => !alone.test(x.headline + " " + x.message)) })),
-        }));
+  kind === "anniversary" ? [] : impersonal(topics.filter((t) => t.name !== "Valentinstag"));
 
 /** The texts written for several senders first, then what fits them as well. */
-function joined(kind: OccasionKind, own: TextSet, single: TextSet): TextSet {
-  const topics = own.topics.map((t) => ({ name: t.name, groups: t.groups.map((g) => ({ ...g })) }));
-  for (const { name, groups } of shareable(kind, single.topics)) {
+export function merged(own: Topic[], more: Topic[]): Topic[] {
+  const topics = own.map((t) => ({ name: t.name, groups: t.groups.map((g) => ({ ...g })) }));
+  for (const { name, groups } of more) {
     let topic = topics.find((t) => t.name === name);
     if (!topic) topics.push((topic = { name, groups: [] }));
     for (const { tone, texts } of groups) {
@@ -51,8 +50,12 @@ function joined(kind: OccasionKind, own: TextSet, single: TextSet): TextSet {
       else if (texts.length > 1) topic.groups.push({ tone, texts });
     }
   }
-  return { topics: topics.filter((t) => t.groups.length), closings: own.closings };
+  return topics.filter((t) => t.groups.length);
 }
+const joined = (kind: OccasionKind, own: TextSet, single: TextSet): TextSet => ({
+  topics: merged(own.topics, shareable(kind, single.topics)),
+  closings: own.closings,
+});
 
 const library = new Map<string, TextSet>();
 for (const language of ["de", "en", "zh"] as const)

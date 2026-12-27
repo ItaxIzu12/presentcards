@@ -105,9 +105,10 @@ Umgesetzt am 27.12.2026 in `api/cards/relations.py` und `web/app/relations.ts`. 
 
 - **Beziehung:** Familie, Partner oder Partnerin, Freunde, Arbeitskollegen, Bekannte oder eine eigene Bezeichnung mit höchstens 30 Zeichen. Sie filtert Übersicht und Kalender, die Suche findet sie, und die Textvorlagen beginnen mit dem passenden Thema. Es gibt keine Rangfolge, keine Punkte und keine Auswertung.
 - **Eigene Bezeichnungen** gibt es je Konto nur in einer Schreibweise. Wer „familie“ eintippt, bekommt „Familie“.
-- **Sprache und Anrede** gelten für die Geburtstagskarte (Deutsch oder Englisch, „du“ oder „Sie“) und als Vorauswahl für neue Anlasskarten. Vorhandene Anlasskarten und selbst geschriebene Texte ändern sich nie.
-- **Speicherung:** Sprache und Anrede sind Spalten von `Person`, denn sie stehen auf der Karte. Die Beziehung hat eine eigene Tabelle, die die Datenbankrolle des Kartendienstes nicht lesen darf. Alles gehört zum Export und verschwindet mit der Person.
-- **Öffentliche Antwort:** `language` und `formal` nur, wenn sie von Deutsch mit „du“ abweichen. Karten ohne Angabe antworten wie bisher.
+- **Sprache und Anrede** gelten für die Geburtstagskarte (Deutsch oder Englisch, „du“, „ihr“ oder „Sie“) und als Vorauswahl für neue Anlasskarten. Vorhandene Anlasskarten und selbst geschriebene Texte ändern sich nie.
+- **Wer schreibt:** „ich“ oder „wir“, vorgeschlagen nach den Unterschriften, gilt nur für die Geburtstagskarte. Es bleibt bestehen, wenn Text und Unterschriften nach dem Geburtstag gelöscht werden.
+- **Speicherung:** Sprache, Anrede (`formal`, `plural`) und `we` sind Spalten von `Person`, denn sie stehen auf der Karte. Die Beziehung hat eine eigene Tabelle, die die Datenbankrolle des Kartendienstes nicht lesen darf. Alles gehört zum Export und verschwindet mit der Person.
+- **Öffentliche Antwort:** `language`, `formal`, `plural` und `we` nur, wenn sie von Deutsch mit „ich“ und „du“ abweichen. Karten ohne Angabe antworten wie bisher.
 - **Keine Doppelten:** Gleicher Name (ohne Groß- und Kleinschreibung) am selben Tag wird mit 409 abgelehnt. Bei gleichem Namen und anderem Tag erscheint nur ein Hinweis. Schon vorhandene Doppelte bleiben bearbeitbar. Wer bei einem Anlass den Namen einer gespeicherten Person eintippt, bekommt diese angeboten.
 - **Anlässe bei der Person:** Das Formular listet sie auf und führt nach dem Speichern dorthin zurück.
 - **Bewusst nicht dabei:** Chinesisch für Geburtstagskarten (keine geprüften Texte), weitere Erinnerungsarten je Person. Dafür gibt es den Vorlauf.
