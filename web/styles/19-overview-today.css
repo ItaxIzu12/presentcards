@@ -64,3 +64,8 @@
     flex-basis: auto;
   }
 }
+
+/* The reminders page lists what differs, in the same rows. */
+.own-reminders li + li {
+  border-top: 1px solid var(--line);
+}

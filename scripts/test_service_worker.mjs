@@ -135,6 +135,16 @@ test("a reminder ahead of the birthday names the date, never today", async () =>
   assert.deepEqual([tag, data], ["sealday-3-2027-early", "3"]);
 });
 
+test("a reminder ahead of an occasion names the date and opens its card", async () => {
+  const early = async (extra) => (await push(payload({ k: "early", e: "2027-06-20", o: "5", ...extra }))).shown[0];
+  const named = await early({ name: "Lena", w: "wedding" });
+  assert.deepEqual([named.title, named.body], ["Hochzeitstag", "Am 20. Juni ist der Hochzeitstag von Lena."]);
+  assert.equal((await early({ name: "Lena", w: "custom", l: "Umzug" })).body, "Am 20. Juni bei Lena: Umzug");
+  const { title, body, tag, data } = await early({});
+  assert.deepEqual([title, body], ["Sealday", "Am 20. Juni ist ein Anlass aus deiner Liste."]);
+  assert.deepEqual([tag, data], ["sealday-o5-2027-early", "o5"]);
+});
+
 test("the app learns which payloads this version understands", () => {
   const handlers = {};
   vm.runInNewContext(source, { self: { addEventListener: (n, h) => (handlers[n] = h) } });
@@ -143,7 +153,7 @@ test("the app learns which payloads this version understands", () => {
   handlers.message({ data: "version", ports });
   handlers.message({ data: "other", ports });
   handlers.message({ data: "version", ports: [] });
-  assert.deepEqual(answers, [3]);
+  assert.deepEqual(answers, [4]);
 });
 
 test("payloads of older servers still work", async () => {

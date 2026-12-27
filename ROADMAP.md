@@ -74,6 +74,8 @@ Umgesetzt am 23.12.2026 auf Wunsch des Betreibers. Regeln, Aufbau und Rückweg: 
 
 **Kulturelle Feiertage:** Umgesetzt am 26.12.2026: Valentinstag, chinesisches Neujahr und „Meine Feiertage & Traditionen“. Offen: Prüfung der chinesischen Texte durch Muttersprachler, danach weitere Feiertage ([ANLAESSE.md](ANLAESSE.md), Abschnitt „Anlassregister“).
 
+**Eigene Erinnerungen:** Umgesetzt am 27.12.2026: Uhrzeit und stiller Tag je Person und persönlichem Anlass, Vorlauf auch für Anlässe ([ERINNERUNGEN.md](ERINNERUNGEN.md)).
+
 **Absender:** Umgesetzt am 24.12.2026: bis zu sechs Absender je Karte, drei Handschriften oder selbst gezeichnet. Gemeinsames Unterschreiben über Einladungslinks ist vorbereitet, aber nicht umgesetzt ([ARCHITEKTUR.md](ARCHITEKTUR.md), Abschnitt 9). Nach einem Rückweg zeigt der vorige Stand nur die Namen. Gezeichnete Unterschriften abgelaufener Karten löscht erst wieder der neue Stand.
 
 ## Stufe 5: Größerer Nutzerkreis

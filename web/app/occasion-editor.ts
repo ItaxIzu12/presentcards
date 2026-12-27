@@ -9,6 +9,7 @@ import { Senders } from "./senders";
 import { copySenders, finished, sendersReady } from "./signers";
 import { categories, kindOf, kinds, occasionDesigns, wordingOf, type Language, type OccasionKind, forCouple } from "./occasion-cards";
 import { addressed, namesSeveral, occasionTitle, openingText, severalSign, type Addressed } from "./occasion-names";
+import { ReminderChoice, choiceText } from "./reminder-choice";
 import { savedAs } from "./relations";
 import { Scene } from "./scene";
 import type { Card, Occasion } from "./types";
@@ -19,7 +20,7 @@ type Address = "one" | "several" | "formal";
 type Text = { headline: string; message: string; closing: string };
 export type OccasionDraft = Pick<
   Occasion,
-  "kind" | "label" | "day" | "month" | "region" | "recipient" | "theme" | "language" | "plural" | "formal" | "we" | "headline" | "message" | "closing" | "senders"
+  "kind" | "label" | "day" | "month" | "region" | "recipient" | "theme" | "language" | "plural" | "formal" | "we" | "headline" | "message" | "closing" | "senders" | "early" | "remind"
 > & {
   id?: number;
   person: number | null; // null: a recipient of its own, with this name and time zone
@@ -49,7 +50,7 @@ export function newOccasion(kind: OccasionKind, person: number | null, zone: str
     year: kindOf(kind).dates === "once" ? new Date().getFullYear() : null,
     region: kind === "fathersday" ? "de" : "", recipient: "", language: "de",
     plural: false, formal: false, we: false,
-    theme: kindOf(kind).designs[0], headline: "", message: "", closing: "", senders: [],
+    theme: kindOf(kind).designs[0], headline: "", message: "", closing: "", senders: [], early: 0, remind: "usual",
   };
   return Object.assign(d, suggestion(d));
 }
@@ -58,7 +59,7 @@ export function draftOf({ person, zone, occasion: o }: Addressed): OccasionDraft
     id: o.id, person: person?.id ?? null, zone, kind: o.kind, label: o.label, day: o.day, month: o.month,
     year: o.once ? o.year : null, region: o.region, recipient: o.recipient, theme: o.theme,
     language: o.language, plural: o.plural, formal: o.formal, we: o.we, headline: o.headline, message: o.message, closing: o.closing,
-    senders: copySenders(o.senders),
+    senders: copySenders(o.senders), early: o.early, remind: o.remind,
     // After an event that is over, a new date makes it a new card.
     ...(o.past ? {} : { occurrence: o.year }),
   };
@@ -75,7 +76,7 @@ function suggestion(d: OccasionDraft): Text {
 /** Adding or editing an occasion: who, what, when, and the card for it. */
 @Component({
   selector: "pc-occasion-editor",
-  imports: [FormsModule, NgTemplateOutlet, Greeting, Library, Scene, Senders, ZoneField],
+  imports: [FormsModule, NgTemplateOutlet, Greeting, Library, ReminderChoice, Scene, Senders, ZoneField],
   templateUrl: "occasion-editor.html",
 })
 export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
@@ -326,6 +327,9 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
     this.chosen.language = true;
     this.d.language = language;
     this.follow(before);
+  }
+  reminderSummary() {
+    return choiceText(this.d, "am Tag selbst");
   }
   labelled() {
     return this.d.kind === "custom" || this.d.kind === "milestone";

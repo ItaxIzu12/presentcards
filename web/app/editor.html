@@ -258,22 +258,7 @@
         <summary>
           <span><b>Erinnerung</b><small>{{ reminderSummary() }}</small></span>
         </summary>
-        <label
-          >Vorher erinnern<select
-            name="early"
-            aria-describedby="early-hint"
-            [(ngModel)]="p.early"
-          >
-            <option [ngValue]="0">Nein</option>
-            @for (days of earlyDays; track days) {
-              <option [ngValue]="days">{{ days }} Tage vorher</option>
-            }
-          </select></label
-        >
-        <p class="field-hint" id="early-hint">
-          Zum Beispiel, um ein Geschenk zu besorgen. Am Geburtstag erinnert Sealday
-          dich trotzdem. Die Uhrzeit stellst du unter „Erinnerungen“ ein.
-        </p>
+        <pc-reminder-choice [p]="p" dayLabel="Am Geburtstag"></pc-reminder-choice>
       </details>
     </div>
   </div>

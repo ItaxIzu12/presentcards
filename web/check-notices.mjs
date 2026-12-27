@@ -54,6 +54,11 @@ function shown(data) {
 const cases = [
   {},
   { date: "2027-03-15" },
+  ...kinds.filter(({ dates }) => !["fixed", "movable", "lunar"].includes(dates))
+    .map(({ id }) => ({
+      date: "2027-03-15",
+      occasion: { kind: id, label: id === "custom" || id === "milestone" ? "Umzug nach Wien" : "" },
+    })),
   ...kinds.map(({ id }) => ({
     occasion: { kind: id, label: id === "custom" || id === "milestone" ? "Umzug nach Wien" : "" },
   })),

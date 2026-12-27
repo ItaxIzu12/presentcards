@@ -22,6 +22,8 @@ export const DRAWING = (() => {
 })();
 
 type WantedOccasion = {
+  early?: 3 | 7 | 14;
+  remind?: number | "never";
   kind: string;
   label?: string;
   inDays?: number;
@@ -51,6 +53,7 @@ type Wanted = {
     signature?: string;
     senders?: Sender[];
     early?: 3 | 7 | 14;
+    remind?: number | "never";
     relation?: string;
     relationLabel?: string;
     language?: "de" | "en";

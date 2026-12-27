@@ -16,8 +16,8 @@ from django.views.decorators.http import require_GET, require_POST
 
 from .accounts import end_sessions, erase
 from .limit import confirm_exceeded
-from . import relations, senders, traditions
-from .models import CardEvent, Device, EarlyNotice, EarlyReminder, HolidayNotice, Notice, Occasion, OccasionNotice, Person
+from . import choices, relations, senders, traditions
+from .models import CardEvent, Device, EarlyNotice, EarlyReminder, HolidayNotice, LeadNotice, Notice, Occasion, OccasionLead, OccasionNotice, Person
 
 
 def problem(text, status=400):
@@ -45,13 +45,17 @@ def export(request):
 
     for n in Notice.objects.filter(person__owner=user).order_by("year", "pk"):
         reminders.setdefault(n.person_id, []).append(reminder(n))
-    for o in Occasion.of(user).prefetch_related("signers").order_by("month", "day", "pk"):
+    leads = {e.occasion_id: dict(
+        days=e.days, reminders=[reminder(n) for n in LeadNotice.objects.filter(lead=e).order_by("year", "pk")])
+        for e in OccasionLead.objects.filter(occasion__in=Occasion.of(user))}
+    for o in Occasion.of(user).select_related("choice").prefetch_related("signers").order_by("month", "day", "pk"):
         # Without a person the time zone is the occasion's own.
         occasions.setdefault(o.person_id, []).append(dict(
             **({} if o.person_id else dict(zone=o.own_zone)),
             id=o.pk, kind=o.kind, label=o.label, day=o.day, month=o.month, year=o.year, region=o.region,
             recipient=o.recipient, theme=o.theme, language=o.language, plural=o.plural, formal=o.formal, we=o.we, headline=o.headline,
             message=o.message, closing=o.closing, signature=o.signature, senders=senders.rows(o), messageUntil=o.message_until,
+            early=leads.get(o.pk), remind=choices.show(o),
             reminders=[reminder(n) for n in OccasionNotice.objects.filter(occasion=o).order_by("year", "pk")]))
     for e in EarlyReminder.objects.filter(person__owner=user):
         ahead[e.person_id] = dict(
@@ -66,8 +70,8 @@ def export(request):
             rotation=p.rotation, rotationStart=p.rotation_start, headline=p.headline,
             message=p.message, signature=p.signature, senders=senders.rows(p), messageUntil=p.message_until,
             reminders=reminders.get(p.pk, []), cardEvents=events.get(p.pk, []),
-            occasions=occasions.get(p.pk, []), early=ahead.get(p.pk), **relations.show(p),
-        ) for p in Person.objects.filter(owner=user).select_related("relation").prefetch_related("signers").order_by("month", "day", "name", "pk")],
+            occasions=occasions.get(p.pk, []), early=ahead.get(p.pk), remind=choices.show(p), **relations.show(p),
+        ) for p in Person.objects.filter(owner=user).select_related("relation", "choice").prefetch_related("signers").order_by("month", "day", "name", "pk")],
         occasions=occasions.get(None, []),
         hiddenHolidays=traditions.hidden(user),
         devices=[dict(

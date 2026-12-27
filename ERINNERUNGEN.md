@@ -29,7 +29,7 @@ Gefundene Fehler, die noch nicht aufgefallen waren:
 
 ## Lebenszyklus einer Erinnerung
 
-Pro Gerät, Geburtstag (Person und Jahr) und Art (`local` = deine Uhrzeit, `recipient` = Ortszeit der Person) gibt es höchstens eine Zeile in `cards_notice`. Für weitere Anlässe gilt dasselbe in `cards_occasionnotice`, für den Vorlauf (Art `early`) in `cards_earlynotice`. Für Feiertage gibt es höchstens eine Zeile je Gerät, Feiertag und Jahr in `cards_holidaynotice`, egal wie viele Karten dazugehören (Abschnitt „Feiertage“).
+Pro Gerät, Geburtstag (Person und Jahr) und Art (`local` = deine Uhrzeit, `recipient` = Ortszeit der Person) gibt es höchstens eine Zeile in `cards_notice`. Für weitere Anlässe gilt dasselbe in `cards_occasionnotice`, für den Vorlauf (Art `early`) in `cards_earlynotice` bei Geburtstagen und `cards_leadnotice` bei persönlichen Anlässen. Für Feiertage gibt es höchstens eine Zeile je Gerät, Feiertag und Jahr in `cards_holidaynotice`, egal wie viele Karten dazugehören (Abschnitt „Feiertage“).
 
 | Status | Bedeutung | Anzeige |
 |---|---|---|
@@ -62,7 +62,9 @@ Zusätzlich kann `received` gesetzt sein: Der Service Worker des Geräts hat bes
 - **Neue Arten von Anlässen:** Einmalige Anlässe werden nur in ihrem Jahr erinnert, Muttertag und Vatertag am berechneten Datum. Erinnert wird immer am Tag selbst, auch wenn der Kartenlink länger gilt. An Feiertage wird je Gerät nur einmal erinnert, siehe „Feiertage“. Öffentliche Feiertage nennt die Nachricht auch ohne Namen, die Bezeichnung eigener Anlässe nur mit. Ein Tipp öffnet die Karte (`/#occasion/<id>`) oder bei Feiertagen alle Karten dazu (`/#occasions/<feiertag>`).
 - **Weihnachten:** Erinnert wird am 25. Dezember, an Heiligabend am 24. Eine Karte zu Weihnachten, an die schon am 24. erinnert wurde, meldet sich am 25. nicht noch einmal.
 - **Silvester und Jahreswechsel:** Die Erinnerung kommt zur gewählten Uhrzeit am 31. Dezember und bleibt bis 01:00 Uhr am Neujahrstag (Zeitzone des Empfängers) beim Push-Dienst. So kann ein Gerät sie noch bekommen, das erst nach Mitternacht wieder eingeschaltet wird. Um Mitternacht entsteht keine weitere Erinnerung. Der Text sagt nicht „heute“, weil er nach dem Jahreswechsel ankommen kann. Für vorhandene Neujahrskarten kommt weiterhin am 1. Januar eine eigene. Service Worker, die Silvester oder Heiligabend noch nicht kennen, zeigen „Heute ist ein Anlass aus deiner Liste.“
-- **Vorlauf:** Ist bei einer Person „Vorher erinnern“ gewählt, kommt 3, 7 oder 14 Tage vor dem Geburtstag eine zusätzliche Erinnerung, immer zur Uhrzeit und in der Zeitzone des Geräts. Der Text nennt das Datum statt „heute“. Neu angelegt wird sie nur bis 24 Stunden nach der geplanten Zeit, sonst käme sie beim späten Einschalten sofort. Wiederholungen und die Aufbewahrung beim Push-Dienst reichen bis zum Beginn des Geburtstags. Bei einem längeren Ausfall entfällt sie ohne Eintrag unter „Nicht erinnert“. Gesendet wird nur an Geräte mit Service Worker ab Version 3. `Topic` ist `sealdaye<id>`, der Tag endet auf `-early`.
+- **Eigene Einstellungen je Eintrag:** Bei jeder Person und jedem persönlichen Anlass lässt sich unter „Erinnerung“ eine andere Uhrzeit wählen oder der Tag selbst stumm schalten (`choices.py`, Tabelle `cards_reminderchoice`). Ohne Auswahl gibt es keine Zeile, und es gilt die Uhrzeit des Geräts. Die Auswahl gehört zum Eintrag und zählt auf allen Geräten. Sie ersetzt nur die Stunde: Modus, Zeitzone, Nachholen und die Regel für Karten, die vorher enden, bleiben. Die zweite Erinnerung um 8 Uhr bei der Person bleibt ebenfalls. Offene Erinnerungen ziehen auf allen Geräten sofort mit, schon übergebene kommen nicht noch einmal. Ein stiller Tag lässt „Vorher erinnern“ bestehen und zählt nicht als „Nicht erinnert“. Die Erinnerungsseite listet alle Abweichungen.
+- **Feiertage:** haben keine eigenen Einstellungen je Karte, weil sich alle Karten eine Erinnerung teilen.
+- **Vorlauf:** Ist bei einer Person oder einem persönlichen Anlass „Vorher erinnern“ gewählt, kommt 3, 7 oder 14 Tage vor dem Tag eine zusätzliche Erinnerung, immer in der Zeitzone des Geräts und zur eigenen Uhrzeit des Eintrags, sonst zu der des Geräts. Für Anlässe braucht das Gerät Service Worker Version 4, `Topic` ist dort `sealdayl<id>`. Der Text nennt das Datum statt „heute“. Neu angelegt wird sie nur bis 24 Stunden nach der geplanten Zeit, sonst käme sie beim späten Einschalten sofort. Wiederholungen und die Aufbewahrung beim Push-Dienst reichen bis zum Beginn des Geburtstags. Bei einem längeren Ausfall entfällt sie ohne Eintrag unter „Nicht erinnert“. Gesendet wird nur an Geräte mit Service Worker ab Version 3. `Topic` ist `sealdaye<id>`, der Tag endet auf `-early`.
 - **Kartenregeln unverändert:** Karte gültig von 00:00 des Geburtstags bis 00:01 des Folgetags in der Zone der Person, eigener Link pro Jahr, abgelaufene Karten bleiben gesperrt.
 
 ## Feiertage: eine Erinnerung für alle Karten
@@ -90,6 +92,7 @@ Erinnerungen schaltest du je Gerät einmal ein. Es gibt keinen gespeicherten Pla
 | Neues Datum | eigene Erinnerung am neuen Tag. Was für das alte Datum verschickt war, wird beiseitegelegt (`local@0315`) und gilt wieder, falls das Datum zurückgeändert wird |
 | Name, Text, Motiv, Zeitzone | keine Wiederholung |
 | Löschen, „Vorher erinnern“ auf Nein | keine Erinnerung mehr |
+| Eigene Uhrzeit oder „Nicht erinnern“ bei einem Eintrag | gilt auf allen Geräten, nur für noch nicht verschickte Erinnerungen |
 | Neue Uhrzeit oder neuer Modus | nur für noch nicht verschickte Erinnerungen |
 | Aus- und wieder einschalten | nötig ist es nie. Was zur gewählten Uhrzeit schon vorbei war, wird nicht noch einmal verschickt (Status `passed`). „Heute erneut erinnern“ schickt es auf Wunsch, und eine spätere Uhrzeit am selben Tag zählt |
 
@@ -97,7 +100,7 @@ Die Erinnerungsseite liest den Stand jede Minute und beim Zurückkehren in die A
 
 **Bis zum 25.12.2026 falsch:** Ein hin und zurück geändertes Datum und das Aus- und Einschalten verschickten dieselbe Erinnerung noch einmal. Ein abgelehntes Speichern löschte den Versandverlauf. Antwortete der Service Worker beim Speichern der Einstellungen nicht rechtzeitig, verlor das Gerät seine Versionsangabe und bekam bis zum nächsten Öffnen der App keine Anlässe und keinen Vorlauf mehr. „Nächste Erinnerung“ blieb auf dem Stand vom Öffnen der Seite.
 
-**Grenzen:** Eine Person lässt sich nicht einzeln stummschalten, nur der Vorlauf ist je Person wählbar. Wer den Vorlauf am Tag seiner Erinnerung ausschaltet und wieder einschaltet oder eine Person löscht und neu anlegt, bekommt eine neue Erinnerung.
+**Grenzen:** Feiertage lassen sich nicht einzeln stummschalten und haben keinen Vorlauf. Uhrzeiten gibt es nur in vollen Stunden. Auf Reisen gilt die neue Zeitzone erst, wenn Sealday dort einmal geöffnet war. Nach einem Rückweg auf den vorigen Stand gelten eigene Uhrzeiten und stille Tage nicht, und Anlässe haben keinen Vorlauf; die Auswahl bleibt gespeichert. Wer den Vorlauf am Tag seiner Erinnerung ausschaltet und wieder einschaltet oder eine Person löscht und neu anlegt, bekommt eine neue Erinnerung.
 
 ## Diagnose
 
@@ -191,6 +194,7 @@ Quellen: [Apple, Sending web push notifications](https://developer.apple.com/doc
 | Heiligabend, Weihnachten und Silvester: alle IANA-Zeitzonen, vorhandene Neujahrskarten, Jahreswechsel, 00:59:59 und 01:00:00 Uhr, Nachholen, Textlöschung | `test_holidays.py` |
 | Neue, geänderte und gelöschte Einträge, Uhrzeit, Aus- und Einschalten: ohne Doppelung, ohne neue Anmeldung | `test_plan_updates.py` |
 | Eine Erinnerung je Gerät, Feiertag und Jahr: zehn Karten, zehnmal öffnen, Neustart, parallele Worker, Wiederholung, Nachholen, Zeitzonen, Übergang vom vorigen Stand | `test_holiday_reminders.py` |
+| Eigene Uhrzeit, stiller Tag, Vorlauf vor Anlässen | `test_choices.py`, `reminders.spec.ts` |
 | Vorlauf: Versand, Texte, alte Service Worker, Jahreswechsel, Schaltjahr, Zeitzonen, spätes Einschalten, Ausfall | `test_early.py`, `test_service_worker.mjs` |
 | Keine Personendaten im Protokoll | `test_logs_hold_no_personal_data` |
 

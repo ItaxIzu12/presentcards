@@ -149,6 +149,60 @@ class EarlyReminder(m.Model):
         return self.person.month
 
 
+class OccasionLead(m.Model):
+    """The same for a personal occasion. Not for holidays: many cards share one.
+
+    A table of its own, as a previous release expects a person in EarlyReminder.
+    """
+    occasion = m.OneToOneField(Occasion, on_delete=m.CASCADE, related_name="early")
+    days = m.PositiveSmallIntegerField()
+
+    @property
+    def person_id(self):
+        return self.occasion.person_id
+
+    @property
+    def zone(self):
+        return self.occasion.zone
+
+    @property
+    def owner_id(self):
+        return self.occasion.owner_id
+
+    @property
+    def kind(self):
+        return self.occasion.kind
+
+    @property
+    def day(self):
+        return self.occasion.day
+
+    @property
+    def month(self):
+        return self.occasion.month
+
+    @property
+    def year(self):
+        return self.occasion.year
+
+
+class ReminderChoice(m.Model):
+    """How one birthday or personal occasion differs from the usual reminder.
+
+    No row means: like everything else, at the hour of the device. It counts
+    on all devices of the account. See choices.py.
+    """
+    person = m.OneToOneField(Person, null=True, on_delete=m.CASCADE, related_name="choice")
+    occasion = m.OneToOneField(Occasion, null=True, on_delete=m.CASCADE, related_name="choice")
+    hour = m.PositiveSmallIntegerField(null=True)  # instead of the hour of the device
+    muted = m.BooleanField(default=False, db_default=False)  # nothing on the day itself
+
+    class Meta:
+        constraints = [m.CheckConstraint(
+            name="cards_choice_one_subject",
+            condition=m.Q(person__isnull=False, occasion=None) | m.Q(person=None, occasion__isnull=False))]
+
+
 class Reminder(m.Model):
     """One reminder for one device, yearly date and kind.
 
@@ -215,6 +269,15 @@ class EarlyNotice(Reminder):
     class Meta:
         unique_together = ("device", "early", "year", "kind")
         indexes = [m.Index(fields=["status"], name="cards_earlynotice_status")]
+
+
+class LeadNotice(Reminder):
+    """A reminder ahead of a personal occasion."""
+    lead = m.ForeignKey(OccasionLead, on_delete=m.CASCADE)
+
+    class Meta:
+        unique_together = ("device", "lead", "year", "kind")
+        indexes = [m.Index(fields=["status"], name="cards_leadnotice_status")]
 
 
 class WorkerState(m.Model):

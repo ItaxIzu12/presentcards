@@ -11,7 +11,7 @@ from django.test import Client, TestCase
 from django.utils.timezone import now
 
 from .calendar import occurrence, token
-from .models import Bucket, CardEvent, Device, EarlyNotice, EarlyReminder, HolidayNotice, Invite, Notice, Occasion, OccasionNotice, Person, Relation, ThemeTotal
+from .models import Bucket, CardEvent, Device, EarlyNotice, EarlyReminder, HolidayNotice, Invite, LeadNotice, Notice, Occasion, OccasionLead, OccasionNotice, Person, Relation, ReminderChoice, ThemeTotal
 
 ADMIN_PASSWORD = "Owner-Only-Long-Passphrase-37!"
 PASSWORD = "Friend-Unique-Long-Passphrase-92!"
@@ -59,6 +59,11 @@ class OwnAccountTests(TestCase):
         early = EarlyReminder.objects.create(person=person, days=7)
         EarlyNotice.objects.create(device=device, early=early, year=today.year, kind="early",
                                    status="delivered", delivered=today)
+        lead = OccasionLead.objects.create(occasion=occasion, days=3)
+        LeadNotice.objects.create(device=device, lead=lead, year=today.year, kind="early",
+                                  status="delivered", delivered=today)
+        ReminderChoice.objects.create(person=person, hour=18)
+        ReminderChoice.objects.create(occasion=occasion, muted=True)
         HolidayNotice.objects.create(device=device, holiday="christmas", year=today.year, kind="holiday",
                                      status="delivered", delivered=today)
         CardEvent.objects.create(person=person, year=today.year, kind="shared")
@@ -142,6 +147,8 @@ class OwnAccountTests(TestCase):
             (Notice, exported["reminders"][0], {"id", "person", "lease_until"}),
             (EarlyReminder, exported["early"], {"id", "person"}),
             (EarlyNotice, exported["early"]["reminders"][0], {"id", "early", "lease_until"}),
+            (OccasionLead, exported["occasions"][0]["early"], {"id", "occasion"}),
+            (LeadNotice, exported["occasions"][0]["early"]["reminders"][0], {"id", "lead", "lease_until"}),
             (HolidayNotice, device["holidayReminders"][0], {"id", "device", "lease_until"}),
             (CardEvent, exported["cardEvents"][0], {"id", "person"}),
         ):
@@ -150,6 +157,7 @@ class OwnAccountTests(TestCase):
                      "message_until": "messageUntil"}
             fields = {names.get(f.name, f.name) for f in model._meta.fields if f.name not in left_out}
             self.assertEqual(fields - set(keys), set(), model.__name__)
+        self.assertEqual((exported["remind"], exported["occasions"][0]["remind"]), (18, "never"))
 
     def test_export_contains_no_secrets(self):
         person, device = self.fill(self.friend)

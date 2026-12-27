@@ -15,10 +15,10 @@ from django.db import IntegrityError, transaction
 from django.utils.crypto import salted_hmac
 
 from . import holidays
-from .calendar import ahead, birthday, day_in, happens, latest_hour, window
+from .calendar import ahead, day_in, happens, latest_hour, window
 from .holidays import Holiday
-from .models import (EarlyNotice, EarlyReminder, HolidayNotice, Notice, Occasion, OccasionNotice,
-                     Person)
+from .models import (EarlyNotice, EarlyReminder, HolidayNotice, LeadNotice, Notice, Occasion, OccasionLead,
+                     OccasionNotice, Person)
 
 # A claimed reminder is resent if its worker has not finished after this long.
 LEASE = timedelta(minutes=2)
@@ -29,13 +29,20 @@ BACKOFF = (30, 120, 480, 1800, 3600)
 MAX_ATTEMPTS = len(BACKOFF) + 1
 OPEN = ("scheduled", "sending", "retry")
 # Reminders of a birthday, of a personal occasion, of a public holiday and
-# ahead of a birthday have their own tables. Everything below takes a Person,
-# an Occasion, a Holiday or an EarlyReminder as "p".
+# ahead of a birthday or occasion have their own tables. Everything below takes
+# a Person, an Occasion, a Holiday, an EarlyReminder or an OccasionLead as "p".
 TABLES = {Person: (Notice, "person"), Occasion: (OccasionNotice, "occasion"),
-          Holiday: (HolidayNotice, "holiday"), EarlyReminder: (EarlyNotice, "early")}
+          Holiday: (HolidayNotice, "holiday"), EarlyReminder: (EarlyNotice, "early"),
+          OccasionLead: (LeadNotice, "lead")}
+EARLY = (EarlyReminder, OccasionLead)
+TABLES_BY_NOTICE = dict(TABLES.values())
+# What plan() needs to know, to read a reminder and its subject in one query.
+BEHIND = {Notice: ["person__choice"], OccasionNotice: ["occasion__person", "occasion__choice"],
+          HolidayNotice: ["device"], EarlyNotice: ["early__person__choice"],
+          LeadNotice: ["lead__occasion__person", "lead__occasion__choice"]}
 # The first service worker that words each kind correctly. Older ones would
 # announce a birthday today.
-WORKER = {Occasion: 2, Holiday: 2, EarlyReminder: 3}
+WORKER = {Occasion: 2, Holiday: 2, EarlyReminder: 3, OccasionLead: 4}
 # A reminder ahead of the birthday is created only this long after its time.
 # So choosing it late does not send one at once.
 EARLY_LIMIT = timedelta(days=1)
@@ -45,10 +52,12 @@ TEMPORARY = (408, 425, 429)
 
 def subjects(user):
     """Everything this account can be reminded of."""
-    return [*Person.objects.filter(owner=user),
-            *Occasion.of(user).exclude(kind__in=holidays.KINDS),
+    return [*Person.objects.filter(owner=user).select_related("choice"),
+            *Occasion.of(user).exclude(kind__in=holidays.KINDS).select_related("choice"),
             *holidays.of(user),
-            *EarlyReminder.objects.filter(person__owner=user).select_related("person")]
+            *EarlyReminder.objects.filter(person__owner=user).select_related("person__choice"),
+            *OccasionLead.objects.filter(occasion__in=Occasion.of(user)).select_related(
+                "occasion__person", "occasion__choice")]
 
 
 def describe(p):
@@ -63,6 +72,8 @@ def describe(p):
         return dict(person=p.cards[0].person_id, occasion=p.cards[0].pk, holiday=p.key, cards=len(p.cards))
     if isinstance(p, EarlyReminder):
         return dict(person=p.person_id, early=p.days)
+    if isinstance(p, OccasionLead):
+        return dict(person=p.person_id, occasion=p.occasion_id, early=p.days)
     return dict(person=p.pk)
 
 
@@ -83,7 +94,7 @@ def day_of(p, year):
 
 def closes(p, year):
     """When a reminder is no longer worth showing."""
-    return ahead(p, year, p.days)[1] if isinstance(p, EarlyReminder) else day_of(p, year)[1]
+    return ahead(p, year, p.days)[1] if isinstance(p, EARLY) else day_of(p, year)[1]
 
 
 def row_of(p):
@@ -115,6 +126,18 @@ def understands(d, kind_of):
     return type(version) is int and version >= WORKER[kind_of]
 
 
+def choice(p):
+    """What this entry has of its own: (hour or None, whether its day is silent)."""
+    if isinstance(p, (Person, Occasion)) and getattr(p, "kind", None) not in holidays.KINDS:
+        own = p
+    elif isinstance(p, EARLY):
+        own = p.person if isinstance(p, EarlyReminder) else p.occasion
+    else:
+        return None, False
+    row = getattr(own, "choice", None)
+    return (row.hour, row.muted and own is p) if row else (None, False)
+
+
 def plan(d, p, t):
     """The reminders device d gets for p, until they are no longer worth showing.
 
@@ -128,17 +151,21 @@ def plan(d, p, t):
     if isinstance(p, Holiday):
         yield from plan_holiday(d, p, t)
         return
+    hour, muted = choice(p)
+    if muted:
+        return
+    hour = d.hour if hour is None else hour
     local = t.astimezone(ZoneInfo(d.zone))
     for year in range(local.year - 1, local.year + 2):
-        if isinstance(p, EarlyReminder):
+        if not happens(p, year):
+            continue
+        if isinstance(p, EARLY):
             # Always at the hour here: it is about the owner's preparation.
             day, end = ahead(p, year, p.days)
             if t < end:
                 due = (datetime.combine(day, datetime.min.time(), ZoneInfo(d.zone))
-                       .replace(hour=d.hour).astimezone(timezone.utc))
+                       .replace(hour=hour).astimezone(timezone.utc))
                 yield year, "early", due, end, due + EARLY_LIMIT
-            continue
-        if not happens(p, year):
             continue
         start, end = window(p, year)
         if t >= end:
@@ -150,13 +177,13 @@ def plan(d, p, t):
         while True:
             mine = (
                 datetime.combine(day, datetime.min.time(), ZoneInfo(d.zone))
-                .replace(hour=d.hour)
+                .replace(hour=hour)
                 .astimezone(timezone.utc)
             )
             if mine < latest:
                 break
             day -= timedelta(days=1)
-        theirs = start.replace(hour=8 if d.mode == "smart" else d.hour).astimezone(timezone.utc)
+        theirs = start.replace(hour=8 if d.mode == "smart" else hour).astimezone(timezone.utc)
         if d.mode != "recipient":
             yield year, "local", mine, end, None
         if d.mode == "recipient":
@@ -272,7 +299,8 @@ def receipt(n):
     """
     due = n.due_at.astimezone(timezone.utc).isoformat() if n.due_at else ""
     purpose = {Notice: "push-receipt", OccasionNotice: "push-receipt-occasion",
-               HolidayNotice: "push-receipt-holiday", EarlyNotice: "push-receipt-early"}[type(n)]
+               HolidayNotice: "push-receipt-holiday", EarlyNotice: "push-receipt-early",
+               LeadNotice: "push-receipt-lead"}[type(n)]
     sig = salted_hmac(purpose, f"{n.pk}:{due}", algorithm="sha256").hexdigest()[:32]
     return f"{n.pk}.{sig}"
 
@@ -305,7 +333,7 @@ def active(p, t):
 
     An early reminder is never about today.
     """
-    if isinstance(p, EarlyReminder):
+    if isinstance(p, EARLY):
         return None
     for year in (t.year - 1, t.year, t.year + 1):
         if not happens(p.cards[0] if isinstance(p, Holiday) else p, year):
@@ -393,34 +421,46 @@ def reschedule(d, items, t):
     return count
 
 
-def replan(d, t):
+def replan(d, t, items=None):
     """After a change of hour, mode or time zone: move reminders not sent yet.
 
+    With "items" only theirs: someone chose another hour for one entry.
     A reminder waiting for a retry moves too if its new time is still ahead.
     Open reminders of a rule that no longer applies are dropped; the new rule
     creates its own. What had passed when the device signed up is looked at
     again: a later hour may still be ahead.
     """
+    def rows(**where):
+        for model, related in BEHIND.items():
+            found = model.objects.filter(device=d, **where)
+            if items is not None:
+                field = TABLES_BY_NOTICE[model]
+                found = found.filter(**{field + "__in": [
+                    p.pk for p in items if TABLES[type(p)][0] is model]})
+            yield from found.select_related(*related)
+
     again = []
-    for model, _ in TABLES.values():
-        for n in model.objects.filter(device=d, status="passed"):
-            if p := subject(n):
-                again.append(p)
-                model.objects.filter(pk=n.pk, status="passed").delete()
+    for n in rows(status="passed"):
+        # A silent day keeps the mark, or it would be sent on switching it on.
+        if (p := subject(n)) and not choice(p)[1]:
+            again.append(p)
+            type(n).objects.filter(pk=n.pk, status="passed").delete()
     begin(d, again, t)
-    for n in [*Notice.objects.filter(device=d, status__in=("scheduled", "retry")).select_related("person"),
-              *OccasionNotice.objects.filter(device=d, status__in=("scheduled", "retry")
-                                             ).select_related("occasion__person"),
-              *HolidayNotice.objects.filter(device=d, status__in=("scheduled", "retry")).select_related("device"),
-              *EarlyNotice.objects.filter(device=d, status__in=("scheduled", "retry")
-                                          ).select_related("early__person")]:
+    for n in rows(status__in=("scheduled", "retry")):
         p = subject(n)
         if not p:
             continue  # No card left; the worker clears the reminder.
+        mine = type(n).objects.filter(pk=n.pk, status=n.status, attempts=n.attempts)
+        if choice(p)[1]:
+            # Nobody wants this one. What was sent before still counts as sent.
+            if n.delivered:
+                mine.update(status="delivered", retry_at=None, lease_until=None)
+            else:
+                mine.delete()
+            continue
         planned = {kind: due for y, kind, due, end, until in plan(d, p, t) if y == n.year}
         if not planned:
             continue  # The card has expired; the worker closes the reminder.
-        mine = type(n).objects.filter(pk=n.pk, status=n.status, attempts=n.attempts)
         due = planned.get(n.kind)
         if due is None:
             mine.delete()
@@ -489,8 +529,8 @@ def upcoming(d, items, t):
         return None
     due, p, kind, y = best
     data = dict(**describe(p), kind=kind, at=due.isoformat())
-    if isinstance(p, EarlyReminder):
-        data["date"] = birthday(p, y).isoformat()
+    if isinstance(p, EARLY):
+        data["date"] = day_in(p, y).isoformat()
     return data
 
 

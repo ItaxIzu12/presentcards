@@ -1,5 +1,6 @@
 import type { Language, OccasionKind, Voice } from "./occasion-cards";
 import type { RelationKind } from "./relations";
+import type { Remind } from "./reminder-choice";
 
 export type Rotation = "fixed" | "luxury" | "all" | "luxury2" | "all2";
 /** One signature on a card. A drawn one is stored as lines, see ink.ts. */
@@ -34,6 +35,8 @@ export type Occasion = Required<Omit<Card, "name" | "animal">> & Pick<Card, "ani
   year: number; // of the current or next card
   once: boolean; // happens in that year only
   past: boolean; // happened once and its card has closed
+  early: number; // days before it for an extra reminder, 0 for none; never for a holiday
+  remind: Remind; // on the day itself, likewise
   on?: string; // the day itself, "2027-02-06"; the card may open on its eve
   start: string;
   link: string;
@@ -45,6 +48,7 @@ export type Person = {
   language?: Language; // of the birthday card, and the first choice for new occasion cards
   formal?: boolean; // "Sie", likewise
   early?: number; // days before the birthday for an extra reminder, 0 for none
+  remind?: Remind; // on the day itself
   rotation?: Rotation;
   occurrenceYear?: number;
   id?: number;
@@ -87,7 +91,7 @@ export type NextReminder = {
   holiday?: string;
   cards?: number;
   early?: number;
-  date?: string; // the birthday, only with "early"
+  date?: string; // the birthday or occasion, only with "early"
   kind: "local" | "recipient" | "holiday" | "early";
   at: string;
 };

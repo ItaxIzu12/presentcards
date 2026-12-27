@@ -1,9 +1,11 @@
 import { Component, effect, inject, signal, untracked } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
+import { choiceText, differs } from "./reminder-choice";
 import { inline, zoneCity } from "./dates";
 import { longDay, noticeOf } from "./notice";
 import { kindOf } from "./occasion-cards";
+import { draftOf } from "./occasion-editor";
 import { addressed, occasionTitle, type Addressed } from "./occasion-names";
 import type { NextReminder, Person, TodayReminder } from "./types";
 import { workerVersion } from "./worker-version";
@@ -84,6 +86,7 @@ export class Reminders {
   occasionsReady = signal(true);
   // The same for reminders ahead of a birthday.
   earlyReady = signal(true);
+  leadReady = signal(true);
   senderDown = signal(false);
   checkedAt = signal("");
   rescheduleFeedback = signal("");
@@ -246,6 +249,29 @@ export class Reminders {
   hasEarly() {
     return !!this.app.state()?.people.some((p) => p.early);
   }
+  hasLead() {
+    return addressed(this.app.state()).some((c) => c.occasion.early);
+  }
+  /** Everything reminded of in another way than set on this page, to find it again. */
+  exceptions() {
+    const state = this.app.state();
+    return [
+      ...(state?.people ?? []).filter(differs).map((p) => ({
+        key: "p" + p.id, name: p.name, text: choiceText(p, "am Geburtstag"), open: () => this.app.change(p),
+      })),
+      ...addressed(state)
+        .filter((c) => !c.occasion.past && differs(c.occasion))
+        .map((c) => ({
+          key: "o" + c.occasion.id,
+          name: c.name + ", " + occasionTitle(c.occasion),
+          text: choiceText(c.occasion, "am Tag selbst"),
+          open: () => {
+            this.app.occasionDraft.set(draftOf(c));
+            window.scrollTo(0, 0);
+          },
+        })),
+    ];
+  }
   clock(iso: string | null) {
     return iso
       ? new Date(iso).toLocaleTimeString("de-DE", {
@@ -352,6 +378,7 @@ export class Reminders {
   /** "Lena hat morgen Geburtstag.", "In 2 Tagen ist Weihnachten." */
   private about(next: NextReminder, found: Found) {
     const { name, zone, occasion } = found;
+    if (next.date && occasion) return noticeOf({ name, occasion, date: next.date }).body;
     if (next.date) return name + " hat am " + longDay(next.date) + " Geburtstag.";
     const day = { ...found, ...occasion, zone };
     // Once today's reminder is out, the next one is about another year.
@@ -389,6 +416,7 @@ export class Reminders {
     this.missed.set(status.missed ?? []);
     this.occasionsReady.set(status.occasionsReady !== false);
     this.earlyReady.set(status.earlyReady !== false);
+    this.leadReady.set(status.leadReady !== false);
     this.senderDown.set(status.senderDown === true);
     this.checkedAt.set(this.clock(status.now));
   }
