@@ -42,6 +42,7 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 | `cards/occasions.py` | Arten von Anlässen, ihre Karten, anlegen, ändern, löschen, Link erneuern |
 | `cards/early.py` | zusätzliche Erinnerung einige Tage vor dem Geburtstag oder einem persönlichen Anlass |
 | `cards/choices.py` | eigene Uhrzeit oder stiller Tag je Person und je persönlichem Anlass |
+| `cards/zones.py` | Zeitzonen nach IANA, ältere Namen aus Browsern werden übersetzt |
 | `cards/relations.py` | freiwillige Angaben zur Person: Beziehung, Sprache, Anrede. Verhindert doppelte Einträge |
 | `cards/people_import.py` | mehrere neue Personen auf einmal: `POST /api/people/import`, höchstens 100 je Anfrage, alle oder keine. Ändert nie vorhandene Einträge und lehnt unbekannte Felder ab, auch ein Geburtsjahr |
 | `cards/limit.py` | Anfragelimits pro IP und Minute in PostgreSQL |

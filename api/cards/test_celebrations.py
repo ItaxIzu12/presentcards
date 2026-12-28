@@ -9,7 +9,7 @@ from django.contrib.auth.models import User
 from django.test import SimpleTestCase
 
 import worker
-from . import calendar, celebrations, holidays, lunar, occasions, traditions
+from . import calendar, celebrations, holidays, lunar, occasions, relations, traditions
 from .models import HiddenHoliday, HolidayNotice, Occasion, Person
 from .test_holiday_reminders import HolidayBase
 from .test_occasion_cards import CardTests
@@ -35,7 +35,7 @@ class RegistryTests(SimpleTestCase):
             self.assertTrue(entry["designs"], kind)
             for region in entry.get("regions", ("",)):
                 self.assertLessEqual(len(holidays.key_of(item(kind, region=region))), 16)
-            self.assertLessEqual({len(code) for code in celebrations.languages(kind)}, {2}, kind)
+            self.assertLessEqual(set(celebrations.languages(kind)), set(relations.LANGUAGES), kind)
 
     def test_nothing_unfinished_is_offered(self):
         for kind in ("easter", "tet", "seollal", "diwali", "eidfitr", "graduation"):

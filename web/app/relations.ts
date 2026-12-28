@@ -23,7 +23,8 @@ export function relationTopic(p: Related) {
   return relations.find((r) => r.id === p.relation)?.topic ?? "";
 }
 const same = (a: string, b: string) => tidy(a) === tidy(b);
-export const tidy = (text: string) => text.trim().replace(/\s+/g, " ").toLocaleLowerCase("de");
+/** Files from a Mac write "ü" as two characters. */
+export const tidy = (text: string) => text.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleLowerCase("de");
 
 /** The groups people are in: the usual ones first, then the account's own by name. */
 export function groupsOf(people: Related[]) {

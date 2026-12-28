@@ -47,7 +47,8 @@ CELEBRATIONS = {
     "holyeve": {"category": "holidays", "dates": "fixed", "day": (24, 12), "designs": HOLY_EVE},
     "christmas": {"category": "holidays", "dates": "fixed", "day": (25, 12), "designs": FESTIVE, "open": 2},
     # New Year's Eve and the turn of the year: into the first hour of the new one.
-    "silvester": {"category": "holidays", "dates": "fixed", "day": (31, 12), "designs": COUNTDOWN + TURN, "grace": 1},
+    "silvester": {"category": "holidays", "dates": "fixed", "day": (31, 12), "designs": COUNTDOWN + TURN,
+                  "languages": ("de", "en", "zh", "zh-Hant", "ja", "ko"), "grace": 1},
     # Became part of "silvester". Cards made for it before keep date, text and link.
     "newyear": {"category": "holidays", "dates": "fixed", "day": (1, 1), "designs": TURN, "open": 6, "retired": True},
     "mothersday": {"category": "family", "dates": "movable", "designs": PARENTS, "single": True},
@@ -55,11 +56,13 @@ CELEBRATIONS = {
                    "regions": ("de", "at", "ch"), "single": True},
     # Chinese New Year. From New Year's Eve to the third day: a decision for
     # Sealday's cards, not how long the festival lasts.
-    "chunjie": {"category": "culture", "dates": "lunar", "designs": SPRING, "languages": ("de", "en", "zh"),
+    "chunjie": {"category": "culture", "dates": "lunar", "designs": SPRING, "languages": ("de", "en", "zh", "zh-Hant"),
                 "eve": 1, "open": 4, "single": True},
-    "milestone": {"category": "personal", "dates": "once", "designs": PERSONAL, "labelled": True},
+    "milestone": {"category": "personal", "dates": "once", "designs": PERSONAL,
+                  "languages": ("de", "en", "zh", "zh-Hant", "ja", "ko"), "labelled": True},
     "nameday": {"category": "personal", "dates": "yearly", "designs": PERSONAL},
-    "custom": {"category": "personal", "dates": "either", "designs": PERSONAL, "labelled": True},
+    "custom": {"category": "personal", "dates": "either", "designs": PERSONAL,
+               "languages": ("de", "en", "zh", "zh-Hant", "ja", "ko"), "labelled": True},
 }
 
 

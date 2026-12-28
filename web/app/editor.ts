@@ -6,6 +6,8 @@ import { choices, designName, rotate, upcoming } from "./designs";
 import { daysIn, inline, keepDay, monthNames, validDate } from "./dates";
 import { Greeting } from "./greeting";
 import { Library } from "./library";
+import { addressesOf, addressOf, languageHint, languageName, unchecked, voiceHint, writersOf } from "./language-names";
+import { birthdayLanguages, langTag, type Language } from "./languages";
 import { isHoliday, kindOf } from "./occasion-cards";
 import { draftOf, newOccasion } from "./occasion-editor";
 import { occasionTitle } from "./occasion-names";
@@ -153,9 +155,24 @@ export class Editor implements OnInit, AfterViewInit, OnDestroy {
   /** The note on words that may not fit appears next to what was changed. */
   noteAt: "voice" | "senders" = "voice";
   address() {
-    return this.p.formal ? "formal" : this.p.plural ? "several" : "one";
+    return addressOf("birthday", this.p.language, this.p);
   }
-  pickLanguage(language: "de" | "en") {
+  addresses() {
+    return addressesOf("birthday", this.p.language);
+  }
+  writers() {
+    return writersOf(this.p.language);
+  }
+  languages = birthdayLanguages;
+  languageName = languageName;
+  languageHint = languageHint;
+  voiceHint = voiceHint;
+  langTag = langTag;
+  /** Texts nobody who grew up with the language has read yet. */
+  unchecked() {
+    return unchecked.includes(this.p.language ?? "de");
+  }
+  pickLanguage(language: Language) {
     this.change(() => (this.p.language = language));
   }
   pickAddress(address: "one" | "several" | "formal") {
@@ -226,9 +243,10 @@ export class Editor implements OnInit, AfterViewInit, OnDestroy {
   // What a closed section holds
   relationSummary() {
     const { language, formal, plural, we } = this.p;
+    const german = language === "de" || !language;
     const address = formal ? "Anrede mit „Sie“" : plural ? "Anrede mit „ihr“" : "";
     return (
-      [relationTitle(this.p), language === "en" ? "Karte auf Englisch" : address, we ? "von mehreren" : ""]
+      [relationTitle(this.p), german ? address : "Karte auf " + languageName(language), we && writersOf(language).length ? "von mehreren" : ""]
         .filter(Boolean)
         .join(", ") || "Keine Angabe"
     );

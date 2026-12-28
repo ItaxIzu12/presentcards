@@ -20,6 +20,8 @@ export class Library implements OnChanges {
   @Input({ required: true, alias: "topics" }) all!: Topic[];
   /** How the account knows the recipient, if it said so. */
   @Input() relation: RelationKind | "" = "";
+  /** Of the texts, not of the app: for browsers and screen readers. */
+  @Input() lang = "de";
   @Input() topicLabel = "Für wen";
   /** The topic to begin with, where there is one of this name. */
   @Input() start = "";

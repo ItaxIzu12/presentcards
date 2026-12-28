@@ -1,11 +1,13 @@
 import type { Fall } from "./effects";
+import { rulesOf, type Language } from "./languages";
+import { worldWordsOf } from "./world-words";
 
 // What occasion cards look and sound like without the text library. The
-// recipients' page loads this file, so it stays small and imports nothing.
+// recipients' page loads this file, so it stays small.
 // Kinds and designs are the same as in api/cards/occasions.py, compared by
 // scripts/check_designs.py.
 
-export type Language = "de" | "en" | "zh";
+export type { Language };
 export type OccasionKind =
   | "valentine"
   | "chunjie"
@@ -22,7 +24,7 @@ export type OccasionKind =
   | "nameday"
   | "custom";
 
-type Wording = {
+export type Wording = {
   /** Above the name, on the sealed envelope. */
   envelope: string;
   headline: string;
@@ -44,10 +46,10 @@ export type Kind = {
   languages?: Language[];
   /** Nobody says "Sie" on this day. */
   informal?: boolean;
-  /** Used while the card has no text of its own: one person writes to one person. */
-  wording: Record<"de" | "en", Wording> & Partial<Record<Language, Wording>>;
+  /** Used while the card has no text of its own: one person writes to one person. Other languages: world-words.ts. */
+  wording: Record<"de" | "en", Wording>;
   /** What is different in the other forms. Written out for each, never derived. */
-  forms: Partial<Record<Language, Partial<Record<Form, Partial<Wording>>>>>;
+  forms: Partial<Record<"de" | "en", Partial<Record<Form, Partial<Wording>>>>>;
 };
 
 /** Whom a card addresses and who writes. The kind and the name decide neither. */
@@ -58,17 +60,16 @@ export type Voice = {
 };
 export type Form = "one" | "several" | "formal" | "oneWe" | "severalWe" | "formalWe";
 /**
- * The form of a text, by the rules of its language. German has three ways to
- * address someone, and so has Chinese. English says "you" to everybody, so
- * there only a card for a couple differs from one for a single person.
- * Birthdays are no kind of occasion, but follow the same rules.
+ * The form of a text, by the rules of its language in languages.ts. English
+ * says "you" to everybody, so there only a card for a couple differs from one
+ * for a single person. Birthdays are no kind of occasion, but follow the same
+ * rules.
  */
 export function formOf(id: string, language: Language = "de", { plural, formal, we }: Voice = {}): Form {
-  const { informal } = kindOf(id);
-  // Chinese has 你, 你们 and 您, and leaves out who is writing.
-  const three = language !== "en";
-  const recipient = three && formal && !informal ? "formal" : plural && (three || forCouple(id)) ? "several" : "one";
-  return we && language !== "zh" ? `${recipient}We` : recipient;
+  const rules = rulesOf(language);
+  const respectful = formal && rules.forms.includes("formal") && !kindOf(id).informal;
+  const recipient = respectful ? "formal" : plural && (rules.forms.includes("several") || forCouple(id)) ? "several" : "one";
+  return we && rules.we ? `${recipient}We` : recipient;
 }
 /** Occasions of two people, where a card can go to both or to one of them. */
 export function forCouple(id: string) {
@@ -234,6 +235,7 @@ export const kinds: Kind[] = [
     category: "holidays",
     dates: "fixed",
     designs: ["sparkler", "fireworks", "midnight", "firstlight"],
+    languages: ["de", "en", "zh", "zh-Hant", "ja", "ko"],
     forms: {
       de: {
         several: { message: "Feiert schön und kommt gut ins neue Jahr. Alles Liebe und viel Glück für euch." },
@@ -477,7 +479,7 @@ export const kinds: Kind[] = [
     category: "culture",
     dates: "lunar",
     designs: ["redlantern", "plumbranch", "papercut"],
-    languages: ["de", "en", "zh"],
+    languages: ["de", "en", "zh", "zh-Hant"],
     forms: {
       de: {
         several: { message: "Ein gesundes und glückliches neues Jahr für euch und eure Familie." },
@@ -490,10 +492,6 @@ export const kinds: Kind[] = [
           message: "Ein gesundes und glückliches neues Jahr für Sie und Ihre Familie.",
           closing: "Mit herzlichen Grüßen",
         },
-      },
-      zh: {
-        several: { message: "愿你们新的一年身体健康，平安喜乐，万事顺意。" },
-        formal: { message: "愿您新的一年身体健康，平安喜乐，万事顺意。" },
       },
     },
     wording: {
@@ -509,12 +507,6 @@ export const kinds: Kind[] = [
         message: "A healthy and happy new year to you and your family.",
         closing: "Best wishes",
       },
-      zh: {
-        envelope: "新春贺卡，送给",
-        headline: "新年快乐",
-        message: "愿你新的一年身体健康，平安喜乐，万事顺意。",
-        closing: "祝好",
-      },
     },
   },
   {
@@ -523,6 +515,7 @@ export const kinds: Kind[] = [
     category: "personal",
     dates: "once",
     designs: ["horizon", "paperboat"],
+    languages: ["de", "en", "zh", "zh-Hant", "ja", "ko"],
     forms: {
       de: {
         several: { message: "Ich freue mich mit euch und wünsche euch weiterhin alles Gute." },
@@ -590,6 +583,7 @@ export const kinds: Kind[] = [
     category: "personal",
     dates: "either",
     designs: ["horizon", "paperboat"],
+    languages: ["de", "en", "zh", "zh-Hant", "ja", "ko"],
     forms: {
       de: {
         several: { headline: "Ich denke an euch", message: "Heute bin ich in Gedanken bei euch." },
@@ -626,7 +620,9 @@ export function kindOf(id: string) {
 /** The standard text of a card in the form it was written for. */
 export function wordingOf(id: string, language: Language = "de", voice: Voice = {}): Wording {
   const kind = kindOf(id);
-  return { ...(kind.wording[language] ?? kind.wording.de), ...kind.forms[language]?.[formOf(id, language, voice)] };
+  const form = formOf(id, language, voice);
+  const native = language === "en" ? "en" : "de"; // also for a language only a newer server knows
+  return worldWordsOf(kind.id, language, form) ?? { ...kind.wording[native], ...kind.forms[native]?.[form] };
 }
 
 export function occasionDesign(id: string) {
@@ -634,26 +630,27 @@ export function occasionDesign(id: string) {
 }
 
 /** The animal of the Chinese year, as the server names it, for the card. */
-const animals: Record<string, [string, string, string]> = {
+const animals: Record<string, [string, string, string, string?]> = {
   rat: ["Jahr der Ratte", "Year of the Rat", "鼠年"],
   ox: ["Jahr des Büffels", "Year of the Ox", "牛年"],
   tiger: ["Jahr des Tigers", "Year of the Tiger", "虎年"],
   rabbit: ["Jahr des Hasen", "Year of the Rabbit", "兔年"],
-  dragon: ["Jahr des Drachen", "Year of the Dragon", "龙年"],
+  dragon: ["Jahr des Drachen", "Year of the Dragon", "龙年", "龍年"],
   snake: ["Jahr der Schlange", "Year of the Snake", "蛇年"],
-  horse: ["Jahr des Pferdes", "Year of the Horse", "马年"],
+  horse: ["Jahr des Pferdes", "Year of the Horse", "马年", "馬年"],
   goat: ["Jahr der Ziege", "Year of the Goat", "羊年"],
   monkey: ["Jahr des Affen", "Year of the Monkey", "猴年"],
-  rooster: ["Jahr des Hahns", "Year of the Rooster", "鸡年"],
+  rooster: ["Jahr des Hahns", "Year of the Rooster", "鸡年", "雞年"],
   dog: ["Jahr des Hundes", "Year of the Dog", "狗年"],
-  pig: ["Jahr des Schweins", "Year of the Pig", "猪年"],
+  pig: ["Jahr des Schweins", "Year of the Pig", "猪年", "豬年"],
 };
 export function animalYear(animal: string | undefined, language: Language = "de") {
-  return animals[animal ?? ""]?.[{ de: 0, en: 1, zh: 2 }[language]] ?? "";
+  const names = animals[animal ?? ""];
+  if (!names) return "";
+  if (language === "zh-Hant") return names[3] ?? names[2];
+  return names[language === "zh" ? 2 : language === "en" ? 1 : 0];
 }
 /** The character of the animal alone, for the drawing. */
 export function animalSign(animal: string | undefined) {
   return animals[animal ?? ""]?.[2][0] ?? "春";
 }
-/** What a language calls itself towards browsers and screen readers. */
-export const langTag = (language: Language = "de") => (language === "zh" ? "zh-Hans" : language);

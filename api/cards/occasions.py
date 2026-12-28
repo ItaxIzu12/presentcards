@@ -14,7 +14,6 @@ import re
 import secrets
 import uuid
 from datetime import date
-from zoneinfo import ZoneInfo
 
 from django.contrib.auth.models import User
 from django.db import transaction
@@ -31,6 +30,7 @@ from .lunar import TABLES, animal
 from .models import LeadNotice, Occasion, OccasionNotice, Person
 from . import choices, early, senders
 from .reminders import day_key, moved as put_aside
+from .zones import time_zone
 
 # How each kind gets its date, and its designs.
 KINDS = {kind: (entry["dates"], entry["designs"]) for kind, entry in CELEBRATIONS.items()}
@@ -139,12 +139,6 @@ def text(value, limit, lines=False):
     if len(value) > limit:
         raise ValueError
     return value
-
-
-def time_zone(value):
-    if not isinstance(value, str) or not 1 <= len(value) <= 64:
-        raise ValueError
-    return ZoneInfo(value).key  # an unknown one is a KeyError
 
 
 def cleaned(data):

@@ -1,4 +1,5 @@
 import { formOf, type Form, type Language, type Voice } from "./occasion-cards";
+import { worldWordsOf } from "./world-words";
 
 // What a birthday card says where the sender wrote nothing, and what stands on
 // its envelope. The recipients' page loads this file, so it stays small. The
@@ -57,7 +58,9 @@ const forms: Partial<Record<Language, Partial<Record<Form, Partial<typeof words.
     },
   },
 };
-/** English has one "you", so the form of address only matters in German. */
+/** The standard text of a birthday card in the form it was written for. */
 export function birthdayWords(language: Language = "de", voice: Voice = {}) {
-  return { ...(language === "en" ? words.en : words.de), ...forms[language]?.[formOf("birthday", language, voice)] };
+  const form = formOf("birthday", language, voice);
+  const native = language === "en" ? "en" : "de"; // also for a language only a newer server knows
+  return worldWordsOf("birthday", language, form) ?? { ...words[native], ...forms[native]?.[form] };
 }

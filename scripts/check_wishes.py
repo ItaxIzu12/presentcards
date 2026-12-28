@@ -14,7 +14,7 @@ from pathlib import Path
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 PLURAL = "occasion-texts-plural.ts"
-SOURCES = ("wishes.ts", "birthday-texts.ts", *sorted(path.name for path in WEB.glob("occasion-texts*.ts")))
+SOURCES = ("wishes.ts", "birthday-texts.ts", "birthday-texts-world.ts", *sorted(path.name for path in WEB.glob("occasion-texts*.ts")))
 STRING = r'"((?:[^"\\]|\\.)*)"'
 PAIR = re.compile(r"\[\s*" + STRING + r"\s*,\s*" + STRING + r"\s*,?\s*\]")
 GROUP = re.compile(r"group\(\s*" + STRING)
@@ -47,9 +47,9 @@ def main() -> int:
             errors.append(f"{where}: Überschrift länger als 90 Zeichen")
         if len(message) > 1200:
             errors.append(f"{where}: Text länger als 1200 Zeichen")
-        if "!" in headline or "!" in message:
+        if re.search("[!！¡]", headline + message):
             errors.append(f"{where}: Ausrufezeichen")
-        if headline.endswith("."):
+        if headline.endswith((".", "。")):
             errors.append(f"{where}: Überschrift endet mit Punkt")
         for phrase in STOCK_PHRASES:
             if phrase.lower() in message.lower():
@@ -61,7 +61,8 @@ def main() -> int:
 
     birthdays = (WEB / "wishes.ts").read_text(encoding="utf-8").split("export const occasions")[0]
     others = text.replace(birthdays, "").replace((WEB / "birthday-texts.ts").read_text(encoding="utf-8"), "")
-    for word in ("Geburtstag", "Lebensjahr", "birthday"):
+    others = others.replace((WEB / "birthday-texts-world.ts").read_text(encoding="utf-8"), "")
+    for word in ("Geburtstag", "Lebensjahr", "birthday", "生日", "誕生日", "생일", "생신"):
         for headline, message in PAIR.findall(others):
             if word.lower() in (headline + message).lower():
                 errors.append(f"„{headline}“: Geburtstagstext bei einem anderen Anlass")

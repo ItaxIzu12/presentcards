@@ -8,7 +8,7 @@ import { Account } from "./app/account";
 import { APP } from "./app/app-ref";
 import { CardOptions } from "./app/card-options";
 import { cardStatus } from "./app/card-status";
-import { inline, isActive, monthNames, whenLabel, zoneCity, type Dated } from "./app/dates";
+import { currentZone, inline, isActive, monthNames, whenLabel, zoneCity, type Dated } from "./app/dates";
 import { designs, suggestion } from "./app/designs";
 import { Editor } from "./app/editor";
 import { Greeting } from "./app/greeting";
@@ -40,8 +40,8 @@ export class App {
   // title leads the pop-up.
   infoTitle = signal("");
   private infoTimer?: ReturnType<typeof setTimeout>;
-  zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  zones = Intl.supportedValuesOf("timeZone");
+  zone = currentZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  zones = [...new Set(Intl.supportedValuesOf("timeZone").map(currentZone))].sort();
   now = signal(Date.now());
   designs = designs;
   reminders = new ReminderSettings();
@@ -468,7 +468,7 @@ export class App {
   }
   private pushHint = false;
   async sync() {
-    this.zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    this.zone = currentZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
     if (!this.state()?.user || !("serviceWorker" in navigator)) return;
     const reg = await navigator.serviceWorker
       .register("/sw.js")

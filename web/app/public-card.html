@@ -1,18 +1,18 @@
 <div class="page guest">
-  <button class="skip-link" (click)="focusContent()">Zum Inhalt</button>
+  <button class="skip-link" (click)="focusContent()">{{ page().skip }}</button>
   <header>
-    <a class="wordmark" href="/" aria-label="Sealday Startseite">Sealday</a>
+    <a class="wordmark" href="/" [attr.aria-label]="page().home">Sealday</a>
   </header>
   <main id="content" tabindex="-1">
-    @if (error()) {
+    @if (problem(); as what) {
       <div role="alert" class="card-problem">
-        <p>{{ error() }}</p>
+        <p>{{ page()[what] }}</p>
         @if (hint()) {
           <p>{{ hint() }}</p>
         }
       </div>
-      @if (again()) {
-        <button type="button" (click)="retry()">Noch einmal versuchen</button>
+      @if (problem() === "failed") {
+        <button type="button" (click)="retry()">{{ page().retry }}</button>
       }
     }
     @if (card(); as p) {
@@ -24,7 +24,7 @@
           [class.opening]="phase() === 'opening'"
         >
           <small>{{ text.envelope }}</small>
-          <h1>{{ p.name }}</h1>
+          <h1 [class.foreign]="otherScript(nameOnCard(p))">{{ nameOnCard(p) }}</h1>
           <button
             class="envelope"
             (click)="openCard()"
@@ -32,7 +32,7 @@
             <span class="mail" aria-hidden="true">
               <span class="mail-back"></span>
               <span class="mail-letter"
-                ><span class="mail-name" [class.foreign]="otherScript(p.name)">{{ p.name.trim() }}</span></span
+                ><span class="mail-name" [class.foreign]="otherScript(nameOnCard(p))">{{ nameOnCard(p) }}</span></span
               >
               <span class="mail-pocket"></span>
               <span class="mail-flap"></span>
@@ -59,7 +59,7 @@
               <p role="status">
                 {{ text.thanks }}
               </p>
-            } @else if (!p.kind) {
+            } @else if (text.wish) {
               <button type="button" class="light" (click)="showInterest()">
                 {{ text.wish }}
               </button>
@@ -74,8 +74,8 @@
           <canvas [class]="'effect ' + p.theme" [pcEffect]="kind" aria-hidden="true"></canvas>
         }
       }
-    } @else if (!error()) {
-      <p class="card-loading">Karte wird geladen …</p>
+    } @else if (!problem()) {
+      <p class="card-loading">{{ page().loading }}</p>
     }
   </main>
 </div>

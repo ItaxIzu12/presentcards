@@ -3,7 +3,8 @@ import { birthdayWords } from "./birthday-words";
 import { layoutOf } from "./designs";
 import { otherScript } from "./dates";
 import { ink } from "./ink";
-import { animalYear, langTag, wordingOf } from "./occasion-cards";
+import { langTag, nameOnCard } from "./languages";
+import { animalYear, wordingOf } from "./occasion-cards";
 import { Scene } from "./scene";
 import type { Card, Sender } from "./types";
 
@@ -28,6 +29,7 @@ export class Greeting {
   layoutOf = layoutOf;
   otherScript = otherScript;
   langTag = langTag;
+  nameOnCard = nameOnCard;
   /** "Jahr der Ziege", on cards for Chinese New Year. */
   year() {
     return animalYear(this.p.animal, this.p.language);

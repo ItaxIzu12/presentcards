@@ -810,7 +810,7 @@ export const occasions: Occasion[] = [
         "Familie",
         [
           "Alles Gute zum Frühlingsfest",
-          "新年快乐！Ich wünsche euch ein gesundes und glückliches Jahr. Lasst es euch gut schmecken.",
+          "新年快乐。Ich wünsche euch ein gesundes und glückliches Jahr. Lasst es euch gut schmecken.",
         ],
         [
           "Liebe Grüße nach Hause",

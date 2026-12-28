@@ -2,6 +2,7 @@ import { Component, Input, inject } from "@angular/core";
 import { ControlContainer, FormsModule, NgForm } from "@angular/forms";
 import { APP } from "./app-ref";
 import { zoneCity, zoneRegion } from "./dates";
+import { findZones } from "./zone-search";
 
 /** The time zone of a person, or of a recipient without one. Changes "zone" of p in place. */
 @Component({
@@ -23,9 +24,7 @@ export class ZoneField {
   zoneQuery: string | null = null;
   zoneActive = 0;
   zoneMatches() {
-    const q = (this.zoneQuery ?? "").trim().toLowerCase().replaceAll(" ", "_");
-    const zones = this.app.zones;
-    return q ? zones.filter((z) => z.toLowerCase().includes(q)) : zones;
+    return findZones(this.app.zones, this.zoneQuery ?? "");
   }
   showActiveZone() {
     setTimeout(() =>

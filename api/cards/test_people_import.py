@@ -56,7 +56,7 @@ class ImportTests(Base, TestCase):
     def test_one_bad_row_refuses_all(self):
         for change in ({"day": 31, "month": 2}, {"day": 0}, {"day": "14"}, {"day": True}, {"month": 13}, {"name": " "},
                        {"name": "x" * 81}, {"name": "a\0b"}, {"name": 5}, {"zone": "Mars/Base"}, {"zone": ""},
-                       {"zone": "../etc/passwd"}, {"relation": "enemy"}, {"language": "fr"}, {"formal": 1},
+                       {"zone": "../etc/passwd"}, {"relation": "enemy"}, {"language": "xx"}, {"formal": 1},
                        {"year": 1990}, {"id": 1}, {"owner": 1}, {"message": "Hallo"}):
             with self.subTest(change=change):
                 self.add({**LENA, "name": "Tom"}, {**LENA, **change}, status=400)

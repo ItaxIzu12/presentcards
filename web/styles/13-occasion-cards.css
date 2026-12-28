@@ -249,14 +249,42 @@
     animation: show 900ms ease-out 500ms both !important;
   }
 }
-/* Chinese is set in the serif of the device. No font is loaded for it. */
-.greeting:lang(zh),
-.greeting:lang(zh) :is(small, p, .card-signoff, .card-year) {
-  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
+/* Chinese, Japanese and Korean are set in the serif of the device, each in its
+   own: the same character is drawn differently in all of them. No font is
+   loaded. "lang" on the card decides, never the name. */
+:lang(zh) {
+  --serif: "Songti SC", STSong, "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
 }
-.greeting:lang(zh) > p {
-  letter-spacing: 0.04em;
+:lang(zh-Hant) {
+  --serif: "Songti TC", "LiSong Pro", "Noto Serif CJK TC", "Noto Serif TC", "Source Han Serif TC", PMingLiU, serif;
+}
+:lang(ja) {
+  --serif: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif CJK JP", "Noto Serif JP", "Source Han Serif", serif;
+}
+:lang(ko) {
+  --serif: AppleMyungjo, "Noto Serif CJK KR", "Noto Serif KR", "Source Han Serif K", Batang, serif;
+}
+.greeting:lang(zh),
+.greeting:lang(ja),
+.greeting:lang(ko),
+.greeting:is(:lang(zh), :lang(ja), :lang(ko)) :is(small, p, .card-signoff, .card-year, .foreign),
+.invite:is(:lang(zh), :lang(ja), :lang(ko)) .mail-name.foreign {
+  font-family: var(--serif);
+}
+.greeting:is(:lang(zh), :lang(ja), :lang(ko)) > p {
   line-height: 1.95;
+}
+.greeting:lang(ja) :is(small, p) {
+  word-break: auto-phrase; /* where a browser knows the parts of a Japanese sentence */
+}
+.greeting:is(:lang(zh), :lang(ja)) > p {
+  letter-spacing: 0.04em;
+  line-break: strict;
+}
+/* Korean has spaces: a line ends between words, not inside one. */
+:is(.guest, .greeting):lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .glyph {
   font-family: "Kaiti SC", "STKaiti", KaiTi, "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", serif;

@@ -150,8 +150,8 @@
                     @if (relationTitle(o.row); as title) {
                       <span>{{ title }}</span>
                     }
-                    @if (o.row.language === "en") {
-                      <span>Karte auf Englisch</span>
+                    @if (o.row.language && o.row.language !== "de") {
+                      <span>Karte auf {{ languageName(o.row.language) }}</span>
                     } @else if (o.row.formal) {
                       <span>Anrede „Sie“</span>
                     }

@@ -1,15 +1,12 @@
 // Valentine's Day and Chinese New Year, every form of address in one place.
 // Same rules as in occasion-texts.ts: plain and personal, no invented
 // memories, no exclamation marks.
-//
-// The Chinese texts are ordinary New Year's wishes and nobody who grew up
-// with the language has read them yet. "unchecked" says so in the editor.
+// The other languages are in occasion-texts-asia.ts.
 import { set, type TextSet } from "./occasion-texts";
 import type { Form, Language, OccasionKind } from "./app/occasion-cards";
 import { group } from "./wishes";
 
 type Forms = Partial<Record<Form, TextSet>>;
-export const unchecked: Language[] = ["zh"];
 
 const valentineDe: Forms = {
   one: set(
@@ -248,59 +245,7 @@ const springEn: Forms = {
   ),
 };
 
-/** Chinese leaves out "I" and "we" here, so one sender and several read the same. */
-const springZh: Forms = {
-  one: set(
-    "春节",
-    ["祝好", "新年好", "年后见"],
-    group(
-      "家人",
-      ["新年快乐", "愿你新的一年身体健康，平平安安，一家人常常团圆。"],
-      ["春节快乐", "过年了，好好吃饭，好好休息。新的一年，万事顺意。"],
-      ["给你拜年", "祝你和家人岁岁平安，日子越过越红火。"],
-    ),
-    group(
-      "朋友",
-      ["新春快乐", "愿你新的一年少些忙碌，多些开心。有空一起吃饭。"],
-      ["新年好", "祝你心想事成，吃得好，睡得香。"],
-      ["过年好", "愿你想做的事都能做成，想见的人都能见到。"],
-    ),
-    group(
-      "同事",
-      ["恭贺新春", "感谢这一年的合作。祝你假期愉快，新年工作顺利。"],
-      ["新春大吉", "祝你身体健康，事业顺利，阖家幸福。"],
-      ["新年顺利", "好好享受假期，工作的事年后再说。"],
-    ),
-  ),
-  several: set(
-    "春节",
-    ["祝好", "新年好", "年后见"],
-    group(
-      "家人和朋友",
-      ["祝你们新年快乐", "愿你们全家身体健康，和和美美，年年团圆。"],
-      ["春节快乐", "愿你们一家人热热闹闹过年，平平安安过好每一天。"],
-      ["给你们拜年", "祝你们新的一年万事如意，笑口常开。"],
-    ),
-  ),
-  formal: set(
-    "春节",
-    ["祝好", "谨祝安康", "新春愉快"],
-    group(
-      "长辈",
-      ["给您拜年", "祝您新春快乐，福寿安康，事事顺心。"],
-      ["新年好", "感谢您一直以来的关照。祝您新的一年身体健康，万事如意。"],
-      ["恭贺新春", "祝您和家人节日愉快，平安喜乐。"],
-    ),
-    group(
-      "工作",
-      ["新春大吉", "感谢您的信任与支持。祝您新的一年事业顺利，阖家安康。"],
-      ["恭祝新年", "愿新的一年与您合作愉快，诸事顺遂。"],
-      ["谨祝新春愉快", "祝您假期愉快，新年一切顺利。"],
-    ),
-  ),
-};
-
 export const worldTexts: Partial<Record<OccasionKind, Partial<Record<Language, Forms>>>> = {
   valentine: { de: valentineDe, en: valentineEn },
-  chunjie: { de: springDe, en: springEn, zh: springZh },
+  chunjie: { de: springDe, en: springEn },
 };

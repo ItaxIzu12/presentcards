@@ -211,12 +211,20 @@
           }
         </select></label
       >
+      @if (notWritten(); as missing) {
+        <p class="field-hint">
+          {{ missing }} gibt es für diesen Anlass noch nicht. Bitte wähle eine der Sprachen aus der Liste.
+        </p>
+      }
       @if (unchecked()) {
         <p class="field-hint">
-          Die chinesischen Vorlagen hat noch niemand geprüft, der mit der
-          Sprache aufgewachsen ist. Lies sie vor dem Verschicken noch einmal
+          Diese Texte hat noch niemand geprüft, der mit der Sprache
+          aufgewachsen ist. Lies die Karte vor dem Verschicken noch einmal
           durch.
         </p>
+      }
+      @if (languageHint(d.language); as hint) {
+        <p class="field-hint">{{ hint }}</p>
       }
       @if (addresses(); as list) {
         @if (list.length) {
@@ -237,7 +245,7 @@
               }
             </div>
             <p class="field-hint" id="address-hint">
-              Sealday schlägt sie nach dem Namen vor.{{ d.language === "de" ? " „Sie“ wählst du selbst." : "" }}
+              {{ list.length > 2 || list[1].id === "several" ? "Sealday schlägt sie nach dem Namen vor." : "Im Zweifel ist die höflichere richtig." }}{{ d.language === "de" ? " „Sie“ wählst du selbst." : "" }}
             </p>
           </fieldset>
         }
@@ -295,13 +303,14 @@
 
     <div class="writing">
       <h2>Glückwunsch</h2>
-      <pc-library [p]="d" [topics]="texts().topics" topicLabel="Thema" [relation]="relation()" (apply)="apply($event)"></pc-library>
+      <pc-library [p]="d" [topics]="texts().topics" [lang]="langTag(d.language)" topicLabel="Thema" [relation]="relation()" (apply)="apply($event)"></pc-library>
       @if (previous) {
         <button class="light undo" type="button" (click)="undo()">Vorigen Text wiederherstellen</button>
       }
       <label
         >Überschrift<input
           name="headline"
+          [attr.lang]="langTag(d.language)"
           maxlength="90"
           [placeholder]="wording().headline"
           [(ngModel)]="d.headline"
@@ -309,6 +318,7 @@
       <label
         >Nachricht<textarea
           name="message"
+          [attr.lang]="langTag(d.language)"
           rows="6"
           maxlength="1200"
           [placeholder]="wording().message"
@@ -319,6 +329,7 @@
       <label
         >Abschluss<input
           name="closing"
+          [attr.lang]="langTag(d.language)"
           maxlength="60"
           list="closings"
           [placeholder]="wording().closing"

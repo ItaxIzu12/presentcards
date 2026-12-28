@@ -74,6 +74,8 @@ assert b'src="/card.js"' in body and b'app.js' not in body
 for path in ("/card.js", "/style.css", "/logo.svg", "/192.png", "/letter.svg", "/marble.svg", "/paper.webp",
              "/fraunces.woff2", "/dm-sans.woff2", "/great-vibes.woff2",
              "/caveat.woff2", "/sacramento.woff2",
+             "/fraunces-ext.woff2", "/dm-sans-ext.woff2", "/great-vibes-ext.woff2",
+             "/caveat-ext.woff2", "/sacramento-ext.woff2",
              "/legal.css", "/datenschutz.html", "/impressum.html"):
     assert guest.request(path)[0] == 200, path
 for path in ("/api/state", "/api/login", "/api/save", "/api/delete", "/api/revoke",

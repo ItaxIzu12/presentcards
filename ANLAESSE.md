@@ -79,13 +79,40 @@ Das Geburtstagsfenster ist unverändert. Alle Eigenschaften einer Art stehen in 
 - **Gültigkeit:** Vorabend bis dritter Neujahrstag ist eine Entscheidung für Sealday, nicht die Dauer des Festes, das traditionell bis zum Laternenfest geht. Sie steht in `celebrations.py` (`eve`, `open`).
 - **Erinnerung:** am Vorabend, wenn sich die Karte öffnet, einmal für alle Karten.
 - **Tierkreiszeichen:** aus dem Jahr der Tabelle, es steht auf der Karte und im Scherenschnitt.
-- **Chinesische Texte** sind übliche Neujahrswünsche in vereinfachten Zeichen. **Sie müssen noch von Muttersprachlern geprüft werden**, der Editor sagt das. Chinesisch hat du (你), ihr (你们) und respektvoll (您), wer schreibt, bleibt offen. Die Schrift kommt vom Gerät.
+- **Chinesische Texte** sind übliche Neujahrswünsche in vereinfachten und in traditionellen Zeichen. Mehr im Abschnitt „Sprachen“.
 
 ### Meine Feiertage & Traditionen
 
 Unter Anlässe lässt sich je Konto wählen, welche Feiertage Sealday vorschlägt. Am Anfang sind alle an. Gespeichert wird nur, was jemand ausblendet (`cards_hiddenholiday`). Sealday leitet nichts aus Name, Sprache, Wohnort oder Zeitzone ab. Ausblenden löscht nichts: Vorhandene Karten, Texte, Links und Erinnerungen bleiben. Einschalten legt nichts an.
 
-Unabhängig voneinander sind: Sprache der Oberfläche (bisher nur Deutsch), Sprache der Karte, gewählte Feiertage, Region (nur Vatertag) und Zeitzone des Empfängers.
+Unabhängig voneinander sind: Sprache der Oberfläche (nur Deutsch), Sprache der Karte, gewählte Feiertage, Region (nur Vatertag) und Zeitzone des Empfängers.
+
+## Sprachen
+
+Stand 28.12.2026. Die App spricht Deutsch. Die Karte hat eine eigene Sprache, die der Absender wählt. Name, Zeitzone und Land schlagen nie eine Sprache oder einen Feiertag vor.
+
+| Sprache | Geburtstag | Anlässe | Anrede | Muttersprachlich geprüft |
+|---|---|---|---|---|
+| Deutsch | ja | alle | du, ihr, Sie | Ausgangssprache |
+| Englisch | ja | alle | you | nicht dokumentiert |
+| Französisch | ja | keine | tu, vous (mehrere), vous (höflich) | **nein** |
+| Spanisch | ja | keine | tú, vosotros (Spanien), höflich ohne Anrede | **nein** |
+| Italienisch | ja | keine | tu, voi, höflich ohne Anrede | **nein** |
+| Chinesisch, vereinfacht | ja | Jahreswechsel, chinesisches Neujahr, Meilenstein, eigener Anlass | 你, 你们, 您 | **nein** |
+| Chinesisch, traditionell | ja | wie vereinfacht, Wortwahl für Taiwan | 你, 你們, 您 | **nein** |
+| Japanisch | ja | Jahreswechsel, Meilenstein, eigener Anlass | です・ます, 敬語 | **nein** |
+| Koreanisch | ja | Jahreswechsel, Meilenstein, eigener Anlass | 해요체, 합쇼체 | **nein** |
+
+- **Vor einer Veröffentlichung** muss jede Zeile mit „nein“ von jemandem gelesen werden, der mit der Sprache aufgewachsen ist: `web/birthday-texts-world.ts`, `web/occasion-texts-asia.ts`, `web/app/world-words.ts` und `web/app/page-words.ts`. Bis dahin steht die Sprache in `unchecked` (`web/app/language-names.ts`), und beide Editoren weisen darauf hin.
+- **Zu prüfen sind besonders:** 생일 oder 생신 bei Älteren, 敬語 im Geschäftlichen, よいお年を nur vor dem Jahreswechsel, Wortwahl in Taiwan und Hongkong, „vosotros“ für Lateinamerika.
+- **Warum nicht jeder Anlass in jeder Sprache:** Hochzeit, Muttertag oder Weihnachten haben andernorts eigene Bräuche und Termine. Japan feiert Neujahr am 1. Januar, das koreanische Seollal kann auf einen anderen Tag fallen als das chinesische Neujahr. Der Editor sagt, wenn es eine Sprache für einen Anlass nicht gibt.
+- **Namen:** Reihenfolge und Schreibweise bleiben wie eingegeben. Nur in der sehr höflichen Form ergänzt die Karte 様 oder 님, wenn der Name noch keine Anrede hat. Gespeichert wird das nicht. „ü“ aus einem oder zwei Zeichen ist derselbe Name (Unicode NFC).
+- **Schriften:** Für Buchstaben wie Š, Ł oder ş liefert Sealday eigene Dateien, die nur bei Bedarf laden. Chinesisch, Japanisch und Koreanisch nutzen die Schriften des Geräts, denn eigene Dateien wären mehrere Megabyte groß. Die Karte sieht dort je nach Gerät etwas anders aus.
+- **Seite um die Karte:** Bis die Karte da ist, gilt die Sprache des Browsers, sonst Englisch. Danach gilt die der Karte. Datenschutz und Impressum gibt es nur auf Deutsch, der Link sagt das. Die Linkvorschau in Messengern bleibt deutsch, sie entsteht ohne Kenntnis der Karte.
+- **Datum und Uhrzeit** stehen auf keiner Karte. In der App bleiben sie deutsch.
+- **Zeitzonen:** nur Orte aus der IANA-Datenbank (`zones.py`). Ältere Namen aus Browsern wie `Asia/Calcutta` werden zu `Asia/Kolkata`. Die Suche versteht Länder und deutsche Städtenamen.
+- **Neue Sprache:** `LANGUAGES` in `relations.py`, `languages.ts`, `language-names.ts`, Texte und Seitenwörter. `scripts/check_designs.py` und `web/check-texts.mjs` melden, was fehlt.
+- **Rückweg:** Die vorige Version kennt die neuen Sprachen nicht. Ihre Karten bleiben gespeichert, zeigen dort aber keinen passenden Standardtext (aus dem Code abgeleitet, nicht geprobt).
 
 ## Texte
 
@@ -98,14 +125,13 @@ Unabhängig voneinander sind: Sprache der Oberfläche (bisher nur Deutsch), Spra
 
 - **Vorschlag:** „du“ oder „ihr“ nach dem Namen auf der Karte (`namesSeveral` in `occasion-names.ts`): „ihr“ bei klaren Zeichen wie „Lena & Tom“, „Familie Müller“, „Unser Team“ oder „Die Müllers“, im Zweifel „du“. „Müller, Anna“, „Paul Kinder“ und „Anna (Verein)“ sind eine Person. `web/check-texts.mjs` prüft eine Liste solcher Namen. „ich“ oder „wir“ nach den Unterschriften (`severalSign`): „wir“ bei zwei Namen oder einem wie „Familie Beispiel“. „Sie“ gilt für eine oder mehrere Personen und wird nie vorgeschlagen. Wer selbst wählt, behält seine Wahl. Eine gespeicherte Karte ändert sich beim Öffnen nicht.
 - **Paare:** Hochzeit, Hochzeitstag und Jahrestag haben dieselbe Auswahl, denn die Karte kann auch an eine einzelne Person gehen. Vorhandene Hochzeits- und Hochzeitstagskarten sprechen weiter das Paar an (Migration `0020`).
-- **Englisch** kennt nur ein „you“ und keine Höflichkeitsform. Dort gibt es „I“ und „we“, und nur bei Paaren die Wahl zwischen einer Person und beiden. Welche Formen eine Sprache hat, steht in `formOf` in `occasion-cards.ts`.
+- **Englisch** kennt nur ein „you“ und keine Höflichkeitsform. Dort gibt es „I“ und „we“, und nur bei Paaren die Wahl zwischen einer Person und beiden. Welche Formen eine Sprache hat, steht in `web/app/languages.ts`.
 - **Speicherung:** `plural`, `formal` und `we` am Anlass, damit auch der Standardtext stimmt, wenn der eigene Text abgelaufen ist.
 - **Beziehung:** Ist sie bei der Person angegeben, zeigt die Auswahl nur passende Vorlagen, die nächstliegenden zuerst (`fitting.ts`): Romantisches nur für Partner, Kollegiales nicht für die Familie. „Alle zeigen“ hebt das auf. Ohne Angabe oder mit eigener Bezeichnung bleibt alles sichtbar. Eine neue Karte beginnt mit einem passenden Text. Er wechselt mit der Person, solange ihn niemand geändert hat.
 - **Stil:** Die Auswahl beginnt mit dem zuletzt übernommenen Stil (Herzlich, Elegant, Humorvoll oder Schlicht). Das merkt sich nur das Gerät, bis zum Abmelden.
 - **Geburtstage** haben dieselben Formen (`birthday-library.ts`, `birthday-texts.ts`, Migration `0029`). Vorhandene Karten bleiben bei „ich“ und „du“ oder „Sie“.
 - **Umschalten:** Vorlagen folgen sofort und bleiben beim selben Thema, wenn es dort eins gibt. Eigener Text bleibt stehen.
 - **Keine Wortersetzung:** Jede Form hat eigene Texte. `occasion-library.ts` stellt sie zusammen. Eine Vorlage ohne „ich“ gilt auch für mehrere Absender, außer zwischen Paaren. `web/check-texts.mjs` prüft bei jedem Build alle Kombinationen auf falsche Anreden.
-- **Geburtstagskarten** haben diese Auswahl nicht. Sie gehen an eine Person und sprechen mit „ich“ und „du“, auch bei mehreren Unterschriften.
 - `web/occasion-texts.ts`: Vorlagen je Art und Sprache (Deutsch, Englisch) mit Tonlagen und Beziehungen, je drei Varianten und Vorschlägen für den Abschluss.
 - `web/app/occasion-cards.ts`: Standardtexte, falls der Absender ein Feld leer lässt, und die Zeile auf dem Umschlag. Diese Datei lädt auch die Kartenseite.
 - `scripts/check_wishes.py` lässt keinen Geburtstagstext bei anderen Anlässen zu.
