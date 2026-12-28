@@ -54,6 +54,7 @@ type Wanted = {
     senders?: Sender[];
     plural?: boolean;
     we?: boolean;
+    shared?: number[]; // years
     early?: 3 | 7 | 14;
     remind?: number | "never";
     relation?: string;

@@ -120,7 +120,7 @@ class SenderTests(TestCase):
 
     def test_state_needs_no_query_per_card(self):
         post(self.client, "/api/occasions/save", **self.day, senders=[BEN])
-        with self.assertNumQueries(4):  # people, their signers, occasions, their signers
+        with self.assertNumQueries(5):  # people, their signers, occasions, their signers, years shared
             for person in people_of(self.user):
                 senders.rows(person)
                 [senders.rows(o) for o in person.occasion_set.all()]

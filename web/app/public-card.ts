@@ -1,4 +1,4 @@
-import { Component, signal } from "@angular/core";
+import { afterNextRender, Component, inject, Injector, signal } from "@angular/core";
 import { birthdayWords } from "./birthday-words";
 import { birthdayFall } from "./designs";
 import { otherScript, sealOf } from "./dates";
@@ -6,6 +6,13 @@ import { Effect, type Fall } from "./effects";
 import { Greeting } from "./greeting";
 import { langTag, occasionDesign, wordingOf } from "./occasion-cards";
 import type { Card } from "./types";
+
+/** An answer of the server, as opposed to a failing connection. */
+class Refused extends Error {
+  constructor(readonly status: number) {
+    super("HTTP " + status);
+  }
+}
 
 /**
  * The recipients' page, started by card.ts: the envelope, then the opened
@@ -19,6 +26,11 @@ import type { Card } from "./types";
 export class PublicCard {
   card = signal<Card | null>(null);
   error = signal("");
+  /** What the reader can do about it. */
+  hint = signal("");
+  /** Only the connection failed, so another attempt may help. */
+  again = signal(false);
+  private injector = inject(Injector);
   seal(p: Card) {
     return sealOf(p.name);
   }
@@ -95,8 +107,10 @@ export class PublicCard {
       headers: { "Content-Type": "application/json", "X-CSRFToken": this.csrf },
       body: JSON.stringify(data),
       cache: "no-store",
+      // A connection that hangs should end in a message, not in endless waiting.
+      signal: AbortSignal.timeout?.(20_000),
     });
-    if (!res.ok) throw Error("HTTP " + res.status);
+    if (!res.ok) throw new Refused(res.status);
     return res.json();
   }
   private async loadCard() {
@@ -104,6 +118,7 @@ export class PublicCard {
       this.csrf = (await this.api("csrf")).csrf;
       const p = await this.api("card", { link: location.hash.slice(3) });
       this.card.set(p);
+      afterNextRender(() => this.warm(), { injector: this.injector });
       document.documentElement.lang = langTag(p.language);
       const expire = () => {
         if (Date.now() >= Date.parse(p.expires)) {
@@ -113,9 +128,46 @@ export class PublicCard {
       };
       setTimeout(expire, Math.max(0, Date.parse(p.expires) - Date.now() + 100));
       document.addEventListener("visibilitychange", expire);
-    } catch {
-      this.error.set("Diese Karte ist gerade nicht verfügbar.");
+    } catch (e) {
+      if (e instanceof Refused && [400, 404].includes(e.status)) {
+        // Too early, over, withdrawn or mistyped: the server never says which.
+        this.error.set("Diese Karte ist gerade nicht verfügbar.");
+        this.hint.set(
+          "Karten lassen sich nur rund um ihren Tag öffnen. Vielleicht ist es noch zu früh, oder der Tag ist schon vorbei. Sonst hilft die Person weiter, die den Link geschickt hat.",
+        );
+      } else {
+        this.error.set("Die Karte konnte nicht geladen werden.");
+        this.hint.set("Vielleicht ist die Verbindung unterbrochen.");
+        this.again.set(true);
+      }
     }
+  }
+  retry() {
+    this.error.set("");
+    this.hint.set("");
+    this.again.set(false);
+    // The button is gone now; the keyboard goes on from here.
+    this.focusContent();
+    void this.loadCard();
+  }
+  /**
+   * Browsers fetch fonts and paper only for what is visible, so the hidden card
+   * would get them after the tap and change its handwriting in plain sight.
+   */
+  private warm() {
+    const card = document.querySelector<HTMLElement>(".guest .greeting");
+    if (!card) return;
+    const text = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+    const wanted = new Map<string, string>();
+    while (text.nextNode()) {
+      const words = text.currentNode.textContent!.trim();
+      if (!words) continue;
+      const { fontStyle, fontWeight, fontFamily } = getComputedStyle(text.currentNode.parentElement!);
+      const font = `${fontStyle} ${fontWeight} 20px ${fontFamily}`;
+      wanted.set(font, (wanted.get(font) ?? "") + words);
+    }
+    for (const [font, words] of wanted) document.fonts.load(font, words).catch(() => {});
+    new Image().src = "/paper.webp";
   }
 
   private changed = 0;

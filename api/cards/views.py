@@ -47,7 +47,14 @@ def summaries(user, t):
 def people_of(user):
     return Person.objects.filter(owner=user).order_by("month", "day").select_related("early", "choice", "relation").prefetch_related(
         "signers", Prefetch("occasion_set", Occasion.objects.order_by("month", "day", "pk").select_related(
-            "early", "choice").prefetch_related("signers")))
+            "early", "choice").prefetch_related("signers")),
+        Prefetch("cardevent_set", CardEvent.objects.filter(kind="shared"), to_attr="shares"))
+
+
+def shared_years(p):
+    """Years only. Whether a card was opened stays with the statistics and is never shown."""
+    rows = p.shares if hasattr(p, "shares") else p.cardevent_set.filter(kind="shared")
+    return sorted(e.year for e in rows)
 
 
 def show(p, t, private=False, summary=None):
@@ -75,6 +82,7 @@ def show(p, t, private=False, summary=None):
             occasions=[occasions.show(o, t) for o in p.occasion_set.all()],
             early=early.show(p),
             remind=choices.show(p),
+            shared=shared_years(p),
             **relations.show(p),
         )
         if summary is not None and start <= t < end and (p.pk, y) in summary:
@@ -119,6 +127,12 @@ def state(r):
             SELECT string_agg(f.id::text || ':' || f.xmin::text, ',' ORDER BY f.id)
             FROM cards_relation f JOIN cards_person p ON p.id = f.person_id
             WHERE p.owner_id = %s
+        """, [r.user.pk])
+        versions = (*versions, cursor.fetchone()[0])
+        cursor.execute("""
+            SELECT string_agg(e.id::text, ',' ORDER BY e.id)
+            FROM cards_cardevent e JOIN cards_person p ON p.id = e.person_id
+            WHERE p.owner_id = %s AND e.kind = 'shared'
         """, [r.user.pk])
         versions = (*versions, cursor.fetchone()[0])
         for table in ("cards_occasionlead", "cards_reminderchoice"):

@@ -56,7 +56,7 @@ Entwurf, Reihenfolge und Entscheidungen: [PERSOENLICHER-KONTEXT.md](PERSOENLICHE
 
 1. **Notiz zur Person:** ein freies Feld, zum Beispiel für Geschenkideen. Vorher Datenschutzhinweis ergänzen und R3 (zweiter Faktor) entscheiden.
 2. **Vorlauf (umgesetzt):** optionale Erinnerung einige Tage vorher, etwa um ein Geschenk zu besorgen. Standard ist aus.
-3. **Rückblick:** ob in den Vorjahren eine Karte geteilt wurde, aus `CardEvent`.
+3. **Rückblick** (umgesetzt am 27.12.2026): in welchen Jahren die Karte geteilt wurde, aus `CardEvent`.
 4. **Beziehung, Sprache und Anrede (umgesetzt am 27.12.2026):** freiwillig je Person, dazu ein Filter, die Anlässe direkt bei der Person und ein Schutz vor doppelten Einträgen. Einzelheiten in [PERSOENLICHER-KONTEXT.md](PERSOENLICHER-KONTEXT.md).
 5. **Import und Export von Personen (umgesetzt am 27.12.2026):** aus Kontakten, Kalendern und Tabellen, mit Vorschau und Auswahl, dazu Dateien für andere Programme. Keine Migration. Offen: Exporte echter iPhones und Android-Geräte sowie das Öffnen der Dateien in Kontakte-, Kalender- und Tabellenprogrammen.
 
@@ -73,6 +73,8 @@ Umgesetzt am 23.12.2026 auf Wunsch des Betreibers. Regeln, Aufbau und Rückweg: 
 **Feiertage:** Am 24.12.2026 neu geregelt: Weihnachten gilt am 25. und 26. Dezember, Neujahr ist Teil von „Silvester und Jahreswechsel“. Vorhandene Neujahrskarten und ihre Links bleiben ([ANLAESSE.md](ANLAESSE.md), Abschnitt „Übergang“).
 
 **Kulturelle Feiertage:** Umgesetzt am 26.12.2026: Valentinstag, chinesisches Neujahr und „Meine Feiertage & Traditionen“. Offen: Prüfung der chinesischen Texte durch Muttersprachler, danach weitere Feiertage ([ANLAESSE.md](ANLAESSE.md), Abschnitt „Anlassregister“).
+
+**Karte beim Empfänger:** Umgesetzt am 27.12.2026: Schriften und Papier laden, bevor der Umschlag aufgeht, ein Hinweis steht schon vor dem Start der Seite, nach einem Abbruch der Verbindung gibt es einen neuen Versuch. Dazu der Rückblick auf geteilte Karten. Ein Öffnungsstatus für Absender bleibt bewusst draußen ([PERSOENLICHER-KONTEXT.md](PERSOENLICHER-KONTEXT.md)).
 
 **Gratulationslogik:** Umgesetzt am 27.12.2026: „ihr“ und „wir“ auch bei Geburtstagen, Vorlagen nach Beziehung und Stil, Namen im Zweifel als eine Person ([ANLAESSE.md](ANLAESSE.md)).
 

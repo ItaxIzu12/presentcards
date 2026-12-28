@@ -1,6 +1,6 @@
 # Persönlicher Kontext: Stufe 3
 
-Stand: 23.12.2026. **Freigegeben am 23.12.2026. Der Vorlauf ist umgesetzt, seit dem 27.12.2026 auch Beziehung, Sprache und Anrede (Abschnitt 5). Zweiter Faktor, Notiz und Rückblick noch nicht.** Grundlage sind [ROADMAP.md](ROADMAP.md) (Stufe 3) und [ARCHITEKTUR.md](ARCHITEKTUR.md) (Zielarchitektur).
+Stand: 23.12.2026. **Freigegeben am 23.12.2026. Der Vorlauf ist umgesetzt, seit dem 27.12.2026 auch Beziehung, Sprache und Anrede (Abschnitt 5) und der Rückblick (Abschnitt 4). Zweiter Faktor und Notiz noch nicht.** Grundlage sind [ROADMAP.md](ROADMAP.md) (Stufe 3) und [ARCHITEKTUR.md](ARCHITEKTUR.md) (Zielarchitektur).
 
 ## Ziel
 
@@ -93,11 +93,13 @@ Beide Routen sind privat, filtern nach `owner=r.user` und kommen in `test_isolat
 
 ## 4. Rückblick
 
-- Im Editor eine Zeile: „Karte geteilt: 2026, 2027“. Ohne Eintrag erscheint nichts.
+- Im Editor und in der Kartenvorschau eine Zeile: „Karte geteilt: 2026, 2027“. Ohne Eintrag erscheint nichts.
 - Keine neue Tabelle, keine Migration. Die Jahre kommen aus `CardEvent` mit der Art `shared` und stehen nur im privaten Teil von `show()`.
 - „Geteilt“ heißt: Das Teilen-Menü wurde abgeschlossen oder der Link kopiert. Ob die Karte ankam, weiß Sealday nicht, und die Zählung kann ausfallen. Deshalb behauptet die App nie, eine Karte sei nicht geteilt worden.
-- Ob die Karte geöffnet wurde, bleibt außen vor. Der Empfänger soll nicht nachverfolgt werden, und auch dein eigenes Öffnen des Links zählt mit.
-- `datenschutz.html` nennt diese Einträge bisher „Zähler für die Testphase“. Der neue Zweck muss dort vorher stehen.
+- Ob die Karte geöffnet wurde, bleibt außen vor. Der Empfänger soll nicht nachverfolgt werden, und auch dein eigenes Öffnen des Links zählt mit. Gezählt wird schon der Aufruf der Seite, nicht das Öffnen des Umschlags. Der Eintrag dient nur der Statistik und steht im Datenexport.
+- Der Rückblick enthält nur Jahreszahlen, keine Links, Texte oder Unterschriften. Er verlängert keine Karte: Ob ein Link gilt, rechnet allein `calendar.py`. `test_history.py` prüft das.
+- Anlasskarten haben keinen Rückblick. `CardEvent` kennt nur Personen, dafür wären eine neue Tabelle und eine Freigabe nötig.
+- `datenschutz.html` nennt den Rückblick als eigenen Zweck.
 
 ## 5. Beziehung, Sprache und Anrede
 
