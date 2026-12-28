@@ -4,7 +4,9 @@ import { birthdayFall } from "./designs";
 import { otherScript, sealOf } from "./dates";
 import { Effect, type Fall } from "./effects";
 import { Greeting } from "./greeting";
-import { langTag, occasionDesign, wordingOf } from "./occasion-cards";
+import { langTag, nameOnCard, readerLanguage, type Language } from "./languages";
+import { formOf, occasionDesign, wordingOf } from "./occasion-cards";
+import { pageWords } from "./page-words";
 import type { Card } from "./types";
 
 /** An answer of the server, as opposed to a failing connection. */
@@ -25,11 +27,23 @@ class Refused extends Error {
 })
 export class PublicCard {
   card = signal<Card | null>(null);
-  error = signal("");
-  /** What the reader can do about it. */
-  hint = signal("");
-  /** Only the connection failed, so another attempt may help. */
-  again = signal(false);
+  /** What went wrong. The connection is the only thing another attempt may help with. */
+  problem = signal<"" | "incomplete" | "expired" | "unavailable" | "failed">("");
+  /** Of the page: the reader's browser decides until the card is there. */
+  language = signal<Language>("de");
+  page() {
+    return pageWords[this.language()] ?? pageWords.de;
+  }
+  hint() {
+    const problem = this.problem();
+    return problem === "unavailable" ? this.page().unavailableHint : problem === "failed" ? this.page().failedHint : "";
+  }
+  private speak(language: Language) {
+    this.language.set(language);
+    document.documentElement.lang = langTag(language);
+    document.title = this.page().title + " · Sealday";
+  }
+  nameOnCard = nameOnCard;
   private injector = inject(Injector);
   seal(p: Card) {
     return sealOf(p.name);
@@ -44,40 +58,34 @@ export class PublicCard {
   }
   /** The words around the card, in the language of the card. */
   words(p: Card) {
-    const english = p.language === "en";
-    if (p.language === "zh")
+    const page = this.page();
+    const form = formOf(p.kind ?? "birthday", p.language, { plural: p.plural, formal: p.formal });
+    const open = typeof page.open === "string" ? page.open : page.open[form === "formal" ? 2 : form === "several" ? 1 : 0];
+    const envelope = (p.kind ? wordingOf(p.kind, p.language, p) : birthdayWords(p.language, p)).envelope;
+    return { ...page, open, envelope, ...(p.kind ? {} : this.invitation(p)) };
+  }
+  /**
+   * Below birthday cards, for those who would like to use Sealday as well.
+   * Only in the languages someone can answer in: the app itself is German.
+   */
+  private invitation(p: Card): { about?: string; wish?: string; thanks?: string } {
+    if (this.language() === "en")
       return {
-        envelope: wordingOf(p.kind!, "zh").envelope,
-        open: "打开贺卡",
-        sent: "由 Sealday 寄出。",
-        about: "Sealday 帮人们记住重要的日子，并把祝福做成这样一张贺卡。",
-        privacy: "隐私说明（德语）",
-        imprint: "网站信息（德语）",
-        wish: "", thanks: "", // only below birthday cards, which are not in Chinese
+        about: "Sealday reminds people of the birthdays of those they care about, and turns them into a card like this one.",
+        wish: "I'd like to use Sealday too",
+        thanks:
+          "Good to hear. Sealday is in a small, private test right now. Tell the person who sent you the card, they can ask for an invitation for you. Only a number is counted, nothing about you is stored.",
       };
+    if (this.language() !== "de") return {};
     return {
-      envelope: p.kind
-        ? wordingOf(p.kind, p.language).envelope
-        : birthdayWords(p.language, p).envelope,
-      open: english ? "Open your card" : p.formal ? "Ihre Karte öffnen" : p.plural ? "Eure Karte öffnen" : "Deine Karte öffnen",
-      sent: english ? "Sent with Sealday." : "Mit Sealday verschickt.",
-      about: !p.kind
-        ? english
-          ? "Sealday reminds people of the birthdays of those they care about, and turns them into a card like this one."
-          : `Sealday erinnert an die Geburtstage der Menschen, die ${p.formal ? "Ihnen" : p.plural ? "euch" : "dir"} wichtig sind, und macht daraus eine Karte wie diese.`
-        : english
-          ? "Sealday reminds people of the days that matter to someone they care about, and turns them into a card like this one."
-          : "Sealday erinnert an die Tage, die Menschen wichtig sind, und macht daraus eine Karte wie diese.",
-      privacy: english ? "Privacy (German)" : "Datenschutz",
-      imprint: english ? "Legal notice (German)" : "Impressum",
-      wish: english ? "I'd like to use Sealday too" : "Ich möchte Sealday auch nutzen",
-      thanks: english
-        ? "Good to hear. Sealday is in a small, private test right now. Tell the person who sent you the card, they can ask for an invitation for you. Only a number is counted, nothing about you is stored."
-        : "Schön. Sealday ist gerade in einem kleinen, privaten Test. " +
-          (p.formal
-            ? "Sagen Sie der Person, die Ihnen die Karte geschickt hat, Bescheid, sie kann eine Einladung für Sie anfragen. Gespeichert wird dabei nur ein Zähler, nichts über Sie."
-            : p.plural
-              ? "Sagt der Person, die euch die Karte geschickt hat, Bescheid, sie kann eine Einladung für euch anfragen. Gespeichert wird dabei nur ein Zähler, nichts über euch."
+      about: `Sealday erinnert an die Geburtstage der Menschen, die ${p.formal ? "Ihnen" : p.plural ? "euch" : "dir"} wichtig sind, und macht daraus eine Karte wie diese.`,
+      wish: "Ich möchte Sealday auch nutzen",
+      thanks:
+        "Schön. Sealday ist gerade in einem kleinen, privaten Test. " +
+        (p.formal
+          ? "Sagen Sie der Person, die Ihnen die Karte geschickt hat, Bescheid, sie kann eine Einladung für Sie anfragen. Gespeichert wird dabei nur ein Zähler, nichts über Sie."
+          : p.plural
+            ? "Sagt der Person, die euch die Karte geschickt hat, Bescheid, sie kann eine Einladung für euch anfragen. Gespeichert wird dabei nur ein Zähler, nichts über euch."
             : "Sag der Person, die dir die Karte geschickt hat, Bescheid, sie kann eine Einladung für dich anfragen. Gespeichert wird dabei nur ein Zähler, nichts über dich."),
     };
   }
@@ -90,11 +98,9 @@ export class PublicCard {
     addEventListener("pageshow", (e) => {
       if (e.persisted) location.reload();
     });
+    this.speak(readerLanguage());
     if (location.hash.startsWith("#c/")) void this.loadCard();
-    else
-      this.error.set(
-        "Öffne bitte den vollständigen Grußkartenlink, den du erhalten hast.",
-      );
+    else this.problem.set("incomplete");
   }
   focusContent() {
     document.getElementById("content")?.focus();
@@ -119,11 +125,11 @@ export class PublicCard {
       const p = await this.api("card", { link: location.hash.slice(3) });
       this.card.set(p);
       afterNextRender(() => this.warm(), { injector: this.injector });
-      document.documentElement.lang = langTag(p.language);
+      this.speak(p.language ?? "de");
       const expire = () => {
         if (Date.now() >= Date.parse(p.expires)) {
           this.card.set(null);
-          this.error.set("Diese Karte ist abgelaufen.");
+          this.problem.set("expired");
         }
       };
       setTimeout(expire, Math.max(0, Date.parse(p.expires) - Date.now() + 100));
@@ -131,21 +137,12 @@ export class PublicCard {
     } catch (e) {
       if (e instanceof Refused && [400, 404].includes(e.status)) {
         // Too early, over, withdrawn or mistyped: the server never says which.
-        this.error.set("Diese Karte ist gerade nicht verfügbar.");
-        this.hint.set(
-          "Karten lassen sich nur rund um ihren Tag öffnen. Vielleicht ist es noch zu früh, oder der Tag ist schon vorbei. Sonst hilft die Person weiter, die den Link geschickt hat.",
-        );
-      } else {
-        this.error.set("Die Karte konnte nicht geladen werden.");
-        this.hint.set("Vielleicht ist die Verbindung unterbrochen.");
-        this.again.set(true);
-      }
+        this.problem.set("unavailable");
+      } else this.problem.set("failed");
     }
   }
   retry() {
-    this.error.set("");
-    this.hint.set("");
-    this.again.set(false);
+    this.problem.set("");
     // The button is gone now; the keyboard goes on from here.
     this.focusContent();
     void this.loadCard();

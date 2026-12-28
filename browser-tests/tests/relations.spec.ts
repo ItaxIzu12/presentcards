@@ -103,7 +103,7 @@ test("Sprache und Anrede gelten für Karte, Vorlagen und neue Anlässe", async (
   const card = page.locator(".editor-preview article");
   await expect(card).toContainText("wünsche dir");
   await unfold(page, "Beziehung und Anrede");
-  await page.getByRole("combobox", { name: "Anrede" }).selectOption({ label: "Sie" });
+  await page.getByRole("combobox", { name: "Anrede" }).selectOption({ label: "Formell (Sie)" });
   await expect(card).toContainText("Ich wünsche Ihnen");
   await page.getByText("Textvorlagen").click();
   await expect(page.getByRole("button", { name: "Mit „Sie“" })).toBeVisible();

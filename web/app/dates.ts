@@ -10,6 +10,37 @@ export const shortMonths = Array.from({ length: 12 }, (_, i) =>
     .replace(".", ""),
 );
 
+/** Older names some browsers still list. The same table as in api/cards/zones.py. */
+export const renamedZones: Record<string, string> = {
+  "Africa/Asmera": "Africa/Asmara",
+  "America/Buenos_Aires": "America/Argentina/Buenos_Aires",
+  "America/Catamarca": "America/Argentina/Catamarca",
+  "America/Cordoba": "America/Argentina/Cordoba",
+  "America/Godthab": "America/Nuuk",
+  "America/Indianapolis": "America/Indiana/Indianapolis",
+  "America/Jujuy": "America/Argentina/Jujuy",
+  "America/Louisville": "America/Kentucky/Louisville",
+  "America/Mendoza": "America/Argentina/Mendoza",
+  "Asia/Calcutta": "Asia/Kolkata",
+  "Asia/Katmandu": "Asia/Kathmandu",
+  "Asia/Rangoon": "Asia/Yangon",
+  "Asia/Saigon": "Asia/Ho_Chi_Minh",
+  "Atlantic/Faeroe": "Atlantic/Faroe",
+  "Europe/Kiev": "Europe/Kyiv",
+  "Pacific/Enderbury": "Pacific/Kanton",
+  "Pacific/Ponape": "Pacific/Pohnpei",
+  "Pacific/Truk": "Pacific/Chuuk",
+};
+/** The current name of a zone, unless the browser is too old to know it. */
+export function currentZone(zone: string) {
+  const name = renamedZones[zone];
+  if (!name) return zone;
+  try {
+    return new Intl.DateTimeFormat("de-DE", { timeZone: name }) && name;
+  } catch {
+    return zone;
+  }
+}
 export function zoneCity(zone: string) {
   return zone.split("/").pop()!.replaceAll("_", " ");
 }
@@ -18,7 +49,11 @@ export function zoneRegion(zone: string) {
   return zone.split("/").slice(0, -1).join(" / ").replaceAll("_", " ");
 }
 
+/** One character for a name in Chinese characters, kana or Hangul: the first belongs to the family name. */
+const eastAsian = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 export function initials(name: string) {
+  name = name.trim().normalize("NFC");
+  if (eastAsian.test(name)) return Array.from(name)[0]!;
   return name
     .trim()
     .split(/\s+/)
@@ -30,15 +65,19 @@ export function initials(name: string) {
 
 /** Embossed on the wax: one initial, or both for a pair ("Lena & Tom"). */
 export function sealOf(name: string) {
-  const pair = name.split(/\s*[&+]\s*|\s+(?:und|and)\s+/i).filter(Boolean);
+  const pair = name.split(/\s*[&+＆、]\s*|\s+(?:und|and|et)\s+/i).filter(Boolean);
   return (pair.length === 2 ? pair : [name])
     .map((part) => initials(part).slice(0, 1))
     .join("&");
 }
 
-/** Names in scripts beyond Latin get a different typeface on the card. */
+/**
+ * Names in scripts beyond Latin get a different typeface on the card. The
+ * handwriting has the letters of all Latin alphabets except Vietnamese, and
+ * the usual dashes and apostrophes.
+ */
 export function otherScript(name: string) {
-  return /[^\u0000-\u024f]/u.test(name);
+  return /[^\u0000-\u024f\u1e00-\u1e9f\u2010-\u2027]/u.test(name.normalize("NFC"));
 }
 
 export function validDate(p: Person) {

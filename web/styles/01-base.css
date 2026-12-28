@@ -26,6 +26,40 @@
   src: url(/sacramento.woff2);
   font-display: swap;
 }
+/* The rest of the Latin alphabets, for names such as Šárka or Łukasz. A browser
+   loads these files only when such a letter is on the page. */
+@font-face {
+  font-family: DM;
+  src: url(/dm-sans-ext.woff2);
+  font-weight: 100 1000;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: F;
+  src: url(/fraunces-ext.woff2);
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: Script;
+  src: url(/great-vibes-ext.woff2);
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: Caveat;
+  src: url(/caveat-ext.woff2);
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: Sacramento;
+  src: url(/sacramento-ext.woff2);
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 * {
   box-sizing: border-box;
 }
@@ -710,6 +744,11 @@ legend {
   text-wrap: balance;
   overflow-wrap: anywhere;
   margin: 8px 0 0;
+}
+/* The handwriting has no letters for this name, as on the card itself. */
+.invite h1.foreign {
+  font: 500 clamp(34px, 6vw, 50px) / 1.35 var(--serif, F, serif);
+  letter-spacing: 0;
 }
 .stars {
   color: var(--gold);

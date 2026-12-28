@@ -108,27 +108,41 @@
         </p>
         <label
           >Sprache der Karte<select name="language" [ngModel]="p.language" (ngModelChange)="pickLanguage($event)">
-            <option value="de">Deutsch</option>
-            <option value="en">Englisch</option>
+            @for (l of languages; track l) {
+              <option [value]="l">{{ languageName(l) }}</option>
+            }
           </select></label
         >
-        @if (p.language !== "en") {
+        @if (unchecked()) {
+          <p class="field-hint">
+            Diese Texte hat noch niemand geprüft, der mit der Sprache
+            aufgewachsen ist. Lies die Karte vor dem Verschicken noch einmal
+            durch.
+          </p>
+        }
+        @if (languageHint(p.language); as hint) {
+          <p class="field-hint">{{ hint }}</p>
+        }
+        @if (addresses().length) {
           <label
             >Anrede<select name="address" [ngModel]="address()" (ngModelChange)="pickAddress($event)">
-              <option value="one">du</option>
-              <option value="several">ihr</option>
-              <option value="formal">Sie</option>
+              @for (a of addresses(); track a.id) {
+                <option [value]="a.id">{{ a.title }}</option>
+              }
             </select></label
           >
         }
-        <label
-          >Wer schreibt?<select name="we" aria-describedby="writer-hint" [ngModel]="!!p.we" (ngModelChange)="pickWriter($event)">
-            <option [ngValue]="false">Eine Person ({{ p.language === "en" ? "I" : "ich" }})</option>
-            <option [ngValue]="true">Mehrere ({{ p.language === "en" ? "we" : "wir" }})</option>
-          </select></label
-        >
+        @if (writers().length) {
+          <label
+            >Wer schreibt?<select name="we" aria-describedby="writer-hint" [ngModel]="!!p.we" (ngModelChange)="pickWriter($event)">
+              @for (w of writers(); track w.we) {
+                <option [ngValue]="w.we">{{ w.title }}</option>
+              }
+            </select></label
+          >
+        }
         <p class="field-hint" id="writer-hint">
-          Sealday schlägt „ihr“ nach dem Namen und „wir“ nach den Unterschriften vor. Du kannst beides ändern.
+          {{ voiceHint(p.language) }}
         </p>
         <p class="field-hint">
           Sprache und Anrede gelten für die Geburtstagskarte und als Vorauswahl für neue Anlässe.
@@ -144,7 +158,7 @@
         <summary>
           <span><b>Glückwunsch und Unterschrift</b><small>{{ textSummary() }}</small></span>
         </summary>
-        <pc-library [p]="p" [topics]="topics()" [start]="relationTopic(p)" [relation]="p.relation ?? ''" (apply)="applyWish($event)"></pc-library>
+        <pc-library [p]="p" [topics]="topics()" [lang]="langTag(p.language)" [start]="relationTopic(p)" [relation]="p.relation ?? ''" (apply)="applyWish($event)"></pc-library>
         @if (previous) {
           <button class="light undo" type="button" (click)="undoWish(p)">
             Vorigen Entwurf wiederherstellen
@@ -153,6 +167,7 @@
         <label
           >Überschrift<input
             name="headline"
+            [attr.lang]="langTag(p.language)"
             maxlength="90"
             [placeholder]="standard().headline"
             [(ngModel)]="p.headline"
@@ -161,6 +176,7 @@
         <label
           >Persönliche Nachricht<textarea
             name="message"
+            [attr.lang]="langTag(p.language)"
             rows="6"
             placeholder="Was möchtest du zum Geburtstag sagen?"
             maxlength="1200"

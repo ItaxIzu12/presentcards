@@ -2,6 +2,8 @@
 // of address. Each form has texts written for it. Nothing is turned from one
 // form into another.
 import { formOf, kinds, type Form, type Language, type OccasionKind, type Voice } from "./app/occasion-cards";
+import { languages } from "./app/languages";
+import { asiaTexts } from "./occasion-texts-asia";
 import { occasionTexts, type TextSet, type Topic } from "./occasion-texts";
 import { formalTexts } from "./occasion-texts-formal";
 import { formalWeTexts } from "./occasion-texts-formal-we";
@@ -9,8 +11,6 @@ import { pluralTexts, pluralTextsEn } from "./occasion-texts-plural";
 import { pluralWeTexts, pluralWeTextsEn } from "./occasion-texts-plural-we";
 import { weTexts, weTextsEn } from "./occasion-texts-we";
 import { worldTexts } from "./occasion-texts-world";
-
-export { unchecked } from "./occasion-texts-world";
 
 type Sets = Partial<Record<OccasionKind, TextSet>>;
 const single = (language: Language): Sets =>
@@ -58,10 +58,10 @@ const joined = (kind: OccasionKind, own: TextSet, single: TextSet): TextSet => (
 });
 
 const library = new Map<string, TextSet>();
-for (const language of ["de", "en", "zh"] as const)
+for (const language of Object.keys(languages) as Language[])
   for (const { id } of kinds)
     for (const form of ["one", "several", "formal", "oneWe", "severalWe", "formalWe"] as const) {
-      const texts = (f: Form) => written[language]?.[f]?.[id] ?? worldTexts[id]?.[language]?.[f];
+      const texts = (f: Form) => written[language]?.[f]?.[id] ?? worldTexts[id]?.[language]?.[f] ?? asiaTexts[language]?.[id]?.[f];
       const own = texts(form);
       if (!own) continue;
       const lone = form.endsWith("We") && texts(form.slice(0, -2) as Form);

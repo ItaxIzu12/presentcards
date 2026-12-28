@@ -7,7 +7,9 @@ import { Greeting } from "./greeting";
 import { Library } from "./library";
 import { Senders } from "./senders";
 import { copySenders, finished, sendersReady } from "./signers";
-import { categories, kindOf, kinds, occasionDesigns, wordingOf, type Language, type OccasionKind, forCouple } from "./occasion-cards";
+import { addressesOf, addressOf, kindLanguages, languageHint, languageName, unchecked, writersOf, type Address } from "./language-names";
+import { langTag } from "./languages";
+import { categories, kindOf, kinds, occasionDesigns, wordingOf, type Language, type OccasionKind } from "./occasion-cards";
 import { addressed, namesSeveral, occasionTitle, openingText, severalSign, type Addressed } from "./occasion-names";
 import { fitting, startOf } from "./fitting";
 import { ReminderChoice, choiceText } from "./reminder-choice";
@@ -15,9 +17,8 @@ import { savedAs, type RelationKind } from "./relations";
 import { Scene } from "./scene";
 import type { Card, Occasion } from "./types";
 import { ZoneField } from "./zone-field";
-import { everySet, textsFor, unchecked } from "../occasion-library";
+import { everySet, textsFor } from "../occasion-library";
 
-type Address = "one" | "several" | "formal";
 type Text = { headline: string; message: string; closing: string };
 export type OccasionDraft = Pick<
   Occasion,
@@ -174,45 +175,29 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
   wording() {
     return wordingOf(this.d.kind, this.d.language, this.d);
   }
-  /**
-   * The forms of address the language of the card knows. English has one
-   * "you", so there only the texts for a couple are different.
-   */
-  addresses(): { id: Address; title: string }[] {
-    const { language, kind } = this.d;
-    const couple = forCouple(kind);
-    if (language === "en")
-      return couple ? [{ id: "one", title: "Eine Person" }, { id: "several", title: "Das Paar" }] : [];
-    const [one, several, formal] = language === "zh" ? ["你", "你们", "您"] : ["du", "ihr", "Sie"];
-    const list: { id: Address; title: string }[] = [
-      { id: "one", title: `Eine Person (${one})` },
-      { id: "several", title: couple ? `Das Paar (${several})` : `Mehrere (${several})` },
-      { id: "formal", title: `${language === "zh" ? "Respektvoll" : "Formell"} (${formal})` },
-    ];
-    return this.kind().informal ? list.slice(0, 2) : list;
+  addresses() {
+    return addressesOf(this.d.kind, this.d.language);
   }
   address(): Address {
-    if (this.d.formal && this.d.language !== "en" && !this.kind().informal) return "formal";
-    return this.d.plural ? "several" : "one";
+    return addressOf(this.d.kind, this.d.language, this.d);
   }
-  /** Chinese texts leave out who is writing, so there is nothing to choose. */
   writers() {
-    if (this.d.language === "zh") return [];
-    const [one, several] = this.d.language === "de" ? ["ich", "wir"] : ["I", "we"];
-    return [
-      { we: false, title: `Eine Person (${one})` },
-      { we: true, title: `Mehrere (${several})` },
-    ];
+    return writersOf(this.d.language);
   }
   languages() {
-    return this.kind().languages ?? ["de", "en"];
+    return kindLanguages(this.kind());
   }
-  languageName(language: Language) {
-    return { de: "Deutsch", en: "Englisch", zh: "Chinesisch (vereinfacht)" }[language];
-  }
+  languageName = languageName;
+  languageHint = languageHint;
+  langTag = langTag;
   /** Texts nobody who grew up with the language has read yet. */
   unchecked() {
     return unchecked.includes(this.d.language);
+  }
+  /** The person's own language, where this occasion has no texts in it. */
+  notWritten() {
+    const language = this.person()?.language ?? "de";
+    return !this.d.id && !this.languages().includes(language) ? languageName(language) : "";
   }
   /**
    * Suggests "du" or "ihr" from the name on the card, "ich" or "wir" from the

@@ -29,7 +29,7 @@ type WantedOccasion = {
   inDays?: number;
   once?: boolean;
   theme?: string;
-  language?: "de" | "en";
+  language?: string;
   recipient?: string;
   plural?: boolean;
   formal?: boolean;
@@ -59,7 +59,7 @@ type Wanted = {
     remind?: number | "never";
     relation?: string;
     relationLabel?: string;
-    language?: "de" | "en";
+    language?: string;
     formal?: boolean;
     occasions?: WantedOccasion[];
   }[];

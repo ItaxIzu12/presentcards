@@ -18,7 +18,7 @@ class Person(m.Model):
     message_until = m.DateTimeField(null=True)
     salt = m.UUIDField(default=uuid.uuid4)
     # The voice of the card, see relations.py. Printed, so not private.
-    language = m.CharField(max_length=2, default="de", db_default="de")
+    language = m.CharField(max_length=8, default="de", db_default="de")
     formal = m.BooleanField(default=False, db_default=False)
     plural = m.BooleanField(default=False, db_default=False)  # twins or a couple: "ihr" instead of "du"
     we = m.BooleanField(default=False, db_default=False)  # from several senders: "wir" instead of "ich"
@@ -65,7 +65,7 @@ class Occasion(m.Model):
     # text. Without a person the recipient is never empty.
     recipient = m.CharField(max_length=80, blank=True, default="", db_default="")
     theme = m.CharField(max_length=20, blank=True, default="", db_default="")
-    language = m.CharField(max_length=2, default="de", db_default="de")
+    language = m.CharField(max_length=8, default="de", db_default="de")
     plural = m.BooleanField(default=False, db_default=False)  # for several recipients: "ihr" instead of "du"
     formal = m.BooleanField(default=False, db_default=False)  # German only: "Sie", for one or several
     we = m.BooleanField(default=False, db_default=False)  # from several senders: "wir" instead of "ich"

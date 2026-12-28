@@ -41,7 +41,7 @@ export function addressed(state: State | null): Addressed[] {
 const groups = new Set(
   ("familie fam family team eltern großeltern schwiegereltern kinder enkelkinder geschwister zwillinge drillinge " +
     "freunde freundinnen nachbarn kollegen kolleginnen mädels jungs eheleute ehepaar paar brautpaar verein klasse " +
-    "abteilung alle everyone").split(" "),
+    "abteilung alle everyone famille familia famiglia").split(" "),
 );
 const before = /^(die|der|das|the|unsere?|our|meine?|my|deine?|your|eure?|ihre?|liebe[srn]?|dear|ganzer?|ganzen?|whole)$/;
 /** First names that end like "die Müllers". */
@@ -52,8 +52,9 @@ const women = new Set("agnes alis avis doris els gladys ines iris lis phyllis th
  */
 export function namesSeveral(name: string) {
   const plain = name.replace(/\(.*?\)/g, " ").trim(); // "Anna (Verein)"
-  if (/\S\s*[&+/]\s*\S/.test(plain) || /\S\s(und|u\.|and)\s\S/i.test(plain)) return true;
+  if (/\S\s*[&+/＆、]\s*\S/.test(plain) || /\S\s(und|u\.|and|et)\s\S/i.test(plain)) return true;
   if (plain.split(",").filter((part) => part.trim()).length > 2) return true; // "Anna, Ben, Tom"
+  if (/.(一家|全家|家族|ご夫妻|夫妇|夫婦|님 가족|네 가족|가족)$/u.test(plain)) return true; // "王家一家"
   const words = plain.toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? [];
   const article = words[0] === "die" || words[0] === "the";
   if (words.length === 2 && article && words[1]!.endsWith("s") && !women.has(words[1]!)) return true; // "Die Müllers"

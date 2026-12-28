@@ -19,6 +19,10 @@ EDITOR = "web/app/editor.html"
 STYLES = "web/styles"
 OCCASIONS = "api/cards/celebrations.py"
 OCCASION_CARDS = "web/app/occasion-cards.ts"
+RELATIONS = "api/cards/relations.py"
+LANGUAGES = "web/app/languages.ts"
+ZONES = "api/cards/zones.py"
+DATES = "web/app/dates.ts"
 # The drawings, one entry per design.
 ARTWORK = ["web/app/artwork/birthdays.ts", "web/app/artwork/festive.ts", "web/app/artwork/life.ts", "web/app/artwork/world.ts"]
 
@@ -75,7 +79,7 @@ def check_occasions(read, birthday_designs):
         if found:
             category, dates, designs, languages = found.groups()
             frontend[kind] = (category, dates, re.findall(r'"(\w+)"', designs),
-                              re.findall(r'"(\w+)"', languages) if languages else ["de", "en"])
+                              re.findall(r'"([\w-]+)"', languages) if languages else ["de", "en"])
     for kind in sorted({*backend, *frontend}):
         if backend.get(kind) != frontend.get(kind):
             errors.append(f"Anlass „{kind}“ ist verschieden: Backend {backend.get(kind)}, Frontend {frontend.get(kind)}")
@@ -89,6 +93,21 @@ def check_occasions(read, birthday_designs):
         if not re.search(rf"^\.{theme} \{{[^}}]*--card:", read(STYLES), re.M):
             errors.append(f"Anlassmotiv „{theme}“ hat keine Farben in {STYLES}")
     return errors
+
+
+def check_languages(read):
+    """Languages of birthday cards, the same on both sides and short enough for their column."""
+    backend = set(constants(read(RELATIONS))["LANGUAGES"])
+    block = re.search(r"export const languages[^=]*= \{(.*?)\n\};", read(LANGUAGES), re.S)
+    frontend = set(re.findall(r'^  "?([\w-]+)"?: \{ tag:', block[1], re.M)) if block else set()
+    return [f"Kartensprachen sind verschieden: Backend {sorted(backend)}, Frontend {sorted(frontend)}"] if backend != frontend else []
+
+
+def check_zones(read):
+    """Older names of time zones, translated the same way on both sides."""
+    block = re.search(r"export const renamedZones[^=]*= \{(.*?)\n\};", read(DATES), re.S)
+    frontend = dict(re.findall(r'"([\w/]+)": "([\w/]+)"', block[1])) if block else {}
+    return [] if constants(read(ZONES))["RENAMED"] == frontend else [f"Umbenannte Zeitzonen sind verschieden: {ZONES} und {DATES}"]
 
 
 def check_scenes(read, themes):
@@ -144,7 +163,7 @@ def check(read):
         if int(count) != len(backend.get(name, [])):
             errors.append(f"Der Editor nennt {count} Motive für „{name}“, es sind {len(backend.get(name, []))}")
     occasion = {theme for entry in constants(read(OCCASIONS))["CELEBRATIONS"].values() for theme in entry["designs"]}
-    return errors + check_occasions(read, used) + check_scenes(read, used | occasion)
+    return errors + check_languages(read) + check_zones(read) + check_occasions(read, used) + check_scenes(read, used | occasion)
 
 
 def read_file(path):

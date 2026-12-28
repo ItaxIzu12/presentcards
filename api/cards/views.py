@@ -1,6 +1,6 @@
 import hashlib, json, os, re, uuid, secrets
 from datetime import date, datetime
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from zoneinfo import ZoneInfoNotFoundError
 from django.contrib import auth
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
@@ -22,6 +22,7 @@ from .models import CardEvent, EarlyReminder, Invite, Notice, Occasion, Occasion
 from . import accounts, choices, early, limit, occasions, own_account, people_import, relations, reminders, senders, statistics, traditions
 from .push import subscription_keys
 from pywebpush import webpush, WebPushException
+from .zones import time_zone
 from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES_2
 
 
@@ -328,7 +329,7 @@ def action(r, op):
                                          "Bitte zurückgehen und die Person erneut öffnen."}, status=409)
                 day, month = number(d, "day", 1, 31), number(d, "month", 1, 12)
                 date(2000, month, day)
-                zone = ZoneInfo(string(d, "zone", 64)).key
+                zone = time_zone(string(d, "zone", 64))
                 name = string(d, "name", 80).strip()
                 days, remind = early.wanted(d), choices.wanted(d)
                 signers = senders.wanted(d)
@@ -416,7 +417,7 @@ def action(r, op):
             if op == "disable":
                 devices.delete()
             else:
-                zone = ZoneInfo(string(d, "zone", 64)).key
+                zone = time_zone(string(d, "zone", 64))
                 if op == "sync":
                     devices.update(zone=zone)
                     for device in devices:

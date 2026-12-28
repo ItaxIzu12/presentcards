@@ -72,7 +72,9 @@ Umgesetzt am 23.12.2026 auf Wunsch des Betreibers. Regeln, Aufbau und Rückweg: 
 
 **Feiertage:** Am 24.12.2026 neu geregelt: Weihnachten gilt am 25. und 26. Dezember, Neujahr ist Teil von „Silvester und Jahreswechsel“. Vorhandene Neujahrskarten und ihre Links bleiben ([ANLAESSE.md](ANLAESSE.md), Abschnitt „Übergang“).
 
-**Kulturelle Feiertage:** Umgesetzt am 26.12.2026: Valentinstag, chinesisches Neujahr und „Meine Feiertage & Traditionen“. Offen: Prüfung der chinesischen Texte durch Muttersprachler, danach weitere Feiertage ([ANLAESSE.md](ANLAESSE.md), Abschnitt „Anlassregister“).
+**Kulturelle Feiertage:** Umgesetzt am 26.12.2026: Valentinstag, chinesisches Neujahr und „Meine Feiertage & Traditionen“. Offen: weitere Feiertage ([ANLAESSE.md](ANLAESSE.md), Abschnitt „Anlassregister“).
+
+**Sprachen:** Am 28.12.2026 kamen Kartensprachen, Schriften, Namen und Zeitzonen für die ganze Welt dazu (Migration 0030, nur eine breitere Spalte). Offen vor einer Veröffentlichung: Prüfung aller Texte außer Deutsch und Englisch durch Muttersprachler ([ANLAESSE.md](ANLAESSE.md), Abschnitt „Sprachen“). Die Oberfläche der App bleibt vorerst deutsch.
 
 **Karte beim Empfänger:** Umgesetzt am 27.12.2026: Schriften und Papier laden, bevor der Umschlag aufgeht, ein Hinweis steht schon vor dem Start der Seite, nach einem Abbruch der Verbindung gibt es einen neuen Versuch. Dazu der Rückblick auf geteilte Karten. Ein Öffnungsstatus für Absender bleibt bewusst draußen ([PERSOENLICHER-KONTEXT.md](PERSOENLICHER-KONTEXT.md)).
 

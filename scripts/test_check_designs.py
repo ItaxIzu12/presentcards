@@ -57,13 +57,20 @@ class DesignCheckTests(unittest.TestCase):
         self.assertIn("„salbei“ gibt es doppelt oder ohne Motiv", text)
         self.assertIn("„sage“ hat keine Anordnung", self.problems((c.DESIGNS, '  sage: "side"', '  salbei: "side"')))
 
+    def test_languages(self):
+        self.assertIn("Kartensprachen sind verschieden", self.problems((c.RELATIONS, '"ja", "ko")', '"ja")')))
+        self.assertIn("Kartensprachen sind verschieden", self.problems((c.LANGUAGES, '"zh-Hant": { tag:', '"zh-TW": { tag:')))
+
+    def test_zones(self):
+        self.assertIn("Umbenannte Zeitzonen", self.problems((c.DATES, '"Asia/Calcutta": "Asia/Kolkata"', '"Asia/Calcutta": "Asia/Calcutta"')))
+
     def test_occasions(self):
         self.assertIn("Anlass „christmas“ ist verschieden",
                       self.problems((c.OCCASION_CARDS, 'designs: ["fir", "starlight"]', 'designs: ["fir", "onyx"]')))
         self.assertIn("Anlass „marriage“ ist verschieden",
                       self.problems((c.OCCASIONS, '"dates": "once", "designs": VOWS', '"dates": "yearly", "designs": VOWS')))
         self.assertIn("Anlass „chunjie“ ist verschieden",
-                      self.problems((c.OCCASION_CARDS, 'languages: ["de", "en", "zh"]', 'languages: ["de", "en"]')))
+                      self.problems((c.OCCASION_CARDS, 'languages: ["de", "en", "zh", "zh-Hant"]', 'languages: ["de", "en", "zh"]')))
         self.assertIn("Anlass „valentine“ ist verschieden",
                       self.problems((c.OCCASIONS, '"valentine": {"category": "love"', '"valentine": {"category": "family"')))
         self.assertIn("müssen getrennt sein", self.problems((c.OCCASIONS, '"starlight"', '"onyx"')))

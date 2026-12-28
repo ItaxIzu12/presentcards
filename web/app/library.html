@@ -50,8 +50,8 @@
             >
           }</span
         >
-        <b>{{ t.headline }}</b>
-        <span class="variant-text">{{ t.message }}</span>
+        <b [attr.lang]="lang">{{ t.headline }}</b>
+        <span class="variant-text" [attr.lang]="lang">{{ t.message }}</span>
       </label>
     }
   </fieldset>

@@ -7,13 +7,15 @@ table of its own, which the public card service cannot read (public_role.py).
 A relation sorts the list and picks fitting texts. It is no judgement: there
 is no order, no weight, and nothing is counted or derived from it.
 """
+import unicodedata
+
 from django.contrib.auth.models import User
 from django.http import JsonResponse
 
 from .models import Person, Relation
 
 KINDS = ("family", "partner", "friend", "colleague", "acquaintance", "custom")
-LANGUAGES = ("de", "en")  # those with birthday texts
+LANGUAGES = ("de", "en", "fr", "es", "it", "zh", "zh-Hant", "ja", "ko")  # those with birthday texts
 LABEL = 30
 VOICE = ("plural", "formal", "we")  # as for occasions: "ihr", "Sie" and "wir"
 
@@ -72,7 +74,7 @@ def printed(p):
 
 
 def same(name):
-    return " ".join(name.split()).casefold()
+    return " ".join(unicodedata.normalize("NFC", name).split()).casefold()
 
 
 def twice(p, name, day, month):

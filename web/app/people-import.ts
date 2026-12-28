@@ -6,6 +6,7 @@ import {
   FileProblem, datesOf, fromTable, guess, orderOf, read,
   type Column, type Found, type Left, type Mapping, type Order, type People, type Table,
 } from "./people-files";
+import { languageName } from "./language-names";
 import { relationTitle, tidy } from "./relations";
 import type { Person } from "./types";
 
@@ -28,6 +29,7 @@ export class PeopleImport implements OnInit, AfterViewInit, OnDestroy {
   app = inject(APP);
   monthNames = monthNames;
   relationTitle = relationTitle;
+  languageName = languageName;
   busy = signal<"" | "reading" | "saving">("");
   problem = signal("");
   fileName = signal("");

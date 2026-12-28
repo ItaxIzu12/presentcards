@@ -68,7 +68,7 @@ class RelationTests(Base, TestCase):
         for data in ({"relation": "enemy"}, {"relation": None}, {"relation": ["family"]}, {"relation": "custom"},
                      {"relation": "custom", "relationLabel": "  "}, {"relation": "custom", "relationLabel": "x" * 31},
                      {"relation": "custom", "relationLabel": 5}, {"relation": "custom", "relationLabel": "a\0b"},
-                     {"language": "fr"}, {"language": None}, {"formal": 1}, {"formal": "true"},
+                     {"language": "xx"}, {"language": None}, {"formal": 1}, {"formal": "true"},
                      {"plural": 1}, {"plural": None}, {"we": "true"}):
             with self.subTest(data=data):
                 self.save(400, **data)

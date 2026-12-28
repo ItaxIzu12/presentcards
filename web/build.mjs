@@ -9,6 +9,8 @@ const { metafile } = await build({
   entryPoints: { app: "out/main.js", card: "out/card.js" },
   bundle: true,
   minify: true,
+  // Modules are always UTF-8. Escaped, every Chinese character takes twice the room.
+  charset: "utf8",
   outdir: "dist",
   metafile: true,
   define: { ngDevMode: "false" },
@@ -31,7 +33,7 @@ const { metafile } = await build({
 });
 // Recipients must not load anything of the account side. A new module for the
 // card page is added here on purpose or not at all.
-const cardModules = ["card", "app/public-card", "app/greeting", "app/birthday-words", "app/ink", "app/scene", "app/effects", "app/artwork/kit", "app/artwork/birthdays", "app/artwork/festive", "app/artwork/life", "app/artwork/world", "app/designs", "app/dates", "app/occasion-cards"];
+const cardModules = ["card", "app/public-card", "app/greeting", "app/birthday-words", "app/ink", "app/scene", "app/effects", "app/artwork/kit", "app/artwork/birthdays", "app/artwork/festive", "app/artwork/life", "app/artwork/world", "app/designs", "app/dates", "app/occasion-cards", "app/languages", "app/world-words", "app/page-words"];
 const extra = Object.keys(metafile.outputs["dist/card.js"].inputs).filter(
   (path) =>
     path.startsWith("out/")
@@ -48,15 +50,10 @@ for (const [pkg, font] of [
   ["@fontsource", "sacramento"],
 ]) {
   const base = "node_modules/" + pkg + "/" + font + "/";
-  copy(
-    base +
-      "files/" +
-      font +
-      "-latin-" +
-      (pkg === "@fontsource" ? "400" : "wght") +
-      "-normal.woff2",
-    "dist/" + font + ".woff2",
-  );
+  const weight = pkg === "@fontsource" ? "400" : "wght";
+  copy(`${base}files/${font}-latin-${weight}-normal.woff2`, `dist/${font}.woff2`);
+  // For names such as Šárka, Łukasz or Ayşe. Loaded only where one appears.
+  copy(`${base}files/${font}-latin-ext-${weight}-normal.woff2`, `dist/${font}-ext.woff2`);
   copy(base + "LICENSE", "dist/" + font + "-license.txt");
 }
 copy("node_modules/lucide-static/LICENSE", "dist/lucide-license.txt");

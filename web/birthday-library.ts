@@ -2,6 +2,7 @@
 // address and sender. As in occasion-library.ts, every form has its own texts.
 import { formOf, type Form, type Language, type Voice } from "./app/occasion-cards";
 import { birthdayFormalWe, birthdaySeveral, birthdaySeveralWe, birthdayWe, birthdayWeEn } from "./birthday-texts";
+import { birthdayWorld } from "./birthday-texts-world";
 import { impersonal, merged } from "./occasion-library";
 import type { Topic } from "./occasion-texts";
 import { birthdayTopics, englishTopics, formalTopics } from "./wishes";
@@ -26,6 +27,8 @@ const sets: Record<string, Topic[]> = {
   "en one": englishTopics,
   "en oneWe": merged([{ name: "Englisch", groups: birthdayWeEn }], shared(englishTopics)),
 };
+for (const [language, forms] of Object.entries(birthdayWorld))
+  for (const [form, topics] of Object.entries(forms)) sets[language + " " + form] = topics;
 export function birthdayForm(language: Language = "de", voice: Voice = {}): Form {
   return formOf("birthday", language, voice);
 }

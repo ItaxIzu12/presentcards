@@ -2,6 +2,7 @@
 // them. Works on the bytes alone and never sends anything, so what a file says
 // beyond a name and a birthday is forgotten with it. That includes the year of
 // birth: no function in here returns one.
+import { birthdayLanguages } from "./languages";
 import { relationFrom, relationTitle, tidy } from "./relations";
 import type { Person } from "./types";
 
@@ -41,7 +42,8 @@ export function read(bytes: Uint8Array, zone: string): Reading {
     throw new FileProblem("Die Datei ist zu groß. Exportiere die Kontakte ohne Fotos oder in kleineren Gruppen.");
   if (bytes[0] === 0x50 && bytes[1] === 0x4b)
     throw new FileProblem("Excel- und ZIP-Dateien kann Sealday nicht lesen. Speichere die Tabelle als CSV und versuche es damit.");
-  const text = decode(bytes);
+  // A Mac writes "ü" as two characters, which the handwriting cannot join.
+  const text = decode(bytes).normalize("NFC");
   if (text.includes("\0")) throw new FileProblem("Diese Datei kann Sealday nicht lesen. Möglich sind VCF, ICS und CSV.");
   const start = text.slice(0, 2000).trimStart().toUpperCase();
   if (start.startsWith("BEGIN:VCARD")) return { kind: "vcf", people: fromCards(text) };
@@ -251,7 +253,7 @@ function fromSealday(text: string) {
     people.add(p.name, valid(p.day, p.month), p.day + "." + p.month + ".", {
       zone: typeof p.zone === "string" ? p.zone : undefined,
       ...(p.relation === "custom" ? relationFrom(String(p.relationLabel ?? "")) : relationFrom(relationTitle(p))),
-      language: p.language === "en" ? "en" : "de",
+      language: birthdayLanguages.includes(p.language) ? p.language : "de",
       formal: p.formal === true,
     });
   }

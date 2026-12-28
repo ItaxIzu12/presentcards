@@ -18,7 +18,8 @@ from django.views.decorators.http import require_POST
 from . import relations
 from .calendar import CYCLES, occurrence
 from .models import Person
-from .occasions import number, problem, time_zone
+from .occasions import number, problem
+from .zones import time_zone
 
 BATCH = 100  # per request, so that it stays below the body limit of 16 KB
 ACCOUNT = 1000  # people an account can reach by importing
