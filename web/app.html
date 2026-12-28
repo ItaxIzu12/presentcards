@@ -122,6 +122,9 @@
       <p class="card-status" [attr.data-state]="card.state">
         <b>{{ card.title }}</b><span>{{ card.detail }}</span>
       </p>
+      @if (p.shared?.length) {
+        <p class="card-history">Karte geteilt: {{ p.shared!.join(", ") }}</p>
+      }
       <!-- Focusable, so a long card also scrolls with the keyboard in Safari. -->
       <div class="sheet-body" tabindex="0" role="region" aria-label="Karte">
         <article pcGreeting [p]="p"></article>

@@ -64,7 +64,7 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 | `OccasionLead`, `LeadNotice` | dasselbe für persönliche Anlässe und der Versand dazu | ja, gehört zum Anlass |
 | `ReminderChoice` | eigene Stunde oder stiller Tag. Keine Zeile heißt: wie auf dem Gerät eingestellt | ja, gehört zur Person oder zum Anlass |
 | `EarlyNotice` | wie `Notice`, für diese zusätzliche Erinnerung | indirekt |
-| `CardEvent` | geteilt, geöffnet, Interesse: einmal je Karte und Jahr | nur Bezug zur Person des Absenders |
+| `CardEvent` | geteilt (auch für den Rückblick), geöffnet, Interesse: einmal je Karte und Jahr | nur Bezug zur Person des Absenders |
 | `Invite` | Einladung, nur als SHA-256-Digest | nein |
 | `ThemeTotal`, `StatisticsOwner`, `WorkerState`, `Bucket` | Zähler, Rechte, Heartbeat, Limits | nein bzw. pseudonym |
 
@@ -186,7 +186,7 @@ Texte liegen unverschlüsselt in der Datenbank. Wer den Server verwaltet, kann s
 
 ### 4. Vorhandene Historie nutzen
 
-`CardEvent` weiß je Person und Jahr, ob eine Karte geteilt wurde. Eine Ansicht wie „2026 hast du Lena eine Karte geschickt“ braucht keine neue Tabelle.
+`CardEvent` weiß je Person und Jahr, ob eine Karte geteilt wurde. Editor und Kartenvorschau zeigen daraus „Karte geteilt: 2026“, ohne neue Tabelle. Gelesen werden nur Jahreszahlen (`shared_years` in `views.py`), Links und Fristen bleiben davon unberührt.
 
 ### 5. Regeln rechnet der Server
 

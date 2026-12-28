@@ -298,20 +298,39 @@ export class App {
   async share(p: { link?: string; theme: string; id?: number }, counted = true) {
     const url =
       (this.state()?.publicCardOrigin || location.origin) + "/#c/" + p.link;
+    let kind = "copied";
     try {
-      const nativeShare = typeof navigator.share === "function";
-      if (nativeShare) await navigator.share({ url });
-      else {
+      if (typeof navigator.share === "function") {
+        try {
+          await navigator.share({ url });
+          kind = "shared";
+        } catch (e) {
+          // Closing the menu is a decision; anything else still gets the link.
+          if ((e as Error).name === "AbortError") return this.info.set("Nicht geteilt.");
+        }
+      }
+      if (kind === "copied") {
         await navigator.clipboard.writeText(url);
         this.info.set("Link kopiert.");
       }
-      // Counting is optional and must never turn a successful share into an error.
-      if (counted) void this.api("share-count", {
-        theme: p.theme, kind: nativeShare ? "shared" : "copied", id: p.id,
-      }).catch(() => {});
     } catch {
-      this.info.set("Nicht geteilt.");
+      this.error.set("Der Link ließ sich nicht kopieren. Markiere ihn hier und kopiere ihn selbst: " + url);
+      return;
     }
+    // Counting is optional and must never turn a successful share into an error.
+    if (counted)
+      void this.api("share-count", { theme: p.theme, kind, id: p.id }).then(() => this.noteShared(p.id)).catch(() => {});
+  }
+  /** The server keeps the year; this saves the page from asking for everything again. */
+  private noteShared(id?: number) {
+    this.state.update((s) => s && {
+      ...s,
+      people: s.people.map((p) =>
+        p.id === id && p.occurrenceYear && !p.shared?.includes(p.occurrenceYear)
+          ? { ...p, shared: [...(p.shared ?? []), p.occurrenceYear] }
+          : p,
+      ),
+    });
   }
 
   // Card preview opens in a native modal dialog (Escape, focus return and

@@ -264,6 +264,14 @@ html:has(form.editor) {
 .card-status[data-state="open"] span {
   color: var(--ink);
 }
+.folds .card-history {
+  margin-bottom: 16px;
+}
+.sheet .card-history {
+  margin: 0 24px 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
 .card-options {
   position: relative;
   margin-left: auto;
@@ -318,6 +326,9 @@ html:has(form.editor) {
 @media (max-width: 760px) {
   .card-status {
     margin: 0 16px 12px;
+  }
+  .sheet .card-history {
+    margin-inline: 16px;
   }
   .sheet-actions > button {
     flex: 1 1 0;

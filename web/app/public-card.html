@@ -5,7 +5,15 @@
   </header>
   <main id="content" tabindex="-1">
     @if (error()) {
-      <p role="alert">{{ error() }}</p>
+      <div role="alert" class="card-problem">
+        <p>{{ error() }}</p>
+        @if (hint()) {
+          <p>{{ hint() }}</p>
+        }
+      </div>
+      @if (again()) {
+        <button type="button" (click)="retry()">Noch einmal versuchen</button>
+      }
     }
     @if (card(); as p) {
       @let text = words(p);
@@ -67,7 +75,7 @@
         }
       }
     } @else if (!error()) {
-      <p>Karte wird geladen …</p>
+      <p class="card-loading">Karte wird geladen …</p>
     }
   </main>
 </div>

@@ -53,6 +53,7 @@ export type Person = {
   remind?: Remind; // on the day itself
   rotation?: Rotation;
   occurrenceYear?: number;
+  shared?: number[]; // years in which this card was shared; absent years mean nothing
   id?: number;
   name: string;
   day: number;

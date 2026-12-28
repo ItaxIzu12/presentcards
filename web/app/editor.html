@@ -67,6 +67,9 @@
 
     <div class="folds">
       <h2>{{ p.id ? "Karte, Anlässe und Erinnerung" : "Wenn du möchtest" }}</h2>
+      @if (p.shared?.length) {
+        <p class="field-hint card-history">Karte geteilt: {{ p.shared!.join(", ") }}</p>
+      }
       <details class="fold">
         <summary>
           <span><b>Beziehung und Anrede</b><small>{{ relationSummary() }}</small></span>

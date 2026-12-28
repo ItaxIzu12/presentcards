@@ -604,6 +604,21 @@
 
 /* Reduced motion: no travelling, growing or falling. The envelope fades, and
    the parts of the drawing and the words appear one after the other. */
+.card-loading {
+  padding-top: 4vh;
+  text-align: center;
+  color: var(--muted);
+}
+.card-problem p {
+  margin: 0;
+  color: var(--ink);
+}
+.card-problem p:first-child {
+  font-weight: 600;
+}
+.card-problem p + p {
+  margin-top: 6px;
+}
 @media (prefers-reduced-motion: reduce) {
   .guest .invite.opening {
     animation: leave 500ms ease-in both !important;

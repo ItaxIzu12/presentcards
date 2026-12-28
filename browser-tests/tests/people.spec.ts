@@ -118,6 +118,49 @@ test("Hinweis auf Erinnerungen lässt sich auf diesem Gerät abstellen", async (
   await expect(hint).toHaveCount(0);
 });
 
+test("Ohne Zwischenablage bleibt der Link zum Markieren stehen, Abbrechen ist kein Fehler", async ({ page }) => {
+  const account = seed({ people: [{ name: "Lena Beispiel" }] });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", {
+      value: async () => { throw new DOMException("", (window as any).reason ?? "AbortError"); },
+    });
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => { throw Error("denied"); } } });
+  });
+  await signIn(page, account);
+  const share = page.getByRole("button", { name: "Karte teilen" });
+  await share.click();
+  await expect(page.getByRole("status")).toContainText("Nicht geteilt");
+  await page.evaluate(() => ((window as any).reason = "NotAllowedError"));
+  await share.click();
+  await expect(page.getByRole("alert")).toContainText("https://localhost:18444/#c/" + account.people[0].link);
+  // Neither attempt counts as shared.
+  await page.goto("about:blank");
+  await page.goto("/#person/" + account.people[0].id);
+  await expect(page.getByRole("dialog")).toContainText("Jetzt geöffnet");
+  await expect(page.getByText("Karte geteilt")).toHaveCount(0);
+});
+
+test("Der Rückblick nennt die Jahre, in denen die Karte geteilt wurde", async ({ page }) => {
+  const account = seed({ people: [{ name: "Lena Beispiel", shared: [2024, 2025] }, { name: "Tomasz Muster", inDays: 40 }] });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: async () => {} });
+  });
+  await signIn(page, account);
+  await page.goto("about:blank");
+  await page.goto("/#person/" + account.people[0].id);
+  const sheet = page.getByRole("dialog");
+  await expect(sheet.getByText("Karte geteilt: 2024, 2025", { exact: true })).toBeVisible();
+  await sheet.getByRole("button", { name: "Karte teilen" }).click();
+  await expect(sheet.getByText(/^Karte geteilt: 2024, 2025, 20\d\d$/)).toBeVisible();
+  await sheet.getByRole("button", { name: "Bearbeiten", exact: true }).click();
+  await expect(page.getByText(/^Karte geteilt: 2024, 2025, 20\d\d$/)).toBeVisible();
+  // Nothing is claimed where nothing is known.
+  await page.getByRole("button", { name: "Schließen", exact: true }).click();
+  await page.getByRole("button", { name: /Tomasz Muster.* bearbeiten/ }).click();
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Tomasz Muster");
+  await expect(page.getByText(/geteilt/)).toHaveCount(0);
+});
+
 test("Abmelden und Startseite fragen nach, solange etwas ungespeichert ist", async ({ page }) => {
   await signIn(page, seed());
   await page.getByRole("button", { name: "Person hinzufügen" }).click();

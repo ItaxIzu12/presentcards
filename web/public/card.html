@@ -18,7 +18,19 @@
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
-    <pc-root></pc-root>
+    <!-- Angular replaces this; on a slow connection it is seen for seconds. Without the
+         wordmark, whose font would hold up card.js. -->
+    <pc-root>
+      <div class="page guest">
+        <header></header>
+        <main>
+          <p class="card-loading">Karte wird geladen …</p>
+          <noscript>
+            <p>Zum Öffnen der Karte braucht dein Browser JavaScript. Schalte es ein und lade die Seite neu.</p>
+          </noscript>
+        </main>
+      </div>
+    </pc-root>
     <script type="module" src="/card.js"></script>
   </body>
 </html>

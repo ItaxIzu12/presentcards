@@ -136,11 +136,66 @@ test("Ungültige und noch nicht gültige Links zeigen keine Karte", async ({ pag
     await page.goto("about:blank");
     await page.goto(CARDS + "/#c/" + wrong);
     await expect(page.getByRole("alert")).toContainText("gerade nicht verfügbar");
+    await expect(page.getByRole("alert")).toContainText("noch zu früh");
+    await expect(page.getByRole("button", { name: "Noch einmal versuchen" })).toHaveCount(0);
     await expect(page.getByText("Emil Beispiel")).toHaveCount(0);
   }
   await page.goto("about:blank");
   await page.goto(CARDS + "/");
   await expect(page.getByRole("alert")).toContainText("vollständigen Grußkartenlink");
+});
+
+test("Bis zum Start der Seite steht da, dass die Karte lädt", async ({ page }) => {
+  let go = () => {};
+  const wait = new Promise<void>((resolve) => (go = resolve));
+  await page.route("**/card.js", async (route) => (await wait, route.continue()));
+  const account = seed({ people: [{ name: "Mira Beispiel" }] });
+  await page.goto(CARDS + "/#c/" + account.people[0].link, { waitUntil: "commit" });
+  await expect(page.getByText("Karte wird geladen …")).toBeVisible();
+  go();
+  await expect(page.getByRole("button", { name: "Deine Karte öffnen" })).toBeVisible();
+  await expect(page.getByText("Karte wird geladen …")).toHaveCount(0);
+});
+
+test("Schriften und Papier sind da, bevor der Umschlag aufgeht", async ({ page }) => {
+  const paths: string[] = [];
+  page.on("requestfinished", (r) => paths.push(new URL(r.url()).pathname));
+  const account = seed({
+    people: [{ name: "Mira Beispiel", theme: "jade", message: "Alles Gute.", senders: [{ name: "Tom", style: "caveat" }, { name: "Lea", style: "sacramento" }, { name: "Ida", style: "vibes" }] }],
+  });
+  await page.goto(CARDS + "/#c/" + account.people[0].link);
+  await expect(page.getByRole("button", { name: "Deine Karte öffnen" })).toBeVisible();
+  for (const file of ["/great-vibes.woff2", "/caveat.woff2", "/sacramento.woff2", "/paper.webp"])
+    await expect.poll(() => paths, { message: file }).toContain(file);
+});
+
+test("Eine Karte lädt nur die Schriften, die auf ihr stehen", async ({ page }) => {
+  const paths: string[] = [];
+  page.on("request", (r) => paths.push(new URL(r.url()).pathname));
+  const account = seed({ people: [{ name: "Mira Beispiel", theme: "jade" }] });
+  await page.goto(CARDS + "/#c/" + account.people[0].link);
+  await expect.poll(() => paths).toContain("/paper.webp");
+  expect(paths).not.toContain("/caveat.woff2");
+  expect(paths).not.toContain("/sacramento.woff2");
+});
+
+test("Nach einem Abbruch der Verbindung hilft ein neuer Versuch", async ({ page, allowed }) => {
+  allowed.push(/^503 \/api\/card$/);
+  const account = seed({ people: [{ name: "Mira Beispiel" }] });
+  let answer: "offline" | "broken" | "fine" = "offline";
+  await page.route("**/api/card", (route) =>
+    answer === "offline" ? route.abort() : answer === "broken" ? route.fulfill({ status: 503, body: "" }) : route.continue(),
+  );
+  await page.goto(CARDS + "/#c/" + account.people[0].link);
+  const again = page.getByRole("button", { name: "Noch einmal versuchen" });
+  await expect(page.getByRole("alert")).toContainText("konnte nicht geladen werden");
+  answer = "broken";
+  await Promise.all([page.waitForResponse((r) => r.status() === 503), again.click()]);
+  await expect(again).toBeVisible();
+  answer = "fine";
+  await again.click();
+  await expect(page.getByRole("button", { name: "Deine Karte öffnen" })).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
 test("Empfänger laden nichts von der Verwaltung", async ({ page }) => {

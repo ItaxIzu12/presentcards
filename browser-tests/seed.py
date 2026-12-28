@@ -17,7 +17,7 @@ from django.contrib.auth.models import User
 from django.utils.timezone import now
 from cards import senders
 from cards.calendar import occasion_token, occurrence, token
-from cards.models import Bucket, EarlyReminder, Occasion, OccasionLead, Person, Relation, ReminderChoice
+from cards.models import Bucket, CardEvent, EarlyReminder, Occasion, OccasionLead, Person, Relation, ReminderChoice
 from cards.occasions import FIXED, KINDS, VOICE
 
 wanted = json.loads(sys.argv[1])
@@ -72,6 +72,7 @@ for entry in wanted.get("people", []):
     if person.headline or person.message or person.signature:
         person.message_until = expiry
     person.save()
+    CardEvent.objects.bulk_create(CardEvent(person=person, year=y, kind="shared") for y in entry.get("shared", []))
     senders.store(person, signers)
     choose(entry, person=person)
     if entry.get("relation"):

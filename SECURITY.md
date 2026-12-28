@@ -23,7 +23,7 @@ Nur gleiche Herkunft, kein CORS. `GET /api/state` liefert das CSRF-Token, angeme
 | delete, revoke | id | Kontakt löschen oder Link ersetzen |
 | card | link | öffentlicher Abruf ohne Konto |
 | card-interest | link | Empfänger möchte Sealday auch nutzen, zählt einmal je Karte und Jahr |
-| share-count | theme, kind, optional id | Teilen oder Linkkopie zählen |
+| share-count | theme, kind, optional id | Teilen oder Linkkopie zählen, bei eigenen Personen auch das Jahr für den Rückblick |
 | device | endpoint, keys, zone, mode, hour, optional showName | Push registrieren |
 | sync | endpoint, zone, optional sw (Version des Service Workers) | Zeitzone aktualisieren, meldet ob das Abo noch bekannt ist |
 | disable | endpoint | Abo entfernen |
