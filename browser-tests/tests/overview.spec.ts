@@ -82,3 +82,17 @@ for (const colorScheme of ["light", "dark"] as const)
       expect.soft(violations.flatMap((v) => v.nodes.map((n) => v.id + ": " + n.target.join(" ")))).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     });
+
+test("Lange Namen bleiben auf 320 Pixel in der Überschrift", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await signIn(page, seed({ people: [{ name: "Donaudampfschifffahrtsgesellschaft" }, { name: "Mira" }] }));
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toContainText("Mira");
+  // The page hides what sticks out, so measure the text itself.
+  const right = await heading.evaluate((e) => {
+    const text = document.createRange();
+    text.selectNodeContents(e);
+    return Math.max(...[...text.getClientRects()].map((r) => r.right));
+  });
+  expect(right).toBeLessThanOrEqual(320 - 16);
+});

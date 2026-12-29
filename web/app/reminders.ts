@@ -444,6 +444,13 @@ export class Reminders {
         this.pushBusy.set(false);
         return;
       }
+      if (sub && this.pushState() === "off") {
+        // The server does not know it for this account: it is from someone who
+        // signed in here before, or it has ended. A new one is this account's
+        // own, and the previous account no longer reaches this device.
+        await sub.unsubscribe();
+        sub = null;
+      }
       sub ??= await reg.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: app.state()!.key,

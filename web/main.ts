@@ -88,7 +88,8 @@ export class App {
       target.querySelector<HTMLElement>("h2[tabindex]")?.focus({ preventScroll: true });
     } else {
       window.scrollTo(0, 0);
-      this.focusContent();
+      // On a slow device someone may already be typing in the form.
+      if (!document.getElementById("content")?.contains(document.activeElement)) this.focusContent();
     }
   }
   /** A new account starts with the card from the demo, if there is one. */

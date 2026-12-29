@@ -28,6 +28,9 @@
   handle @csrf {
    header >Cache-Control "no-store"
    reverse_proxy public-api:8000 {
+    # Wait for the whole request: the API has few processes, and a sender that
+    # stalls would hold one of them. Larger than max_size, so nothing passes early.
+    request_buffers 32KB
     header_up X-Real-IP {client_ip}
     header_up X-Forwarded-Proto https
    }
@@ -38,6 +41,7 @@
    }
    header >Cache-Control "no-store"
    reverse_proxy public-api:8000 {
+    request_buffers 32KB
     header_up X-Real-IP {client_ip}
     header_up X-Forwarded-Proto https
    }

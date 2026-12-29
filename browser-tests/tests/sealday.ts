@@ -162,9 +162,12 @@ export async function simulatePush(page: Page, version = 0) {
     },
   };
   await page.addInitScript(({ json, version }) => {
+    // As in a browser, every new subscription has an address of its own.
+    const count = () => Number(sessionStorage.getItem("subs") ?? 0);
+    const address = () => json.endpoint + (count() > 1 ? "-" + count() : "");
     const make = () => ({
-      endpoint: json.endpoint,
-      toJSON: () => json,
+      endpoint: address(),
+      toJSON: () => ({ ...json, endpoint: address() }),
       unsubscribe: async () => (sessionStorage.removeItem("sub"), true),
     });
     const registration = {
@@ -175,7 +178,11 @@ export async function simulatePush(page: Page, version = 0) {
       update: async () => {},
       pushManager: {
         getSubscription: async () => (sessionStorage.getItem("sub") ? make() : null),
-        subscribe: async () => (sessionStorage.setItem("sub", "1"), make()),
+        subscribe: async () => {
+          if (!sessionStorage.getItem("sub")) sessionStorage.setItem("subs", String(count() + 1));
+          sessionStorage.setItem("sub", "1");
+          return make();
+        },
       },
     };
     Object.defineProperty(navigator, "serviceWorker", {

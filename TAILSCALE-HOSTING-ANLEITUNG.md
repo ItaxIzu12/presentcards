@@ -280,6 +280,7 @@ http://ubuntuserver.tail27ed7c.ts.net {
             max_size 16KB
         }
         reverse_proxy api:8000 {
+            request_buffers 32KB
             header_up X-Real-IP {client_ip}
             header_up X-Forwarded-Proto https
         }

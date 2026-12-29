@@ -31,4 +31,5 @@ docker run -d --name "$net-public-api" --network "$net" --network-alias public-a
 docker run -d --name "$net-public-web" --network "$net" --network-alias public-web -v "$PWD/web/Caddyfile.public:/etc/caddy/Caddyfile:ro" presentcards-web-test >/dev/null
 docker run --rm --network "$net" -e DOMAIN=cards.example.com -e DB_PASSWORD -e SECRET_KEY -v "$PWD/scripts/test_public_gateway.py:/check.py:ro" presentcards-test python -c 'exec(compile(open("/check.py").read(), "/check.py", "exec"))'
 
+docker run --rm --network "$net" -v "$PWD/scripts/check_slow_requests.py:/check.py:ro" presentcards-test python /check.py public-web cards.example.com /api/card https://cards.example.com:8443
 docker run --rm --network "$net" -v "$PWD/scripts/check_public_login_http.py:/check.py:ro" presentcards-test python /check.py cards.example.com http://private-api:8000 http://public-web

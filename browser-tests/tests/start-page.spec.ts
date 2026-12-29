@@ -127,3 +127,15 @@ test("Wer schon angemeldet war, sieht gleich das Formular", async ({ page }) => 
   await page.getByRole("link", { name: "Karte ausprobieren, ganz ohne Konto" }).click();
   await expect(page.getByRole("heading", { name: "Schreib eine Karte zur Probe" })).toBeVisible();
 });
+
+test("Auf einem langsamen Gerät nimmt die Seite niemandem das Feld wieder weg", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const later = window.setTimeout;
+    window.setTimeout = ((f: () => void, ms = 0) => later(f, ms + 500)) as typeof setTimeout;
+  });
+  await page.getByRole("banner").getByRole("link", { name: "Anmelden" }).click();
+  await page.getByLabel("Benutzername").click();
+  await page.waitForTimeout(900);
+  await expect(page.getByLabel("Benutzername")).toBeFocused();
+});

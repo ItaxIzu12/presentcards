@@ -48,6 +48,8 @@ Einmalig nach dem Update auf die Version mit diesem Skript:
 sudo bash scripts/enable-visitor-limits.sh
 ```
 
+**Nach dem Update vom 29.12.2026 noch einmal ausführen**, auch wenn es schon lief. Das Skript lässt Caddy jetzt außerdem warten, bis eine Anfrage vollständig da ist. Ohne das können wenige absichtlich langsame Verbindungen die App für alle blockieren.
+
 Ohne diesen Schritt teilen sich alle Besucher der Anmeldeseite fünf Versuche pro Minute. Das Skript ändert nur `.private/Caddyfile`, legt vorher eine Kopie daneben und startet die beiden Webserver neu. Danach prüft es mit einem echten Aufruf, ob die Adresse von Tailscale ankommt. Sonst stellt es die alte Datei wieder her.
 
 Für den Rückweg die genannte Kopie über `.private/Caddyfile` kopieren und `sudo docker compose up -d --no-deps --force-recreate web` ausführen.

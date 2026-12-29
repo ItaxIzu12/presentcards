@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Count request limits per visitor instead of for everyone behind Tailscale.
+# Also makes Caddy wait for the whole request, so that stalled senders do not
+# block the app. Can be run again at any time.
 # Changes only .private/Caddyfile and restarts the two web servers. Tailscale,
 # keys and passwords stay as they are. Undone automatically if the check fails.
 #
@@ -51,7 +53,7 @@ PY
 cat "$new" > "$file"
 if restart && counted api "https://$host" \
     && { [ "${#services[@]}" = 1 ] || counted public-api "https://$host:8443"; }; then
-  echo "Geprüft: Die Limits zählen jetzt je Besucher. Vorherige Datei: $backup"
+  echo "Geprüft: Die Limits zählen je Besucher, und langsame Anfragen halten die App nicht auf. Vorherige Datei: $backup"
 else
   cat "$backup" > "$file"
   restart || true
