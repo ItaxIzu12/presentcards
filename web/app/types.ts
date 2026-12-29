@@ -112,5 +112,6 @@ export type State = {
   occasions?: Occasion[]; // for recipients without a person
   holidays?: { kind: OccasionKind; region: string; date: string; animal?: string }[]; // the next day of each
   hiddenHolidays?: OccasionKind[]; // switched off by hand, see traditions.ts
+  features?: string[]; // opened for this account by an administrator, see features.py
   publicCardOrigin?: string;
 };

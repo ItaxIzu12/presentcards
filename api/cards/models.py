@@ -346,3 +346,23 @@ class Invite(m.Model):
     expires = m.DateTimeField()
     used_by = m.OneToOneField(User, null=True, on_delete=m.SET_NULL, related_name="+")
     used = m.DateTimeField(null=True)
+
+
+class Release(m.Model):
+    """A function opened for this account only, see features.py. No price, no plan."""
+    owner = m.ForeignKey(User, on_delete=m.CASCADE)
+    feature = m.CharField(max_length=24)
+    created = m.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("owner", "feature")
+
+
+class Feedback(m.Model):
+    """What someone wrote to the operator. Only ever sent by hand."""
+    owner = m.ForeignKey(User, on_delete=m.CASCADE)
+    kind = m.CharField(max_length=8)  # see KINDS in feedback.py
+    text = m.CharField(max_length=2000)
+    details = m.CharField(max_length=500, blank=True, default="")  # shown before sending, optional
+    created = m.DateTimeField(auto_now_add=True)
+    done = m.DateTimeField(null=True)

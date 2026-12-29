@@ -1,0 +1,51 @@
+<div class="account-part">
+  <h2>Jemanden einladen</h2>
+  <p>
+    Du kannst bis zu {{ mine()?.most ?? 3 }} Menschen ein eigenes Konto ermöglichen. Den Link gibst du
+    selbst weiter, Sealday schreibt niemandem. Du siehst, ob er benutzt wurde,
+    aber nichts aus dem anderen Konto.
+  </p>
+  @if (link()) {
+    <label
+      >Einladungslink<input
+        readonly
+        [value]="link()"
+        (focus)="$any($event.target).select()"
+    /></label>
+    <small>Wird nur jetzt angezeigt, gilt 14 Tage und für ein Konto.</small>
+  }
+  @if (error()) {
+    <p class="form-error" role="alert"><i class="circle-alert"></i>{{ error() }}</p>
+  }
+  <div class="actions">
+    @if (link()) {
+      <button type="button" (click)="copy()">Link kopieren</button>
+    }
+    @if (!mine()) {
+      <button type="button" class="light" [disabled]="busy()" (click)="run('invites')">
+        {{ busy() ? "Wird geladen …" : "Erneut laden" }}
+      </button>
+    } @else if (mine()!.left) {
+      <button type="button" class="light" [disabled]="busy()" (click)="run('invites/create', {})">
+        <i class="users"></i>{{ link() ? "Weitere Einladung" : "Einladung erstellen" }}
+      </button>
+    } @else {
+      <small>Du hast alle Einladungen vergeben.</small>
+    }
+  </div>
+  @if (mine()?.invites?.length) {
+    <ul class="notes" aria-label="Deine Einladungen">
+      @for (i of mine()!.invites; track i.id) {
+        <li>
+          <div>
+            <strong>{{ i.used ? "Benutzt" : "Noch offen" }}</strong>
+            <small>{{ i.used ? "Erstellt am " + on(i.created) : "Gilt bis " + on(i.expires) }}</small>
+          </div>
+          @if (!i.used) {
+            <button type="button" class="light" [disabled]="busy()" (click)="revoke(i.id)">Zurückziehen</button>
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>

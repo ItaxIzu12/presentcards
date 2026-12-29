@@ -44,6 +44,7 @@ type Wanted = {
   occasions?: WantedOccasion[]; // for recipients without a person
   admin?: boolean;
   invite?: boolean; // a link for one more account
+  features?: string[]; // opened for this account
   people?: {
     name: string;
     inDays?: number;

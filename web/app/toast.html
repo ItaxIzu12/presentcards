@@ -12,6 +12,11 @@
           <strong>{{ app.infoTitle() }}</strong>
         }
         <p>{{ app.error() || app.info() }}</p>
+        @if (app.canReport()) {
+          <button type="button" class="light" (click)="app.feedback.set(app.trouble())">
+            Problem melden
+          </button>
+        }
       </div>
       <button
         type="button"

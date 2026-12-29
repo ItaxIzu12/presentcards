@@ -45,6 +45,9 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 | `cards/zones.py` | Zeitzonen nach IANA, ältere Namen aus Browsern werden übersetzt |
 | `cards/relations.py` | freiwillige Angaben zur Person: Beziehung, Sprache, Anrede. Verhindert doppelte Einträge |
 | `cards/people_import.py` | mehrere neue Personen auf einmal: `POST /api/people/import`, höchstens 100 je Anfrage, alle oder keine. Ändert nie vorhandene Einträge und lehnt unbekannte Felder ab, auch ein Geburtsjahr |
+| `cards/features.py` | Freigaben je Konto. Einzige Stelle, die entscheidet, wer eine nicht allgemeine Funktion nutzen darf. Kennt keine Preise |
+| `cards/invites.py` | Einladungen von Administratoren und freigeschalteten Konten |
+| `cards/feedback.py` | Rückmeldungen an den Betreiber, nur von Hand gesendet |
 | `cards/limit.py` | Anfragelimits pro IP und Minute in PostgreSQL |
 | `cards/public_urls.py` | die drei öffentlichen Routen: `csrf`, `card`, `card-interest` |
 | `db_tuning` | PostgreSQL-Indizes, getrennt von den Modellmigrationen |
@@ -59,6 +62,8 @@ Die private Serverkonfiguration (`compose.override.yaml`, `.private/`) liegt nur
 | `Notice` | eine Erinnerung je Gerät, Person, Jahr und Art | indirekt |
 | `Occasion` | Anlass mit seiner Karte: Art, Bezeichnung, Datum, Motiv, Sprache, Texte. Für eine Person oder für einen eigenen Empfänger mit Name und Zeitzone | ja, gehört zur Person oder zum Konto |
 | `OccasionNotice` | wie `Notice`, für einen persönlichen Anlass | indirekt |
+| `Release` | eine Freigabe für ein Konto (`features.py`) | direkt |
+| `Feedback` | Rückmeldung: Art, Text, freiwillige technische Angaben, erledigt am | direkt, vom Nutzer selbst geschrieben |
 | `HiddenHoliday` | ein Feiertag, den ein Konto nicht vorgeschlagen haben will (`traditions.py`) | direkt |
 | `HolidayNotice` | wie `Notice`, eine je Gerät, Feiertag und Jahr für alle Karten (`holidays.py`) | indirekt |
 | `EarlyReminder` | wie viele Tage vor dem Geburtstag zusätzlich erinnert wird. Keine Zeile heißt: gar nicht | ja, gehört zur Person |

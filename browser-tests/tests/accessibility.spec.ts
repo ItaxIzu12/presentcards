@@ -99,6 +99,20 @@ for (const colorScheme of ["light", "dark"] as const)
       await check(page, "Mein Konto");
     });
 
+    test("Rückmeldung und Einladungen ohne Barrieren", async ({ page }) => {
+      await signIn(page, seed({ features: ["invite"] }));
+      await page.getByRole("button", { name: "Mein Konto" }).click();
+      await page.getByRole("button", { name: "Einladung erstellen" }).click();
+      await expect(page.getByLabel("Einladungslink")).toBeVisible();
+      await page.getByRole("button", { name: "Rückmeldung schreiben" }).click();
+      await page.getByLabel("Deine Rückmeldung", { exact: true }).fill("Eine Idee");
+      await page.getByLabel("Technische Angaben mitschicken").check();
+      await check(page, "Rückmeldung schreiben");
+      await page.getByRole("button", { name: "Senden" }).click();
+      await expect(page.getByRole("list", { name: "Deine Rückmeldungen" })).toBeVisible();
+      await check(page, "Mein Konto mit Einladung und Rückmeldung");
+    });
+
     test("Leere Übersicht und Löschdialog ohne Barrieren", async ({ page }) => {
       await signIn(page, seed());
       await check(page, "Leere Übersicht");
