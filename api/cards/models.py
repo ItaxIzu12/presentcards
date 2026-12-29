@@ -60,6 +60,12 @@ class Occasion(m.Model):
     month = m.PositiveSmallIntegerField()
     # Everything below came later: database defaults keep the previous release working.
     year = m.PositiveSmallIntegerField(null=True)  # only for an event that happens once
+    # How it repeats, only without a year. "rule" takes the place of the day,
+    # see RULE in calendar.py; day and month then hold its date when it was
+    # saved. "every" is the number of years from one to the next, counted from "since".
+    rule = m.CharField(max_length=12, blank=True, default="", db_default="")
+    every = m.PositiveSmallIntegerField(default=1, db_default=1)
+    since = m.PositiveSmallIntegerField(null=True)
     region = m.CharField(max_length=2, blank=True, default="", db_default="")  # only for Father's Day
     # The card. Empty means: the person's name, the first design, the standard
     # text. Without a person the recipient is never empty.
@@ -186,6 +192,18 @@ class OccasionLead(m.Model):
     @property
     def year(self):
         return self.occasion.year
+
+    @property
+    def rule(self):
+        return self.occasion.rule
+
+    @property
+    def every(self):
+        return self.occasion.every
+
+    @property
+    def since(self):
+        return self.occasion.since
 
 
 class ReminderChoice(m.Model):

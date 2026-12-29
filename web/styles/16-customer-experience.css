@@ -101,27 +101,54 @@ dialog:focus {
 .date-fields select {
   margin-top: 4px;
 }
-.holiday-date {
-  display: flex;
-  gap: 12px;
+/* The day, the card and the reminder are three different times. */
+.occasion-when {
   margin-top: 20px;
   padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: 12px;
   font-size: 14px;
 }
-.holiday-date i {
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  margin-top: 2px;
-  color: var(--primary);
+.occasion-when dl {
+  display: grid;
+  gap: 12px;
+  margin: 0;
 }
-.holiday-date b {
-  display: block;
-  font-size: 16px;
-  font-weight: 600;
+.occasion-when dl > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+}
+.occasion-when dt {
+  color: var(--muted);
+}
+.occasion-when dd {
+  margin: 0;
   color: var(--ink);
+}
+.occasion-when b {
+  font-weight: 600;
+}
+.occasion-when small {
+  display: block;
+  margin-top: 2px;
+}
+.occasion-when button {
+  margin-top: 12px;
+}
+.field-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 360px) {
+  .field-pair {
+    grid-template-columns: 1fr;
+  }
+  .occasion-when dl > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
 }
 
 /* Optional parts stay closed and say what they hold. */

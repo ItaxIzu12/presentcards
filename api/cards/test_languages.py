@@ -93,15 +93,17 @@ class WiderColumnTests(TransactionTestCase):
         """The migration may not touch rows: links and languages stay."""
         steps = import_module("cards.migrations.0030_card_languages").Migration.operations
         self.assertTrue(all(isinstance(step, migrations.AlterField) for step in steps))
-        MigrationExecutor(connection).migrate([("cards", "0029_birthday_voice")])
+        latest = MigrationExecutor(connection).loader.graph.leaf_nodes("cards")
         try:
             owner = User.objects.create_user("absender")
             p = Person.objects.create(owner=owner, name="王美", day=15, month=3, zone="UTC", theme="jade", language="en")
             o = Occasion.objects.create(person=p, kind="chunjie", day=6, month=2, theme="papercut", language="zh")
             t = datetime(2027, 1, 20, 12, tzinfo=ZoneInfo("UTC"))
             link = token(p, occurrence(p, t)[0])
+            # The rows are written first: today's models know columns 0029 does not have.
+            MigrationExecutor(connection).migrate([("cards", "0029_birthday_voice")])
         finally:
-            MigrationExecutor(connection).migrate([("cards", "0030_card_languages")])
+            MigrationExecutor(connection).migrate(latest)
         p.refresh_from_db()
         o.refresh_from_db()
         self.assertEqual((p.language, o.language, token(p, occurrence(p, t)[0])), ("en", "zh", link))

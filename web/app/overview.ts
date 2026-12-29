@@ -233,7 +233,7 @@ export class Overview {
     const { tab, query, calYear } = this.app;
     if (o.past) return false;
     // A date that holds for one year only belongs in that year's calendar.
-    return !tab || !!query || o.year === calYear || !(o.once || kindOf(o.kind).dates === "movable");
+    return !tab || !!query || o.year === calYear || !(o.once || o.rule || (o.every ?? 1) > 1 || kindOf(o.kind).dates === "movable");
   }
   /** Birthdays and occasions, filtered and sorted for the current view. */
   list() {

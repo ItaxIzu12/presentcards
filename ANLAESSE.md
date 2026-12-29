@@ -40,11 +40,36 @@ Vom Betreiber bestätigt am 23.12.2026. Gerechnet wird in der Zeitzone des Empf�
 | Muttertag | zweiter Sonntag im Mai | nur am Tag |
 | Vatertag | Deutschland: Christi Himmelfahrt, Österreich: zweiter Sonntag im Juni, Schweiz: erster Sonntag im Juni | nur am Tag |
 | Meilenstein | einmal, mit Jahr | nur am Tag |
-| Eigener Anlass | jedes Jahr oder einmal | nur am Tag |
+| Eigener Anlass | jedes Jahr, alle paar Jahre oder einmal, auch nach einer Regel (siehe „Wiederholung“) | nur am Tag |
 
 Das Geburtstagsfenster ist unverändert. Alle Eigenschaften einer Art stehen in `celebrations.py`, gerechnet wird in `calendar.py`. Erinnert wird immer am ersten Tag. Bei festen Feiertagen zählt nur die Regel, nicht der gespeicherte Tag.
 
 **Silvester** gehört bis 01:00 Uhr am Neujahrstag zum alten Jahr: gleicher Link, gleicher Text. Danach löscht der Worker die Texte, und der Anlass zeigt auf das nächste Jahr. Geplant wird die Erinnerung nur für Silvester selbst, nie für die Stunde nach Mitternacht (`latest_hour`). Die Stunde dient allein dem Nachholen, wenn das Gerät aus war oder ein Versuch fehlschlug. Heiligabend und Weihnachten sind zwei Anlässe mit eigener Mitteilung am 24. und am 25. Dezember.
+
+### Wiederholung
+
+Vier Dinge sind getrennt: wie oft, an welchem Tag, wann die Karte offen ist und wann die Erinnerung kommt.
+
+| Wahl | Gespeichert | Für |
+|---|---|---|
+| Jedes Jahr | `every` 1 | Hochzeitstag, Jahrestag, Namenstag, eigener Anlass |
+| Alle 2 bis 25 Jahre | `every` und `since`, das Jahr des nächsten Mals | dieselben |
+| Einmal | `year` | eigener Anlass, Hochzeit, Meilenstein |
+| Fester Tag | `day`, `month` | alle mit eingetragenem Tag |
+| Wochentag im Monat, etwa dritter Samstag im Juli | `rule` `3-sat`, `last-fri`, dazu `month` | eigener Anlass |
+| Abstand zu Ostern, von Rosenmontag bis Fronleichnam | `rule` `easter-48` bis `easter+60` | eigener Anlass |
+
+- **Rechnung:** nur in `calendar.py` (`by_rule`, `happens`, `occurrence`). Ostern meint das Osterfest der westlichen Kirchen. Einen fünften Wochentag gibt es nicht, weil ihn die meisten Monate nicht haben, dafür den letzten.
+- **29. Februar:** in normalen Jahren am 28. Wer nur den echten Schalttag will, wählt alle 4 Jahre ab einem Schaltjahr.
+- **`since`** ist das nächste Mal, kein Hochzeitsjahr. Ein Jahr, dessen Tag schon vorbei ist, lehnt der Server ab.
+- **Vorschau im Editor:** `occasions/dates` nennt vor dem Speichern die nächsten drei Tage, das Kartenfenster in der Ortszeit des Empfängers und die Erinnerungen, die der Worker verschicken wird. Gespeichert wird dabei nichts. Der Editor rechnet nicht selbst.
+- **Kalender:** Ein bewegliches Datum erscheint nur im Kalender des Jahres, für das es gilt.
+- **Rückweg:** Migration `0031` ergänzt drei Spalten mit Vorgaben der Datenbank. Der vorige Stand kennt sie nicht: Er erinnert jedes Jahr und nimmt bei einer Regel das zuletzt gespeicherte Datum.
+- **Ältere App-Version:** Schickt sie die neuen Felder nicht mit, bleibt die gespeicherte Regel.
+
+### Keine doppelten Anlässe
+
+Derselbe Anlass für denselben Namen auf der Karte am selben Tag lässt sich nicht zweimal anlegen, der Server antwortet mit 409. Verglichen werden Person, Name auf der Karte, Art, Bezeichnung (ohne Groß- und Kleinschreibung), Region und Tag oder Regel. Wie oft er wiederkommt, zählt nicht. Eine zweite Weihnachtskarte an dieselbe Person mit anderem Namen bleibt möglich. Doppelte Einträge von früher bleiben stehen und lassen sich ändern. Für Feiertage gibt es ohnehin nur eine Erinnerung je Gerät.
 
 ### Übergang
 
@@ -63,13 +88,13 @@ Das Geburtstagsfenster ist unverändert. Alle Eigenschaften einer Art stehen in 
 | `fixed` | jedes Jahr derselbe Tag | Valentinstag, Weihnachten |
 | `movable` | Regel in `calendar.py`, auf Wunsch je Region | Muttertag, Vatertag |
 | `lunar` | nur aus einer Tabelle geprüfter Daten (`lunar.py`) | Chinesisches Neujahr |
-| `yearly` | eingetragener Tag, jedes Jahr | Hochzeitstag, Namenstag |
+| `yearly` | eingetragener Tag, jedes Jahr oder alle paar Jahre | Hochzeitstag, Namenstag |
 | `once` | einmal, mit Jahr | Hochzeit, Meilenstein |
 | `either` | wählbar | Eigener Anlass |
 
 **Einen Feiertag ergänzen:** Eintrag in `celebrations.py` und `occasion-cards.ts`, Datum als Tag, Regel oder Tabelle, Texte, mindestens zwei Motive mit Farben, Anordnung und Zeichnung, Text der Benachrichtigung in `sw.js` und `notice.ts`. Build und `check_designs.py` melden, was fehlt. Die Bündelung auf eine Erinnerung gilt von selbst.
 
-**Vorgesehen, noch nicht umgesetzt und nirgends angeboten:** Ostern (`easter()` ist vorhanden), Tết, Seollal, Diwali, Zuckerfest, Abschluss. Tết und Seollal brauchen eigene Tabellen, weil sie nach der Zeit in Hanoi und Seoul gelten und manchmal auf einen anderen Tag fallen. Beim Zuckerfest entscheidet je nach Land die Sichtung des Mondes, dafür braucht es vorher eine Produktentscheidung.
+**Vorgesehen, noch nicht mit eigenen Motiven und Texten umgesetzt:** Ostern (als eigener Anlass schon möglich, siehe „Wiederholung“), Tết, Seollal, Diwali, Zuckerfest, Abschluss. Tết und Seollal brauchen eigene Tabellen, weil sie nach der Zeit in Hanoi und Seoul gelten und manchmal auf einen anderen Tag fallen. Beim Zuckerfest entscheidet je nach Land die Sichtung des Mondes, dafür braucht es vorher eine Produktentscheidung.
 
 ### Chinesisches Neujahr
 
@@ -83,7 +108,7 @@ Das Geburtstagsfenster ist unverändert. Alle Eigenschaften einer Art stehen in 
 
 ### Meine Feiertage & Traditionen
 
-Unter Anlässe lässt sich je Konto wählen, welche Feiertage Sealday vorschlägt. Am Anfang sind alle an. Gespeichert wird nur, was jemand ausblendet (`cards_hiddenholiday`). Sealday leitet nichts aus Name, Sprache, Wohnort oder Zeitzone ab. Ausblenden löscht nichts: Vorhandene Karten, Texte, Links und Erinnerungen bleiben. Einschalten legt nichts an.
+Unter Anlässe lässt sich je Konto wählen, welche Feiertage Sealday vorschlägt. Am Anfang sind alle an. Gespeichert wird nur, was jemand ausblendet (`cards_hiddenholiday`). Sealday leitet nichts aus Name, Sprache, Wohnort oder Zeitzone ab. Ein vorgeschlagener Feiertag tut von sich aus nichts: Karte und Erinnerung gibt es erst, wenn jemand eine Karte anlegt. Ausblenden löscht nichts: Vorhandene Karten, Texte, Links und Erinnerungen bleiben. Einschalten legt nichts an.
 
 Unabhängig voneinander sind: Sprache der Oberfläche (nur Deutsch), Sprache der Karte, gewählte Feiertage, Region (nur Vatertag) und Zeitzone des Empfängers.
 
@@ -212,6 +237,7 @@ Neues Modul `api/cards/occasions.py`, nur private Routen:
 | Route | Eingabe | Antwort |
 |---|---|---|
 | `POST /api/occasions/save` | `person`, `kind`, `label`, `day`, `month`, beim Ändern `id` | neuer Kontostand |
+| `POST /api/occasions/dates` | `person` oder `zone`, `kind`, Datum und Wiederholung wie bei `save`, `early`, `remind`, beim Ändern `id` | nächste Tage, Kartenfenster und Erinnerungen, speichert nichts |
 | `POST /api/occasions/delete` | `id` | neuer Kontostand |
 
 - Alles wird nach `person__owner=r.user` gefiltert, Fremdes ergibt 404. Beide Routen kommen in `test_isolation.py`.

@@ -155,6 +155,8 @@ export function whenLabel(p: Dated, now: number) {
       : n === 1
         ? "Morgen"
         : "Heute";
+  // Counting days says little about something in five years.
+  if (n > 400) return "Im Jahr " + (p.on ?? new Date(p.start!).toLocaleDateString("sv-SE", { timeZone: p.zone })).slice(0, 4);
   return n === 1 ? "Morgen" : "In " + n + " Tagen";
 }
 

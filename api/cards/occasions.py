@@ -13,7 +13,7 @@ import json
 import re
 import secrets
 import uuid
-from datetime import date
+from datetime import date, timedelta
 
 from django.contrib.auth.models import User
 from django.db import transaction
@@ -24,12 +24,12 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_POST
 
-from .calendar import FIXED, card_window, day_in, occasion_token, occurrence
+from .calendar import FIXED, MOST_YEARS, card_window, day_in, occasion_token, occurrence, valid_rule
 from .celebrations import CELEBRATIONS, SHARED, having, languages
 from .lunar import TABLES, animal
-from .models import LeadNotice, Occasion, OccasionNotice, Person
-from . import choices, early, senders
-from .reminders import day_key, moved as put_aside
+from .models import Device, LeadNotice, Occasion, OccasionLead, OccasionNotice, Person, ReminderChoice
+from . import choices, early, holidays as shared, senders
+from .reminders import day_key, moved as put_aside, plan
 from .zones import time_zone
 
 # How each kind gets its date, and its designs.
@@ -44,7 +44,8 @@ LIMIT = 10  # per person
 OWN_LIMIT = 50  # per account, for recipients without a person
 CARD = {"recipient": 80, "headline": 90, "message": 1200, "closing": 60, "signature": 60}
 VOICE = ("plural", "formal", "we")  # whom the standard texts address, and who writes
-FIELDS = {"person", "zone", "id", "kind", "label", "day", "month", "year", "region", "occurrence",
+TIMING = {"kind", "day", "month", "year", "region", "rule", "every", "since", "early", "remind"}
+FIELDS = {*TIMING, "person", "zone", "id", "label", "occurrence",
           "theme", "language", *VOICE, "senders", *CARD, "early", "remind"}
 
 
@@ -62,6 +63,11 @@ def card(o, t, year):
                 senders=senders.show(o, fresh), **({"animal": sign} if (sign := animal(o.kind, year)) else {}))
 
 
+def moves(o):
+    """Whether its day follows from its kind or a rule. What is stored then is only a past answer."""
+    return o.kind in PUBLIC or bool(o.rule)
+
+
 def show(o, t):
     """For the owner only."""
     now_or_next = occurrence(o, t)
@@ -73,9 +79,9 @@ def show(o, t):
     year, start, end = now_or_next
     day = day_in(o, year)
     return dict(card(o, t, year), id=o.pk, label=o.label, recipient=o.recipient, region=o.region,
-                day=day.day if o.kind in PUBLIC else o.day,
-                month=day.month if o.kind in PUBLIC else o.month,
-                year=year, once=o.year is not None, past=over,
+                day=day.day if moves(o) else o.day,
+                month=day.month if moves(o) else o.month,
+                rule=o.rule, every=o.every, year=year, once=o.year is not None, past=over,
                 # The day itself: the card may open on its eve.
                 early=early.show(o), remind=choices.show(o),
                 on=day.isoformat(), start=start.isoformat(), expires=end.isoformat(),
@@ -141,20 +147,32 @@ def text(value, limit, lines=False):
     return value
 
 
-def cleaned(data):
-    """Validated fields: what the occasion is, when, and what its card says."""
+def timing(data):
+    """Validated fields: which occasion it is, and when."""
     kind = data["kind"]
     if not isinstance(kind, str) or kind not in KINDS:
         raise ValueError
-    dates, themes = KINDS[kind]
-    label = text(data.get("label", ""), 60)
-    if bool(label) != (kind in LABELLED):
-        raise ValueError
+    dates = KINDS[kind][0]
     regions = CELEBRATIONS[kind].get("regions", ("",))
     region = data.get("region") or regions[0]
     if region not in regions:
         raise ValueError
-    fields = dict(kind=kind, label=label, region=region, year=None)
+    fields = dict(kind=kind, region=region, year=None)
+    rule, every, since = data.get("rule", ""), data.get("every", 1), data.get("since")
+    if not isinstance(rule, str) or (rule and (dates != "either" or not valid_rule(rule))):
+        raise ValueError
+    if number(every, 1, MOST_YEARS) > 1:
+        # Its first year is part of the rule. A year of its own means once.
+        if dates not in ("yearly", "either"):
+            raise ValueError
+        since = number(since, 2000, 2100)
+    elif since is not None:
+        raise ValueError
+    if (rule or since) and data.get("year") is not None:
+        raise ValueError
+    # An app from before this sends none of it. What is saved stays, unless it says "once".
+    if {"rule", "every"} & set(data) or dates != "either" or data.get("year") is not None:
+        fields.update(rule=rule, every=every, since=since)
     if dates == "fixed":
         fields["day"], fields["month"] = FIXED[kind]
     elif dates in ("movable", "lunar"):
@@ -163,14 +181,33 @@ def cleaned(data):
         found = occurrence(o, now())
         this_year = day_in(o, found[0] if found else max(TABLES[kind]))
         fields["day"], fields["month"] = this_year.day, this_year.month
+    elif rule:
+        # The month counts for a weekday; Easter needs neither. As above, for a previous release.
+        month = 1 if rule.startswith("easter") else number(data["month"], 1, 12)
+        o = Occasion(**fields, day=1, month=month, own_zone="UTC")
+        this_year = day_in(o, occurrence(o, now())[0])
+        fields["day"], fields["month"] = this_year.day, this_year.month
     else:
         fields["day"], fields["month"] = number(data["day"], 1, 31), number(data["month"], 1, 12)
         if dates == "once" or (dates == "either" and data.get("year") is not None):
             fields["year"] = number(data["year"], 2000, 2100)
         date(fields["year"] or 2000, fields["month"], fields["day"])
+    # Holidays have one reminder for all cards, so a single card has no say.
+    fields["early"] = 0 if kind in PUBLIC else early.wanted(data)
+    fields["remind"] = choices.USUAL if kind in PUBLIC else choices.wanted(data)
+    return fields
+
+
+def cleaned(data):
+    """timing() and what the card says."""
+    fields = timing(data)
+    kind = fields["kind"]
+    fields["label"] = text(data.get("label", ""), 60)
+    if bool(fields["label"]) != (kind in LABELLED):
+        raise ValueError
     # Older versions of the app send no card; what is saved stays.
     if "theme" in data:
-        if data["theme"] not in themes:
+        if data["theme"] not in KINDS[kind][1]:
             raise ValueError
         fields["theme"] = data["theme"]
     if "language" in data:
@@ -188,10 +225,56 @@ def cleaned(data):
     if (signers := senders.wanted(data)) is not None:
         fields["senders"] = signers
         fields["signature"] = senders.summary(fields["senders"])
-    # Holidays have one reminder for all cards, so a single card has no say.
-    fields["early"] = 0 if kind in PUBLIC else early.wanted(data)
-    fields["remind"] = choices.USUAL if kind in PUBLIC else choices.wanted(data)
     return fields
+
+
+def dates(user, data):
+    """What would come of these choices: the next dates, and when for each of them
+    the day is, the card opens and closes. For the first one also the reminders.
+
+    Nothing is saved. The form asks here instead of working anything out.
+    """
+    if not {"kind"} <= set(data) <= {*TIMING, "person", "zone", "id"} or ("person" in data) == ("zone" in data):
+        raise ValueError
+    fields = timing(data)
+    days, remind = fields.pop("early") or 0, fields.pop("remind")
+    own = number(data["id"], 1, 10**18) if "id" in data else 0
+    if own:
+        Occasion.of(user).get(pk=own)
+    zone = (Person.objects.get(pk=number(data["person"], 1, 10**18), owner=user).zone if "person" in data
+            else time_zone(data["zone"]))
+    t = now()
+    o = Occasion(pk=own, account=user, own_zone=zone, **fields)
+    o.choice = ReminderChoice(muted=remind == choices.NEVER, hour=remind if type(remind) is int else None)
+    rows, after = [], t
+    while len(rows) < 3 and (found := occurrence(o, after)):
+        year, start, end = found
+        if not rows and fields.get("since") not in (None, year):
+            break  # Its first day is over. save() refuses that as well.
+        rows.append(dict(on=day_in(o, year).isoformat(), opens=start.isoformat(), closes=end.isoformat()))
+        after = end
+    devices = list(Device.objects.filter(owner=user))
+    planned = set()
+    # A new entry on the day itself is reminded of at once, even if the hour has passed.
+    new = not own
+    if rows and devices:
+        year, start, _ = occurrence(o, t)
+        # Reminders are only planned for the years around. Ask as if it were soon.
+        near = max(t, start - timedelta(days=early.DAYS[-1] + 2))
+        subjects = [(o, False)]
+        if o.kind in PUBLIC:
+            # One reminder for all cards of that day, so the others have a say.
+            cards = Occasion.of(user).filter(kind=o.kind, region=o.region).exclude(pk=own)
+            subjects = [(shared.Holiday(user.pk, shared.key_of(o), (*cards, o)), False)]
+            new = new and not cards
+        elif days:
+            subjects.append((OccasionLead(pk=0, occasion=o, days=days), True))
+        for d in devices:
+            for p, ahead in subjects:
+                planned |= {(max(due, t).isoformat(), ahead) for y, _, due, end, until in plan(d, p, near)
+                            if y == year and (due > t or new and t < end and (until is None or t < until))}
+    return JsonResponse(dict(dates=rows, devices=len(devices),
+                             reminders=[dict(at=at, early=ahead) for at, ahead in sorted(planned)]))
 
 
 @never_cache
@@ -202,7 +285,7 @@ def change(request, operation):
     from .views import state_data  # views.py lists this route, so not at the top
     if not request.user.is_authenticated:
         return problem("Bitte erneut anmelden.", 401)
-    if operation not in ("save", "delete", "renew"):
+    if operation not in ("save", "delete", "renew", "dates"):
         return problem("Nicht gefunden.", 404)
     if request.content_type != "application/json":
         return problem("JSON erforderlich.", 415)
@@ -210,6 +293,8 @@ def change(request, operation):
         data = json.loads(request.body)
         if not isinstance(data, dict):
             raise ValueError
+        if operation == "dates":
+            return dates(request.user, data)
         if operation == "delete":
             if set(data) != {"id"}:
                 raise ValueError
@@ -242,8 +327,33 @@ def change(request, operation):
 
 
 def slot(o):
-    """What decides about the day. For a fixed holiday the kind says it all."""
-    return [o.kind, *((None, None) if o.kind in FIXED else (o.day, o.month)), o.year, o.region]
+    """What decides about the day, never the date it happens to have this year.
+
+    Mother's Day saved again a year later is still the same day, and its link stays.
+    """
+    if o.kind in PUBLIC:
+        return o.kind, o.region
+    if o.rule:
+        return o.kind, "" if o.rule.startswith("easter") else o.month, o.rule
+    return o.kind, o.day, o.month, o.year
+
+
+def same(o):
+    """What makes two occasions the same one: for whom, what and which day.
+
+    How often it comes does not count: every year and every fifth year still
+    share a day, and with it a reminder.
+    """
+    return (o.person_id, " ".join((o.recipient or o.name).split()).casefold(), o.label.casefold(), slot(o)[:3])
+
+
+def twice(o, others, t):
+    """Whether one of the others is the same occasion. Two that happen once are not, in different years.
+
+    One that happened and is over does not count: its day may now come every year.
+    """
+    return any(same(o) == same(x) and (o.year is None or x.year is None or o.year == x.year)
+               and occurrence(x, t) for x in others)
 
 
 @sensitive_variables("fields")
@@ -272,6 +382,7 @@ def save(user, person_id, occasion_id, fields, opened=None):
         if fields["kind"] in RETIRED and occasion.kind != fields["kind"]:
             return problem(RETIRED[fields["kind"]], 409)
         when, day = slot(occasion), "" if occasion_id is None else day_key(occasion)
+        rare, known = occasion.every > 1, (same(occasion), occasion.year)
         printed = "" if occasion_id is None else occasion.recipient or occasion.name
         # One or the other; what belonged to the previous choice goes.
         occasion.person, occasion.account = person, None if person else user
@@ -289,7 +400,14 @@ def save(user, person_id, occasion_id, fields, opened=None):
         if not current:
             return problem("Dafür kennt Sealday noch kein geprüftes Datum." if occasion.kind in TABLES else
                            "Dieser Tag ist schon vorbei. Wähle ein Datum in der Zukunft.")
-        moved = when != slot(occasion)
+        # The same as before may be saved again, also where there are two already.
+        if (occasion_id is None or known != (same(occasion), occasion.year)) and twice(
+                occasion, others.exclude(pk=occasion_id).select_related("person"), now()):
+            return problem("Diesen Anlass gibt es für den Namen auf der Karte schon. Ändere die vorhandene Karte.", 409)
+        if fields.get("since") and current[0] != fields["since"]:
+            return problem("Dieser Tag ist schon vorbei. Wähle ein späteres Jahr.")
+        moved = when != slot(occasion) or bool(
+            before and before[0] != current[0] and (rare or occasion.every > 1))
         if moved or printed != (occasion.recipient or occasion.name):
             # Links already shared were for another day or another name.
             occasion.salt = uuid.uuid4()

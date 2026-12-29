@@ -5,12 +5,14 @@ import { APP } from "./app-ref";
 import { daysIn, monthNames, zoneCity } from "./dates";
 import { Greeting } from "./greeting";
 import { Library } from "./library";
+import { OccasionDates } from "./occasion-dates";
 import { Senders } from "./senders";
 import { copySenders, finished, sendersReady } from "./signers";
 import { addressesOf, addressOf, kindLanguages, languageHint, languageName, unchecked, writersOf, type Address } from "./language-names";
 import { langTag } from "./languages";
 import { categories, kindOf, kinds, occasionDesigns, wordingOf, type Language, type OccasionKind } from "./occasion-cards";
-import { addressed, namesSeveral, occasionTitle, openingText, severalSign, type Addressed } from "./occasion-names";
+import { namesSeveral, occasionTitle, openingText, severalSign, type Addressed } from "./occasion-names";
+import { easterDays, numbers, pauses, weekdaysOf, type Pattern } from "./repeats";
 import { fitting, startOf } from "./fitting";
 import { ReminderChoice, choiceText } from "./reminder-choice";
 import { savedAs, type RelationKind } from "./relations";
@@ -28,6 +30,9 @@ export type OccasionDraft = Pick<
   person: number | null; // null: a recipient of its own, with this name and time zone
   zone: string;
   year: number | null; // only for something that happens once
+  rule: string; // in place of the day, see repeats.ts
+  every: number; // years from one to the next, and the first of them
+  since: number | null;
   occurrence?: number; // the card this was opened for
 };
 
@@ -50,6 +55,7 @@ export function newOccasion(kind: OccasionKind, person: number | null, zone: str
     // No date preset: one that nobody chose must not be saved.
     person, zone, kind, label: "", day: 0, month: 0,
     year: kindOf(kind).dates === "once" ? new Date().getFullYear() : null,
+    rule: "", every: 1, since: null,
     region: kind === "fathersday" ? "de" : "", recipient: "", language: "de",
     plural: false, formal: false, we: false,
     theme: kindOf(kind).designs[0], headline: "", message: "", closing: "", senders: [], early: 0, remind: "usual",
@@ -59,7 +65,9 @@ export function newOccasion(kind: OccasionKind, person: number | null, zone: str
 export function draftOf({ person, zone, occasion: o }: Addressed): OccasionDraft {
   return {
     id: o.id, person: person?.id ?? null, zone, kind: o.kind, label: o.label, day: o.day, month: o.month,
-    year: o.once ? o.year : null, region: o.region, recipient: o.recipient, theme: o.theme,
+    year: o.once ? o.year : null, rule: o.rule ?? "", every: o.every ?? 1,
+    // The next one is as good as the first to count from.
+    since: (o.every ?? 1) > 1 ? o.year : null, region: o.region, recipient: o.recipient, theme: o.theme,
     language: o.language, plural: o.plural, formal: o.formal, we: o.we, headline: o.headline, message: o.message, closing: o.closing,
     senders: copySenders(o.senders), early: o.early, remind: o.remind,
     // After an event that is over, a new date makes it a new card.
@@ -78,7 +86,7 @@ function suggestion(d: OccasionDraft, relation: RelationKind | "" = "", place: P
 /** Adding or editing an occasion: who, what, when, and the card for it. */
 @Component({
   selector: "pc-occasion-editor",
-  imports: [FormsModule, NgTemplateOutlet, Greeting, Library, ReminderChoice, Scene, Senders, ZoneField],
+  imports: [FormsModule, NgTemplateOutlet, Greeting, Library, OccasionDates, ReminderChoice, Scene, Senders, ZoneField],
   templateUrl: "occasion-editor.html",
 })
 export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
@@ -91,6 +99,7 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
   busy = signal(false);
   years = Array.from({ length: 6 }, (_, i) => new Date().getFullYear() + i);
   private opened = "";
+  private openedZone = "";
   /** Someone chose the form of address, or who writes. From then on no name decides that any more. */
   private chosen = { address: false, sender: false, language: false };
   /** The kind this occasion had when it was opened. */
@@ -111,6 +120,7 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
       this.suggestVoice();
     }
     this.opened = JSON.stringify(this.d);
+    this.openedZone = this.d.zone;
     this.app.unsaved = () => JSON.stringify(this.d) !== this.opened;
     this.saved = this.d.id ? this.d.kind : null;
   }
@@ -271,26 +281,68 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
   fitDay() {
     if (this.d.day > this.days().length) this.d.day = 0;
   }
-  repeat(once: boolean) {
-    this.d.year = once ? new Date().getFullYear() : null;
+  often() {
+    return this.d.year !== null ? "once" : this.d.every > 1 ? "rarely" : "yearly";
+  }
+  repeat(often: string) {
+    const now = new Date().getFullYear();
+    this.d.year = often === "once" ? now : null;
+    this.d.every = often === "rarely" ? 5 : 1;
+    this.d.since = often === "rarely" ? now + 1 : null;
+    if (often === "once") this.pickPattern("day");
     this.fitDay();
   }
-  /** "Freitag, 25. Dezember 2026": the next day of a holiday, calculated by the server. */
-  holiday() {
-    const { kind, region } = this.d;
-    const next = this.app.state()?.holidays?.find((h) => h.kind === kind && h.region === region);
-    return (
-      this.savedDate() ||
-      (next ? new Date(next.date + "T12:00:00Z").toLocaleDateString("de-DE", { dateStyle: "full", timeZone: "UTC" }) : "")
-    );
+  /** "Alle 7 Jahre" stays in the list if it came from somewhere else. */
+  pauses() {
+    return pauses.includes(this.d.every) ? pauses : [...pauses, this.d.every].sort((a, b) => a - b);
   }
-  private savedDate() {
-    const saved = addressed(this.app.state()).find((c) => c.occasion.id === this.d.id);
-    const o = saved?.occasion;
-    if (!o || o.kind !== this.d.kind || o.region !== this.d.region) return "";
-    return new Date(o.start).toLocaleDateString("de-DE", { dateStyle: "full", timeZone: saved.zone });
+  firstYears() {
+    const first = Math.min(new Date().getFullYear(), this.d.since ?? Infinity);
+    return Array.from({ length: Math.max(this.d.every, (this.d.since ?? 0) - first) + 1 }, (_, i) => first + i);
   }
 
+  // A fixed day, a weekday of a month, or a distance to Easter.
+  numbers = numbers;
+  weekdaysOf = weekdaysOf;
+  pattern(): Pattern {
+    return !this.d.rule ? "day" : this.d.rule.startsWith("easter") ? "easter" : "weekday";
+  }
+  pickPattern(pattern: Pattern) {
+    if (pattern === this.pattern()) return;
+    // The day kept with a rule is only this year's date.
+    if (this.d.rule) this.d.day = 0;
+    this.d.rule = { day: "", weekday: "1-sat", easter: "easter+0" }[pattern];
+  }
+  pickPart(part: 0 | 1, value: string) {
+    const parts = this.d.rule.split("-");
+    parts[part] = value;
+    this.d.rule = parts.join("-");
+  }
+  easterDays() {
+    return easterDays(this.d.rule);
+  }
+  /** What the server needs to work out the dates, or nothing while something is missing. */
+  timing() {
+    const { id, kind, region, person, zone, early, remind } = this.d;
+    // Half a time zone, still being typed, is none.
+    const known = zone === this.openedZone || this.app.zones.includes(zone.trim());
+    if (!this.dated() || (person === null && !known)) return "";
+    return JSON.stringify({
+      ...(id ? { id } : {}), kind, region, ...this.when(), early, remind,
+      ...(person === null ? { zone: zone.trim() } : { person }),
+    });
+  }
+  private dated() {
+    const { day, month } = this.d;
+    if (!this.chosenDate() || this.pattern() === "easter") return true;
+    return !!month && (this.pattern() === "weekday" || !!day);
+  }
+  private when() {
+    const { day, month, year, rule, every, since } = this.d;
+    return this.chosenDate()
+      ? { day, month, year, rule, every, since }
+      : { day: null, month: null, year: null, rule: "", every: 1, since: null };
+  }
   // Changing the occasion or the language. Templates follow on their own,
   // words someone wrote stay until they decide.
   question = signal<string | null>(null);
@@ -311,6 +363,11 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
     // The date of a holiday says nothing about when a wedding was.
     if (!hadDate && this.chosenDate()) d.day = d.month = 0;
     const dates = this.kind().dates;
+    if (dates !== "either") this.pickPattern("day");
+    if (dates !== "either" && dates !== "yearly") {
+      d.every = 1;
+      d.since = null;
+    }
     if (dates === "once") d.year ??= new Date().getFullYear();
     else if (dates !== "either") d.year = null;
     if (this.chosenDate()) this.fitDay();
@@ -377,11 +434,11 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
 
   /** What still keeps the occasion from being saved, in words. */
   missing() {
-    const { person, recipient, zone, label, day, month, senders } = this.d;
+    const { person, recipient, zone, label, senders } = this.d;
     const own = person === null;
     const gaps = [
       this.labelled() && !label.trim() && "Bezeichnung",
-      this.chosenDate() && !(day && month) && "Datum",
+      !this.dated() && (this.pattern() === "weekday" ? "Monat" : "Datum"),
       !own && !this.person() && "Person",
       own && !recipient.trim() && "Name auf der Karte",
       own && !zone.trim() && "Zeitzone",
@@ -395,6 +452,7 @@ export class OccasionEditor implements OnInit, AfterViewInit, OnDestroy {
     const { person, zone, ...rest } = this.d;
     const ok = await this.app.request("occasions/save", {
       ...rest,
+      ...this.when(),
       ...(person === null ? { zone } : { person }),
       senders: finished(this.d.senders),
     });

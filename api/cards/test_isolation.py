@@ -137,6 +137,9 @@ class IsolationTests(TestCase):
         for person in filter(None, (self.person, own)):
             yield "save", {**fields, "person": person.pk, "id": self.occasion.pk}
         yield "save", {**fields, "person": self.person.pk}
+        # The dates would tell the time zone of a stranger's person.
+        yield "dates", {"kind": "wedding", "day": 1, "month": 1, "person": self.person.pk}
+        yield "dates", {"kind": "wedding", "day": 1, "month": 1, "zone": "UTC", "id": self.occasion.pk}
         # Taking it over by giving it a recipient of its own.
         yield "save", {**fields, "zone": "UTC", "recipient": "X", "id": self.occasion.pk}
 

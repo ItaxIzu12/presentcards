@@ -74,6 +74,8 @@ Umgesetzt am 23.12.2026 auf Wunsch des Betreibers. Regeln, Aufbau und Rückweg: 
 
 **Kulturelle Feiertage:** Umgesetzt am 26.12.2026: Valentinstag, chinesisches Neujahr und „Meine Feiertage & Traditionen“. Offen: weitere Feiertage ([ANLAESSE.md](ANLAESSE.md), Abschnitt „Anlassregister“).
 
+**Wiederholung:** Umgesetzt am 29.12.2026: alle paar Jahre, Wochentag im Monat, Abstand zu Ostern, Vorschau der Termine, keine doppelten Anlässe (Migration 0031, drei neue Spalten, [ANLAESSE.md](ANLAESSE.md), Abschnitt „Wiederholung“).
+
 **Sprachen:** Am 28.12.2026 kamen Kartensprachen, Schriften, Namen und Zeitzonen für die ganze Welt dazu (Migration 0030, nur eine breitere Spalte). Offen vor einer Veröffentlichung: Prüfung aller Texte außer Deutsch und Englisch durch Muttersprachler ([ANLAESSE.md](ANLAESSE.md), Abschnitt „Sprachen“). Die Oberfläche der App bleibt vorerst deutsch.
 
 **Karte beim Empfänger:** Umgesetzt am 27.12.2026: Schriften und Papier laden, bevor der Umschlag aufgeht, ein Hinweis steht schon vor dem Start der Seite, nach einem Abbruch der Verbindung gibt es einen neuen Versuch. Dazu der Rückblick auf geteilte Karten. Ein Öffnungsstatus für Absender bleibt bewusst draußen ([PERSOENLICHER-KONTEXT.md](PERSOENLICHER-KONTEXT.md)).
