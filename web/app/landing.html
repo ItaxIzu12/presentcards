@@ -1,32 +1,33 @@
-<section class="hero" id="start">
+<section class="hero leaf" id="start">
   <div class="hero-text">
-    <h1>Für die Menschen, die dir wichtig sind.</h1>
-    <p class="lead">Sealday erinnert dich an Geburtstage und besondere Tage. Aus deinen Worten wird eine Karte im Umschlag, die sich erst am richtigen Tag öffnen lässt.</p>
+    <h1>Karten, die sich erst am Geburtstag öffnen</h1>
+    <p class="lead">Sealday erinnert dich rechtzeitig an den Tag. Aus deinen Worten wird eine Karte im Umschlag, die du mit einem Link verschickst.</p>
     <div class="hero-actions">
       <a class="action" href="#demo">Karte ausprobieren</a>
-      <a class="action light" href="#ablauf">So funktioniert es</a>
     </div>
     <p class="hero-note">Private Testphase, Konten gibt es auf Einladung.</p>
   </div>
   <!-- The text next to it says the same. -->
-  <div class="hero-card" aria-hidden="true">
-    <article pcGreeting [p]="example"></article>
-    <div class="notice-preview">
-      <img src="/192.png" width="38" height="38" alt="" />
-      <div>
-        <div class="notice-top"><strong>Sealday</strong><span>jetzt</span></div>
-        <p>Clara hat heute Geburtstag. Die Karte ist bereit.</p>
+  <div class="cut" aria-hidden="true">
+    <div class="cut-art rose">
+      <pc-scene theme="rose" crop></pc-scene>
+      <div class="envelope blank rose">
+        <span class="mail"
+          ><span class="mail-back"></span><span class="mail-pocket"></span><span class="mail-flap"></span
+          ><span class="mail-seal">C</span></span
+        >
       </div>
     </div>
+    <div class="cut-lid"></div>
   </div>
 </section>
 
-<section class="demo" id="demo" aria-labelledby="demo-title">
+<section class="demo leaf" id="demo" aria-labelledby="demo-title">
   <div class="part-head">
     <h2 id="demo-title" tabindex="-1">Schreib eine Karte zur Probe</h2>
     <p>Dafür brauchst du kein Konto. Was du hier eingibst, bleibt auf dieser Seite.</p>
   </div>
-  <div class="demo-form">
+  <div class="demo-form demo-picks">
     <fieldset>
       <legend>Anlass</legend>
       <div class="picks">
@@ -51,6 +52,11 @@
         }
       </div>
     </fieldset>
+  </div>
+  <div class="demo-card">
+    <article pcGreeting [p]="card()"></article>
+  </div>
+  <div class="demo-form demo-words" (focusin)="uncover($event)">
     <div class="demo-pair">
       <label
         >Für wen<input name="demoName" autocomplete="off" maxlength="60" [ngModel]="name()" (ngModelChange)="name.set($event); keep()"
@@ -82,10 +88,31 @@
     @if (unchecked()) {
       <p class="field-hint">Diese Texte hat noch niemand geprüft, der mit der Sprache aufgewachsen ist.</p>
     }
+    <div class="demo-next">
+      <button type="button" (click)="open()"><i class="eye"></i>Als Empfänger öffnen</button>
+      <a [href]="app.invite ? '#invite/' + app.invite : '#einladung'">{{ app.invite ? "Konto anlegen" : "Einladung einlösen" }}</a>
+    </div>
   </div>
-  <div class="demo-card">
-    <article pcGreeting [p]="card()"></article>
-    <button type="button" (click)="open()"><i class="eye"></i>Als Empfänger öffnen</button>
+</section>
+
+<section class="days leaf" id="anlaesse" [attr.data-theme]="day().theme" aria-labelledby="anlaesse-title">
+  <!-- Its name is written next to it. -->
+  <div class="cut" aria-hidden="true">
+    @for (d of drawn(); track d.theme) {
+      <div [class]="'cut-art ' + d.theme" [class.in]="drawn().length > 1 && d === day()" [class.out]="d !== day()">
+        <pc-scene [theme]="d.theme" crop></pc-scene>
+      </div>
+    }
+  </div>
+  <div class="days-text">
+    <h2 id="anlaesse-title" tabindex="-1">Nicht nur zum Geburtstag</h2>
+    <ul>
+      @for (d of days; track d.id) {
+        <li><button type="button" [attr.aria-pressed]="d === day()" (click)="show(d)"><i></i>{{ d.title }}</button></li>
+      }
+    </ul>
+    <p aria-live="polite">Motiv: {{ day().motif }}</p>
+    <a href="#demo" (click)="pickMoment(day().id)">Karte dazu schreiben</a>
   </div>
 </section>
 

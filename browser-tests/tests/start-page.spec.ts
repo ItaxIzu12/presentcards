@@ -5,7 +5,7 @@ test("Startseite sagt ohne JavaScript, was Sealday ist", async ({ browser }) => 
   const page = await context.newPage();
   await page.goto("https://localhost:18443/");
   await expect(page).toHaveTitle("Sealday · An Geburtstage denken und Karten verschicken");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Für die Menschen, die dir wichtig sind.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Karten, die sich erst am Geburtstag öffnen");
   await expect(page.getByRole("heading", { name: "Häufige Fragen" })).toBeVisible();
   expect(await page.locator('meta[name="description"]').getAttribute("content")).toContain("Geburtstage");
   await context.close();
@@ -53,6 +53,58 @@ test("Karte ausprobieren und wie beim Empfänger öffnen", async ({ page }) => {
   await expect(message).toHaveValue("Auf ein ruhiges Jahr.");
   // Nothing of it has left the page.
   expect(sent.filter((line) => !/^GET \/(api\/state )?[\w.-]* ?$/.test(line) || line.includes("Aylin"))).toEqual([]);
+});
+
+test("Beim Schreiben auf dem Handy bleibt die Karte im Blick", async ({ page }) => {
+  // What is left of a phone's screen above its keyboard.
+  await page.setViewportSize({ width: 390, height: 430 });
+  await page.goto("/#demo");
+  const card = page.locator(".demo-card .greeting");
+  const message = page.getByLabel("Nachricht");
+  const place = () => page.locator(".demo-next").evaluate((e) => Math.round(e.getBoundingClientRect().top + scrollY));
+  await message.focus();
+  await message.fill("Auf ein ruhiges Jahr.");
+  await expect(message).toBeInViewport({ ratio: 1 });
+  await expect(card.getByText("Auf ein ruhiges Jahr.")).toBeInViewport({ ratio: 1 });
+  const words = (await card.getByText("Auf ein ruhiges Jahr.").boundingBox())!;
+  expect(words.y + words.height).toBeLessThan((await message.boundingBox())!.y);
+  // Nothing below may move, or the next tap would miss.
+  const before = await place();
+  await message.blur();
+  expect(await place()).toBe(before);
+});
+
+test("Der Ausschnitt zeigt den gewählten Anlass und führt in die Probekarte", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const days = page.getByRole("region", { name: "Nicht nur zum Geburtstag" });
+  await expect(days.getByRole("button", { name: "Weihnachten" })).toHaveAttribute("aria-pressed", "true");
+  await expect(days.getByText("Motiv: Tannenbaum")).toBeVisible();
+  const choice = days.getByRole("button", { name: "Chinesisches Neujahr" });
+  await choice.focus();
+  await page.keyboard.press("Enter");
+  await expect(choice).toHaveAttribute("aria-pressed", "true");
+  await expect(days.locator("[aria-live]")).toHaveText("Motiv: Scherenschnitt");
+  await expect(days.locator(".cut-art.papercut svg")).toBeVisible();
+  await expect(days.locator(".cut-art.fir")).toBeHidden();
+  await days.getByRole("link", { name: "Karte dazu schreiben" }).click();
+  await expect(page.getByRole("heading", { name: "Schreib eine Karte zur Probe" })).toBeFocused();
+  await expect(page.locator(".demo-card .greeting")).toHaveAttribute("data-occasion", "chunjie");
+});
+
+test("Die Startseite passt auf jede Breite", async ({ page }) => {
+  await page.goto("/");
+  // The drawing about time zones is added to the part written in index.html.
+  await expect(page.locator(".zones pc-scene svg")).toBeAttached();
+  for (const width of [320, 390, 820, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), String(width)).toBeLessThanOrEqual(width);
+    const [title, cut] = await page.evaluate(() =>
+      [".hero h1", ".hero .cut"].map((q) => document.querySelector("pc-landing " + q)!.getBoundingClientRect().toJSON()));
+    // Beside each other or below each other, but never on top of each other.
+    if (width >= 900) expect(title.left, String(width)).toBeLessThan(cut.left);
+    else expect(title.bottom, String(width)).toBeLessThanOrEqual(cut.top);
+  }
 });
 
 test("Von der Einladung über die Probekarte zur ersten eigenen Karte", async ({ page }) => {
