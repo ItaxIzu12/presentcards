@@ -18,8 +18,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_GET
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
-from .models import CardEvent, EarlyReminder, Invite, Notice, Occasion, OccasionLead, Person, Device, WorkerState
-from . import accounts, choices, early, limit, occasions, own_account, people_import, relations, reminders, senders, statistics, traditions
+from .models import CardEvent, EarlyReminder, Notice, Occasion, OccasionLead, Person, Device, WorkerState
+from . import accounts, choices, early, features, feedback, invites, limit, occasions, own_account, people_import, relations, reminders, senders, statistics, traditions
 from .push import subscription_keys
 from pywebpush import webpush, WebPushException
 from .zones import time_zone
@@ -205,6 +205,7 @@ def state_data(r, people=None, own=None, **extra):
             occasions=own,
             holidays=occasions.holidays(t) if r.user.is_authenticated else [],
             hiddenHolidays=traditions.hidden(r.user) if r.user.is_authenticated else [],
+            features=features.released(r.user),
         )
     )
 
@@ -244,9 +245,8 @@ def register(r, d):
         return JsonResponse({"error": "Das Passwort muss 12 bis 256 Zeichen lang sein."}, status=400)
     try:
         with transaction.atomic():
-            invite = (Invite.objects.select_for_update()
-                      .filter(digest=hashlib.sha256(code.encode()).hexdigest(),
-                              used__isnull=True, expires__gt=now()).first())
+            invite = (invites.usable().select_for_update(of=("self",))
+                      .filter(digest=hashlib.sha256(code.encode()).hexdigest()).first())
             if not invite:
                 return JsonResponse({"error": "Diese Einladung ist ungültig oder abgelaufen."}, status=404)
             user = User(username=string(d, "username", 150).strip(),
@@ -538,11 +538,16 @@ def csrf(r):
 urlpatterns = [
     path("api/admin/statistics", statistics.summary),
     path("api/admin/users", accounts.users),
+    path("api/admin/feedback", feedback.inbox),
     path("api/admin/<str:operation>", accounts.change),
     path("api/account/export", own_account.export),
     path("api/account/<str:operation>", own_account.change),
     path("api/occasions/<str:operation>", occasions.change),
     path("api/people/import", people_import.add),
+    path("api/feedback", feedback.own),
+    path("api/feedback/<str:operation>", feedback.change),
+    path("api/invites", invites.own),
+    path("api/invites/<str:operation>", invites.change),
     path("api/traditions", traditions.change),
     path("api/csrf", csrf),
     path("api/state", state),

@@ -43,7 +43,7 @@ class AccountManagementTests(TestCase):
         self.assertIn('no-store', response['Cache-Control'])
         self.assertNotIn('Private person', response.content.decode())
         for user in response.json()['users']:
-            self.assertEqual(set(user), {'id', 'username', 'active', 'protected', 'lastLogin'})
+            self.assertEqual(set(user), {'id', 'username', 'active', 'protected', 'lastLogin', 'features'})
 
     def test_create_normal_user_and_reject_privilege_injection(self):
         self.assertEqual(self.post('create', username='new-friend', password=NEW_PASSWORD).status_code, 200)

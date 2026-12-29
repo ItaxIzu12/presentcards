@@ -4,7 +4,7 @@ Sealday erinnert an die Geburtstage der Menschen, die dir wichtig sind, und mach
 
 Das Repository heißt aus historischen Gründen noch `presentcards`, ebenso Compose-Projekt, Images und Skripte. Sichtbar für Nutzer ist nur der Name Sealday.
 
-Stand: private Testphase mit eingeladenen Testern. Konten gibt es nur über Einladungslinks aus der Verwaltung, ein offenes Registrierungsformular gibt es nicht. Besucher ohne Konto sehen eine Startseite mit einer Karte zum Ausprobieren.
+Stand: private Testphase mit eingeladenen Testern. Konten gibt es nur über Einladungslinks, von Administratoren oder einzeln freigeschalteten Konten, ein offenes Registrierungsformular gibt es nicht. Besucher ohne Konto sehen eine Startseite mit einer Karte zum Ausprobieren.
 
 ## Aufbau
 
@@ -24,6 +24,7 @@ Die laufende Installation steht auf einem Mini-PC im Tailscale-Netz. Anmeldung u
 - Öffentliche Kartenlinks: [PUBLIC-CARDS.md](PUBLIC-CARDS.md)
 - Karten unter eigener Domain (vorbereitet): [EIGENE-DOMAIN.md](EIGENE-DOMAIN.md)
 - Konten, Einladungen und Statistik: [ADMINISTRATION.md](ADMINISTRATION.md)
+- Private Beta, kostenloser Kern und offene Geschäftsfragen: [BETA.md](BETA.md)
 - Tägliche verschlüsselte Sicherung und Wiederherstellung: [BACKUP.md](BACKUP.md)
 - Überwachung, Updates und Notfälle: [BETRIEB.md](BETRIEB.md)
 - Branches vor dem Update ausprobieren: [TESTUMGEBUNG.md](TESTUMGEBUNG.md)

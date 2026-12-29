@@ -152,4 +152,7 @@
       </div>
     }
   </dialog>
+  @if (state()?.user && feedback() !== null) {
+    <pc-feedback [trouble]="feedback()!"></pc-feedback>
+  }
 </div>

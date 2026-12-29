@@ -16,8 +16,8 @@ from django.views.decorators.http import require_GET, require_POST
 
 from .accounts import end_sessions, erase
 from .limit import confirm_exceeded
-from . import choices, relations, senders, traditions
-from .models import CardEvent, Device, EarlyNotice, EarlyReminder, HolidayNotice, LeadNotice, Notice, Occasion, OccasionLead, OccasionNotice, Person
+from . import choices, feedback, relations, senders, traditions
+from .models import CardEvent, Device, EarlyNotice, EarlyReminder, HolidayNotice, Invite, LeadNotice, Notice, Occasion, OccasionLead, OccasionNotice, Person, Release
 
 
 def problem(text, status=400):
@@ -75,6 +75,11 @@ def export(request):
         ) for p in Person.objects.filter(owner=user).select_related("relation", "choice").prefetch_related("signers").order_by("month", "day", "name", "pk")],
         occasions=occasions.get(None, []),
         hiddenHolidays=traditions.hidden(user),
+        feedback=feedback.of(user),
+        # Without the links, and without who used them.
+        invites=[dict(created=i.created, expires=i.expires, used=i.used)
+                 for i in Invite.objects.filter(created_by=user).order_by("pk")],
+        releases=[dict(feature=f.feature, created=f.created) for f in Release.objects.filter(owner=user).order_by("pk")],
         devices=[dict(
             id=d.pk, pushService=urlsplit(d.endpoint).hostname, zone=d.zone, hour=d.hour,
             mode=d.mode, showName=d.keys.get("showName") is True,

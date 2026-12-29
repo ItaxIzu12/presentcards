@@ -11,6 +11,7 @@ import { cardStatus } from "./app/card-status";
 import { currentZone, inline, isActive, monthNames, whenLabel, zoneCity, type Dated } from "./app/dates";
 import { designs, suggestion } from "./app/designs";
 import { Editor } from "./app/editor";
+import { Feedback, type Message } from "./app/feedback";
 import { Greeting } from "./app/greeting";
 import { Landing } from "./app/landing";
 import { OccasionArea } from "./app/occasion-area";
@@ -31,9 +32,11 @@ const parts = ["#start", "#demo", "#ablauf", "#anlaesse", "#funktionen", "#frage
 /** Every place a visitor without an account can go to without loading the page again. */
 const door = new RegExp("^$|^(" + parts.join("|") + "|#anmelden|#einladung|#invite/.*)$");
 
+const serverTrouble = "Sealday hat gerade ein Problem. Bitte später erneut versuchen.";
+
 @Component({
   selector: "pc-root",
-  imports: [Account, Admin, CardOptions, Editor, Greeting, Landing, OccasionArea, OccasionEditor, Overview, PeopleImport, Reminders, SignIn, Toast, Traditions],
+  imports: [Account, Admin, CardOptions, Editor, Feedback, Greeting, Landing, OccasionArea, OccasionEditor, Overview, PeopleImport, Reminders, SignIn, Toast, Traditions],
   templateUrl: "app.html",
   providers: [{ provide: APP, useExisting: forwardRef(() => App) }],
 })
@@ -173,6 +176,8 @@ export class App {
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute("content", this.dark ? "#17171b" : "#f5f5f3");
   }
+  /** Offer to report only what the user cannot solve. */
+  canReport = computed(() => !!this.state()?.user && this.error() === serverTrouble && this.feedback() === null);
   focusContent() {
     document.getElementById("content")?.focus();
   }
@@ -182,6 +187,12 @@ export class App {
     // Long confirmations get a little more reading time.
     return this.info().length > 100 ? 7000 : 4000;
   }
+  /** The form for a message to the operator: null while closed, else what went wrong or "". */
+  feedback = signal<string | null>(null);
+  /** What this account has sent, null until it was asked for. */
+  messages = signal<Message[] | null>(null);
+  /** The request the server could not answer, "save (500)". No content, no address. */
+  trouble = signal("");
   dismissToast() {
     this.info.set("");
     this.error.set("");
@@ -481,6 +492,10 @@ export class App {
       throw Error("Keine Verbindung zu Sealday. Bitte später erneut versuchen.");
     });
     if (op === "state" && res.status === 304 && tag) return null;
+    if (res.status >= 500) {
+      this.trouble.set(`${op} (${res.status})`);
+      throw Error(serverTrouble);
+    }
     // These explain their refusals, everything else stays general.
     const explained = op.startsWith("account/")
       ? [400, 403]
@@ -488,8 +503,8 @@ export class App {
         ? [400, 409]
         : op === "save"
           ? [409]
-          : op === "people/import"
-            ? [400, 409]
+          : op === "people/import" || op.startsWith("feedback/") || op.startsWith("invites/")
+            ? [400, 403, 404, 409]
             : [];
     const reason =
       !res.ok && explained.includes(res.status)

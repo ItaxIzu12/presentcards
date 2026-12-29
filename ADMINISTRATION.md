@@ -4,7 +4,9 @@ Nach der Anmeldung sehen aktive Django-Superuser den zusätzlichen Navigationspu
 
 ## Funktionen
 
-- **Einladung erstellen:** Erzeugt einen Link, mit dem sich genau eine Person selbst ein normales Konto anlegt. Er gilt 14 Tage und wird nur einmal angezeigt; gespeichert ist nur sein SHA-256-Digest. Den Link persönlich weitergeben, denn wer ihn hat, kann das Konto anlegen. Offene Einladungen lassen sich in der Oberfläche nicht zurückziehen. Die eingeladene Person öffnet den Link oder fügt ihn auf der Startseite unter „Einladung einlösen“ ein. Der Link verwendet die Adresse, unter der du gerade angemeldet bist. Ist die Verwaltung nur im Tailscale-Netz erreichbar, braucht auch die eingeladene Person dort Zugang.
+- **Einladung erstellen:** Erzeugt einen Link, mit dem sich genau eine Person selbst ein normales Konto anlegt. Er gilt 14 Tage und wird nur einmal angezeigt; gespeichert ist nur sein SHA-256-Digest. Den Link persönlich weitergeben, denn wer ihn hat, kann das Konto anlegen. Offene Einladungen stehen unter „Offene Einladungen“ mit Ablauf und Ersteller und lassen sich dort zurückziehen. Die eingeladene Person öffnet den Link oder fügt ihn auf der Startseite unter „Einladung einlösen“ ein. Der Link verwendet die Adresse, unter der du gerade angemeldet bist. Ist die Verwaltung nur im Tailscale-Netz erreichbar, braucht auch die eingeladene Person dort Zugang.
+- **Einladungen freischalten:** Das Konto darf danach bis zu 3 Menschen einladen. Benutzte und offene Einladungen zählen zusammen. Entziehen verhindert neue Links, offene gelten weiter. Ist das Konto gesperrt, öffnen seine Links kein Konto, bis es wieder freigegeben ist. Wird es gelöscht, sind seine offenen Links ungültig.
+- **Rückmeldungen:** Nachrichten der Nutzer mit Benutzername und, wenn mitgeschickt, technischen Angaben. „Erledigt“ sieht auch der Absender. Zwölf Monate danach löscht der Worker die Nachricht. Antworten gehen nur außerhalb der App. Anders als bei Konten fragt „Erledigt“ nicht nach dem Passwort.
 - **Konto anlegen:** Benutzername, neues Passwort mit Wiederholung und eigenes Administratorpasswort eingeben. Neue Konten sind immer normale Benutzer ohne Staff-/Superuserrechte. Mindestens zwölf Zeichen und die vorhandenen Django-Passwortregeln sind erforderlich. Zugangsdaten persönlich oder sicher übergeben; es werden keine E-Mails versendet.
 - **Sperren:** Das Konto kann sich nicht mehr anmelden; serverseitige Sitzungen und Push-Anmeldungen werden entfernt. Geteilte Karten des Kontos sind gesperrt. Geburtstagsdaten bleiben erhalten. Bereits gelesene oder heruntergeladene Inhalte können dadurch nicht zurückgerufen werden.
 - **Freigeben:** Die Anmeldung und noch gültige Kartenlinks funktionieren wieder. Alte Sitzungen werden nicht wiederhergestellt. Push-Erinnerungen müssen auf den Geräten erneut aktiviert werden.
@@ -13,7 +15,7 @@ Nach der Anmeldung sehen aktive Django-Superuser den zusätzlichen Navigationspu
 
 Unter **Mein Konto** (Personensymbol oben, am Desktop unten links) ändern Benutzer ihr Passwort, laden ihre Daten als JSON herunter und löschen ihr Konto selbst. Administrator- und Staff-Konten können dort ihr Passwort ändern, sich aber nicht löschen.
 
-Jede Änderung in der Kontenverwaltung benötigt erneut das eigene Administratorpasswort. Anmeldungen, Registrierungen und Änderungen in der Kontenverwaltung und unter „Mein Konto“ sind pro Quell-IP gemeinsam auf fünf Anfragen pro Minute begrenzt. Hinter Funnel können Besucher dieselbe Proxy-IP teilen. Kontolisten zeigen nur Benutzername, Kontostatus, Schutzstatus und letzten Anmeldezeitpunkt in der API; keine Geburtstage und keine Passwörter oder Passwort-Hashes. Änderungen werden mit handelnder Konto-ID, Ziel-ID und Aktion in den API-Logs protokolliert, niemals mit Namen, Passwörtern oder Einladungslinks.
+Jede Änderung in der Kontenverwaltung benötigt erneut das eigene Administratorpasswort. Anmeldungen, Registrierungen und Änderungen in der Kontenverwaltung und unter „Mein Konto“ sind pro Quell-IP gemeinsam auf fünf Anfragen pro Minute begrenzt. Hinter Funnel können Besucher dieselbe Proxy-IP teilen. Kontolisten zeigen nur Benutzername, Kontostatus, Schutzstatus, Freigaben und letzten Anmeldezeitpunkt in der API; keine Geburtstage und keine Passwörter oder Passwort-Hashes. Änderungen werden mit handelnder Konto-ID, Ziel-ID und Aktion in den API-Logs protokolliert, niemals mit Namen, Passwörtern oder Einladungslinks.
 
 Administratorkonten und Staff-Konten sind in dieser Oberfläche bewusst vor Sperren, Löschen und Passwortänderungen geschützt. Es gibt keine Vergabe von Administratorrechten und keinen automatischen Zugriff auf fremde Geburtstagssammlungen. Die Oberfläche verhindert damit auch das versehentliche Sperren oder Löschen des letzten Administrators. Die Wiederherstellung eines verlorenen Administratorzugangs bleibt beim Serverbetreiber im Terminal.
 
@@ -50,6 +52,10 @@ Dieser Befehl ersetzt eine vorhandene Zuweisung. Er verleiht keine Administrator
 - Gezählt werden an den Push-Dienst übergebene Erinnerungen, geteilte und geöffnete Karten sowie Empfänger, die Sealday auch nutzen möchten. Jede Karte zählt pro Geburtstag und Art einmal, egal wie oft sie geteilt oder geöffnet wird.
 - Dafür speichert Sealday je Karte und Jahr die Art und den Zeitpunkt (`CardEvent`), aber nichts über den Empfänger. Diese Einträge verschwinden mit der Person oder dem Konto.
 - Dazu kommen offene und genutzte Einladungen.
+
+**Vom Konto zur Karte**
+
+- Zählt freigegebene Konten ohne Administratoren: alle, mit mindestens einem Eintrag, mit Erinnerungen auf einem Gerät, mit einer geteilten Geburtstagskarte und mit mindestens zwei. Berechnet aus vorhandenen Einträgen, zusätzlich gespeichert wird nichts.
 
 **Zustellung, letzte 30 Tage**
 

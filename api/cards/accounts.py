@@ -1,9 +1,6 @@
 """Superuser-only account management. No birthdays or stored password hashes are returned."""
-import hashlib
 import json
 import logging
-import secrets
-from datetime import timedelta
 from django.contrib import auth
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
@@ -11,14 +8,12 @@ from django.contrib.sessions.models import Session
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.http import JsonResponse
-from django.utils.timezone import now
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
+from . import features, invites
 from .limit import confirm_exceeded
-from .models import Device, Invite
-
-INVITE_DAYS = 14
+from .models import Device, Invite, Release
 
 
 def denied(request):
@@ -29,10 +24,18 @@ def denied(request):
 
 
 def listing():
-    return JsonResponse({'users': [dict(id=u.pk, username=u.username, active=u.is_active,
-                                        protected=u.is_staff or u.is_superuser,
-                                        lastLogin=u.last_login.isoformat() if u.last_login else None)
-                                  for u in User.objects.order_by('username')]})
+    released = {}
+    for owner, feature in Release.objects.values_list('owner', 'feature'):
+        released.setdefault(owner, []).append(feature)
+    return JsonResponse({
+        'users': [dict(id=u.pk, username=u.username, active=u.is_active,
+                       protected=u.is_staff or u.is_superuser,
+                       lastLogin=u.last_login.isoformat() if u.last_login else None,
+                       features=sorted(released.get(u.pk, [])))
+                  for u in User.objects.order_by('username')],
+        # Open ones only. The links themselves are not stored.
+        'invites': [dict(id=i.pk, expires=i.expires.isoformat(), by=i.created_by.username if i.created_by else '')
+                    for i in invites.usable().select_related('created_by').order_by('expires')]})
 
 
 @never_cache
@@ -60,9 +63,11 @@ def erase(user):
     """Delete an account and every row that belongs to it. Call in a transaction.
 
     The used invite would survive with an empty reference and still show when
-    this person joined, so it goes too. Anonymous totals per theme stay.
+    this person joined, so it goes too, and so do links this person handed out
+    that nobody has used yet. Anonymous totals per theme stay.
     """
     end_sessions(user)
+    Invite.objects.filter(created_by=user, used__isnull=True).delete()
     Invite.objects.filter(used_by=user).delete()
     user.delete()
 
@@ -75,7 +80,7 @@ def change(request, operation):
     failure = denied(request)
     if failure:
         return failure
-    if operation not in ('create', 'status', 'password', 'delete', 'invite'):
+    if operation not in ('create', 'status', 'password', 'delete', 'invite', 'invite-revoke', 'feature'):
         return JsonResponse({'error': 'Nicht gefunden.'}, status=404)
     try:
         if request.content_type != 'application/json':
@@ -95,13 +100,16 @@ def change(request, operation):
         if operation == 'invite':
             if set(data) != {'adminPassword'}:
                 raise ValueError
-            # The token is shown once; the database only keeps its digest.
-            code = secrets.token_urlsafe(32)
-            invite = Invite.objects.create(
-                digest=hashlib.sha256(code.encode()).hexdigest(), created_by=request.user,
-                expires=now() + timedelta(days=INVITE_DAYS))
+            invite, code = invites.create(request.user)
             logging.warning('Account management: actor=%s operation=invite target=%s', request.user.pk, invite.pk)
             return JsonResponse({'invite': code, 'expires': invite.expires.isoformat()})
+        if operation == 'invite-revoke':
+            if set(data) != {'id', 'adminPassword'} or type(data['id']) is not int:
+                raise ValueError
+            if not Invite.objects.filter(pk=data['id'], used__isnull=True).delete()[0]:
+                return JsonResponse({'error': 'Diese Einladung ist schon benutzt oder zurückgezogen.'}, status=404)
+            logging.warning('Account management: actor=%s operation=%s target=%s', request.user.pk, operation, data['id'])
+            return listing()
         with transaction.atomic():
             if operation == 'create':
                 if set(data) - {'username', 'password', 'adminPassword'}:
@@ -112,8 +120,8 @@ def change(request, operation):
                 user = User(username=username.strip(), is_active=True, is_staff=False, is_superuser=False)
                 user.full_clean(exclude=['password'])
             else:
-                field = {'status': 'active', 'password': 'password', 'delete': 'confirm'}[operation]
-                if set(data) - {'id', field, 'adminPassword'}:
+                field = {'status': 'active', 'password': 'password', 'delete': 'confirm', 'feature': 'feature'}[operation]
+                if set(data) - {'id', field, 'adminPassword'} - ({'on'} if operation == 'feature' else set()):
                     raise ValueError
                 if type(data.get('id')) is not int:
                     raise ValueError
@@ -130,6 +138,10 @@ def change(request, operation):
                 target = user.pk
                 erase(user)
                 logging.warning('Account management: actor=%s operation=delete target=%s', request.user.pk, target)
+                return listing()
+            if operation == 'feature':
+                features.give(user, data.get('feature'), data.get('on'))
+                logging.warning('Account management: actor=%s operation=feature target=%s', request.user.pk, user.pk)
                 return listing()
             if operation in ('create', 'password'):
                 password = data.get('password')

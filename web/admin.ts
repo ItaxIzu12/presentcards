@@ -1,5 +1,7 @@
 import { Component, Input, OnInit, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+import { FeedbackInbox } from "./app/feedback-inbox";
+import { sentOn } from "./app/feedback";
 type Totals = {
   registered: number;
   active: number;
@@ -17,6 +19,7 @@ type Totals = {
     invitesOpen: number;
     invitesUsed: number;
   };
+  journey: { accounts: number; started: number; reminded: number; shared: number; again: number };
   // Push reliability, counts and delays only.
   delivery: {
     days: number;
@@ -37,17 +40,19 @@ type Totals = {
     workerLongestGap: number;
   };
 };
-type Action = "create" | "status" | "password" | "delete" | "invite";
+type Action = "create" | "status" | "password" | "delete" | "invite" | "feature" | "invite-revoke";
 type Account = {
   id: number;
   username: string;
   active: boolean;
   protected: boolean;
   lastLogin: string | null;
+  features: string[];
 };
+type OpenInvite = { id: number; expires: string; by: string };
 @Component({
   selector: "pc-admin",
-  imports: [FormsModule],
+  imports: [FormsModule, FeedbackInbox],
   templateUrl: "admin.html",
 })
 export class Admin implements OnInit {
@@ -76,6 +81,9 @@ export class Admin implements OnInit {
     }
   }
   users = signal<Account[]>([]);
+  invites = signal<OpenInvite[]>([]);
+  chosen: OpenInvite | null = null;
+  on = sentOn;
   busy = signal(false);
   error = signal("");
   notice = signal("");
@@ -124,8 +132,12 @@ export class Admin implements OnInit {
       u.username.toLocaleLowerCase().includes(this.query.toLocaleLowerCase()),
     );
   }
-  open(action: Action, target: Account | null = null) {
+  mayInvite(u: Account) {
+    return u.features.includes("invite");
+  }
+  open(action: Action, target: Account | null = null, chosen: OpenInvite | null = null) {
     this.close();
+    this.chosen = chosen;
     this.action = action;
     this.target = target;
     this.error.set("");
@@ -153,6 +165,7 @@ export class Admin implements OnInit {
     if (this.action) this.error.set("");
     this.action = null;
     this.target = null;
+    this.chosen = null;
     this.username = "";
     this.password = "";
     this.repeat = "";
@@ -180,7 +193,10 @@ export class Admin implements OnInit {
               "Anfrage fehlgeschlagen. Bitte Anmeldung und Verbindung prüfen.",
       );
     }
-    if (result.users) this.users.set(result.users);
+    if (result.users) {
+      this.users.set(result.users);
+      this.invites.set(result.invites);
+    }
     void this.loadStats();
     this.ready.set(true);
     return result;
@@ -235,6 +251,15 @@ export class Admin implements OnInit {
               confirm: this.confirm,
               adminPassword: this.adminPassword,
             }
+          : action === "invite-revoke"
+          ? { id: this.chosen!.id, adminPassword: this.adminPassword }
+          : action === "feature"
+          ? {
+              id: this.target!.id,
+              feature: "invite",
+              on: !this.mayInvite(this.target!),
+              adminPassword: this.adminPassword,
+            }
           : action === "status"
           ? {
               id: this.target!.id,
@@ -258,6 +283,10 @@ export class Admin implements OnInit {
             ? "Konto " + name + " mit allen Daten gelöscht."
             : action === "password"
             ? "Passwort geändert. Bisherige Sitzungen und Push-Anmeldungen wurden beendet."
+            : action === "invite-revoke"
+            ? "Einladung zurückgezogen. Der Link funktioniert nicht mehr."
+            : action === "feature"
+            ? "Freigabe für " + name + " geändert."
             : "Kontostatus aktualisiert.",
       );
     } catch (e) {

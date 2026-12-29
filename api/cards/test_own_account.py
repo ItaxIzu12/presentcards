@@ -11,7 +11,7 @@ from django.test import Client, TestCase
 from django.utils.timezone import now
 
 from .calendar import occurrence, token
-from .models import Bucket, CardEvent, Device, EarlyNotice, EarlyReminder, HolidayNotice, Invite, LeadNotice, Notice, Occasion, OccasionLead, OccasionNotice, Person, Relation, ReminderChoice, ThemeTotal
+from .models import Bucket, CardEvent, Device, EarlyNotice, EarlyReminder, Feedback, HolidayNotice, Invite, LeadNotice, Notice, Occasion, OccasionLead, OccasionNotice, Person, Relation, Release, ReminderChoice, ThemeTotal
 
 ADMIN_PASSWORD = "Owner-Only-Long-Passphrase-37!"
 PASSWORD = "Friend-Unique-Long-Passphrase-92!"
@@ -67,6 +67,9 @@ class OwnAccountTests(TestCase):
         HolidayNotice.objects.create(device=device, holiday="christmas", year=today.year, kind="holiday",
                                      status="delivered", delivered=today)
         CardEvent.objects.create(person=person, year=today.year, kind="shared")
+        Feedback.objects.create(owner=user, kind="idea", text="Idee von " + name, details="Fenster: 390 x 844")
+        Release.objects.create(owner=user, feature="invite")
+        Invite.objects.create(digest=("digest-" + name).ljust(64, "x"), created_by=user, expires=today + timedelta(days=14))
         return person, device
 
     # Password
@@ -151,6 +154,9 @@ class OwnAccountTests(TestCase):
             (LeadNotice, exported["occasions"][0]["early"]["reminders"][0], {"id", "lead", "lease_until"}),
             (HolidayNotice, device["holidayReminders"][0], {"id", "device", "lease_until"}),
             (CardEvent, exported["cardEvents"][0], {"id", "person"}),
+            (Feedback, data["feedback"][0], {"owner"}),
+            (Release, data["releases"][0], {"id", "owner"}),
+            (Invite, data["invites"][0], {"id", "digest", "created_by", "used_by"}),
         ):
             names = {"due_at": "dueAt", "retry_at": "retryAt", "delivered": "deliveredAt",
                      "received": "receivedAt", "rotation_start": "rotationStart",

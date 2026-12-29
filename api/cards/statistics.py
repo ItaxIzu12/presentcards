@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from django.contrib.auth.models import User
-from django.db.models import Count, F, Q
+from django.db.models import Count, Exists, F, OuterRef, Q
 from django.http import JsonResponse
 from django.utils.timezone import now
 from django.views.decorators.cache import never_cache
@@ -10,7 +10,8 @@ from django.views.decorators.http import require_GET
 from .accounts import denied
 from .calendar import ALL_THEMES_2
 from .calendar import occurrence
-from .models import CardEvent, Device, Invite, Notice, Person, StatisticsOwner, ThemeTotal, WorkerState
+from . import invites
+from .models import CardEvent, Device, Invite, Notice, Occasion, Person, StatisticsOwner, ThemeTotal, WorkerState
 
 # Phase-one figures look at a rolling window, so a test period reads cleanly.
 WINDOW = timedelta(days=90)
@@ -47,8 +48,27 @@ def phase_one():
         cardsShared=events.get("shared", 0),
         cardsOpened=events.get("opened", 0),
         interest=events.get("interest", 0),
-        invitesOpen=Invite.objects.filter(used__isnull=True, expires__gt=now()).count(),
+        invitesOpen=invites.usable().count(),
         invitesUsed=Invite.objects.filter(used__isnull=False).count(),
+    )
+
+
+def journey():
+    """How far accounts got: from signing up to a second card. Sums, nothing per account.
+
+    Read from what is stored anyway. No clicks, no visits, no times are recorded for it.
+    Administrators are left out, and only birthday cards leave a mark when shared.
+    """
+    people = User.objects.filter(is_active=True, is_staff=False, is_superuser=False)
+    cards = CardEvent.objects.filter(person__owner=OuterRef("pk"), kind="shared")
+    return dict(
+        accounts=people.count(),
+        started=people.filter(Exists(Person.objects.filter(owner=OuterRef("pk")))
+                              | Exists(Occasion.objects.filter(account=OuterRef("pk")))).count(),
+        reminded=people.filter(Exists(Device.objects.filter(owner=OuterRef("pk")))).count(),
+        shared=people.filter(Exists(cards)).count(),
+        again=people.annotate(n=Count("person__cardevent", filter=Q(person__cardevent__kind="shared")))
+        .filter(n__gte=2).count(),
     )
 
 
@@ -111,5 +131,5 @@ def summary(request):
         devices=Device.objects.filter(owner__is_active=True).count(),
         shared=sum(row["shared"] for row in themes),
         copied=sum(row["copied"] for row in themes), themes=themes,
-        phase=phase_one(), delivery=delivery(),
+        phase=phase_one(), journey=journey(), delivery=delivery(),
     ))

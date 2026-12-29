@@ -1,0 +1,49 @@
+<div class="account-part">
+  <h2>Rückmeldung geben</h2>
+  <p>
+    Sealday ist in einer Testphase. Schreib, was fehlt, stört oder nicht
+    funktioniert. Von allein schickt die App nichts.
+  </p>
+  <div class="actions">
+    <button type="button" class="light" (click)="app.feedback.set('')">
+      <i class="pencil"></i>Rückmeldung schreiben
+    </button>
+  </div>
+  @if (error()) {
+    <p class="form-error" role="alert"><i class="circle-alert"></i>{{ error() }}</p>
+    @if (!app.messages()) {
+      <div class="actions">
+        <button type="button" class="light" [disabled]="busy()" (click)="run('feedback')">Erneut laden</button>
+      </div>
+    }
+  }
+  @if (app.messages()?.length) {
+    <ul class="notes" aria-label="Deine Rückmeldungen">
+      @for (m of app.messages(); track m.id) {
+        <li>
+          <div>
+            <strong>{{ title(m.kind) }}</strong>
+            <p class="note-text">{{ m.text }}</p>
+            @if (m.details) {
+              <details>
+                <summary>Technische Angaben</summary>
+                <p class="note-text">{{ m.details }}</p>
+              </details>
+            }
+            <small>{{ sentOn(m.created) }}{{ m.done ? ", erledigt" : "" }}</small>
+          </div>
+          <button
+            type="button"
+            class="icon"
+            [attr.aria-label]="'Rückmeldung vom ' + sentOn(m.created) + ' löschen'"
+            title="Löschen"
+            [disabled]="busy()"
+            (click)="remove(m)"
+          >
+            <i class="trash-2"></i>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>

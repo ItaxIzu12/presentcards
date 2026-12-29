@@ -1,0 +1,73 @@
+<!-- Not "busy() && …": Angular cancels the event when a handler is false. -->
+<dialog
+  #dialog
+  class="sheet account-dialog"
+  aria-labelledby="feedback-title"
+  (close)="app.feedback.set(null)"
+  (cancel)="busy() ? $event.preventDefault() : undefined"
+  (click)="backdropClose($event)"
+>
+  <form class="admin-editor" #form="ngForm" (ngSubmit)="form.valid && send()">
+    <div class="form-head">
+      <h2 id="feedback-title">Rückmeldung geben</h2>
+      <button
+        type="button"
+        class="icon close"
+        aria-label="Schließen"
+        title="Schließen"
+        [disabled]="busy()"
+        (click)="close()"
+      >
+        <i class="x"></i>
+      </button>
+    </div>
+    <p>
+      Geht an die Person, die dieses Sealday betreibt, zusammen mit deinem
+      Benutzernamen.
+    </p>
+    <label
+      >Worum geht es?<select name="kind" [(ngModel)]="kind" [disabled]="busy()">
+        @for (k of kinds; track k.id) {
+          <option [value]="k.id">{{ k.title }}</option>
+        }
+      </select></label
+    >
+    <label
+      >Deine Rückmeldung<textarea
+        name="text"
+        rows="5"
+        required
+        maxlength="2000"
+        aria-describedby="feedback-hint"
+        [(ngModel)]="text"
+        [disabled]="busy()"
+      ></textarea>
+    </label>
+    <small id="feedback-hint"
+      >Bitte keine Namen oder Daten anderer Menschen.</small
+    >
+    <label class="tick"
+      ><input
+        type="checkbox"
+        name="withDetails"
+        aria-describedby="feedback-details"
+        [(ngModel)]="withDetails"
+        [disabled]="busy()"
+      />Technische Angaben mitschicken</label
+    >
+    <p id="feedback-details" class="feedback-details">{{ details }}</p>
+    @if (error()) {
+      <p class="form-error" role="alert">
+        <i class="circle-alert"></i>{{ error() }}
+      </p>
+    }
+    <div class="actions">
+      <button [disabled]="busy() || !text.trim()">
+        {{ busy() ? "Wird gesendet …" : "Senden" }}
+      </button>
+      <button type="button" class="light" [disabled]="busy()" (click)="close()">
+        Abbrechen
+      </button>
+    </div>
+  </form>
+</dialog>

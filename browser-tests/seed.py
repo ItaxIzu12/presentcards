@@ -19,7 +19,7 @@ from django.contrib.auth.models import User
 from django.utils.timezone import now
 from cards import senders
 from cards.calendar import occasion_token, occurrence, token
-from cards.models import Bucket, CardEvent, EarlyReminder, Invite, Occasion, OccasionLead, Person, Relation, ReminderChoice
+from cards.models import Bucket, CardEvent, EarlyReminder, Invite, Occasion, OccasionLead, Person, Relation, Release, ReminderChoice
 from cards.occasions import FIXED, KINDS, VOICE
 
 wanted = json.loads(sys.argv[1])
@@ -90,6 +90,8 @@ session[SESSION_KEY] = str(user.pk)
 session[BACKEND_SESSION_KEY] = "django.contrib.auth.backends.ModelBackend"
 session[HASH_SESSION_KEY] = user.get_session_auth_hash()
 session.create()
+for feature in wanted.get("features", []):
+    Release.objects.create(owner=user, feature=feature)
 invite = ""
 if wanted.get("invite"):
     invite = secrets.token_urlsafe(32)

@@ -69,6 +69,8 @@ def scopes(r):
         yield "login", 5
     elif r.path == "/api/people/import":
         yield "people-import", 30
+    elif r.path in ("/api/feedback/send", "/api/invites/create"):
+        yield "feedback", 5
     elif r.path == "/api/push-test":
         yield "push-test", 3
     elif r.path == "/api/push-reschedule":

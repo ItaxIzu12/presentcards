@@ -60,6 +60,11 @@
     </div>
   </form>
 
+  <pc-own-feedback></pc-own-feedback>
+  @if (s.features?.includes("invite")) {
+    <pc-own-invites></pc-own-invites>
+  }
+
   <div class="account-part">
     <h2>Personen importieren</h2>
     <p>
@@ -95,7 +100,7 @@
     <h2>Deine Daten herunterladen</h2>
     <p>
       Du bekommst eine JSON-Datei mit deinen Geburtstagen, Kartentexten,
-      Geräten und dem Verlauf der Erinnerungen. Sie enthält Namen und
+      Geräten, dem Verlauf der Erinnerungen und deinen Rückmeldungen. Sie enthält Namen und
       Nachrichten im Klartext, bewahre sie also sicher auf. Passwort,
       Push-Schlüssel und Kartenlinks sind nicht dabei.
     </p>

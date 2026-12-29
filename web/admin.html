@@ -40,6 +40,19 @@
             oder aufgerufen wird. Erinnerungen zählen nur, wenn der Push-Dienst
             sie angenommen hat.
           </p>
+          @let way = stats.journey;
+          <h2>Vom Konto zur Karte</h2>
+          <dl>
+            <div><dt>Konten ohne Administratoren</dt><dd>{{ way.accounts }}</dd></div>
+            <div><dt>Mit mindestens einem Eintrag</dt><dd>{{ way.started }}</dd></div>
+            <div><dt>Mit Erinnerungen auf einem Gerät</dt><dd>{{ way.reminded }}</dd></div>
+            <div><dt>Geburtstagskarte geteilt</dt><dd>{{ way.shared }}</dd></div>
+            <div><dt>Mindestens zwei geteilt</dt><dd>{{ way.again }}</dd></div>
+          </dl>
+          <p>
+            Nur Summen aus gespeicherten Einträgen, ohne Klicks und Besuche.
+            Geteilte Anlasskarten zählen nicht mit.
+          </p>
           @let dv = stats.delivery;
           <h2>Zustellung · letzte {{ dv.days }} Tage</h2>
           <dl>
@@ -97,6 +110,27 @@
       </div>
     </details>
   }
+  <pc-feedback-inbox></pc-feedback-inbox>
+  @if (invites().length) {
+    <details class="usage">
+      <summary>Offene Einladungen ({{ invites().length }})</summary>
+      <div class="usage-body">
+        <ul class="notes">
+          @for (i of invites(); track i.id) {
+            <li>
+              <div>
+                <strong>Gilt bis {{ on(i.expires) }}</strong>
+                <small>{{ i.by ? "Erstellt von " + i.by : "Ersteller gelöscht" }}</small>
+              </div>
+              <button type="button" class="light" [disabled]="busy()" (click)="open('invite-revoke', null, i)">
+                Zurückziehen
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
+    </details>
+  }
   @if (!action) {
     <div class="toast-region" aria-live="polite">
       @if (error() || notice()) {
@@ -148,6 +182,10 @@
               ? "Neues Benutzerkonto"
               : action === "password"
                 ? "Passwort zurücksetzen"
+                : action === "invite-revoke"
+                  ? "Einladung zurückziehen"
+                : action === "feature"
+                  ? "Einladungen vergeben"
                 : action === "delete"
                   ? "Konto löschen"
                   : target?.active
@@ -259,6 +297,16 @@
             [(ngModel)]="confirm"
             [disabled]="busy()"
         /></label>
+      } @else if (action === "invite-revoke") {
+        <p>Der Link funktioniert danach nicht mehr. Schon angelegte Konten bleiben.</p>
+      } @else if (action === "feature") {
+        <p>
+          {{
+            target && mayInvite(target)
+              ? "Das Konto kann danach keine neuen Einladungen erstellen. Offene Links gelten weiter, bis du sie zurückziehst."
+              : "Das Konto kann danach bis zu 3 Menschen einladen, sich selbst ein normales Konto anzulegen."
+          }}
+        </p>
       } @else {
         <p>
           {{
@@ -302,6 +350,10 @@
                 ? "Konto erstellen"
                 : action === "password"
                   ? "Neues Passwort speichern"
+                  : action === "invite-revoke"
+                    ? "Jetzt zurückziehen"
+                  : action === "feature"
+                    ? (target && mayInvite(target) ? "Freigabe entziehen" : "Jetzt freischalten")
                   : action === "delete"
                     ? "Endgültig löschen"
                     : target?.active
@@ -346,7 +398,7 @@
               ? "Administrator / geschütztes Konto"
               : "Benutzerkonto"
           }}
-          · {{ user.active ? "Aktiv" : "Gesperrt" }}
+          · {{ user.active ? "Aktiv" : "Gesperrt" }}{{ mayInvite(user) ? " · Darf einladen" : "" }}
         </p>
       </div>
       @if (!user.protected) {
@@ -357,6 +409,12 @@
             [disabled]="busy()"
           >
             Passwort zurücksetzen</button
+          ><button
+            class="light"
+            (click)="open('feature', user)"
+            [disabled]="busy()"
+          >
+            {{ mayInvite(user) ? "Einladungen entziehen" : "Einladungen freischalten" }}</button
           ><button
             class="light"
             (click)="open('status', user)"

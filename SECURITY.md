@@ -38,9 +38,14 @@ Nur gleiche Herkunft, kein CORS. `GET /api/state` liefert das CSRF-Token, angeme
 | traditions | kind, on | Feiertag im eigenen Konto ausblenden oder wieder zeigen |
 | account/password | currentPassword, password | eigenes Passwort ändern, beendet alle anderen Sitzungen |
 | account/delete | currentPassword, confirm (Benutzername) | eigenes Konto mit allen Daten löschen, nicht für Superuser und Staff |
-| admin/create, status, password, delete, invite | adminPassword und Angaben zum Konto | Kontenverwaltung, nur Superuser |
+| admin/create, status, password, delete, invite, invite-revoke, feature | adminPassword und Angaben zum Konto oder zur Einladung | Kontenverwaltung, nur Superuser |
+| feedback/send | kind, text, optional details | Rückmeldung an den Betreiber, höchstens 50 je Konto |
+| feedback/delete | id | eigene Rückmeldung löschen |
+| feedback/done | id, done | Rückmeldung abhaken, nur Superuser, ohne Passwortabfrage |
+| invites/create | leeres Objekt | Einladung erstellen, nur mit Freigabe `invite`, höchstens 3 je Konto |
+| invites/revoke | id | eigene offene Einladung zurückziehen |
 
-`GET /api/account/export` liefert angemeldeten Benutzern ihre eigenen Daten als JSON. Dazu kommen für Superuser `GET /api/admin/users` und für den Statistik-Inhaber `GET /api/admin/statistics`. Die Kontenverwaltung beschreibt [ADMINISTRATION.md](ADMINISTRATION.md).
+`GET /api/account/export` liefert angemeldeten Benutzern ihre eigenen Daten als JSON. `GET /api/feedback` und `GET /api/invites` liefern eigene Rückmeldungen und Einladungen, nie den Link und nie, wer ihn benutzt hat. Dazu kommen für Superuser `GET /api/admin/users`, `GET /api/admin/feedback` und für den Statistik-Inhaber `GET /api/admin/statistics`. Die Kontenverwaltung beschreibt [ADMINISTRATION.md](ADMINISTRATION.md).
 
 ### Anfragelimits
 
@@ -55,6 +60,7 @@ Pro fester UTC-Minute und Besucher (IP-Adresse), bei Passwörtern zusätzlich pr
 | Passwortbestätigungen unter `admin/` und `account/` je Konto | 5 |
 | push-receipt | 30 |
 | people/import | 30 |
+| feedback/send und invites/create zusammen | 5 |
 | push-reschedule | 6 |
 | push-test | 3 |
 

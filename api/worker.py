@@ -20,7 +20,7 @@ from django.db.models import F, Q
 from django.utils.timezone import now
 from pywebpush import WebPushException, webpush
 
-from cards import holidays, senders
+from cards import feedback, holidays, senders
 from cards.calendar import day_in
 from cards.celebrations import having
 from cards.early import DAYS
@@ -409,6 +409,7 @@ def tick(starting=False):
     senders.forget()
     Bucket.objects.filter(minute__lt=int(t.timestamp()) // 60 - 2).delete()
     Session.objects.filter(expire_date__lt=t).delete()
+    feedback.tidy(t)
     for model, _ in TABLES.values():
         model.objects.filter(year__lt=t.year - 1).delete()
     # Rows written by a previous release after a rollback: sent, but without status.

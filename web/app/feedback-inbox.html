@@ -1,0 +1,41 @@
+<details class="usage">
+  <summary>Rückmeldungen{{ all() ? " (" + open() + " offen)" : "" }}</summary>
+  <div class="usage-body" [attr.aria-busy]="busy()">
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    @if (all()?.length) {
+      <ul class="notes">
+        @for (m of all(); track m.id) {
+          <li>
+            <div>
+              <strong>{{ title(m.kind) }}</strong>
+              <p class="note-text">{{ m.text }}</p>
+              @if (m.details) {
+                <details>
+                  <summary>Technische Angaben</summary>
+                  <p class="note-text">{{ m.details }}</p>
+                </details>
+              }
+              <small>{{ m.user }}, {{ sentOn(m.created) }}{{ m.done ? ", erledigt" : "" }}</small>
+            </div>
+            <button
+              type="button"
+              class="light"
+              [disabled]="busy()"
+              [attr.aria-label]="(m.done ? 'Wieder öffnen' : 'Erledigt') + ', Rückmeldung von ' + m.user"
+              (click)="run('feedback/done', { id: m.id, done: !m.done })"
+            >
+              {{ m.done ? "Wieder öffnen" : "Erledigt" }}
+            </button>
+          </li>
+        }
+      </ul>
+    } @else if (all()) {
+      <p>Noch keine Rückmeldungen.</p>
+    }
+    <button type="button" class="light" [disabled]="busy()" (click)="run('admin/feedback')">
+      {{ busy() ? "Wird geladen …" : "Rückmeldungen aktualisieren" }}
+    </button>
+  </div>
+</details>

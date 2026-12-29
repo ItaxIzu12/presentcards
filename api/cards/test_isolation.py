@@ -14,20 +14,21 @@ from django.test import Client, TestCase
 from django.utils.timezone import now
 
 from . import public_urls, views
-from .models import CardEvent, Device, EarlyNotice, EarlyReminder, HiddenHoliday, HolidayNotice, Invite, LeadNotice, Notice, Occasion, OccasionLead, OccasionNotice, Person, Relation, ReminderChoice, Signer
+from .models import CardEvent, Device, EarlyNotice, EarlyReminder, Feedback, HiddenHoliday, HolidayNotice, Invite, LeadNotice, Notice, Occasion, OccasionLead, OccasionNotice, Person, Relation, Release, ReminderChoice, Signer
 from .test_own_account import post, rows
 
 PASSWORD = "Victim-Unique-Long-Passphrase-61!"
 ROUTES = {
     "api/admin/statistics", "api/admin/users", "api/admin/<str:operation>",
     "api/account/export", "api/account/<str:operation>", "api/occasions/<str:operation>",
+    "api/admin/feedback", "api/feedback", "api/feedback/<str:operation>", "api/invites", "api/invites/<str:operation>",
     "api/people/import", "api/traditions", "api/csrf", "api/state", "api/push-receipt", "api/<str:op>",
 }
 # Work without a session: they need a password, an invite or a signed link.
 GUEST = {"login", "register", "card", "card-interest"}
 OWN = {"save", "delete", "revoke", "share-count", "logout", "device", "sync", "disable",
        "push-status", "push-reschedule", "push-test"}
-ADMIN = ("create", "status", "password", "delete", "invite")
+ADMIN = ("create", "status", "password", "delete", "invite", "invite-revoke", "feature")
 
 
 def operations():
@@ -68,7 +69,9 @@ class IsolationTests(TestCase):
             ReminderChoice.objects.create(hour=20, **entry)
         CardEvent.objects.create(person=self.person, year=t.year, kind="shared")
         HiddenHoliday.objects.create(owner=self.victim, kind="christmas")
-        Invite.objects.create(digest="0" * 64, created_by=self.victim, expires=t + timedelta(days=1))
+        self.invite = Invite.objects.create(digest="0" * 64, created_by=self.victim, expires=t + timedelta(days=1))
+        Release.objects.create(owner=self.victim, feature="invite")
+        self.feedback = Feedback.objects.create(owner=self.victim, kind="idea", text="Geheime Idee", details="Geheim")
         self.stranger = User.objects.create_user("stranger")
         self.staff = User.objects.create_user("staff", is_staff=True)
         self.year = t.year
@@ -171,6 +174,24 @@ class IsolationTests(TestCase):
         for on in (True, True):
             response = post(self.browser(self.stranger), "/api/traditions", kind="christmas", on=on)
             self.assertEqual(response.json()["hiddenHolidays"], [])
+        self.assertEqual(self.state(), before)
+
+    def test_feedback_and_invites_are_private(self):
+        before = self.state()
+        mark = {"id": self.feedback.pk}
+        for user in (self.stranger, self.staff):
+            browser = self.browser(user)
+            self.assertEqual(browser.get("/api/feedback", secure=True).json(), {"feedback": []})
+            self.assertEqual(browser.get("/api/invites", secure=True).json()["invites"], [])
+            self.check(browser.get("/api/admin/feedback", secure=True), 403, "inbox")
+            self.check(post(browser, "/api/feedback/delete", **mark), 404, "delete")
+            self.check(post(browser, "/api/feedback/done", **mark, done=True), 403, "done")
+            self.check(post(browser, "/api/invites/revoke", id=self.invite.pk), 404, "revoke")
+            self.check(post(browser, "/api/invites/create"), 403, "create")
+        for path in ("feedback", "invites", "admin/feedback"):
+            self.check(self.browser().get("/api/" + path, secure=True), 401, path)
+        for path in ("feedback/send", "feedback/delete", "feedback/done", "invites/create", "invites/revoke"):
+            self.check(post(self.browser(), "/api/" + path, **mark), 401, path)
         self.assertEqual(self.state(), before)
 
     def test_guests_get_nothing(self):

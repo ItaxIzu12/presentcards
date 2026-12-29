@@ -1,12 +1,14 @@
 import { Component, inject, signal } from "@angular/core";
 import { FormsModule, type NgForm } from "@angular/forms";
 import { APP } from "./app-ref";
+import { OwnFeedback } from "./own-feedback";
+import { OwnInvites } from "./own-invites";
 import { toCalendar, toCards, toTable } from "./people-files";
 
 /** The user's own account: change the password, download or delete everything. */
 @Component({
   selector: "pc-account",
-  imports: [FormsModule],
+  imports: [FormsModule, OwnFeedback, OwnInvites],
   templateUrl: "account.html",
 })
 export class Account {
