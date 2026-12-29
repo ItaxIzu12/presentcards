@@ -11,8 +11,7 @@ const { outputFiles } = await build({
       export { designs } from "./app/designs";
       export { birthdayLanguages } from "./app/languages";
       export { unchecked } from "./app/language-names";
-      export { SENDERS, styles } from "./app/signers";
-      export { noticeOf } from "./app/notice";`,
+      export { SENDERS, styles } from "./app/signers";`,
     resolveDir: import.meta.dirname,
     loader: "ts",
   },
@@ -49,9 +48,6 @@ for (const { id, category, title } of current)
   if (category === "personal") need(words.includes(id === "custom" ? "ein eigener Anlass" : title), "Anlass fehlt: " + title);
 const shown = JSON.parse(/const moments: Moment\[\] = (\[.*?\]);/.exec(file("app/landing.ts"))[1]);
 need(shown.every((id) => id === "birthday" || current.some((k) => k.id === id)), "Die Demo zeigt einen Anlass, den es nicht mehr gibt");
-
-const notice = app.noticeOf({ name: "Clara" }).body;
-need(words.includes(notice) && text(landing).includes(notice), "zeigt eine andere Benachrichtigung als die App");
 
 // Every link inside the page leads somewhere, and all lists of its parts agree.
 const all = page + landing;

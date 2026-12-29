@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, inject, signal, viewChild } from "@angular/core";
+import { afterNextRender, Component, computed, createComponent, ElementRef, EnvironmentInjector, inject, signal, viewChild } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
 import { designs } from "./designs";
@@ -8,6 +8,7 @@ import { birthdayLanguages, langTag, type Language } from "./languages";
 import { kindOf, occasionDesign, wordingOf, type OccasionKind } from "./occasion-cards";
 import { birthdayWords } from "./birthday-words";
 import { Opening } from "./opening";
+import { Scene } from "./scene";
 import type { Card } from "./types";
 import { birthdayTexts } from "../birthday-library";
 import { textsFor } from "../occasion-library";
@@ -15,30 +16,63 @@ import { textsFor } from "../occasion-library";
 type Moment = "birthday" | OccasionKind;
 /** Enough to show the range. All of them are listed further down on the page. */
 const moments: Moment[] = ["birthday", "wedding", "christmas", "silvester", "valentine", "mothersday", "chunjie"];
+/** What the cut-out shows one after the other: an occasion and one of its drawings. */
+const days = (
+  [
+    ["christmas", "fir"],
+    ["silvester", "sparkler"],
+    ["wedding", "lantern"],
+    ["mothersday", "peony"],
+    ["chunjie", "papercut"],
+  ] as const
+).map(([id, theme]) => ({ id, theme, title: kindOf(id).title, motif: occasionDesign(theme).title }));
 
 /**
- * The upper part of the start page: the promise and a card to try out, drawn
- * and opened by the same code as the real ones. Nothing typed here leaves the
- * page. The rest of the page is plain HTML in public/index.html, together with
+ * The upper part of the start page: the promise, a card to try out and the
+ * other occasions, all drawn by the same code as the real cards. Nothing typed
+ * here leaves the page. The rest of the page is plain HTML in public/index.html, together with
  * a copy of the headline for the time until this has loaded; check-site.mjs
  * keeps the two in step.
  */
 @Component({
   selector: "pc-landing",
-  imports: [FormsModule, Greeting, Opening],
+  imports: [FormsModule, Greeting, Opening, Scene],
   templateUrl: "landing.html",
 })
 export class Landing {
   app = inject(APP);
   langTag = langTag;
   languageName = languageName;
-  example: Card = {
-    name: "Clara",
-    theme: "rose",
-    message: "Ich wünsche dir einen Tag, an dem du nichts musst, und ein Jahr mit vielen guten Überraschungen.",
-    closing: "Alles Liebe",
-    senders: [{ name: "Jonas", style: "caveat", drawing: "" }],
-  };
+
+  constructor() {
+    // The part about time zones is written in index.html. Only its drawing comes from here.
+    const injector = inject(EnvironmentInjector);
+    afterNextRender(() => {
+      const hostElement = document.querySelector(".zones pc-scene");
+      if (!hostElement || hostElement.childElementCount) return;
+      const scene = createComponent(Scene, { environmentInjector: injector, hostElement });
+      scene.setInput("theme", "twowindows");
+      scene.setInput("crop", true);
+      scene.changeDetectorRef.detectChanges();
+    });
+  }
+
+  /** On a phone the card stays above the field someone types in, see .demo-card. Once more when the keyboard is up. */
+  uncover({ target }: FocusEvent) {
+    const field = target as HTMLElement;
+    if (!field.matches("input, textarea")) return;
+    const move = () => document.activeElement === field && field.scrollIntoView({ block: "nearest" });
+    move();
+    visualViewport?.addEventListener("resize", move, { once: true });
+  }
+
+  days = days;
+  /** The drawing in the cut-out, after the one it pushes away. */
+  drawn = signal([days[0]!]);
+  day = computed(() => this.drawn().at(-1)!);
+  show(day: (typeof days)[number]) {
+    if (day !== this.day()) this.drawn.set([this.day(), day]);
+  }
 
   moments = moments.map((id) => ({ id, title: id === "birthday" ? "Geburtstag" : kindOf(id).title }));
   moment = signal<Moment>("birthday");

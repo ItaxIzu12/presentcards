@@ -1,38 +1,21 @@
-/* The start page for visitors: the first screen and the demo come from
-   landing.html, everything below from index.html. Two .page blocks follow each
-   other, so the upper one gives up its full height here. */
+/* The start page for visitors: sheets of coloured paper, some with a cut-out
+   that shows the drawing of a card. The first screen, the demo and the
+   occasions come from landing.html, everything below from index.html. */
 .pc-app .below,
 .pc-app .before {
   display: none;
 }
-html:not(.pc-app) .page:has(> main > pc-landing),
-.page.before {
+.page:is(.before, .below),
+.page:has(> main > pc-landing) {
+  --side: clamp(16px, 3.4vw, 64px);
+  /* Content stops growing on very wide screens, the paper does not. */
+  --edge: max(var(--side), calc(50% - 860px));
   min-height: 0;
-  padding-bottom: 0;
-}
-.page.below {
-  min-height: 0;
-  padding-top: 0;
-}
-.below > *,
-.page.before > main {
-  max-width: 1200px;
-  margin-inline: auto;
-}
-
-.page.before > header,
-.page:has(> main > pc-landing) > header {
-  max-width: 1200px;
-}
-/* Elsewhere a section is a white box. Here it is a part of the page. */
-:is(.hero, .demo, .flow, .facts, .faq, .last) {
-  box-sizing: border-box;
-  width: 100%;
   padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  overflow: visible;
+}
+.page:is(.before, :has(> main > pc-landing)) > main {
+  max-width: none;
+  margin: 0;
 }
 
 /* Links that look like the buttons next to them. */
@@ -66,25 +49,141 @@ html:not(.pc-app) .page:has(> main > pc-landing),
   font-size: 14px;
 }
 
-/* First screen: the promise, and beside it a card with the reminder for it. */
+/* Every sheet sets the colours of the controls on it. */
+.leaf,
+.page:is(.before, :has(> main > pc-landing)) > header {
+  background: var(--bg);
+  color: var(--ink);
+}
+.leaf {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: clamp(72px, 9vw, 144px) var(--edge);
+  border: 0;
+  border-radius: 0;
+  overflow: clip;
+}
+.leaf::before,
+.page:is(.before, :has(> main > pc-landing)) > header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url(/paper.webp);
+  mix-blend-mode: multiply;
+  opacity: 0.3;
+  pointer-events: none;
+}
+.leaf:is(.flow, .facts, .faq)::before {
+  content: none;
+}
+.leaf h2[tabindex] {
+  max-width: 15ch;
+  font-size: clamp(36px, 5.2vw, 80px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  outline: none;
+}
+.leaf p {
+  color: inherit;
+  text-wrap: pretty;
+}
+.leaf .lead,
+.part-head p {
+  max-width: 27em;
+  margin-top: 24px;
+  font-size: clamp(17px, 1.4vw, 20px);
+}
+.leaf .action,
+.demo-next button {
+  min-height: 56px;
+  padding: 12px 26px;
+  border-radius: 8px;
+  font-size: 17px;
+}
+.hero,
+.page:is(.before, :has(> main > pc-landing)) > header {
+  --bg: #f2c9c3;
+  --ink: #561d2d;
+  --muted: #561d2d;
+  --paper: #f8ddd8;
+  --line: #561d2d73;
+  --primary: #561d2d;
+  --on: #fbe8e4;
+  --tint: #f8ddd8;
+}
+:is(.dark, .pc-dark .before) .hero,
+.page:is(.dark:has(> main > pc-landing), .pc-dark .before) > header {
+  --bg: #4a1f2c;
+  --ink: #f8d9d3;
+  --muted: #f8d9d3;
+  --paper: #5e2c3b;
+  --line: #f8d9d373;
+  --primary: #f8d9d3;
+  --on: #4a1f2c;
+  --tint: #5e2c3b;
+}
+.page:is(.before, :has(> main > pc-landing)) > header {
+  position: relative;
+  isolation: isolate;
+  max-width: none;
+  padding: 0 var(--edge);
+  border: 0;
+}
+
+/* A cut-out in the shape of the wax seal. The drawing lies one sheet deeper. */
+.cut {
+  position: relative;
+  aspect-ratio: 1;
+}
+.cut > * {
+  position: absolute;
+  inset: 0;
+}
+.cut-art {
+  background: var(--card, var(--bg));
+  mask: url(/seal.svg) center / 100% no-repeat;
+}
+.cut-art pc-scene,
+.cut-art pc-scene svg {
+  width: 100%;
+  height: 100%;
+}
+.cut::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(/seal-edge.svg) center / 100% no-repeat;
+  pointer-events: none;
+}
+
+/* First screen: the punched piece comes off once and shows card and envelope. */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: 48px 96px;
-  min-height: min(calc(100dvh - 168px), 720px);
+  min-height: min(calc(100dvh - 88px), 860px);
+  padding-block: 0;
+}
+.hero-text {
+  position: relative;
+  z-index: 2;
+  padding: 16px 0 72px;
 }
 .hero h1 {
-  max-width: 13ch;
-  font-size: clamp(38px, 5.4vw, 68px);
-  line-height: 1.04;
-  letter-spacing: -0.03em;
+  max-width: 6.4em;
+  font-size: clamp(42px, min(6.7vw, 11.5vh), 108px);
+  line-height: 1;
+  letter-spacing: -0.042em;
   text-wrap: balance;
+  overflow-wrap: normal;
 }
 .hero .lead {
-  max-width: 44ch;
-  margin-top: 24px;
-  font-size: 18px;
+  max-width: min(27em, 36vw);
 }
 .hero-actions {
   display: flex;
@@ -92,60 +191,101 @@ html:not(.pc-app) .page:has(> main > pc-landing),
   gap: 12px;
   margin-top: 32px;
 }
-.hero-note {
-  margin-top: 20px;
-  font-size: 14px;
-  color: var(--muted);
+.leaf .hero-note {
+  margin-top: 16px;
+  font-size: 15px;
 }
-.hero-card {
-  position: relative;
-  min-height: 560px;
-}
-.hero-card .greeting {
-  margin: 0;
-  max-width: none;
-}
-.hero-card .notice-preview {
+.hero .cut {
   position: absolute;
-  left: -72px;
-  bottom: 40px;
-  width: 320px;
-  background: var(--paper);
-  color: var(--ink);
-  text-align: left;
+  top: 4px;
+  right: max(-9vw, -130px);
+  width: min(64vw, 102vh, 980px);
+}
+.hero .envelope {
+  position: absolute;
+  left: 50%;
+  bottom: 13%;
+  margin: 0;
+  padding: 0;
+  translate: -50%;
+}
+.hero .mail {
+  width: clamp(190px, 25vw, 400px);
+  margin: 0;
+  rotate: -5deg;
+}
+.cut-lid {
+  z-index: 1;
+  visibility: hidden;
+  filter: drop-shadow(0 6px 9px #30101859);
+}
+.cut-lid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  mask: url(/seal.svg) center / 100% no-repeat;
+}
+.before .cut-lid {
+  visibility: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  pc-landing .cut-lid {
+    animation: lid-off 1.1s 0.35s cubic-bezier(0.5, 0, 0.2, 1) both;
+  }
+}
+@keyframes lid-off {
+  0% {
+    visibility: visible;
+  }
+  22% {
+    visibility: visible;
+    transform: translateY(-1%) scale(1.025);
+  }
+  99% {
+    visibility: visible;
+  }
+  100% {
+    visibility: hidden;
+    transform: translate(75%, 110%) rotate(32deg) scale(1.1);
+  }
 }
 
-/* Trying it out */
+/* Trying it out: choices, card and words. */
 .demo {
+  --bg: #ebc866;
+  --ink: #40220f;
+  --muted: #40220f;
+  --paper: #fff8e4;
+  --line: #40220f9c;
+  --primary: #40220f;
+  --on: #fff8e4;
+  --tint: #fff;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
-  gap: 32px 80px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  gap: 32px clamp(40px, 7vw, 128px);
   align-items: start;
-  margin-top: 120px;
+  overflow: visible;
 }
-.part-head {
-  grid-column: 1 / -1;
+.dark .demo {
+  --bg: #4b3413;
+  --ink: #f8e6b8;
+  --muted: #e8d3a0;
+  --paper: #33230c;
+  --line: #f8e6b87a;
+  --primary: #f8e6b8;
+  --on: #33230c;
+  --tint: #5f441c;
 }
-:is(.demo, .flow, .facts, .faq, .last) h2[tabindex] {
-  max-width: 20ch;
-  font-size: clamp(28px, 3.4vw, 42px);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-  outline: none;
-}
-:is(.demo, .flow, .facts, .faq, .last) {
-  scroll-margin-top: 24px;
-}
-:is(.part-head, .facts-head) p {
-  max-width: 48ch;
-  margin-top: 12px;
-  text-wrap: pretty;
+.demo > :not(.demo-card) {
+  grid-column: 1;
 }
 .demo-form {
   display: grid;
   gap: 24px;
   min-width: 0;
+  max-width: 620px;
 }
 .demo-form fieldset {
   min-width: 0;
@@ -228,13 +368,259 @@ i.swatch {
 .demo-card {
   position: sticky;
   top: 24px;
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  width: 100%;
+  max-width: 440px;
+  justify-self: center;
 }
 .demo-card .greeting {
-  margin: 0 0 16px;
+  margin: 0;
 }
-.demo-card > button {
-  width: 100%;
-  min-height: 48px;
+.demo-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+}
+.demo-next a,
+.days a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 500;
+  text-underline-offset: 5px;
+}
+
+/* Other occasions: the drawing and its paper change with the choice. */
+.days {
+  --bg: #14402f;
+  --ink: #fbf1e4;
+  --primary: #fbf1e4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 96px);
+  align-items: center;
+  min-height: min(100dvh, 940px);
+  padding-block: 64px;
+  transition: background-color 0.5s;
+}
+.days[data-theme="sparkler"] {
+  --bg: #29262d;
+}
+.days[data-theme="lantern"] {
+  --bg: #4a2a56;
+}
+.days[data-theme="peony"] {
+  --bg: #8a2f52;
+}
+.days[data-theme="papercut"] {
+  --bg: #9c1420;
+}
+.days .cut {
+  justify-self: end;
+  width: min(62vw, 102vh, 1000px);
+}
+.days .cut-art {
+  background: none;
+}
+.days pc-scene {
+  background: var(--card);
+}
+.days ul {
+  margin: 28px 0 20px;
+  padding: 0;
+  list-style: none;
+}
+.days button {
+  gap: 16px;
+  min-height: 52px;
+  padding: 4px 12px 4px 0;
+  background: none;
+  color: inherit;
+  font-size: clamp(20px, 1.9vw, 27px);
+  letter-spacing: -0.012em;
+  opacity: 0.8;
+}
+.days button:is(:hover, [aria-pressed="true"]) {
+  box-shadow: none;
+  opacity: 1;
+}
+.days button i {
+  --icon: url(/seal.svg);
+  width: 26px;
+  height: 26px;
+  transform: scale(0.36);
+  transition: transform 0.2s;
+}
+.days button[aria-pressed="true"] i {
+  transform: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .days .in pc-scene {
+    animation: art-in 0.55s cubic-bezier(0.3, 0, 0.15, 1) both;
+  }
+  .days .out pc-scene {
+    animation: art-in 0.55s cubic-bezier(0.3, 0, 0.15, 1) reverse both;
+    --from: -100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .days,
+  .days button i {
+    transition: none;
+  }
+}
+.days .out {
+  visibility: hidden;
+}
+@keyframes art-in {
+  from {
+    visibility: visible;
+    transform: translateY(var(--from, 100%));
+  }
+  to {
+    visibility: visible;
+  }
+}
+
+/* Below: plain paper for reading, and one more cut-out */
+:is(.flow, .facts, .faq) {
+  --bg: #fff;
+}
+.pc-dark :is(.flow, .facts, .faq) {
+  --bg: #17171b;
+}
+.leaf:is(.flow, .facts, .faq) :is(li p, dd, details p) {
+  color: var(--muted);
+}
+.flow ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 72px);
+  margin: clamp(48px, 6vw, 88px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.flow li {
+  padding-top: 24px;
+  border-top: 1px solid var(--ink);
+}
+.flow li p {
+  max-width: 42ch;
+  margin-top: 12px;
+}
+.zones {
+  --bg: #24275a;
+  --ink: #f3e6d3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(24px, 4vw, 72px);
+  align-items: center;
+  padding-block: 64px;
+}
+.zones .cut {
+  width: min(62vw, 102vh, 1000px);
+}
+.facts,
+.faq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 40px clamp(40px, 7vw, 128px);
+}
+.leaf:is(.facts, .faq) h2 {
+  font-size: clamp(34px, 3.9vw, 60px);
+}
+.leaf.faq {
+  padding-top: 0;
+}
+.leaf dl {
+  margin: 0;
+}
+.leaf dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 4px 32px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.leaf dt {
+  font-weight: 600;
+}
+.leaf dd {
+  margin: 0;
+}
+.faq details {
+  border-top: 1px solid var(--line);
+}
+.faq details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 68px;
+  padding: 16px 0;
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.35;
+  list-style: none;
+  cursor: pointer;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary::after {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.faq details[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.faq details p {
+  font-size: 16px;
+  max-width: 62ch;
+  padding: 0 32px 24px 0;
+}
+.faq a,
+.join-hint a {
+  color: inherit;
+}
+.last,
+.below footer {
+  --bg: #561d2d;
+  --ink: #f8ddd7;
+  --paper: transparent;
+  --line: #f8ddd766;
+  --primary: #f8ddd7;
+  --on: #561d2d;
+}
+.below footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  padding: 16px var(--edge) 24px;
+  background: var(--bg);
+  font-size: 16px;
+}
+.below footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+}
+.join-hint {
+  margin-top: 16px;
 }
 
 /* The demo card over the whole screen, as its recipient gets it. */
@@ -282,226 +668,131 @@ i.swatch {
   min-height: 48px;
 }
 
-/* Below: how it works, in three steps */
-.flow {
-  padding-top: 144px;
-}
-.flow ol {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 48px 40px;
-  margin: 40px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.flow-view {
-  display: grid;
-  align-content: center;
-  height: 208px;
-  margin-bottom: 24px;
-}
-.flow h3 {
-  margin-bottom: 8px;
-}
-.flow li > p {
-  max-width: 42ch;
-}
-.flow-row {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 16px 0;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 14px;
-}
-.flow-row:last-child {
-  border-bottom: 1px solid var(--line);
-}
-.flow-row b {
-  min-width: 2ch;
-  color: var(--ink);
-  font-size: 28px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-.flow-row strong {
-  display: block;
-  color: var(--ink);
-  font-size: 16px;
-  font-weight: 600;
-}
-.flow-view .next-mail .mail {
-  width: 232px;
-}
 
-/* Lists of facts: what they are about on the left, the facts on the right */
-.facts,
-.faq {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 32px 80px;
-  padding-top: 128px;
-}
-.facts dl {
-  margin: 0;
-}
-.facts dl > div {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 4px 32px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
-}
-.facts dl > div:first-child {
-  padding-top: 8px;
-}
-.facts dt {
-  font-weight: 600;
-}
-.facts dd {
-  margin: 0;
-  color: var(--muted);
-}
-.faq details {
-  border-bottom: 1px solid var(--line);
-}
-.faq summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 56px;
-  padding: 12px 0;
-  color: var(--ink);
-  font-weight: 600;
-  list-style: none;
-  cursor: pointer;
-}
-.faq summary::-webkit-details-marker {
-  display: none;
-}
-.faq summary::after {
-  content: "";
-  flex: none;
-  width: 9px;
-  height: 9px;
-  margin-right: 4px;
-  border: solid var(--muted);
-  border-width: 0 2px 2px 0;
-  transform: translateY(-2px) rotate(45deg);
-}
-.faq details[open] summary::after {
-  transform: translateY(2px) rotate(225deg);
-}
-.faq details p {
-  max-width: 62ch;
-  padding: 0 32px 20px 0;
-}
-.faq a,
-.join-hint a {
-  color: inherit;
-}
-.last {
-  padding: 128px 0 112px;
-}
-.below footer {
-  display: flex;
-  width: 100%;
-  flex-wrap: wrap;
-  gap: 4px 28px;
-  padding: 16px 0 8px;
-  border-top: 1px solid var(--line);
-  font-size: 14px;
-}
-.below footer a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--muted);
-}
-.join-hint {
-  margin-top: 16px;
-}
-
-@media (max-width: 1099px) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
-    gap: 40px 72px;
-  }
-  .hero-card .notice-preview {
-    left: -56px;
-    width: 300px;
-  }
-  .demo {
-    gap: 32px 40px;
-  }
-}
 @media (max-width: 899px) {
   .hero,
   .demo,
+  .days,
+  .zones,
   .facts,
   .faq {
     grid-template-columns: minmax(0, 1fr);
   }
   .hero {
     min-height: 0;
-    gap: 40px;
   }
-  .hero-card {
-    width: 100%;
-    max-width: 400px;
-    margin-inline: auto;
+  .hero-text {
+    padding: 8px 0 0;
   }
-  .hero-card .notice-preview {
-    left: 12px;
-    right: 12px;
-    bottom: -20px;
-    width: auto;
+  .hero h1 {
+    max-width: 9em;
+    font-size: clamp(38px, 11.6vw, 72px);
   }
-  .demo {
-    margin-top: 104px;
-  }
-  .demo-card {
-    position: static;
-    width: 100%;
-    max-width: 480px;
-    margin-inline: auto;
-  }
-  .flow {
-    padding-top: 104px;
-  }
-  .flow ol {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 440px;
-  }
-  .flow-view {
-    height: auto;
-    min-height: 120px;
-  }
-  .facts,
-  .faq {
-    gap: 24px;
-    padding-top: 96px;
-  }
-  .last {
-    padding: 96px 0 80px;
-  }
-}
-@media (max-width: 760px) {
   .hero .lead {
-    margin-top: 16px;
-    font-size: 17px;
+    max-width: 27em;
+    margin-top: 20px;
   }
   .hero-actions {
     margin-top: 24px;
   }
+  .hero .cut {
+    position: relative;
+    top: 0;
+    right: auto;
+    width: min(118vw, 700px);
+    margin: 20px auto -14vw;
+  }
+  .hero .mail {
+    width: min(50vw, 300px);
+  }
+  .demo {
+    display: block;
+  }
+  .demo > * + * {
+    margin-top: 32px;
+  }
+  .demo-card {
+    position: relative;
+    max-width: 380px;
+    margin-inline: auto;
+  }
+  /* The two margins add up to 32px. They give the card below room to travel. */
+  .demo > .demo-card {
+    margin-bottom: -450px;
+  }
+  .demo > .demo-words {
+    margin-top: 482px;
+  }
+  /* While someone types, the written part of the card stays on the screen above
+     the field. The card keeps its place, so nothing jumps. */
+  .demo:has(.demo-words :is(input, textarea):focus) .demo-card {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    transform: translateY(8px) scale(0.6);
+    transform-origin: 50% 0;
+    clip-path: inset(-16px -50vw calc(100% - 310px));
+  }
+  .demo:has(.demo-words :is(input, textarea):focus) .demo-card::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -16px -50vw 0;
+    background: var(--bg);
+  }
+  .demo-words :is(input, textarea) {
+    scroll-margin-top: 230px;
+  }
+  .demo-form {
+    max-width: none;
+  }
+  .days {
+    min-height: 0;
+    gap: 0;
+    padding-block: 72px;
+  }
+  /* The drawing right below the choice, so the change is seen. */
+  .days-text {
+    display: contents;
+  }
+  .days h2 {
+    order: 1;
+  }
+  .days ul {
+    order: 2;
+  }
+  .days .cut {
+    order: 3;
+    justify-self: center;
+    width: min(108vw, 600px);
+    margin-inline: -8vw;
+  }
+  .days p {
+    order: 4;
+    margin-top: 20px;
+  }
+  .days a {
+    order: 5;
+    justify-self: start;
+  }
+  .zones {
+    padding-bottom: 0;
+  }
+  .zones .cut {
+    justify-self: center;
+    width: min(118vw, 600px);
+    margin-bottom: -14vw;
+  }
+  .flow ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (max-width: 479px) {
-  .hero-actions .action {
-    flex: 1 1 auto;
+  .last .action,
+  .demo-next button {
+    flex: 1 1 100%;
   }
-  .facts dl > div {
+  .leaf dl > div {
     grid-template-columns: minmax(0, 1fr);
   }
 }

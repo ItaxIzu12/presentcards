@@ -13,7 +13,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Sealday" />
     <meta property="og:locale" content="de_DE" />
-    <meta property="og:title" content="Für die Menschen, die dir wichtig sind." />
+    <meta property="og:title" content="Karten, die sich erst am Geburtstag öffnen" />
     <meta
       property="og:description"
       content="An Geburtstage erinnert werden und Karten verschicken, die sich erst am richtigen Tag öffnen lassen."
@@ -36,20 +36,19 @@
           >
         </header>
         <main>
-          <section class="hero">
+          <section class="hero leaf">
             <div class="hero-text">
-              <h1>Für die Menschen, die dir wichtig sind.</h1>
-              <p class="lead">Sealday erinnert dich an Geburtstage und besondere Tage. Aus deinen Worten wird eine Karte im Umschlag, die sich erst am richtigen Tag öffnen lässt.</p>
+              <h1>Karten, die sich erst am Geburtstag öffnen</h1>
+              <p class="lead">Sealday erinnert dich rechtzeitig an den Tag. Aus deinen Worten wird eine Karte im Umschlag, die du mit einem Link verschickst.</p>
               <div class="hero-actions">
                 <a class="action" href="#demo">Karte ausprobieren</a>
-                <a class="action light" href="#ablauf">So funktioniert es</a>
               </div>
               <p class="hero-note">Private Testphase, Konten gibt es auf Einladung.</p>
               <noscript>
                 <p class="hero-note">Zum Ausprobieren und Anmelden braucht dein Browser JavaScript.</p>
               </noscript>
             </div>
-            <div class="hero-card"></div>
+            <div class="cut"><div class="cut-lid"></div></div>
           </section>
         </main>
       </div>
@@ -57,60 +56,34 @@
 
     <!-- The rest of the start page. Hidden while the app is shown (.pc-app). -->
     <div class="page below">
-      <section class="flow" id="ablauf" aria-labelledby="ablauf-title">
+      <section class="flow leaf" id="ablauf" aria-labelledby="ablauf-title">
         <h2 id="ablauf-title" tabindex="-1">Vom Kalendertag zur geöffneten Karte</h2>
         <ol>
           <li>
-            <div class="flow-view" aria-hidden="true">
-              <p class="flow-row"><b>14</b><span><strong>Clara</strong>Geburtstag in 3 Tagen</span></p>
-              <p class="flow-row"><b>29</b><span><strong>Mama</strong>Geburtstag in 18 Tagen</span></p>
-            </div>
             <h3>Tage eintragen</h3>
             <p>Name und Datum genügen, nach dem Geburtsjahr fragt Sealday nicht. Viele auf einmal übernimmst du aus Adressbuch, Kalender oder Tabelle und wählst aus, wer mitkommt.</p>
           </li>
           <li>
-            <div class="flow-view" aria-hidden="true">
-              <div class="notice-preview">
-                <img src="/192.png" width="38" height="38" alt="" loading="lazy" />
-                <div>
-                  <div class="notice-top"><strong>Sealday</strong><span>9:00</span></div>
-                  <p>Clara hat heute Geburtstag. Die Karte ist bereit.</p>
-                </div>
-              </div>
-            </div>
             <h3>Erinnert werden</h3>
             <p>Zu der Stunde, die du festlegst, und auf Wunsch schon 3, 7 oder 14 Tage vorher. So bleibt Zeit für einen Gruß in deinen eigenen Worten.</p>
           </li>
           <li>
-            <div class="flow-view" aria-hidden="true">
-              <div class="next-mail envelope blank rose">
-                <span class="mail"
-                  ><span class="mail-back"></span><span class="mail-pocket"></span><span class="mail-flap"></span
-                  ><span class="mail-seal">C</span></span
-                >
-              </div>
-            </div>
             <h3>Karte teilen</h3>
             <p>Du schickst den Link selbst, dort, wo ihr euch ohnehin schreibt. Wer ihn bekommt, bricht das Siegel im Browser. Eine App oder ein Konto ist dafür nicht nötig.</p>
           </li>
         </ol>
       </section>
 
-      <section class="facts" id="anlaesse" aria-labelledby="anlaesse-title">
-        <div class="facts-head">
-          <h2 id="anlaesse-title" tabindex="-1">Nicht nur zum Geburtstag</h2>
-          <p>Jeder Anlass hat eigene Motive und Textvorlagen. Welche Feiertage du sehen möchtest, entscheidest du.</p>
+      <section class="zones leaf" aria-labelledby="zones-title">
+        <div>
+          <h2 id="zones-title" tabindex="-1">Mitternacht zählt dort, wo die Person lebt</h2>
+          <p class="lead">Wohnt deine Schwester in Tokio, öffnet sich ihre Geburtstagskarte nach Tokioter Zeit. Ist der Tag dort vorbei, schließt sie sich wieder.</p>
         </div>
-        <dl>
-          <div><dt>Liebe und Partnerschaft</dt><dd>Valentinstag, Hochzeit, Hochzeitstag, Jahrestag</dd></div>
-          <div><dt>Feiertage</dt><dd>Heiligabend, Weihnachten, Silvester und Jahreswechsel</dd></div>
-          <div><dt>Familie</dt><dd>Muttertag, Vatertag</dd></div>
-          <div><dt>Kultur und Tradition</dt><dd>Chinesisches Neujahr</dd></div>
-          <div><dt>Persönliches</dt><dd>Namenstag, Meilenstein oder ein eigener Anlass mit deinem Titel, einmalig, jährlich oder alle paar Jahre</dd></div>
-        </dl>
+        <!-- landing.ts draws the two windows. -->
+        <div class="cut" aria-hidden="true"><div class="cut-art twowindows"><pc-scene></pc-scene></div></div>
       </section>
 
-      <section class="facts" id="funktionen" aria-labelledby="funktionen-title">
+      <section class="facts leaf" id="funktionen" aria-labelledby="funktionen-title">
         <div class="facts-head">
           <h2 id="funktionen-title" tabindex="-1">Was in einer Karte steckt</h2>
         </div>
@@ -118,18 +91,28 @@
           <div><dt>Deine Worte</dt><dd>Selbst geschrieben oder aus einer Vorlage, die zu eurer Beziehung passt und sich ändern lässt.</dd></div>
           <div><dt>Unterschriften</dt><dd>Bis zu 6 Absender auf einer Karte, in einer von 3 Handschriften oder selbst gezeichnet.</dd></div>
           <div><dt>Motive</dt><dd>12 für Geburtstage und 22 für andere Anlässe, jedes mit eigener Zeichnung.</dd></div>
-          <div><dt>Andere Zeitzonen</dt><dd>Es zählt die Uhr der Person, die Geburtstag hat, auch wenn sie in Tokio lebt und du in Wien.</dd></div>
           <div><dt>Andere Sprachen</dt><dd>Karten in 9 Sprachen. 7 davon hat noch niemand geprüft, der damit aufgewachsen ist. Die App selbst ist auf Deutsch.</dd></div>
           <div><dt>Wenig Daten</dt><dd>Keine Werbung, keine Tracker, kein Geburtsjahr. Deine Daten kannst du herunterladen und dein Konto selbst löschen.</dd></div>
         </dl>
       </section>
 
-      <section class="faq" id="fragen" aria-labelledby="fragen-title">
+      <section class="faq leaf" id="fragen" aria-labelledby="fragen-title">
         <h2 id="fragen-title" tabindex="-1">Häufige Fragen</h2>
         <div>
           <details>
             <summary>Wie bekomme ich ein Konto?</summary>
             <p>Mit einem Einladungslink. Sealday ist in einer privaten Testphase, eine offene Anmeldung gibt es nicht. Frag die Person danach, von der du Sealday kennst. Den Link öffnest du oder fügst ihn unter <a href="#einladung">Einladung einlösen</a> ein.</p>
+          </details>
+          <details>
+            <summary>Welche Anlässe gibt es?</summary>
+            <p>Jeder Anlass hat eigene Motive und Textvorlagen. Welche Feiertage du sehen möchtest, entscheidest du.</p>
+            <dl>
+              <div><dt>Liebe und Partnerschaft</dt><dd>Valentinstag, Hochzeit, Hochzeitstag, Jahrestag</dd></div>
+              <div><dt>Feiertage</dt><dd>Heiligabend, Weihnachten, Silvester und Jahreswechsel</dd></div>
+              <div><dt>Familie</dt><dd>Muttertag, Vatertag</dd></div>
+              <div><dt>Kultur und Tradition</dt><dd>Chinesisches Neujahr</dd></div>
+              <div><dt>Persönliches</dt><dd>Namenstag, Meilenstein oder ein eigener Anlass mit deinem Titel, einmalig, jährlich oder alle paar Jahre</dd></div>
+            </dl>
           </details>
           <details>
             <summary>Verschickt Sealday Karten von allein?</summary>
@@ -154,7 +137,7 @@
         </div>
       </section>
 
-      <section class="last" id="konto" aria-labelledby="konto-title">
+      <section class="last leaf" id="konto" aria-labelledby="konto-title">
         <h2 id="konto-title" tabindex="-1">Wem möchtest du als Erstes schreiben?</h2>
         <div class="hero-actions">
           <a class="action" href="#demo">Karte ausprobieren</a>
