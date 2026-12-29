@@ -80,6 +80,7 @@ test("Von der Einladung über die Probekarte zur ersten eigenen Karte", async ({
   await expect(page.getByRole("heading", { name: "Person hinzufügen" })).toBeVisible();
   await expect(page).toHaveTitle("Sealday");
   await expect(page.getByRole("heading", { name: "Häufige Fragen" })).toBeHidden();
+  await expect(page.getByRole("status")).toContainText("Deine Karte von vorhin liegt hier.");
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Aylin Beispiel");
   await expect(page.getByLabel("Persönliche Nachricht")).toHaveValue("Schön, dass es dich gibt.");
   await page.getByRole("combobox", { name: "Tag" }).selectOption("14");
@@ -89,6 +90,20 @@ test("Von der Einladung über die Probekarte zur ersten eigenen Karte", async ({
   await expect(page.getByRole("status")).toContainText("Aylin Beispiel ist eingetragen.");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Aylin Beispiel");
   await expect(page.getByText("Dein Gruß ist geschrieben.")).toBeVisible();
+});
+
+test("Die Begrüßung verdeckt das erste Formular nicht", async ({ page }) => {
+  const { invite } = seed({ invite: true });
+  await page.goto("/#invite/" + invite);
+  await page.getByLabel("Benutzername").fill("neu-" + invite.slice(0, 8));
+  await page.getByLabel("Passwort", { exact: true }).fill("Erfundenes-Testpasswort-9");
+  await page.getByLabel("Passwort wiederholen").fill("Erfundenes-Testpasswort-9");
+  await page.getByRole("button", { name: "Konto anlegen" }).click();
+  await expect(page.getByRole("status")).toContainText("Willkommen bei Sealday");
+  await page.getByRole("button", { name: "Person hinzufügen" }).first().click();
+  await expect(page.getByRole("heading", { name: "Person hinzufügen" })).toBeVisible();
+  // Closed by opening the form, not by its own timer.
+  await expect(page.getByText("Willkommen bei Sealday")).toBeHidden({ timeout: 1500 });
 });
 
 test("Eine Karte zu einem Anlass kommt ebenfalls mit", async ({ page }) => {

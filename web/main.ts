@@ -340,6 +340,8 @@ export class App {
     });
   }
   create() {
+    // On a phone a message covers the top of the form.
+    this.dismissToast();
     window.scrollTo(0, 0);
     this.edit = {
       name: "",
