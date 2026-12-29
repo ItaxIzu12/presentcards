@@ -5,7 +5,7 @@ test("Startseite sagt ohne JavaScript, was Sealday ist", async ({ browser }) => 
   const page = await context.newPage();
   await page.goto("https://localhost:18443/");
   await expect(page).toHaveTitle("Sealday · An Geburtstage denken und Karten verschicken");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Karten, die sich erst am Geburtstag öffnen");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Für die Menschen, die dir wichtig sind.");
   await expect(page.getByRole("heading", { name: "Häufige Fragen" })).toBeVisible();
   expect(await page.locator('meta[name="description"]').getAttribute("content")).toContain("Geburtstage");
   await context.close();
@@ -39,7 +39,7 @@ test("Karte ausprobieren und wie beim Empfänger öffnen", async ({ page }) => {
   await expect(card).toHaveAttribute("lang", "en");
   await expect(card).toContainText("Christmas");
 
-  await page.getByRole("button", { name: "Als Empfänger öffnen" }).click();
+  await page.getByRole("button", { name: "Karte öffnen" }).click();
   const stage = page.getByRole("dialog", { name: "Die Karte beim Empfänger" });
   await expect(stage.locator(".invite")).toContainText("Aylin Beispiel");
   await stage.locator(".envelope").click();
@@ -49,7 +49,7 @@ test("Karte ausprobieren und wie beim Empfänger öffnen", async ({ page }) => {
   await expect(stage).toBeHidden();
   // Safari never focuses a button that was tapped, so there is nothing to return to.
   if (test.info().project.name !== "iphone")
-    await expect(page.getByRole("button", { name: "Als Empfänger öffnen" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Karte öffnen" })).toBeFocused();
   await expect(message).toHaveValue("Auf ein ruhiges Jahr.");
   // Nothing of it has left the page.
   expect(sent.filter((line) => !/^GET \/(api\/state )?[\w.-]* ?$/.test(line) || line.includes("Aylin"))).toEqual([]);
@@ -74,6 +74,43 @@ test("Beim Schreiben auf dem Handy bleibt die Karte im Blick", async ({ page }) 
   expect(await place()).toBe(before);
 });
 
+test("Der Umschlag im Auftakt lässt sich öffnen und führt zur eigenen Karte", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  // Whatever is written in the demo, the envelope on top keeps its example.
+  await page.getByLabel("Für wen").fill("Aylin Beispiel");
+  await page.getByRole("button", { name: /^Umschlag öffnen/ }).click();
+  const stage = page.getByRole("dialog", { name: "Die Karte beim Empfänger" });
+  await expect(stage.locator(".invite")).toContainText("Clara");
+  await stage.locator(".envelope").click();
+  await expect(stage.locator(".greeting")).toBeFocused();
+  await stage.getByRole("link", { name: "Eigene Karte schreiben" }).click();
+  await expect(stage).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Schreib eine Karte zur Probe" })).toBeFocused();
+  await expect(page.getByLabel("Für wen")).toHaveValue("Aylin Beispiel");
+});
+
+test.describe("Störung", () => {
+  test.use({ allowed: [/^503 \/api\/state$/] });
+
+  test("Ist der Server gestört, zeigt die Startseite Besuchern keine Fehlermeldung", async ({ page }) => {
+    let down = true;
+    await page.route("**/api/state", (r) => (down ? r.fulfill({ status: 503, body: "" }) : r.continue()));
+    const answer = page.waitForResponse("**/api/state");
+    await page.goto("/");
+    await answer;
+    await expect(page.locator(".demo-card .greeting")).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    // On the way to the form the page asks again: without that answer nobody could sign in.
+    down = false;
+    const again = page.waitForResponse("**/api/state");
+    await page.getByRole("banner").getByRole("link", { name: "Anmelden" }).click();
+    expect((await again).status()).toBe(200);
+    await expect(page.getByLabel("Benutzername")).toBeVisible();
+  });
+});
+
 test("Der Ausschnitt zeigt den gewählten Anlass und führt in die Probekarte", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
@@ -92,11 +129,23 @@ test("Der Ausschnitt zeigt den gewählten Anlass und führt in die Probekarte", 
   await expect(page.locator(".demo-card .greeting")).toHaveAttribute("data-occasion", "chunjie");
 });
 
+test("Nach dem Wechsel des Anlasses bleibt von der alten Zeichnung nichts stehen", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const days = page.getByRole("region", { name: "Nicht nur zum Geburtstag" });
+  for (const [name, gone] of [["Valentinstag", "fir"], ["Muttertag", "redthread"]] as const) {
+    await days.getByRole("button", { name }).click();
+    await expect(days.locator(`.cut-art.${gone} pc-scene`)).toBeHidden();
+    // Its mask gives the drawing the shape of the seal, but only while it is visible itself.
+    await expect(days.locator(".cut-art.in")).toBeVisible();
+  }
+});
+
 test("Die Startseite passt auf jede Breite", async ({ page }) => {
   await page.goto("/");
   // The drawing about time zones is added to the part written in index.html.
   await expect(page.locator(".zones pc-scene svg")).toBeAttached();
-  for (const width of [320, 390, 820, 1024, 1440, 1920]) {
+  for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth), String(width)).toBeLessThanOrEqual(width);
     const [title, cut] = await page.evaluate(() =>
@@ -104,6 +153,19 @@ test("Die Startseite passt auf jede Breite", async ({ page }) => {
     // Beside each other or below each other, but never on top of each other.
     if (width >= 900) expect(title.left, String(width)).toBeLessThan(cut.left);
     else expect(title.bottom, String(width)).toBeLessThanOrEqual(cut.top);
+    const [seal, call] = await page.evaluate(() =>
+      [".mail-seal", ".mail-call"].map((q) => document.querySelector(".hero " + q)!.getBoundingClientRect().toJSON()));
+    // The envelope lies at an angle, so the boxes around the two may touch.
+    expect(seal.bottom, String(width)).toBeLessThan(call.top + 8);
+    // Nothing of the demo may be cut off by the part below.
+    const [end, next] = await page.evaluate(() =>
+      [document.querySelector(".demo-next")!.getBoundingClientRect().bottom, document.querySelector(".days")!.getBoundingClientRect().top]);
+    expect(end, String(width)).toBeLessThan(next);
+    if (width < 900) {
+      const gap = await page.evaluate(() =>
+        document.querySelector(".demo-words")!.getBoundingClientRect().top - document.querySelector(".demo-card")!.getBoundingClientRect().bottom);
+      expect(Math.round(gap), String(width)).toBe(32);
+    }
   }
 });
 

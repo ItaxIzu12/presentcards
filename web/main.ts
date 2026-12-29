@@ -125,6 +125,7 @@ export class App {
       if (location.hash.startsWith("#invite/")) this.invite = location.hash.slice(8);
       this.error.set("");
       this.hash.set(location.hash);
+      if (!this.state()) this.loadState();
       setTimeout(() => this.arrive());
     });
     // The parts written in index.html belong to the start page only.
@@ -136,6 +137,7 @@ export class App {
       if (site) document.querySelector("pc-root")!.after(below);
       else below.remove();
       document.documentElement.classList.toggle("pc-app", !site);
+      this.paintBar();
       document.title = site ? title : title.split(" · ")[0]!;
     });
     effect(() => {
@@ -173,9 +175,12 @@ export class App {
     this.dark = !this.dark;
     localStorage.setItem("pc-mode", this.dark ? "dark" : "light");
     document.documentElement.classList.toggle("pc-dark", this.dark);
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", this.dark ? "#17171b" : "#f5f5f3");
+    this.paintBar();
+  }
+  /** The browser's own bar continues the top of the page. The same colours are in theme.js. */
+  private paintBar() {
+    const [light, dark] = this.atDoor() ? ["#f2c9c3", "#4a1f2c"] : ["#f5f5f3", "#17171b"];
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", this.dark ? dark! : light!);
   }
   /** Offer to report only what the user cannot solve. */
   canReport = computed(() => !!this.state()?.user && this.error() === serverTrouble && this.feedback() === null);
@@ -554,7 +559,8 @@ export class App {
       if (op === "revoke") this.info.set("Der alte Link ist ungültig.");
       return true;
     } catch (e) {
-      this.error.set((e as Error).message);
+      // Visitors asked for nothing, and the start page works without the server.
+      if (op !== "state" || !this.atDoor()) this.error.set((e as Error).message);
       return false;
     }
   }

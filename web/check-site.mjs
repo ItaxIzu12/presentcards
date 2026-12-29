@@ -31,6 +31,7 @@ need(hero(page) === hero(landing), "index.html und landing.html beginnen mit ver
 
 const drawn = app.styles.filter(({ id }) => id === "drawn").length;
 for (const claim of [
+  `Platz für ${app.SENDERS} Namen`,
   `Bis zu ${app.SENDERS} Absender auf einer Karte, in einer von ${app.styles.length - drawn} Handschriften oder selbst gezeichnet`,
   `${app.designs.length} für Geburtstage und ${app.occasionDesigns.length} für andere Anlässe`,
   `Karten in ${app.birthdayLanguages.length} Sprachen. ${app.unchecked.length} davon`,

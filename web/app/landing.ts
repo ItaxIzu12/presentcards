@@ -21,9 +21,10 @@ const days = (
   [
     ["christmas", "fir"],
     ["silvester", "sparkler"],
-    ["wedding", "lantern"],
-    ["mothersday", "peony"],
     ["chunjie", "papercut"],
+    ["valentine", "redthread"],
+    ["mothersday", "peony"],
+    ["wedding", "lantern"],
   ] as const
 ).map(([id, theme]) => ({ id, theme, title: kindOf(id).title, motif: occasionDesign(theme).title }));
 
@@ -153,11 +154,13 @@ export class Landing {
 
   // The card as its recipient gets it, over the whole screen.
   private stage = viewChild.required<ElementRef<HTMLDialogElement>>("stage");
-  showing = signal(false);
+  showing = signal<Card | null>(null);
   opened = signal(false);
-  open() {
+  /** What lies in the envelope on the first screen, whatever the visitor wrote below. */
+  example = this.card();
+  open(card: Card) {
     this.opened.set(false);
-    this.showing.set(true);
+    this.showing.set(card);
     this.stage().nativeElement.showModal();
   }
   revealed() {

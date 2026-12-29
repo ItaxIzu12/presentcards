@@ -182,7 +182,7 @@
   text-wrap: balance;
   overflow-wrap: normal;
 }
-.hero .lead {
+.hero :is(.lead, .hero-note) {
   max-width: min(27em, 36vw);
 }
 .hero-actions {
@@ -214,7 +214,28 @@
   margin: 0;
   rotate: -5deg;
 }
+.hero .envelope:hover .mail {
+  translate: 0 -6px;
+}
+.hero .envelope:focus-visible {
+  outline: none;
+}
+.hero .envelope:focus-visible .mail {
+  outline: 3px solid var(--text);
+  outline-offset: 6px;
+}
+.hero .mail {
+  transition: translate 0.25s ease-out;
+}
+.hero .mail-call {
+  z-index: 5;
+  inset: auto 0 6%;
+  color: var(--text);
+  font: 500 clamp(13px, 1.25vw, 18px) / 1.3 DM, sans-serif;
+  text-align: center;
+}
 .cut-lid {
+  pointer-events: none;
   z-index: 1;
   visibility: hidden;
   filter: drop-shadow(0 6px 9px #30101859);
@@ -268,15 +289,16 @@
   align-items: start;
   overflow: visible;
 }
+/* At night the gold itself becomes the light on dark wood. */
 .dark .demo {
-  --bg: #4b3413;
-  --ink: #f8e6b8;
-  --muted: #e8d3a0;
-  --paper: #33230c;
-  --line: #f8e6b87a;
-  --primary: #f8e6b8;
-  --on: #33230c;
-  --tint: #5f441c;
+  --bg: #38200f;
+  --ink: #f9e7c1;
+  --muted: #f9e7c1;
+  --paper: #251408;
+  --line: #ebc86685;
+  --primary: #ebc866;
+  --on: #38200f;
+  --tint: #57351a;
 }
 .demo > :not(.demo-card) {
   grid-column: 1;
@@ -377,6 +399,10 @@ i.swatch {
 .demo-card .greeting {
   margin: 0;
 }
+.demo-hint {
+  margin-bottom: -8px;
+  font-size: 15px;
+}
 .demo-next {
   display: flex;
   flex-wrap: wrap;
@@ -408,6 +434,9 @@ i.swatch {
 }
 .days[data-theme="sparkler"] {
   --bg: #29262d;
+}
+.days[data-theme="redthread"] {
+  --bg: #5b2a1e;
 }
 .days[data-theme="lantern"] {
   --bg: #4a2a56;
@@ -462,8 +491,7 @@ i.swatch {
     animation: art-in 0.55s cubic-bezier(0.3, 0, 0.15, 1) both;
   }
   .days .out pc-scene {
-    animation: art-in 0.55s cubic-bezier(0.3, 0, 0.15, 1) reverse both;
-    --from: -100%;
+    animation: art-out 0.55s cubic-bezier(0.3, 0, 0.15, 1) both;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -471,18 +499,27 @@ i.swatch {
   .days button i {
     transition: none;
   }
-}
-.days .out {
-  visibility: hidden;
+  .days .out {
+    visibility: hidden;
+  }
 }
 @keyframes art-in {
   from {
+    transform: translateY(100%);
+  }
+}
+@keyframes art-out {
+  99% {
     visibility: visible;
-    transform: translateY(var(--from, 100%));
   }
   to {
-    visibility: visible;
+    visibility: hidden;
+    transform: translateY(-100%);
   }
+}
+/* Drawings may reach beyond their frame. Here that would show during the change. */
+.days pc-scene {
+  overflow: clip;
 }
 
 /* Below: plain paper for reading, and one more cut-out */
@@ -519,6 +556,15 @@ i.swatch {
   gap: clamp(24px, 4vw, 72px);
   align-items: center;
   padding-block: 64px;
+}
+.leaf.zones dl {
+  max-width: 34em;
+  margin-top: 32px;
+}
+.leaf.zones dl > div {
+  grid-template-columns: 7em minmax(0, 1fr);
+  padding: 12px 0;
+  border-color: #f3e6d34d;
 }
 .zones .cut {
   width: min(62vw, 102vh, 1000px);
@@ -688,8 +734,10 @@ i.swatch {
     max-width: 9em;
     font-size: clamp(38px, 11.6vw, 72px);
   }
-  .hero .lead {
+  .hero :is(.lead, .hero-note) {
     max-width: 27em;
+  }
+  .hero .lead {
     margin-top: 20px;
   }
   .hero-actions {
@@ -700,10 +748,19 @@ i.swatch {
     top: 0;
     right: auto;
     width: min(118vw, 700px);
-    margin: 20px auto -14vw;
+    margin: 4px auto -14vw;
+  }
+  .hero .envelope {
+    bottom: 24%;
   }
   .hero .mail {
-    width: min(50vw, 300px);
+    width: min(54vw, 320px);
+  }
+  .hero .mail-seal {
+    scale: 0.8;
+  }
+  .hero .mail-call {
+    bottom: 4%;
   }
   .demo {
     display: block;
@@ -713,6 +770,7 @@ i.swatch {
   }
   .demo-card {
     position: relative;
+    top: 0;
     max-width: 380px;
     margin-inline: auto;
   }
