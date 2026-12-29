@@ -31,7 +31,8 @@ Nur gleiche Herkunft, kein CORS. `GET /api/state` liefert das CSRF-Token, angeme
 | push-reschedule | endpoint | heutige übergebene oder fehlgeschlagene Erinnerungen neu planen |
 | push-test | endpoint | Testmitteilung an das eigene Gerät, nur Superuser |
 | push-receipt | r (signiertes Token) | Empfangsbestätigung des Service Workers, ohne Sitzung und CSRF |
-| occasions/save | person oder zone (nie beides), kind, label, day, month, year, region, theme, language, plural, formal, we, recipient, headline, message, closing, senders, signature (nur ältere Versionen), early und remind wie bei save (bei Feiertagen ohne Wirkung), optional id und occurrence | Anlass mit seiner Karte für eine eigene Person oder, mit zone und recipient, für einen Empfänger ohne Person anlegen oder ändern, höchstens 10 je Person und 50 je Konto ohne Person |
+| occasions/save | person oder zone (nie beides), kind, label, day, month, year, rule, every, since, region, theme, language, plural, formal, we, recipient, headline, message, closing, senders, signature (nur ältere Versionen), early und remind wie bei save (bei Feiertagen ohne Wirkung), optional id und occurrence | Anlass mit seiner Karte für eine eigene Person oder, mit zone und recipient, für einen Empfänger ohne Person anlegen oder ändern, höchstens 10 je Person und 50 je Konto ohne Person |
+| occasions/dates | person oder zone, kind, day, month, year, rule, every, since, region, early, remind, optional id | nächste Termine, Kartenfenster und Erinnerungen berechnen, ohne zu speichern. Fremde Personen und Anlässe ergeben 404 |
 | occasions/delete | id | eigenen Anlass löschen |
 | occasions/renew | id | neuen Kartenlink für einen eigenen Anlass, der alte wird ungültig |
 | traditions | kind, on | Feiertag im eigenen Konto ausblenden oder wieder zeigen |

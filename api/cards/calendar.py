@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, date, timedelta
 from zoneinfo import ZoneInfo
 from django.utils.crypto import salted_hmac
@@ -31,6 +32,42 @@ def sunday(y, month, number):
     return first + timedelta(days=6 - first.weekday() + 7 * (number - 1))
 
 
+def nth_weekday(y, month, number, weekday):
+    """The first to fourth of a weekday in a month, or the "last" one. Monday is 0."""
+    if number == "last":
+        end = date(y + month // 12, month % 12 + 1, 1) - timedelta(days=1)
+        return end - timedelta(days=(end.weekday() - weekday) % 7)
+    first = date(y, month, 1)
+    return first + timedelta(days=(weekday - first.weekday()) % 7 + 7 * (int(number) - 1))
+
+
+# How an occasion someone made up can get its date, apart from a day and month:
+# "3-sat" and "last-fri" within its month, "easter-2" and "easter+0" counted
+# from Easter Sunday of the western churches. There is no fifth weekday, as
+# most months have none.
+WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+RULE = re.compile(r"(?P<number>[1-4]|last)-(?P<weekday>" + "|".join(WEEKDAYS) + r")|easter(?P<offset>[+-]\d{1,2})")
+# Rose Monday to Corpus Christi. All of these are in the year of their Easter.
+EASTER_SPAN = range(-48, 61)
+# Longest pause between two dates of an occasion.
+MOST_YEARS = 25
+
+
+def valid_rule(rule):
+    found = RULE.fullmatch(rule)
+    if not found or (found["offset"] and (int(found["offset"]) not in EASTER_SPAN
+                                          or rule != f"easter{int(found['offset']):+}")):
+        return False
+    return True
+
+
+def by_rule(rule, month, y):
+    found = RULE.fullmatch(rule)
+    if found["offset"]:
+        return easter(y) + timedelta(days=int(found["offset"]))
+    return nth_weekday(y, month, found["number"], WEEKDAYS.index(found["weekday"]))
+
+
 def fathers_day(p, y):
     """Ascension Day in Germany, a Sunday in June in Austria and Switzerland."""
     if p.region == "at":
@@ -62,13 +99,18 @@ def day_in(p, y):
         return date(y, month, day)
     if kind in TABLES:
         return date(y, *TABLES[kind][y])
-    rule = MOVABLE.get(kind)
-    return rule(p, y) if rule else birthday(p, y)
+    if kind in MOVABLE:
+        return MOVABLE[kind](p, y)
+    rule = getattr(p, "rule", "")
+    return by_rule(rule, p.month, y) if rule else birthday(p, y)
 
 
 def happens(p, y):
-    """False for the other years of an event that happens once, and for years without a verified date."""
+    """False for years an occasion leaves out, and for years without a verified date."""
     kind = getattr(p, "kind", None)
+    every = getattr(p, "every", 1)
+    if every > 1 and (y < p.since or (y - p.since) % every):
+        return False
     return getattr(p, "year", None) in (None, y) and (kind not in TABLES or y in TABLES[kind])
 
 
@@ -112,7 +154,10 @@ def occurrence(p, now):
         start, end = card_window(p, p.year)
         return (p.year, start, end) if now < end else None
     year = now.astimezone(ZoneInfo(p.zone)).year
-    for y in range(year - 1, year + 2):
+    every = getattr(p, "every", 1)
+    # One that comes every few years: from its first year, or one round ahead.
+    last = max(year, p.since) + every if every > 1 else year + 1
+    for y in range(year - 1, last + 1):
         if not happens(p, y):
             continue
         start, end = card_window(p, y)

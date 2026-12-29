@@ -72,24 +72,79 @@
     @if (askedAt() === "kind") {
       <ng-container *ngTemplateOutlet="textQuestion" />
     }
-    @if (k.dates === "either") {
+    @if (k.dates === "either" || k.dates === "yearly") {
       <label
-        >Wie oft<select name="repeat" [ngModel]="d.year !== null" (ngModelChange)="repeat($event)">
-          <option [ngValue]="false">Jedes Jahr</option>
-          <option [ngValue]="true">Einmal</option>
+        >Wie oft<select name="repeat" [ngModel]="often()" (ngModelChange)="repeat($event)">
+          <option value="yearly">Jedes Jahr</option>
+          <option value="rarely">Alle paar Jahre</option>
+          @if (k.dates === "either") {
+            <option value="once">Einmal</option>
+          }
+        </select></label
+      >
+      @if (d.every > 1) {
+        <div class="field-pair">
+          <label
+            >Abstand<select name="every" [(ngModel)]="d.every">
+              @for (n of pauses(); track n) {
+                <option [ngValue]="n">Alle {{ n }} Jahre</option>
+              }
+            </select></label
+          >
+          <label
+            >Das nächste Mal<select name="since" [(ngModel)]="d.since">
+              @for (year of firstYears(); track year) {
+                <option [ngValue]="year">{{ year }}</option>
+              }
+            </select></label
+          >
+        </div>
+      }
+    }
+    @if (k.dates === "either" && d.year === null) {
+      <label
+        >Welcher Tag<select name="pattern" [ngModel]="pattern()" (ngModelChange)="pickPattern($event)">
+          <option value="day">Immer dasselbe Datum</option>
+          <option value="weekday">Ein Wochentag im Monat</option>
+          <option value="easter">Hängt von Ostern ab</option>
         </select></label
       >
     }
-    @if (chosenDate()) {
-      <div class="occasion-date" [class.with-year]="d.year !== null">
-        <label
-          >Tag<select name="day" [(ngModel)]="d.day">
-            <option [ngValue]="0" disabled>–</option>
-            @for (day of days(); track day) {
-              <option [ngValue]="day">{{ day }}</option>
-            }
-          </select></label
-        >
+    @if (pattern() === "easter") {
+      <label
+        >Tag<select name="easter" [(ngModel)]="d.rule">
+          @for (x of easterDays(); track x.rule) {
+            <option [value]="x.rule">{{ x.name }}</option>
+          }
+        </select></label
+      >
+    } @else if (chosenDate()) {
+      <div class="occasion-date" [class.with-year]="d.year !== null" [class.with-rule]="d.rule">
+        @if (d.rule) {
+          <label
+            >Welcher<select name="number" [ngModel]="d.rule.split('-')[0]" (ngModelChange)="pickPart(0, $event)">
+              @for (n of numbers; track n.id) {
+                <option [value]="n.id">{{ n.name }}</option>
+              }
+            </select></label
+          >
+          <label
+            >Wochentag<select name="weekday" [ngModel]="d.rule.split('-')[1]" (ngModelChange)="pickPart(1, $event)">
+              @for (w of weekdaysOf; track w.id) {
+                <option [value]="w.id">{{ w.name }}</option>
+              }
+            </select></label
+          >
+        } @else {
+          <label
+            >Tag<select name="day" [(ngModel)]="d.day">
+              <option [ngValue]="0" disabled>–</option>
+              @for (day of days(); track day) {
+                <option [ngValue]="day">{{ day }}</option>
+              }
+            </select></label
+          >
+        }
         <label
           >Monat<select name="month" [(ngModel)]="d.month" (ngModelChange)="fitDay()">
             <option [ngValue]="0" disabled>Wählen</option>
@@ -118,19 +173,15 @@
         </select></label
       >
     }
-    @if (!chosenDate()) {
-      <p class="holiday-date">
-        <i class="calendar"></i><span><b>{{ holiday() || "Sealday kennt das Datum" }}</b>
-        @if (k.dates === "lunar") {
-          Das Datum wechselt jedes Jahr, nach dem chinesischen Kalender.
-        } @else if (k.dates === "movable") {
-          Das Datum wechselt jedes Jahr. Sealday rechnet es aus.
-        } @else {
-          Jedes Jahr am selben Tag, du musst nichts eintragen.
-        }</span>
-      </p>
-    }
-    <p class="field-hint">{{ openingText(d.kind) }}</p>
+    <p class="field-hint">
+      @if (k.dates === "lunar") {
+        Das Datum wechselt jedes Jahr, nach dem chinesischen Kalender.
+      } @else if (k.dates === "movable") {
+        Das Datum wechselt jedes Jahr. Sealday rechnet es aus.
+      }
+      {{ openingText(d.kind) }}
+    </p>
+    <pc-occasion-dates [query]="timing()" />
     <fieldset class="occasion-recipient form-part">
       <legend>Für wen?</legend>
       @if (people().length) {

@@ -39,13 +39,13 @@ class OwnRecipientTests(Base):
     def test_the_card_remembers_whom_it_addresses(self):
         t = berlin(2026, 12, 25, 9)
         for name in ("plural", "formal", "we"):
-            o = self.own(t, kind="christmas", **{name: True})
+            o = self.own(t, kind="christmas", recipient="Familie " + name, **{name: True})
             shown = self.open(t, o["link"]).json()
             self.assertEqual([n for n in ("plural", "formal", "we") if o[n] and shown[n]], [name])
             # Older versions of the app do not send it; what is saved stays.
-            same = self.own(t, id=o["id"], kind="christmas", message="Hallo")
+            same = self.own(t, id=o["id"], kind="christmas", recipient="Familie " + name, message="Hallo")
             self.assertEqual((same[name], same["link"]), (True, o["link"]))
-            self.assertFalse(self.own(t, id=o["id"], kind="christmas", **{name: False})[name])
+            self.assertFalse(self.own(t, id=o["id"], kind="christmas", recipient="Familie " + name, **{name: False})[name])
             for wrong in (1, "true", None):
                 self.assertEqual(self.save(t, kind="christmas", zone="UTC", recipient="Team", **{name: wrong}).status_code, 400)
 
@@ -152,7 +152,7 @@ class OwnRecipientTests(Base):
         t = berlin(2026, 12, 1)
         with patch.object(occasions, "OWN_LIMIT", 2):
             first = self.own(t)
-            self.own(t)
+            self.own(t, recipient="Oma")
             refused = self.save(t, kind="christmas", zone="UTC", recipient="Team")
             self.assertEqual((refused.status_code, "2 Anlässe" in refused.json()["error"]), (409, True))
             self.own(t, id=first["id"], recipient="Team")

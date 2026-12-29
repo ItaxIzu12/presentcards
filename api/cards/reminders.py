@@ -489,7 +489,15 @@ def begin(d, items, t):
 
 
 def day_key(p):
-    """The date of a birthday or an occasion as moved() wants it: "0315"."""
+    """The date of a birthday or an occasion as moved() wants it: "0315".
+
+    One that moves every year is known by its rule: "3sat07", "easter+1" as "e+1".
+    """
+    if rule := getattr(p, "rule", ""):
+        if rule.startswith("easter"):
+            return "e" + rule[6:]
+        number, weekday = rule.split("-")
+        return f"{number[0]}{weekday}{p.month:02}"
     return f"{p.month:02}{p.day:02}"
 
 

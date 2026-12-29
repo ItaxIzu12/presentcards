@@ -61,12 +61,13 @@ def planned(d, p, t):
         return []
 
 
-def around(t, since=None, days_ahead=0, place=""):
+def around(t, since=None, days_ahead=0, place="", repeats=False):
     """Filter for dates that can matter now, or up to that many days ahead."""
     # Local or recipient time can trigger a push. Across UTC-12 to UTC+14
     # only yesterday, today and tomorrow can match, including the grace minute
     # and the first hour after New Year's Eve.
-    days = Q()
+    # A rule has no fixed day to look for. plan() works these out.
+    days = ~Q(**{place + "rule": ""}) if repeats else Q()
     first = (since or t).astimezone(timezone.utc).date() - timedelta(days=1)
     last = t.astimezone(timezone.utc).date() + timedelta(days=1 + days_ahead)
     for offset in range((last - first).days + 1):
@@ -83,7 +84,7 @@ def nearby(t, since=None):
 
 
 def nearby_occasions(t, since=None):
-    return Occasion.objects.filter(around(t, since)).exclude(kind__in=holidays.KINDS).select_related(
+    return Occasion.objects.filter(around(t, since, repeats=True)).exclude(kind__in=holidays.KINDS).select_related(
         "person", "choice")
 
 
@@ -105,7 +106,7 @@ def early_candidates(t):
 
 def lead_candidates(t):
     """The same for reminders ahead of a personal occasion."""
-    rows = OccasionLead.objects.filter(around(t, days_ahead=max(DAYS), place="occasion__"))
+    rows = OccasionLead.objects.filter(around(t, days_ahead=max(DAYS), place="occasion__", repeats=True))
     return pending(t, rows.select_related("occasion__person", "occasion__choice"), OccasionLead)
 
 

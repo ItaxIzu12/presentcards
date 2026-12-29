@@ -1,0 +1,42 @@
+@if (query) {
+  <div class="occasion-when" [attr.aria-busy]="!found() && !error()">
+    @if (error()) {
+      <p>Das Datum ließ sich nicht berechnen. {{ error() }}</p>
+      <button type="button" class="secondary" (click)="load()">Erneut versuchen</button>
+    } @else if (found(); as f) {
+      @if (f.dates[0]; as next) {
+        <dl>
+          <div>
+            <dt>Tag</dt>
+            <dd>
+              <b>{{ full(next.on) }}</b>
+              @if (f.dates.length > 1) {
+                <small>Danach {{ later(f) }}</small>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Karte offen</dt>
+            <dd>{{ open(next) }}<small>Ortszeit des Empfängers</small></dd>
+          </div>
+          <div>
+            <dt>Erinnerung</dt>
+            <dd>
+              @if (f.reminders.length) {
+                {{ reminders(f) }}<small>Nach der Uhr auf diesem Gerät</small>
+              } @else if (f.devices) {
+                Keine geplant
+              } @else {
+                Keine, auf keinem Gerät eingeschaltet
+              }
+            </dd>
+          </div>
+        </dl>
+      } @else {
+        <p>Dieser Tag ist schon vorbei. Wähle ein späteres Datum.</p>
+      }
+    } @else {
+      <p>Datum wird berechnet</p>
+    }
+  </div>
+}

@@ -34,6 +34,8 @@ export type Occasion = Required<Omit<Card, "name" | "animal">> & Pick<Card, "ani
   month: number;
   year: number; // of the current or next card
   once: boolean; // happens in that year only
+  rule?: string; // "3-sat" or "easter+1" in place of a fixed day, see RULE in calendar.py
+  every?: number; // years from one to the next
   past: boolean; // happened once and its card has closed
   early: number; // days before it for an extra reminder, 0 for none; never for a holiday
   remind: Remind; // on the day itself, likewise
