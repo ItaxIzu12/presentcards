@@ -62,7 +62,9 @@ export class Editor implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit() {
     this.gathered = this.app.cameBack;
     this.app.cameBack = false;
-    this.writing = !!this.p.id && !this.gathered;
+    // A new person already has a text if the card comes from the demo.
+    const brought = !this.p.id && !!this.p.message;
+    this.writing = (!!this.p.id || brought) && !this.gathered;
     this.voice = this.spoken();
     // What was saved differently from the suggestion was somebody's decision.
     if (this.p.id)
@@ -70,7 +72,7 @@ export class Editor implements OnInit, AfterViewInit, OnDestroy {
         address: !!this.p.formal || !!this.p.plural !== namesSeveral(this.p.name),
         sender: !!this.p.we !== severalSign(this.p.senders ?? []),
       };
-    this.opened = JSON.stringify(this.p);
+    this.opened = brought ? "" : JSON.stringify(this.p);
     this.app.unsaved = () => JSON.stringify(this.p) !== this.opened;
   }
   ngOnDestroy() {

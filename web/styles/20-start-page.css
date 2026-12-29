@@ -1,0 +1,507 @@
+/* The start page for visitors: the first screen and the demo come from
+   landing.html, everything below from index.html. Two .page blocks follow each
+   other, so the upper one gives up its full height here. */
+.pc-app .below,
+.pc-app .before {
+  display: none;
+}
+html:not(.pc-app) .page:has(> main > pc-landing),
+.page.before {
+  min-height: 0;
+  padding-bottom: 0;
+}
+.page.below {
+  min-height: 0;
+  padding-top: 0;
+}
+.below > *,
+.page.before > main {
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+.page.before > header,
+.page:has(> main > pc-landing) > header {
+  max-width: 1200px;
+}
+/* Elsewhere a section is a white box. Here it is a part of the page. */
+:is(.hero, .demo, .flow, .facts, .faq, .last) {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+
+/* Links that look like the buttons next to them. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--primary);
+  color: var(--on);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: box-shadow 0.15s;
+}
+.action:hover {
+  box-shadow: inset 0 0 0 100px #0000000c;
+}
+.action.light {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.tools .action {
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+/* First screen: the promise, and beside it a card with the reminder for it. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  align-items: center;
+  gap: 48px 96px;
+  min-height: min(calc(100dvh - 168px), 720px);
+}
+.hero h1 {
+  max-width: 13ch;
+  font-size: clamp(38px, 5.4vw, 68px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.hero .lead {
+  max-width: 44ch;
+  margin-top: 24px;
+  font-size: 18px;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+.hero-note {
+  margin-top: 20px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.hero-card {
+  position: relative;
+  min-height: 560px;
+}
+.hero-card .greeting {
+  margin: 0;
+  max-width: none;
+}
+.hero-card .notice-preview {
+  position: absolute;
+  left: -72px;
+  bottom: 40px;
+  width: 320px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+}
+
+/* Trying it out */
+.demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  gap: 32px 80px;
+  align-items: start;
+  margin-top: 120px;
+}
+.part-head {
+  grid-column: 1 / -1;
+}
+:is(.demo, .flow, .facts, .faq, .last) h2[tabindex] {
+  max-width: 20ch;
+  font-size: clamp(28px, 3.4vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  outline: none;
+}
+:is(.demo, .flow, .facts, .faq, .last) {
+  scroll-margin-top: 24px;
+}
+:is(.part-head, .facts-head) p {
+  max-width: 48ch;
+  margin-top: 12px;
+  text-wrap: pretty;
+}
+.demo-form {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.demo-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.demo-form legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.demo-form label:not(.pick) {
+  margin: 0;
+}
+.demo-form .text-link {
+  justify-self: start;
+  margin-top: -20px;
+  font-size: 14px;
+}
+.demo-form .field-hint {
+  margin-top: -16px;
+}
+.demo-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pick {
+  position: relative;
+  display: block;
+  margin: 0;
+  cursor: pointer;
+}
+.pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pick span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+.pick input:checked + span {
+  border-color: var(--primary);
+  background: var(--tint);
+  color: var(--primary);
+}
+.pick input:focus-visible + span {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+i.swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, var(--card) 50%, var(--gold) 50%);
+  box-shadow: 0 0 0 1px var(--line);
+  mask: none;
+}
+.demo-card {
+  position: sticky;
+  top: 24px;
+}
+.demo-card .greeting {
+  margin: 0 0 16px;
+}
+.demo-card > button {
+  width: 100%;
+  min-height: 48px;
+}
+
+/* The demo card over the whole screen, as its recipient gets it. */
+.stage {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+}
+.stage .guest {
+  padding: 24px 16px 48px;
+}
+.stage .guest > .close {
+  position: relative;
+  z-index: 40;
+  margin-left: auto;
+}
+.stage .invite,
+.stage .greeting,
+.stage-after {
+  max-width: 600px;
+  margin-inline: auto;
+}
+.stage .greeting {
+  max-width: 530px;
+}
+.stage-after {
+  margin-top: 24px;
+  text-align: center;
+}
+.stage-after > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.stage-after .action,
+.stage-after button {
+  min-height: 48px;
+}
+
+/* Below: how it works, in three steps */
+.flow {
+  padding-top: 144px;
+}
+.flow ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px 40px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.flow-view {
+  display: grid;
+  align-content: center;
+  height: 208px;
+  margin-bottom: 24px;
+}
+.flow h3 {
+  margin-bottom: 8px;
+}
+.flow li > p {
+  max-width: 42ch;
+}
+.flow-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+.flow-row:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.flow-row b {
+  min-width: 2ch;
+  color: var(--ink);
+  font-size: 28px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.flow-row strong {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.flow-view .next-mail .mail {
+  width: 232px;
+}
+
+/* Lists of facts: what they are about on the left, the facts on the right */
+.facts,
+.faq {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 32px 80px;
+  padding-top: 128px;
+}
+.facts dl {
+  margin: 0;
+}
+.facts dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 4px 32px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.facts dl > div:first-child {
+  padding-top: 8px;
+}
+.facts dt {
+  font-weight: 600;
+}
+.facts dd {
+  margin: 0;
+  color: var(--muted);
+}
+.faq details {
+  border-bottom: 1px solid var(--line);
+}
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding: 12px 0;
+  color: var(--ink);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.faq details[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.faq details p {
+  max-width: 62ch;
+  padding: 0 32px 20px 0;
+}
+.faq a,
+.join-hint a {
+  color: inherit;
+}
+.last {
+  padding: 128px 0 112px;
+}
+.below footer {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  padding: 16px 0 8px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.below footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+}
+.join-hint {
+  margin-top: 16px;
+}
+
+@media (max-width: 1099px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+    gap: 40px 72px;
+  }
+  .hero-card .notice-preview {
+    left: -56px;
+    width: 300px;
+  }
+  .demo {
+    gap: 32px 40px;
+  }
+}
+@media (max-width: 899px) {
+  .hero,
+  .demo,
+  .facts,
+  .faq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero {
+    min-height: 0;
+    gap: 40px;
+  }
+  .hero-card {
+    width: 100%;
+    max-width: 400px;
+    margin-inline: auto;
+  }
+  .hero-card .notice-preview {
+    left: 12px;
+    right: 12px;
+    bottom: -20px;
+    width: auto;
+  }
+  .demo {
+    margin-top: 104px;
+  }
+  .demo-card {
+    position: static;
+    width: 100%;
+    max-width: 480px;
+    margin-inline: auto;
+  }
+  .flow {
+    padding-top: 104px;
+  }
+  .flow ol {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 440px;
+  }
+  .flow-view {
+    height: auto;
+    min-height: 120px;
+  }
+  .facts,
+  .faq {
+    gap: 24px;
+    padding-top: 96px;
+  }
+  .last {
+    padding: 96px 0 80px;
+  }
+}
+@media (max-width: 760px) {
+  .hero .lead {
+    margin-top: 16px;
+    font-size: 17px;
+  }
+  .hero-actions {
+    margin-top: 24px;
+  }
+}
+@media (max-width: 479px) {
+  .hero-actions .action {
+    flex: 1 1 auto;
+  }
+  .facts dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

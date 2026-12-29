@@ -3,6 +3,15 @@
 if (location.hash.startsWith("#c/"))
   location.replace("/card.html" + location.hash);
 
+// The start page is for visitors. Where someone has signed in before, or the
+// address leads somewhere else, only the app is shown. The same rule is in
+// main.ts, which takes over once it runs.
+try {
+  const parts = ["#start", "#demo", "#ablauf", "#anlaesse", "#funktionen", "#fragen", "#konto"];
+  if (location.hash ? !parts.includes(location.hash) : localStorage.getItem("known") || localStorage.getItem("push"))
+    document.documentElement.classList.add("pc-app");
+} catch {}
+
 // Loaded before the stylesheet and app.js: sets the saved light/dark mode
 // on <html> before the first paint, so the page does not flash white
 // while the app starts. External file because the CSP allows no inline script.

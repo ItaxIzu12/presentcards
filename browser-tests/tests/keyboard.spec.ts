@@ -22,7 +22,7 @@ async function tabTo(page: Page, target: Locator) {
 
 test("Anmelden und Person anlegen ohne Maus", async ({ page }) => {
   const account = seed();
-  await page.goto("/");
+  await page.goto("/#anmelden");
   await expect(page.getByLabel("Benutzername")).toBeVisible();
   await tabTo(page, page.getByLabel("Benutzername"));
   await page.keyboard.type(account.username);

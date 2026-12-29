@@ -4,7 +4,7 @@ import { expect, seed, signIn, test } from "./sealday";
 test("Anmelden und abmelden", async ({ page, allowed }) => {
   allowed.push(/^401 \/api\/login$/);
   const account = seed({ people: [{ name: "Mira Beispiel", inDays: 3 }] });
-  await page.goto("/");
+  await page.goto("/#anmelden");
   await page.getByLabel("Benutzername").fill(account.username);
   await page.getByLabel("Passwort").fill("falsches-passwort");
   await page.getByRole("button", { name: "Anmelden" }).click();
@@ -70,6 +70,8 @@ test("Daten herunterladen und Konto löschen", async ({ page, allowed }) => {
   await dialog.getByLabel(/Benutzernamen/).fill(account.username);
   await erase.click();
   await expect(page.getByRole("status")).toContainText("Konto gelöscht");
+  // Nothing on this device points to the account any more: the start page is back.
+  await page.getByRole("banner").getByRole("link", { name: "Anmelden" }).click();
   await page.getByLabel("Benutzername").fill(account.username);
   await page.getByLabel("Passwort").fill(account.password);
   await page.getByRole("button", { name: "Anmelden" }).click();

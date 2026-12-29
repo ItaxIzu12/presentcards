@@ -78,6 +78,8 @@ Umgesetzt am 23.12.2026 auf Wunsch des Betreibers. Regeln, Aufbau und Rückweg: 
 
 **Sprachen:** Am 28.12.2026 kamen Kartensprachen, Schriften, Namen und Zeitzonen für die ganze Welt dazu (Migration 0030, nur eine breitere Spalte). Offen vor einer Veröffentlichung: Prüfung aller Texte außer Deutsch und Englisch durch Muttersprachler ([ANLAESSE.md](ANLAESSE.md), Abschnitt „Sprachen“). Die Oberfläche der App bleibt vorerst deutsch.
 
+**Startseite:** Umgesetzt am 29.12.2026: Vorstellung für Besucher, Karte zum Ausprobieren mit dem echten Umschlag, Fragen und Antworten, Einladungslink zum Einfügen. Die Probekarte wandert nach dem Anlegen des Kontos ins Formular. Suchmaschinen bleiben ausgesperrt: Beide Webserver senden weiter `X-Robots-Tag: noindex, nofollow`. Vor dem Aufheben in `web/Caddyfile` nötig: Impressum und Datenschutz (Stufe 5), eine feste Adresse, dann auch `canonical`, `og:url` und ein Vorschaubild. Ohne feste Adresse lassen sich diese Angaben nicht richtig setzen.
+
 **Karte beim Empfänger:** Umgesetzt am 27.12.2026: Schriften und Papier laden, bevor der Umschlag aufgeht, ein Hinweis steht schon vor dem Start der Seite, nach einem Abbruch der Verbindung gibt es einen neuen Versuch. Dazu der Rückblick auf geteilte Karten. Ein Öffnungsstatus für Absender bleibt bewusst draußen ([PERSOENLICHER-KONTEXT.md](PERSOENLICHER-KONTEXT.md)).
 
 **Gratulationslogik:** Umgesetzt am 27.12.2026: „ihr“ und „wir“ auch bei Geburtstagen, Vorlagen nach Beziehung und Stil, Namen im Zweifel als eine Person ([ANLAESSE.md](ANLAESSE.md)).

@@ -137,6 +137,8 @@ small {
 /* Section components add no box of their own, so the layout and the
    sibling selectors behave as if their content sat directly in place. */
 pc-sign-in,
+pc-landing,
+pc-opening,
 pc-editor,
 pc-reminders,
 pc-account,
@@ -171,7 +173,8 @@ pc-toast {
   color: var(--ink);
   padding: 0 32px 48px;
 }
-.dark {
+.dark,
+.pc-dark :is(.before, .below) {
   color-scheme: dark;
   --bg: #17171b;
   --ink: #f4f2f5;

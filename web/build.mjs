@@ -1,6 +1,7 @@
 import "./check-texts.mjs";
 import "./check-notices.mjs";
 import "./check-files.mjs";
+import "./check-site.mjs";
 import { build } from "esbuild";
 import { transformFileAsync } from "@babel/core";
 import linker from "@angular/compiler-cli/linker/babel";
@@ -33,7 +34,7 @@ const { metafile } = await build({
 });
 // Recipients must not load anything of the account side. A new module for the
 // card page is added here on purpose or not at all.
-const cardModules = ["card", "app/public-card", "app/greeting", "app/birthday-words", "app/ink", "app/scene", "app/effects", "app/artwork/kit", "app/artwork/birthdays", "app/artwork/festive", "app/artwork/life", "app/artwork/world", "app/designs", "app/dates", "app/occasion-cards", "app/languages", "app/world-words", "app/page-words"];
+const cardModules = ["card", "app/public-card", "app/opening", "app/greeting", "app/birthday-words", "app/ink", "app/scene", "app/effects", "app/artwork/kit", "app/artwork/birthdays", "app/artwork/festive", "app/artwork/life", "app/artwork/world", "app/designs", "app/dates", "app/occasion-cards", "app/languages", "app/world-words", "app/page-words"];
 const extra = Object.keys(metafile.outputs["dist/card.js"].inputs).filter(
   (path) =>
     path.startsWith("out/")

@@ -1,7 +1,7 @@
 // Sealday's root component: account state, API calls, navigation, messages
 // and the card preview. Each screen is its own component in app/ and reaches
 // this shared state through the APP token.
-import { Component, effect, forwardRef, signal } from "@angular/core";
+import { Component, computed, effect, forwardRef, signal } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { Admin } from "./admin";
 import { Account } from "./app/account";
@@ -12,8 +12,9 @@ import { currentZone, inline, isActive, monthNames, whenLabel, zoneCity, type Da
 import { designs, suggestion } from "./app/designs";
 import { Editor } from "./app/editor";
 import { Greeting } from "./app/greeting";
+import { Landing } from "./app/landing";
 import { OccasionArea } from "./app/occasion-area";
-import { OccasionEditor, type OccasionDraft } from "./app/occasion-editor";
+import { newOccasion, OccasionEditor, type OccasionDraft } from "./app/occasion-editor";
 import { Overview } from "./app/overview";
 import { PeopleImport } from "./app/people-import";
 import { ReminderSettings, Reminders } from "./app/reminders";
@@ -22,12 +23,17 @@ import { settled } from "./app/relations";
 import { copySenders, finished } from "./app/signers";
 import { Toast } from "./app/toast";
 import { Traditions } from "./app/traditions";
-import type { Person, State } from "./app/types";
+import type { Card, Person, State } from "./app/types";
 import { workerVersion } from "./app/worker-version";
+
+/** Parts of the start page, by the ids of their headings' sections. The same list is in theme.js. */
+const parts = ["#start", "#demo", "#ablauf", "#anlaesse", "#funktionen", "#fragen", "#konto"];
+/** Every place a visitor without an account can go to without loading the page again. */
+const door = new RegExp("^$|^(" + parts.join("|") + "|#anmelden|#einladung|#invite/.*)$");
 
 @Component({
   selector: "pc-root",
-  imports: [Account, Admin, CardOptions, Editor, Greeting, OccasionArea, OccasionEditor, Overview, PeopleImport, Reminders, SignIn, Toast, Traditions],
+  imports: [Account, Admin, CardOptions, Editor, Greeting, Landing, OccasionArea, OccasionEditor, Overview, PeopleImport, Reminders, SignIn, Toast, Traditions],
   templateUrl: "app.html",
   providers: [{ provide: APP, useExisting: forwardRef(() => App) }],
 })
@@ -46,7 +52,56 @@ export class App {
   designs = designs;
   reminders = new ReminderSettings();
   // A single-use sign-up link: /#invite/<token>
-  invite = location.hash.startsWith("#invite/") ? location.hash.slice(8) : "";
+  private inviteCode = signal(location.hash.startsWith("#invite/") ? location.hash.slice(8) : "");
+  get invite() {
+    return this.inviteCode();
+  }
+  set invite(code: string) {
+    this.inviteCode.set(code);
+  }
+
+  // Visitors without an account. The parts of the start page and the forms are
+  // reached by hash, so its links are plain ones and the back button works.
+  private hash = signal(location.hash);
+  /** Someone has signed in on this device before: straight to the form. The same rule is in theme.js. */
+  private known = signal(!!(localStorage.getItem("known") || localStorage.getItem("push")));
+  visit = computed(() => {
+    const hash = this.hash();
+    if (hash.startsWith("#invite/") || hash === "#einladung") return "join";
+    return parts.includes(hash) || (!hash && !this.known()) ? "site" : "login";
+  });
+  /** The start page does not wait for the server. */
+  atDoor = computed(() => !this.state()?.user && this.visit() === "site");
+  /** The card from the demo, only kept until the page is left. */
+  tried: Card | null = null;
+  go(hash: string) {
+    history.replaceState(null, "", "/" + hash);
+    this.hash.set(hash);
+  }
+  private arrive() {
+    const target = this.hash() && document.getElementById(this.hash().slice(1));
+    if (target) {
+      target.scrollIntoView();
+      target.querySelector<HTMLElement>("h2[tabindex]")?.focus({ preventScroll: true });
+    } else {
+      window.scrollTo(0, 0);
+      this.focusContent();
+    }
+  }
+  /** A new account starts with the card from the demo, if there is one. */
+  welcome() {
+    const card = this.tried;
+    this.tried = null;
+    if (!card) return false;
+    const { name, theme, language = "de", headline = "", message, senders = [] } = card;
+    const text = { theme, language, headline, message, closing: "", senders };
+    if (card.kind) this.occasionDraft.set({ ...newOccasion(card.kind, null, this.zone), recipient: name, ...text });
+    else {
+      this.create();
+      this.edit = { ...this.edit!, name, ...text, rotation: "fixed" };
+    }
+    return true;
+  }
 
   constructor() {
     effect(() => {
@@ -61,7 +116,31 @@ export class App {
     addEventListener("beforeunload", (e) => {
       if (this.unsaved()) e.preventDefault();
     });
-    addEventListener("hashchange", () => location.reload());
+    addEventListener("hashchange", () => {
+      if (this.state()?.user || !door.test(location.hash)) return location.reload();
+      if (location.hash.startsWith("#invite/")) this.invite = location.hash.slice(8);
+      this.error.set("");
+      this.hash.set(location.hash);
+      setTimeout(() => this.arrive());
+    });
+    // The parts written in index.html belong to the start page only.
+    // Signed in they leave the document, not only the screen.
+    const title = document.title;
+    const below = document.querySelector(".page.below")!;
+    effect(() => {
+      const site = this.atDoor();
+      if (site) document.querySelector("pc-root")!.after(below);
+      else below.remove();
+      document.documentElement.classList.toggle("pc-app", !site);
+      document.title = site ? title : title.split(" · ")[0]!;
+    });
+    effect(() => {
+      if (!this.state()?.user) return;
+      localStorage.setItem("known", "1");
+      this.known.set(true);
+      if (door.test(location.hash) && !location.hash.startsWith("#invite/")) this.go("");
+    });
+    if (parts.includes(location.hash)) setTimeout(() => this.arrive());
     addEventListener("pageshow", (e) => {
       if (e.persisted) location.reload();
     });
@@ -275,6 +354,7 @@ export class App {
     this.edit = { rotation: "fixed", ...p, senders: copySenders(p.senders) };
   }
   async saveGreeting(p: Person) {
+    const first = !p.id && !this.state()?.people.length;
     const saved = await this.request("save", {
       ...p,
       ...settled(p),
@@ -284,7 +364,18 @@ export class App {
       senders: finished(p.senders),
       signature: undefined, // follows from the senders
     });
-    if (saved && !p.id) this.info.set(p.name.trim() + " ist eingetragen.");
+    if (saved && !p.id) {
+      if (first) this.infoTitle.set("Deine erste Karte");
+      this.info.set(p.name.trim() + " ist eingetragen." + (first ? " " + this.firstCard() : ""));
+    }
+  }
+  /** What happens next, once: later everyone knows. */
+  private firstCard() {
+    const [p] = this.state()!.people;
+    if (!p) return "";
+    return this.active(p)
+      ? "Die Karte lässt sich heute schon teilen."
+      : `Am ${p.day}. ${monthNames[p.month - 1]} liegt hier die Karte zum Teilen bereit.`;
   }
   remove(p: Person) {
     if (confirm(p.name + (p.occasions?.length ? " mit Karte und allen Anlässen löschen?" : " mit Karte löschen?") + " Das lässt sich nicht rückgängig machen."))
@@ -451,7 +542,8 @@ export class App {
   }
   /** The account is gone on the server: forget it on this device as well. */
   async accountDeleted() {
-    for (const key of ["push", "no-push", "hour", "mode", "style"]) localStorage.removeItem(key);
+    for (const key of ["push", "no-push", "hour", "mode", "style", "known"]) localStorage.removeItem(key);
+    this.known.set(false);
     try {
       const reg = await navigator.serviceWorker?.getRegistration();
       await (await reg?.pushManager?.getSubscription())?.unsubscribe();
