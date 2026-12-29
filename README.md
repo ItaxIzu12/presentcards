@@ -24,6 +24,7 @@ Die laufende Installation steht auf einem Mini-PC im Tailscale-Netz. Anmeldung u
 - Öffentliche Kartenlinks: [PUBLIC-CARDS.md](PUBLIC-CARDS.md)
 - Karten unter eigener Domain (vorbereitet): [EIGENE-DOMAIN.md](EIGENE-DOMAIN.md)
 - Konten, Einladungen und Statistik: [ADMINISTRATION.md](ADMINISTRATION.md)
+- Reife, offene Risiken und Handprüfungen: [ABSCHLUSS-AUDIT.md](ABSCHLUSS-AUDIT.md)
 - Private Beta, kostenloser Kern und offene Geschäftsfragen: [BETA.md](BETA.md)
 - Tägliche verschlüsselte Sicherung und Wiederherstellung: [BACKUP.md](BACKUP.md)
 - Überwachung, Updates und Notfälle: [BETRIEB.md](BETRIEB.md)

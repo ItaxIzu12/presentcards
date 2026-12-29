@@ -64,7 +64,7 @@ Pro fester UTC-Minute und Besucher (IP-Adresse), bei Passwörtern zusätzlich pr
 | push-reschedule | 6 |
 | push-test | 3 |
 
-Datenbankzähler sind atomar, IP-Adressen und Benutzernamen per HMAC pseudonymisiert. Der Worker entfernt alte Zähler. Die Grenzen erlauben kurze Spitzen am Minutenwechsel und wehren keine verteilte Überlastung ab. Caddy begrenzt den Body auf 16 KB und setzt X-Real-IP neu. Den API-Port niemals separat freigeben.
+Datenbankzähler sind atomar, IP-Adressen und Benutzernamen per HMAC pseudonymisiert. Der Worker entfernt alte Zähler. Die Grenzen erlauben kurze Spitzen am Minutenwechsel und wehren keine verteilte Überlastung ab. Caddy begrenzt den Body auf 16 KB, reicht ihn erst vollständig weiter (`request_buffers`) und setzt X-Real-IP neu. Ohne das Warten hielten sechs stockende Anfragen beide API-Prozesse fest (F9 in `ABSCHLUSS-AUDIT.md`). Den API-Port niemals separat freigeben.
 
 Hinter Tailscale kommt die Adresse des Besuchers aus `X-Forwarded-For`. Tailscale überschreibt diese Kopfzeile, ein Besucher kann sie nicht vorgeben. Caddy vertraut ihr nur dort, wo der Port ausschließlich an `127.0.0.1` gebunden ist: in `Caddyfile.public` und in der privaten Caddyfile nach `scripts/enable-visitor-limits.sh`. In `web/Caddyfile` und `web/Caddyfile.domain`, die selbst am Internet stehen, zählt die Adresse der Verbindung. IPv6-Adressen zählen je /64-Netz.
 

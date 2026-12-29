@@ -203,6 +203,8 @@ fresh_minute
 [ "$(visit web /api/login 203.0.113.4 x 6)" = 1 ] || fail "Limit greift nach der Umstellung nicht"
 [ "$(visit web /api/login 203.0.113.5 x 1)" = 0 ] || fail "Besucher teilen sich weiter das Limit"
 ok "nachher: ein Fremder sperrt niemanden mehr aus"
+dc exec -T api python - web localhost /api/push-receipt < scripts/check_slow_requests.py || fail "langsame Anfragen blockieren die App"
+ok "langsame Anfragen halten die App nicht auf"
 
 echo "== Sicherung"
 tools bash scripts/backup.sh > "$dir/etc/log" 2>&1 || { cat "$dir/etc/log"; fail "backup.sh"; }

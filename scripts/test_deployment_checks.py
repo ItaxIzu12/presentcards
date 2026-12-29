@@ -7,6 +7,7 @@ import sys
 import unittest
 
 import check_domain
+import trust_proxy
 
 SCRIPTS = Path(__file__).resolve().parent
 HOST = "server.example.ts.net"
@@ -113,6 +114,29 @@ class DeploymentChecks(unittest.TestCase):
             bad = copy.deepcopy(services)
             mutate(bad)
             self.assertNotEqual(self.run_check("check_private_config.py", {"services": bad}).returncode, 0)
+
+    def test_web_servers_wait_for_the_whole_request(self):
+        # Six stalled uploads once blocked the app for everyone. Tried out in
+        # check_slow_requests.py; this covers every web server.
+        root = SCRIPTS.parent
+        files = {name: (root / name).read_text() for name in
+                 ("web/Caddyfile", "web/Caddyfile.public", "staging/Caddyfile", "TAILSCALE-HOSTING-ANLEITUNG.md")}
+        for name, text in files.items():
+            proxies = text.count("api:8000 {")
+            self.assertTrue(proxies, name)
+            self.assertEqual(text.count("request_buffers 32KB"), proxies, name)
+            self.assertIn("max_size 16KB", text, name)
+
+    def test_older_private_web_server_is_converted_once(self):
+        old = ("http://localhost {\n    handle /api/* {\n        reverse_proxy api:8000 {\n"
+               "            header_up X-Real-IP {remote_host}\n        }\n    }\n}\n")
+        new = trust_proxy.convert(old)
+        self.assertEqual(new.count("request_buffers 32KB"), 1)
+        self.assertEqual(new.count("max_size 16KB"), 1)
+        self.assertEqual(trust_proxy.convert(new), new)
+        # Installed with the visitor's address, but before this.
+        before = new.replace("            request_buffers 32KB\n", "")
+        self.assertEqual(trust_proxy.convert(before), new)
 
     def test_domain_check_knows_unreachable_addresses(self):
         for addresses, problems in ((["8.8.8.8"], 0), (["192.168.1.20"], 1), (["100.64.1.2"], 1),

@@ -1,5 +1,7 @@
 # Production-Readiness-Report
 
+**Neuer Stand: [ABSCHLUSS-AUDIT.md](ABSCHLUSS-AUDIT.md) vom 29.12.2026**, mit den Funden F9 bis F12. Dieses Dokument beschreibt die Prüfungen davor.
+
 Stand: 22.12.2026, Branch `feature/production-readiness`. Geprüft wurden Code und Skripte in einer Wegwerf-Installation mit erfundenen Personen. Auf dem GEEKOM hat der Betreiber am 23.12.2026 die Überwachung eingerichtet. Die erste Prüfung meldete kein Problem, nur den fehlenden zweiten Speicherort und die noch nicht vermerkte Probe. Die Anmeldung ist dort gewollt öffentlich.
 
 ## Ergebnis

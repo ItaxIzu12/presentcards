@@ -275,3 +275,20 @@ for (const colorScheme of ["light", "dark"] as const)
       await unfold(page, "Erinnerung");
       await check();
     });
+
+test("Ein zweites Konto auf demselben Gerät kann Erinnerungen einschalten", async ({ page }) => {
+  await simulatePush(page);
+  const turnOn = async () => {
+    await page.getByRole("button", { name: "Erinnerungen" }).click();
+    await expect(page.getByRole("heading", { name: "Erinnerungen sind aus" })).toBeVisible();
+    await page.getByRole("button", { name: "Aktivieren", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Erinnerungen sind an" })).toBeVisible();
+  };
+  await signIn(page, seed());
+  await turnOn();
+  await page.getByRole("button", { name: "Abmelden" }).click();
+  await expect(page.getByRole("button", { name: "Abmelden" })).toHaveCount(0);
+  // The browser still has the first account's subscription.
+  await signIn(page, seed());
+  await turnOn();
+});

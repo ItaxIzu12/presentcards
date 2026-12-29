@@ -115,6 +115,8 @@ h1 {
   line-height: 1.15;
   letter-spacing: -0.02em;
   font-weight: 600;
+  /* Names can be longer than a narrow screen. */
+  overflow-wrap: anywhere;
 }
 h2 {
   font-size: 24px;
