@@ -1,0 +1,108 @@
+<section class="hero" id="start">
+  <div class="hero-text">
+    <h1>Für die Menschen, die dir wichtig sind.</h1>
+    <p class="lead">Sealday erinnert dich an Geburtstage und besondere Tage. Aus deinen Worten wird eine Karte im Umschlag, die sich erst am richtigen Tag öffnen lässt.</p>
+    <div class="hero-actions">
+      <a class="action" href="#demo">Karte ausprobieren</a>
+      <a class="action light" href="#ablauf">So funktioniert es</a>
+    </div>
+    <p class="hero-note">Private Testphase, Konten gibt es auf Einladung.</p>
+  </div>
+  <!-- The text next to it says the same. -->
+  <div class="hero-card" aria-hidden="true">
+    <article pcGreeting [p]="example"></article>
+    <div class="notice-preview">
+      <img src="/192.png" width="38" height="38" alt="" />
+      <div>
+        <div class="notice-top"><strong>Sealday</strong><span>jetzt</span></div>
+        <p>Clara hat heute Geburtstag. Die Karte ist bereit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="demo" id="demo" aria-labelledby="demo-title">
+  <div class="part-head">
+    <h2 id="demo-title" tabindex="-1">Schreib eine Karte zur Probe</h2>
+    <p>Dafür brauchst du kein Konto. Was du hier eingibst, bleibt auf dieser Seite.</p>
+  </div>
+  <div class="demo-form">
+    <fieldset>
+      <legend>Anlass</legend>
+      <div class="picks">
+        @for (m of moments; track m.id) {
+          <label class="pick"
+            ><input type="radio" name="moment" [value]="m.id" [ngModel]="moment()" (ngModelChange)="pickMoment($event)" /><span>{{
+              m.title
+            }}</span></label
+          >
+        }
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Motiv</legend>
+      <div class="picks">
+        @for (d of designs(); track d.id) {
+          <label class="pick"
+            ><input type="radio" name="design" [value]="d.id" [ngModel]="theme()" (ngModelChange)="pickDesign($event)" /><span
+              ><i [class]="'swatch ' + d.id"></i>{{ d.title }}</span
+            ></label
+          >
+        }
+      </div>
+    </fieldset>
+    <div class="demo-pair">
+      <label
+        >Für wen<input name="demoName" autocomplete="off" maxlength="60" [ngModel]="name()" (ngModelChange)="name.set($event); keep()"
+      /></label>
+      <label
+        >Von wem<input name="demoSender" autocomplete="off" maxlength="60" [ngModel]="sender()" (ngModelChange)="sender.set($event); keep()"
+      /></label>
+    </div>
+    <label
+      >Nachricht<textarea
+        name="demoMessage"
+        rows="4"
+        maxlength="1200"
+        [attr.lang]="langTag(spoken())"
+        [ngModel]="message()"
+        (ngModelChange)="write($event)"
+      ></textarea>
+    </label>
+    <button type="button" class="text-link" (click)="suggest()">
+      {{ written() ? "Meinen Text durch einen Vorschlag ersetzen" : "Anderen Text vorschlagen" }}
+    </button>
+    <label
+      >Sprache der Karte<select name="demoLanguage" [ngModel]="spoken()" (ngModelChange)="pickLanguage($event)">
+        @for (l of languages(); track l) {
+          <option [value]="l">{{ languageName(l) }}</option>
+        }
+      </select></label
+    >
+    @if (unchecked()) {
+      <p class="field-hint">Diese Texte hat noch niemand geprüft, der mit der Sprache aufgewachsen ist.</p>
+    }
+  </div>
+  <div class="demo-card">
+    <article pcGreeting [p]="card()"></article>
+    <button type="button" (click)="open()"><i class="eye"></i>Als Empfänger öffnen</button>
+  </div>
+</section>
+
+<dialog #stage class="stage" aria-label="Die Karte beim Empfänger" (close)="showing.set(false)">
+  @if (showing()) {
+    <div class="guest">
+      <button type="button" class="icon close" aria-label="Schließen" title="Schließen" (click)="stage.close()"><i class="x"></i></button>
+      <pc-opening [p]="card()" (opened)="revealed()"></pc-opening>
+      @if (opened()) {
+        <div class="stage-after">
+          <p>So sieht es auch bei einer echten Karte aus. Der Link dazu geht erst am Tag selbst auf.</p>
+          <div>
+            <button type="button" class="light" (click)="stage.close()">Weiter ausprobieren</button>
+            <a class="action" [href]="app.invite ? '#invite/' + app.invite : '#einladung'" (click)="stage.close()">Konto anlegen</a>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</dialog>

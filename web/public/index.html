@@ -1,26 +1,173 @@
 <!doctype html>
 <html lang="de">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><meta name="theme-color" content="#f5f5f3" /><link
-    rel="icon"
-    type="image/svg+xml"
-    href="/logo.svg"
-  /><link rel="apple-touch-icon" href="/192.png" /><title>Sealday</title
-  ><link rel="manifest" href="/manifest.webmanifest" /><script src="/theme.js"></script
-  ><link
-    rel="preload"
-    href="/dm-sans.woff2"
-    as="font"
-    type="font/woff2"
-    crossorigin
-  /><link
-    rel="stylesheet"
-    href="/style.css"
-  />
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5f5f3" />
+    <!-- The part before the dot is the title once someone is signed in (main.ts). -->
+    <title>Sealday · An Geburtstage denken und Karten verschicken</title>
+    <meta
+      name="description"
+      content="Sealday erinnert dich an Geburtstage und besondere Tage und macht aus deinen Worten eine Karte im Umschlag, die sich erst am richtigen Tag öffnen lässt."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sealday" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="Für die Menschen, die dir wichtig sind." />
+    <meta
+      property="og:description"
+      content="An Geburtstage erinnert werden und Karten verschicken, die sich erst am richtigen Tag öffnen lassen."
+    />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="apple-touch-icon" href="/192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script src="/theme.js"></script>
+    <link rel="preload" href="/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
   <body>
-    <pc-root></pc-root>
+    <!-- Angular replaces what is in here. The words are those of landing.html;
+         check-site.mjs compares them. -->
+    <pc-root>
+      <div class="page before">
+        <header>
+          <a class="brand" href="/" aria-label="Sealday Startseite"
+            ><img src="/logo.svg" width="36" height="36" alt="" /><strong>Sealday</strong></a
+          >
+        </header>
+        <main>
+          <section class="hero">
+            <div class="hero-text">
+              <h1>Für die Menschen, die dir wichtig sind.</h1>
+              <p class="lead">Sealday erinnert dich an Geburtstage und besondere Tage. Aus deinen Worten wird eine Karte im Umschlag, die sich erst am richtigen Tag öffnen lässt.</p>
+              <div class="hero-actions">
+                <a class="action" href="#demo">Karte ausprobieren</a>
+                <a class="action light" href="#ablauf">So funktioniert es</a>
+              </div>
+              <p class="hero-note">Private Testphase, Konten gibt es auf Einladung.</p>
+              <noscript>
+                <p class="hero-note">Zum Ausprobieren und Anmelden braucht dein Browser JavaScript.</p>
+              </noscript>
+            </div>
+            <div class="hero-card"></div>
+          </section>
+        </main>
+      </div>
+    </pc-root>
+
+    <!-- The rest of the start page. Hidden while the app is shown (.pc-app). -->
+    <div class="page below">
+      <section class="flow" id="ablauf" aria-labelledby="ablauf-title">
+        <h2 id="ablauf-title" tabindex="-1">Vom Kalendertag zur geöffneten Karte</h2>
+        <ol>
+          <li>
+            <div class="flow-view" aria-hidden="true">
+              <p class="flow-row"><b>14</b><span><strong>Clara</strong>Geburtstag in 3 Tagen</span></p>
+              <p class="flow-row"><b>29</b><span><strong>Mama</strong>Geburtstag in 18 Tagen</span></p>
+            </div>
+            <h3>Tage eintragen</h3>
+            <p>Name und Datum genügen, nach dem Geburtsjahr fragt Sealday nicht. Viele auf einmal übernimmst du aus Adressbuch, Kalender oder Tabelle und wählst aus, wer mitkommt.</p>
+          </li>
+          <li>
+            <div class="flow-view" aria-hidden="true">
+              <div class="notice-preview">
+                <img src="/192.png" width="38" height="38" alt="" loading="lazy" />
+                <div>
+                  <div class="notice-top"><strong>Sealday</strong><span>9:00</span></div>
+                  <p>Clara hat heute Geburtstag. Die Karte ist bereit.</p>
+                </div>
+              </div>
+            </div>
+            <h3>Erinnert werden</h3>
+            <p>Zu der Stunde, die du festlegst, und auf Wunsch schon 3, 7 oder 14 Tage vorher. So bleibt Zeit für einen Gruß in deinen eigenen Worten.</p>
+          </li>
+          <li>
+            <div class="flow-view" aria-hidden="true">
+              <div class="next-mail envelope blank rose">
+                <span class="mail"
+                  ><span class="mail-back"></span><span class="mail-pocket"></span><span class="mail-flap"></span
+                  ><span class="mail-seal">C</span></span
+                >
+              </div>
+            </div>
+            <h3>Karte teilen</h3>
+            <p>Du schickst den Link selbst, dort, wo ihr euch ohnehin schreibt. Wer ihn bekommt, bricht das Siegel im Browser. Eine App oder ein Konto ist dafür nicht nötig.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="facts" id="anlaesse" aria-labelledby="anlaesse-title">
+        <div class="facts-head">
+          <h2 id="anlaesse-title" tabindex="-1">Nicht nur zum Geburtstag</h2>
+          <p>Jeder Anlass hat eigene Motive und Textvorlagen. Welche Feiertage du sehen möchtest, entscheidest du.</p>
+        </div>
+        <dl>
+          <div><dt>Liebe und Partnerschaft</dt><dd>Valentinstag, Hochzeit, Hochzeitstag, Jahrestag</dd></div>
+          <div><dt>Feiertage</dt><dd>Heiligabend, Weihnachten, Silvester und Jahreswechsel</dd></div>
+          <div><dt>Familie</dt><dd>Muttertag, Vatertag</dd></div>
+          <div><dt>Kultur und Tradition</dt><dd>Chinesisches Neujahr</dd></div>
+          <div><dt>Persönliches</dt><dd>Namenstag, Meilenstein oder ein eigener Anlass mit deinem Titel, einmalig, jährlich oder alle paar Jahre</dd></div>
+        </dl>
+      </section>
+
+      <section class="facts" id="funktionen" aria-labelledby="funktionen-title">
+        <div class="facts-head">
+          <h2 id="funktionen-title" tabindex="-1">Was in einer Karte steckt</h2>
+        </div>
+        <dl>
+          <div><dt>Deine Worte</dt><dd>Selbst geschrieben oder aus einer Vorlage, die zu eurer Beziehung passt und sich ändern lässt.</dd></div>
+          <div><dt>Unterschriften</dt><dd>Bis zu 6 Absender auf einer Karte, in einer von 3 Handschriften oder selbst gezeichnet.</dd></div>
+          <div><dt>Motive</dt><dd>12 für Geburtstage und 22 für andere Anlässe, jedes mit eigener Zeichnung.</dd></div>
+          <div><dt>Andere Zeitzonen</dt><dd>Es zählt die Uhr der Person, die Geburtstag hat, auch wenn sie in Tokio lebt und du in Wien.</dd></div>
+          <div><dt>Andere Sprachen</dt><dd>Karten in 9 Sprachen. 7 davon hat noch niemand geprüft, der damit aufgewachsen ist. Die App selbst ist auf Deutsch.</dd></div>
+          <div><dt>Wenig Daten</dt><dd>Keine Werbung, keine Tracker, kein Geburtsjahr. Deine Daten kannst du herunterladen und dein Konto selbst löschen.</dd></div>
+        </dl>
+      </section>
+
+      <section class="faq" id="fragen" aria-labelledby="fragen-title">
+        <h2 id="fragen-title" tabindex="-1">Häufige Fragen</h2>
+        <div>
+          <details>
+            <summary>Wie bekomme ich ein Konto?</summary>
+            <p>Mit einem Einladungslink. Sealday ist in einer privaten Testphase, eine offene Anmeldung gibt es nicht. Frag die Person danach, von der du Sealday kennst. Den Link öffnest du oder fügst ihn unter <a href="#einladung">Einladung einlösen</a> ein.</p>
+          </details>
+          <details>
+            <summary>Verschickt Sealday Karten von allein?</summary>
+            <p>Nein. Sealday erinnert dich und hält die Karte bereit. Den Link verschickst du selbst.</p>
+          </details>
+          <details>
+            <summary>Wann lässt sich eine Karte öffnen?</summary>
+            <p>Eine Geburtstagskarte am Geburtstag, von Mitternacht bis Mitternacht in der Zeitzone der Person. Bei manchen Feiertagen bleibt der Link ein paar Tage länger gültig. Davor und danach zeigt er nichts.</p>
+          </details>
+          <details>
+            <summary>Sehe ich, ob meine Karte geöffnet wurde?</summary>
+            <p>Die App zeigt es dir nicht an. Ob jemand schon geschaut hat, soll keine Frage zwischen euch werden.</p>
+          </details>
+          <details>
+            <summary>Funktionieren die Erinnerungen auf dem iPhone?</summary>
+            <p>Ja, wenn du Sealday über „Teilen“ zum Home-Bildschirm hinzufügst und dort öffnest. Danach schaltest du sie in der App unter „Erinnerungen“ ein.</p>
+          </details>
+          <details>
+            <summary>Was speichert Sealday über die Menschen, die ich eintrage?</summary>
+            <p>Namen, Datum, Zeitzone und das, was du für die Karte schreibst oder auswählst. Ein Spitzname reicht. Die Einzelheiten stehen im <a href="/datenschutz.html">Datenschutz</a>.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="last" id="konto" aria-labelledby="konto-title">
+        <h2 id="konto-title" tabindex="-1">Wem möchtest du als Erstes schreiben?</h2>
+        <div class="hero-actions">
+          <a class="action" href="#demo">Karte ausprobieren</a>
+          <a class="action light" href="#einladung">Einladung einlösen</a>
+        </div>
+      </section>
+
+      <footer>
+        <a href="#anmelden">Anmelden</a>
+        <a href="/datenschutz.html">Datenschutz</a>
+        <a href="/impressum.html">Impressum</a>
+      </footer>
+    </div>
     <script type="module" src="/app.js"></script>
   </body>
 </html>

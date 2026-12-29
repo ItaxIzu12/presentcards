@@ -43,6 +43,7 @@ type WantedOccasion = {
 type Wanted = {
   occasions?: WantedOccasion[]; // for recipients without a person
   admin?: boolean;
+  invite?: boolean; // a link for one more account
   people?: {
     name: string;
     inDays?: number;
@@ -70,6 +71,7 @@ export type Account = {
   session: string;
   people: { name: string; id: number; link: string; occasions: string[] }[];
   occasions: string[];
+  invite: string;
 };
 
 const script = readFileSync(join(__dirname, "..", "seed.py"), "utf8");

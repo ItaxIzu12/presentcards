@@ -40,6 +40,13 @@ for (const colorScheme of ["light", "dark"] as const)
     test("Anmeldung und Übersicht ohne Barrieren", async ({ page }) => {
       const account = invented();
       await page.goto("/");
+      await expect(page.getByRole("heading", { level: 1 })).toContainText("Für die Menschen");
+      for (const question of await page.locator("summary").all()) await question.click();
+      await check(page, "Startseite");
+      await page.getByRole("button", { name: "Als Empfänger öffnen" }).click();
+      await check(page, "Umschlag in der Demo");
+      await page.keyboard.press("Escape");
+      await page.getByRole("contentinfo").getByRole("link", { name: "Anmelden" }).click();
       await expect(page.getByLabel("Benutzername")).toBeVisible();
       await check(page, "Anmeldung");
       await signIn(page, account);

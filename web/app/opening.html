@@ -1,0 +1,38 @@
+@let card = p();
+@let name = nameOnCard(card);
+<div [class]="'ambient ' + card.theme" [class.on]="phase() !== 'closed'" aria-hidden="true"></div>
+@if (phase() !== "open") {
+  <div
+    [class]="'invite ' + card.theme + ' ' + trim()"
+    [class.opening]="phase() === 'opening'"
+  >
+    <small>{{ text().envelope }}</small>
+    <h1 [class.foreign]="otherScript(name)">{{ name }}</h1>
+    <button
+      type="button"
+      class="envelope"
+      (click)="openCard()"
+    >
+      <span class="mail" aria-hidden="true">
+        <span class="mail-back"></span>
+        <span class="mail-letter"
+          ><span class="mail-name" [class.foreign]="otherScript(name)">{{ name }}</span></span
+        >
+        <span class="mail-pocket"></span>
+        <span class="mail-flap"></span>
+        @if (card.kind) {
+          <span class="mail-trim"></span>
+        }
+        <!-- Two halves of one seal: it breaks along the middle. -->
+        <span class="mail-seal left" [class.pair]="seal().length > 1">{{ seal() }}</span>
+        <span class="mail-seal right" [class.pair]="seal().length > 1">{{ seal() }}</span>
+      </span>
+      <span class="envelope-label">{{ text().open }}</span>
+    </button>
+  </div>
+}
+<!-- Built while the envelope is still closed, so opening it does not stutter. -->
+<article pcGreeting tabindex="-1" [p]="card" [hidden]="phase() !== 'open'" (click)="finish()"></article>
+@if (phase() === "open" && effect() && fall(); as kind) {
+  <canvas [class]="'effect ' + card.theme" [pcEffect]="kind" aria-hidden="true"></canvas>
+}

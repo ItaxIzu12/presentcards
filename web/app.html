@@ -32,6 +32,9 @@
       </nav>
     }
     <div class="tools">
+      @if (atDoor()) {
+        <a class="action light" [href]="invite ? '#invite/' + invite : '#anmelden'">{{ invite ? "Konto anlegen" : "Anmelden" }}</a>
+      }
       <button
         class="icon"
         (click)="toggle()"
@@ -63,7 +66,9 @@
     </div>
   </header>
   <main id="content" tabindex="-1">
-    @if (state(); as s) {
+    @if (atDoor()) {
+      <pc-landing></pc-landing>
+    } @else if (state(); as s) {
       @if (!s.user) {
         <pc-sign-in></pc-sign-in>
       } @else if (importing()) {

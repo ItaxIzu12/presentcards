@@ -16,52 +16,23 @@
       }
     }
     @if (card(); as p) {
-      @let text = words(p);
-      <div [class]="'ambient ' + p.theme" [class.on]="phase() !== 'closed'" aria-hidden="true"></div>
-      @if (phase() !== "open") {
-        <div
-          [class]="'invite ' + p.theme + ' ' + trim(p)"
-          [class.opening]="phase() === 'opening'"
-        >
-          <small>{{ text.envelope }}</small>
-          <h1 [class.foreign]="otherScript(nameOnCard(p))">{{ nameOnCard(p) }}</h1>
-          <button
-            class="envelope"
-            (click)="openCard()"
-          >
-            <span class="mail" aria-hidden="true">
-              <span class="mail-back"></span>
-              <span class="mail-letter"
-                ><span class="mail-name" [class.foreign]="otherScript(nameOnCard(p))">{{ nameOnCard(p) }}</span></span
-              >
-              <span class="mail-pocket"></span>
-              <span class="mail-flap"></span>
-              @if (p.kind) {
-                <span class="mail-trim"></span>
-              }
-              <!-- Two halves of one seal: it breaks along the middle. -->
-              <span class="mail-seal left" [class.pair]="seal(p).length > 1">{{ seal(p) }}</span>
-              <span class="mail-seal right" [class.pair]="seal(p).length > 1">{{ seal(p) }}</span>
-            </span>
-            <span class="envelope-label">{{ text.open }}</span>
-          </button>
-        </div>
-      }
-      <!-- Built while the envelope is still closed, so opening it does not stutter. -->
-      <article pcGreeting tabindex="-1" [p]="p" [hidden]="phase() !== 'open'" (click)="finish()"></article>
-      @if (phase() === "open") {
+      <pc-opening [p]="p" (opened)="showOpened()"></pc-opening>
+      @if (opened()) {
+        @let text = page();
+        <!-- Only below birthday cards. -->
+        @let more = p.kind ? {} : invitation(p);
         <aside class="sealday-note">
           <div>
             <p>
-              <strong>{{ text.sent }}</strong> {{ text.about }}
+              <strong>{{ text.sent }}</strong> {{ more.about }}
             </p>
             @if (interested()) {
               <p role="status">
-                {{ text.thanks }}
+                {{ more.thanks }}
               </p>
-            } @else if (text.wish) {
+            } @else if (more.wish) {
               <button type="button" class="light" (click)="showInterest()">
-                {{ text.wish }}
+                {{ more.wish }}
               </button>
             }
             <p class="legal-links">
@@ -70,9 +41,6 @@
             </p>
           </div>
         </aside>
-        @if (effect() && fall(p); as kind) {
-          <canvas [class]="'effect ' + p.theme" [pcEffect]="kind" aria-hidden="true"></canvas>
-        }
       }
     } @else if (!problem()) {
       <p class="card-loading">{{ page().loading }}</p>

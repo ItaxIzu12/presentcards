@@ -87,6 +87,7 @@ Diese Werte stecken in verschickten Links, installierten Apps oder gespeicherten
 | `SECRET_KEY` | `.env` | alle Kartenlinks und Sitzungen ungültig |
 | Signatur `birthday` über `pk:salt:jahr`, Format `pk.jahr.hmac` | `calendar.token` | alle Kartenlinks ungültig |
 | URL `/#c/<token>` und `/#person/<id>` | `theme.js`, `public-card.ts`, `main.ts`, `sw.js` | geteilte Links und Mitteilungen führen ins Leere |
+| Adressen der Startseite (`#demo`, `#anmelden`, `#einladung` …) und `/#invite/<code>` | `main.ts`, `theme.js`, `index.html` | Links der Startseite und verschickte Einladungen führen ins Leere |
 | VAPID-Schlüsselpaar | `.env` | alle Push-Abos ungültig |
 | Reihenfolge in `CYCLES` | `calendar.py`, gespiegelt in `designs.ts` | Karten wechseln rückwirkend ihr Motiv. Neue Editionen als neuer Zyklus. `scripts/check_designs.py` hält den ausgelieferten Stand fest |
 | Motiv-IDs | beide Seiten, CSS | gespeicherte Karten ohne Gestaltung |
@@ -204,6 +205,8 @@ Bestehende Pfade bleiben, weil installierte Apps sie nutzen. Neue Bereiche bekom
 
 - Je Bildschirm eine Komponente, kein Router-Umbau. Die Bereiche haben heute Nummern (`tab === 2`). Vor einem fünften Bereich bekommen sie Namen.
 - Die Empfängerkarte hat einen eigenen Einstieg ohne Verwaltungscode (umgesetzt).
+- Die Startseite für Besucher besteht aus zwei Teilen: Erster Bildschirm und Demo sind Angular (`landing.ts`), alles darunter ist festes HTML in `index.html`. So ist sie vor dem Start der App und ohne JavaScript lesbar. `check-site.mjs` bricht den Build ab, wenn Zahlen, Anlässe oder die Benachrichtigung auf der Seite nicht mehr zur App passen.
+- Umschlag und Öffnen sind eine Komponente (`opening.ts`), gemeinsam für die Empfängerseite und die Demo.
 - Das Designsystem bleibt: Farbvariablen aus `01-base.css`, DM Sans für die Oberfläche, Fraunces und Great Vibes für Karten, dazu Caveat und Sacramento nur für Unterschriften, höchstens fünf Einträge in der Navigation.
 
 ### 8. Bewusst nicht vorgesehen

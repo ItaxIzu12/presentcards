@@ -2,7 +2,7 @@ import { Component, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { APP } from "./app-ref";
 
-/** Sign-in, or sign-up when the page was opened with an invite link. */
+/** Sign-in, or sign-up with an invite link, opened or pasted. */
 @Component({
   selector: "pc-sign-in",
   imports: [FormsModule],
@@ -54,13 +54,15 @@ export class SignIn {
             : body.error || "Anfrage fehlgeschlagen. Bitte Verbindung prüfen.",
         );
       app.invite = "";
-      history.replaceState(null, "", "/");
+      app.go("");
       this.password = "";
       this.repeat = "";
       app.state.set(body);
       app.infoTitle.set("Willkommen bei Sealday");
       app.info.set(
-        "Dein Konto ist angelegt. Trag als Erstes die Geburtstage ein, an die du erinnert werden möchtest.",
+        app.welcome()
+          ? "Dein Konto ist angelegt. Deine Karte von vorhin liegt hier. Ergänze, was noch fehlt, und speichere sie."
+          : "Dein Konto ist angelegt. Trag als Erstes die Geburtstage ein, an die du erinnert werden möchtest.",
       );
     } catch (e) {
       app.error.set((e as Error).message);
@@ -71,6 +73,14 @@ export class SignIn {
   leaveInvite() {
     this.app.invite = "";
     this.app.error.set("");
-    history.replaceState(null, "", "/");
+    this.app.go("#anmelden");
+  }
+
+  /** The app on a home screen has no address bar, so a link can be pasted here. */
+  link = "";
+  redeem() {
+    const code = /(?:^|#invite\/)([\w-]{40,64})$/.exec(this.link.trim())?.[1];
+    if (code) location.hash = "#invite/" + code;
+    else this.app.error.set("Das ist kein Einladungslink. Er enthält „#invite/“ und danach eine lange Folge aus Buchstaben und Ziffern.");
   }
 }
