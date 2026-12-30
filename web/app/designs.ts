@@ -3,7 +3,8 @@ import type { Person, Rotation } from "./types";
 
 // Yearly cycles, same order as api/cards/calendar.py. The first edition
 // ("luxury", "all") stays unchanged for people who already use it; new
-// cards use the second edition with Bordeaux, Champagner and Marmor.
+// cards use the second edition with Bordeaux, Champagner and Marmor. "all3"
+// adds the third edition: Collier, Planetarium and Koi.
 export const cycles: Record<string, string[]> = {
   luxury: ["onyx", "pearl", "jade", "deco"],
   all: [
@@ -32,6 +33,7 @@ export const cycles: Record<string, string[]> = {
     "champagne",
     "marble",
   ],
+  all3: ["onyx", "rose", "alpine", "emerald", "pearl", "night", "sage", "koi", "deco", "sea", "jade", "orrery", "bordeaux", "champagne", "marble"],
 };
 
 export const designs = [
@@ -47,6 +49,9 @@ export const designs = [
   { id: "alpine", title: "Alpenglühen" },
   { id: "sea", title: "Meeresbrise" },
   { id: "deco", title: "Art déco" },
+  { id: "emerald", title: "Collier" },
+  { id: "orrery", title: "Planetarium" },
+  { id: "koi", title: "Koi" },
 ];
 
 /**
@@ -89,6 +94,16 @@ const layouts: Record<string, Layout> = {
   oak: "foot",
   horizon: "foot",
   paperboat: "foot",
+  emerald: "top",
+  orrery: "top",
+  koi: "top",
+  swans: "foot",
+  chandelier: "top",
+  bauble: "top",
+  coupes: "top",
+  porcelain: "foot",
+  goldfan: "top",
+  compass: "top",
 };
 export function layoutOf(theme: string): Layout {
   return layouts[theme] ?? "top";
@@ -108,6 +123,9 @@ const falls: Record<string, Fall> = {
   alpine: "paper",
   sea: "paper",
   deco: "glint",
+  emerald: "glint",
+  orrery: "glint",
+  koi: "petal",
 };
 export function birthdayFall(theme: string): Fall {
   return falls[theme] ?? "paper";

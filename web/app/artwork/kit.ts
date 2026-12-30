@@ -221,22 +221,26 @@ export class Kit {
     ]);
     return circle(x, y, r, fill);
   }
+  /** The cut edge of a sheet: light from above, shade underneath. */
+  cut(edge = 0.34) {
+    return this.linear([[0, "#ffffff", Math.min(1, edge * 2.2)], [0.45, "#ffffff", edge * 0.5], [0.7, "#0d0610", 0.06], [1, "#0d0610", 0.3]]);
+  }
   /** A sheet of cut paper: shadow below, light along its upper edge. */
   sheet(d: string, fill: string, lift = 4, edge = 0.34) {
     return group(
-      path(d, "#0d0610", { opacity: 0.1, transform: `translate(0 ${round(lift * 1.9)})` }),
-      path(d, "#0d0610", { opacity: 0.16, transform: `translate(0 ${round(lift * 0.8)})` }),
+      path(d, "#0d0610", { opacity: 0.07, transform: `translate(0 ${round(lift * 1.5)})` }),
+      path(d, "#0d0610", { opacity: 0.24, transform: `translate(0 ${round(lift * 0.5)})` }),
       path(d, fill),
-      line(d, "#ffffff", 0.9, { "stroke-opacity": edge }),
+      line(d, this.cut(edge), 1),
     );
   }
   /** The same for land and water, whose shadow falls upwards on the sheet behind. */
   layer(d: string, fill: string, lift = 4, edge = 0.3) {
     return group(
-      path(d, "#0d0610", { opacity: 0.07, transform: `translate(0 ${round(-lift * 1.7)})` }),
-      path(d, "#0d0610", { opacity: 0.11, transform: `translate(0 ${round(-lift * 0.8)})` }),
+      path(d, "#0d0610", { opacity: 0.05, transform: `translate(0 ${round(-lift * 1.4)})` }),
+      path(d, "#0d0610", { opacity: 0.18, transform: `translate(0 ${round(-lift * 0.5)})` }),
       path(d, fill),
-      line(d, "#ffffff", 0.9, { "stroke-opacity": edge }),
+      line(d, "#ffffff", 1, { "stroke-opacity": Math.min(1, edge * 1.5) }),
     );
   }
   /** The sheet with the words on it, laid over the lower edge of a drawing. It
@@ -314,12 +318,13 @@ export class Kit {
             0,
             { turn: turn + (i * 360) / n + ring * 23 },
             move("open", start + ring * 0.2 + (i / n) * 0.3, [
-              path(this.petal(r, wide), "#0d0610", { opacity: 0.13, transform: "translate(0 1.8)" }),
+              path(this.petal(r, wide), "#0d0610", { opacity: 0.2, transform: "translate(0 1.2)" }),
               path(
                 this.petal(r, wide),
-                this.linear([[0, light(color, 0.42)], [0.55, color], [1, dark(color, 0.34)]]),
-                { stroke: light(color, 0.5), "stroke-width": 0.6, "stroke-opacity": 0.6 },
+                this.linear([[0, light(color, 0.5)], [0.4, color], [1, dark(color, 0.46)]]),
+                { stroke: light(color, 0.72), "stroke-width": 0.8 },
               ),
+              line(`M0 ${round(-r * 0.2)}Q${round(r * wide * 0.12)} ${round(-r * 0.5)} 0 ${round(-r * 0.82)}M${round(-r * wide * 0.1)} ${round(-r * 0.24)}Q${round(-r * wide * 0.36)} ${round(-r * 0.52)} ${round(-r * wide * 0.34)} ${round(-r * 0.78)}M${round(r * wide * 0.1)} ${round(-r * 0.24)}Q${round(r * wide * 0.4)} ${round(-r * 0.52)} ${round(r * wide * 0.36)} ${round(-r * 0.78)}`, dark(color, 0.3), 0.5, { opacity: 0.28 }),
             ]),
           ),
         ),
@@ -357,11 +362,10 @@ export class Kit {
           0,
           { turn },
           move("open", start + i * 0.07, [
-            path(d, "#0d0610", { opacity: 0.16, transform: `translate(0 ${round(r * 0.06)})` }),
-            path(d, this.linear([[0, light(c, 0.34)], [0.35, c], [1, dark(c, 0.36)]]), {
-              stroke: light(c, 0.45),
-              "stroke-width": 0.7,
-              "stroke-opacity": 0.55,
+            path(d, "#0d0610", { opacity: 0.24, transform: `translate(0 ${round(r * 0.045)})` }),
+            path(d, this.linear([[0, light(c, 0.4)], [0.3, c], [1, dark(c, 0.46)]]), {
+              stroke: light(c, 0.58),
+              "stroke-width": 0.8,
             }),
           ]),
         );

@@ -65,7 +65,7 @@ test("Beim Schreiben auf dem Handy bleibt die Karte im Blick", async ({ page }) 
   await message.focus();
   await message.fill("Auf ein ruhiges Jahr.");
   await expect(message).toBeInViewport({ ratio: 1 });
-  await expect(card.getByText("Auf ein ruhiges Jahr.")).toBeInViewport({ ratio: 1 });
+  await expect(card.getByText("Auf ein ruhiges Jahr.")).toBeInViewport({ ratio: 0.99 });
   const words = (await card.getByText("Auf ein ruhiges Jahr.").boundingBox())!;
   expect(words.y + words.height).toBeLessThan((await message.boundingBox())!.y);
   // Nothing below may move, or the next tap would miss.

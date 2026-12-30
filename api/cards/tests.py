@@ -5,7 +5,7 @@ from unittest.mock import patch
 from django.test import TestCase, Client, override_settings
 from django.contrib.auth.models import User
 from .models import Person, Device
-from .calendar import window, token
+from .calendar import CYCLES, window, token
 from worker import due, tick
 
 
@@ -235,6 +235,15 @@ class Tests(TestCase):
             self.assertEqual(self.post("save", **{**self.data, "id": self.p.pk, "rotation": "luxury2", "theme": "marble"}).status_code, 200)
         self.p.refresh_from_db()
         self.assertEqual([theme_for(self.p, y) for y in range(2027, 2030)], ["marble", "deco", "onyx"])
+
+    def test_third_edition(self):
+        # Offered with its own cycle. The earlier cycles never show it.
+        for theme in ("emerald", "orrery", "koi"):
+            with self.subTest(theme=theme):
+                self.assertEqual(self.post("save", **{**self.data, "id": self.p.pk, "rotation": "all3", "theme": theme}).status_code, 200)
+                self.assertEqual(self.post("save", **{**self.data, "id": self.p.pk, "rotation": "fixed", "theme": theme}).status_code, 200)
+                self.assertEqual(self.post("save", **{**self.data, "id": self.p.pk, "rotation": "all2", "theme": theme}).status_code, 400)
+        self.assertEqual(sorted(CYCLES["all3"]), sorted({*CYCLES["all2"], "emerald", "orrery", "koi"}))
 
     def test_rotation_boundary(self):
         from .views import show

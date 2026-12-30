@@ -42,6 +42,8 @@ export class Editor implements OnInit, AfterViewInit, OnDestroy {
   app = inject(APP);
   @Input({ required: true }) p!: Person;
   choices = choices;
+  /** Editions that are no longer offered, kept by those who have them. */
+  earlier: Record<string, number> = { luxury: 4, all: 9, all2: 12 };
   designName = designName;
   rotate = rotate;
   upcoming = upcoming;

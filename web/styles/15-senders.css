@@ -75,20 +75,20 @@
 .sender-styles b {
   overflow: hidden;
   padding: 0 2px;
-  font: 400 25px / 1.4 Script, cursive;
+  font: 400 25px / 1.4 var(--card-script);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .sender-styles .hand-caveat {
-  font-family: Caveat, cursive;
+  font-family: var(--card-caveat);
 }
 .sender-styles .hand-sacramento {
-  font-family: Sacramento, cursive;
+  font-family: var(--card-sacramento);
   font-size: 28px;
   line-height: 1.25;
 }
 .sender-styles b.foreign {
-  font: 500 18px / 1.9 F, serif;
+  font: 500 18px / 1.9 var(--card-serif);
 }
 .sender-styles i {
   width: 22px;

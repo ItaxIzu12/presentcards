@@ -8,7 +8,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from .accounts import denied
-from .calendar import ALL_THEMES_2
+from .calendar import ALL_THEMES_3
 from .calendar import occurrence
 from . import invites
 from .models import CardEvent, Device, Invite, Notice, Occasion, Person, StatisticsOwner, ThemeTotal, WorkerState
@@ -25,7 +25,7 @@ def allowed(user):
 def record(data, user):
     theme, kind, card = data.get("theme"), data.get("kind"), data.get("id")
     if (not {"theme", "kind"} <= set(data) <= {"theme", "kind", "id"}
-            or theme not in ALL_THEMES_2 or kind not in ("shared", "copied")
+            or theme not in ALL_THEMES_3 or kind not in ("shared", "copied")
             or (card is not None and type(card) is not int)):
         return JsonResponse({"error": "Ungültige Aktion."}, status=400)
     ThemeTotal.objects.get_or_create(theme=theme)

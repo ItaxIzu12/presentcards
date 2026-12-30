@@ -27,16 +27,17 @@ Only the ids are stored. An id never changes its meaning.
 """
 # Designs per occasion.
 HOLY_EVE = ("candlelight", "parcel")
-FESTIVE = ("fir", "starlight")
+FESTIVE = ("fir", "starlight", "bauble")
 COUNTDOWN = ("sparkler", "fireworks")
 TURN = ("midnight", "firstlight")
-VOWS = ("wreath", "rings")
-LOVE = ("rosewood", "lantern")
-VALENTINE = ("redthread", "twowindows", "tulips")
-SPRING = ("redlantern", "plumbranch", "papercut")
-PARENTS = ("peony", "oak")
-PARENTS_REVERSED = ("oak", "peony")
-PERSONAL = ("horizon", "paperboat")
+TOWER = ("coupes",)
+VOWS = ("wreath", "rings", "swans", "chandelier")
+LOVE = ("rosewood", "lantern", "swans", "chandelier")
+VALENTINE = ("redthread", "twowindows", "tulips", "swans")
+SPRING = ("redlantern", "plumbranch", "papercut", "goldfan")
+PARENTS = ("peony", "oak", "porcelain")
+PARENTS_REVERSED = ("oak", "peony", "porcelain")
+PERSONAL = ("horizon", "paperboat", "compass")
 
 CELEBRATIONS = {
     "valentine": {"category": "love", "dates": "fixed", "day": (14, 2), "designs": VALENTINE, "single": True},
@@ -47,7 +48,7 @@ CELEBRATIONS = {
     "holyeve": {"category": "holidays", "dates": "fixed", "day": (24, 12), "designs": HOLY_EVE},
     "christmas": {"category": "holidays", "dates": "fixed", "day": (25, 12), "designs": FESTIVE, "open": 2},
     # New Year's Eve and the turn of the year: into the first hour of the new one.
-    "silvester": {"category": "holidays", "dates": "fixed", "day": (31, 12), "designs": COUNTDOWN + TURN,
+    "silvester": {"category": "holidays", "dates": "fixed", "day": (31, 12), "designs": COUNTDOWN + TURN + TOWER,
                   "languages": ("de", "en", "zh", "zh-Hant", "ja", "ko"), "grace": 1},
     # Became part of "silvester". Cards made for it before keep date, text and link.
     "newyear": {"category": "holidays", "dates": "fixed", "day": (1, 1), "designs": TURN, "open": 6, "retired": True},

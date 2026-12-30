@@ -24,7 +24,8 @@ LANGUAGES = "web/app/languages.ts"
 ZONES = "api/cards/zones.py"
 DATES = "web/app/dates.ts"
 # The drawings, one entry per design.
-ARTWORK = ["web/app/artwork/birthdays.ts", "web/app/artwork/festive.ts", "web/app/artwork/life.ts", "web/app/artwork/world.ts"]
+ARTWORK = ["web/app/artwork/birthdays.ts", "web/app/artwork/festive.ts", "web/app/artwork/life.ts", "web/app/artwork/world.ts",
+           "web/app/artwork/grand.ts"]
 
 # Stored people refer to positions in these cycles: changing one changes cards
 # that already exist. A new edition is a new cycle, added here on release.
@@ -33,6 +34,7 @@ RELEASED = {
     "all": "onyx rose alpine pearl night sage deco sea jade",
     "luxury2": "onyx bordeaux pearl champagne jade marble deco",
     "all2": "onyx rose alpine pearl night sage deco sea jade bordeaux champagne marble",
+    "all3": "onyx rose alpine emerald pearl night sage koi deco sea jade orrery bordeaux champagne marble",
 }
 
 

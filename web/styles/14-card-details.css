@@ -1,27 +1,31 @@
-/* The card. Colours, drawing and the setting of the name come from the
-   design; layoutOf() in designs.ts says where its drawing sits. It runs to
-   the edge, so padding sits on the sides as --side and is undone there. */
+/* The card. Its measures and typefaces are in 00-cards.css, colours and
+   drawing come from the design, layoutOf() in designs.ts says where the
+   drawing sits. It runs to the edge; the words keep their distance. */
 .greeting {
-  --side: clamp(26px, 7vw, 48px);
   position: relative;
   isolation: isolate;
+  container-type: inline-size;
+  --indent: 0px; /* from the left edge, on cards written from there */
+  --end: var(--card-bottom); /* below the last line */
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: 530px;
+  width: 100%;
+  max-width: var(--card-width);
   margin: 24px auto;
-  padding: 0 var(--side) 48px;
-  overflow: hidden;
+  overflow: clip;
   overflow-wrap: anywhere;
   text-align: center;
   background: var(--card);
   color: var(--text);
-  border-radius: 10px;
+  border-radius: var(--card-corner);
   outline: none;
+  /* Gilt edge, the cut side of the board, the table below. */
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--gold) 26%, var(--card)),
-    0 1px 2px #2116211f,
-    0 18px 40px #2116211f;
+    0 0 0 var(--card-gilt) color-mix(in srgb, var(--gold) 55%, var(--card)),
+    0 var(--card-board) 0 var(--card-gilt) color-mix(in srgb, var(--card) 72%, #2b1a14),
+    0 calc(var(--card-board) + 1px) 2px 1px #21162133,
+    0 22px 38px -6px #21162133;
 }
 .greeting[hidden] {
   display: none;
@@ -29,14 +33,13 @@
 .guest .greeting {
   min-height: min(560px, 132vw);
 }
-.greeting > pc-scene {
-  flex: none;
-  width: calc(100% + 2 * var(--side));
-  margin-inline: calc(-1 * var(--side));
-  pointer-events: none;
-}
 pc-scene {
   display: block;
+}
+.greeting > pc-scene {
+  flex: none;
+  width: 100%;
+  pointer-events: none;
 }
 pc-scene svg {
   display: block;
@@ -45,59 +48,67 @@ pc-scene svg {
   /* What falls or flies in may start outside; the card clips it. */
   overflow: visible;
 }
+.engraved {
+  font-family: F, serif;
+  font-weight: 600;
+}
 pc-scene .flash {
   opacity: 0;
 }
-.greeting {
-  overflow: clip;
-}
-/* The fibre of the paper lies over print and drawing alike. */
+/* The fibre of the paper lies over the drawing. The words are printed on top
+   of it, so their edges stay sharp. */
 .greeting::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: inherit;
   background: url(/paper.webp) 0 0 / 260px;
   box-shadow:
-    inset 0 1px 0 #ffffff59,
-    inset 0 -1px 0 #0d061026;
-  opacity: 0.42;
+    inset 0 1px 0 #ffffff80,
+    inset 0 -1px 0 #0d061033;
+  opacity: var(--card-fibre);
   pointer-events: none;
+}
+.greeting > :not(pc-scene) {
+  position: relative;
+  z-index: 1;
+  max-width: calc(100% - 2 * var(--card-side));
+  margin-left: var(--indent);
 }
 .greeting > :is(small, p) {
   color: inherit;
 }
 .greeting > small {
-  max-width: 24ch;
-  margin-top: 30px;
-  font: 500 clamp(18px, 3vw, 21px) / 1.35 F, serif;
+  margin-top: var(--card-gap);
+  font: var(--card-type-head) var(--card-serif);
   text-wrap: balance;
 }
 .greeting h2 {
-  margin: 8px 0 0;
-  max-width: 100%;
-  font: var(--name-weight, 400) calc(clamp(52px, 11vw, 76px) * var(--name-size, 1)) / 1.2 var(--name-font, Script, cursive);
+  margin: var(--card-name) 0 0 var(--indent);
+  font: var(--name-weight, 400) calc(var(--card-name-size) * var(--name-size, 1)) / 1.2 var(--name-font, var(--card-script));
   letter-spacing: var(--name-space, 0);
   text-transform: var(--name-case, none);
   text-wrap: balance;
 }
 .greeting h2.long {
-  font-size: calc(clamp(40px, 8.4vw, 60px) * var(--name-size, 1));
+  font-size: calc(var(--card-name-long) * var(--name-size, 1));
 }
 .greeting h2.foreign {
-  font: 500 clamp(30px, 6vw, 46px) / 1.35 F, serif;
+  font: 500 var(--card-name-foreign) / 1.35 var(--card-serif);
   letter-spacing: 0;
 }
 .greeting > p {
-  margin: 28px 0 0;
-  max-width: 36ch;
-  font: 400 17px / 1.7 F, serif;
+  margin: var(--card-text) 0 0 var(--indent);
+  font: var(--card-type-text) var(--card-serif);
   white-space: pre-wrap;
-  text-wrap: pretty;
+  text-wrap: balance;
+}
+/* Not on all words: "ch" is measured in the size of the message. */
+.greeting > p {
+  max-width: min(var(--card-measure), 100% - 2 * var(--card-side));
 }
 .card-signoff {
-  margin-top: 28px;
-  font: 500 17px / 1.5 F, serif;
+  margin-top: var(--card-close);
+  font: var(--card-type-close) var(--card-serif);
 }
 /* The senders, written by hand under the closing. */
 .card-senders {
@@ -106,29 +117,28 @@ pc-scene .flash {
   align-items: center;
   justify-content: center;
   gap: 2px 22px;
-  max-width: 100%;
-  margin-top: 2px;
+  margin-top: var(--card-sign);
+}
+.greeting > :last-child {
+  margin-bottom: var(--end);
 }
 .card-signature {
   max-width: 100%;
   overflow-wrap: anywhere;
   padding: 0.1em 0.2em 0;
-  font: 400 clamp(32px, 6vw, 38px) / 1.35 Script, cursive;
+  font: 400 calc(var(--hand, var(--card-hand)) * var(--pen, 1)) / 1.35 var(--card-script);
 }
+.several {
+  --hand: var(--card-hand-several);
+}
+/* These two run smaller and larger than the script. */
 .card-signature.hand-caveat {
-  font: 400 clamp(29px, 5.4vw, 34px) / 1.35 Caveat, cursive;
+  --pen: 0.9;
+  font-family: var(--card-caveat);
 }
 .card-signature.hand-sacramento {
-  font: 400 clamp(35px, 6.4vw, 41px) / 1.3 Sacramento, cursive;
-}
-.several .card-signature:not(.drawn) {
-  font-size: 28px;
-}
-.several .card-signature.hand-caveat {
-  font-size: 26px;
-}
-.several .card-signature.hand-sacramento {
-  font-size: 32px;
+  --pen: 1.1;
+  font-family: var(--card-sacramento);
 }
 .card-signature.drawn {
   display: block;
@@ -145,26 +155,27 @@ pc-scene .flash {
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
-.card-signature.foreign,
-.several .card-signature.foreign {
-  font: 500 clamp(19px, 3vw, 23px) / 1.5 F, serif;
+.card-signature.foreign {
+  --pen: 0.62;
+  font-family: var(--card-serif);
+  font-weight: 500;
 }
 
 /* The drawing along the lower edge: the words stand in the sky above it. */
 .greeting[data-layout="foot"] {
-  padding-bottom: 0;
+  --end: var(--card-gap);
 }
 .greeting[data-layout="foot"] > pc-scene {
   order: 1;
   margin-top: auto;
-  padding-top: 24px;
 }
 .greeting[data-layout="foot"] > small {
-  margin-top: 52px;
+  margin-top: var(--card-top);
 }
 
 /* Written from the left. */
 .greeting:is(.jade, .night, .sage, .alpine, .rings, .paperboat, .horizon) {
+  --indent: var(--card-side);
   align-items: flex-start;
   text-align: left;
 }
@@ -177,65 +188,84 @@ pc-scene .flash {
 
 /* Herbs grow along the edge, the words beside them. */
 .greeting[data-layout="side"] {
-  --branch: clamp(84px, 30%, 150px);
+  --branch: clamp(84px, 29cqi, 150px);
+  --indent: calc(var(--branch) + 0.5 * var(--card-side));
   justify-content: center;
-  padding: 56px var(--side) 56px calc(var(--branch) + 14px);
 }
 .greeting[data-layout="side"] > pc-scene {
+  display: flex;
   position: absolute;
+  top: 0;
   bottom: 0;
   left: 0;
+  align-items: flex-end;
   width: var(--branch);
-  margin: 0;
+}
+/* On a wide card with few words the branch gets smaller instead of losing its top. */
+.greeting[data-layout="side"] > pc-scene > svg {
+  max-height: 100%;
+}
+.greeting[data-layout="side"] > :not(pc-scene) {
+  max-width: calc(100% - var(--branch) - 1.5 * var(--card-side));
 }
 .greeting[data-layout="side"] > small {
-  margin-top: 0;
+  margin-top: var(--card-top);
 }
-
 /* Little room for the name on a phone: it must not break inside a word. */
 .greeting[data-layout="side"] h2:not(.foreign) {
-  font-size: clamp(28px, 9.2vw, 60px);
+  font-size: clamp(28px, 9.6cqi, 60px);
 }
 .greeting[data-layout="side"] h2.long:not(.foreign) {
-  font-size: clamp(26px, 8.4vw, 48px);
-}
-.greeting[data-layout="arch"] h2:not(.foreign) {
-  font-size: clamp(36px, 11.4vw, 76px);
-}
-.greeting[data-layout="arch"] h2.long:not(.foreign) {
-  font-size: clamp(34px, 10.8vw, 60px);
+  font-size: clamp(26px, 8.8cqi, 48px);
 }
 
-/* The words stand inside the arch. */
+/* Headline and name stand inside the arch, the message begins below it,
+   however long the name is. */
+.greeting[data-layout="arch"]:not([hidden]) {
+  display: grid;
+  grid-template: auto auto 1fr / minmax(0, 1fr);
+  align-content: start;
+  justify-items: center;
+}
 .greeting[data-layout="arch"] > pc-scene {
-  position: absolute;
-  inset: 0 0 auto;
-  width: 100%;
-  margin: 0;
+  grid-area: 1 / 1 / 4 / 2;
 }
 .greeting[data-layout="arch"] > small {
+  grid-area: 1 / 1;
   max-width: 15ch;
-  margin-top: clamp(118px, 34%, 176px);
+  margin-top: 31cqi;
+}
+.greeting[data-layout="arch"] > h2 {
+  grid-area: 2 / 1;
+  max-width: 66cqi;
+}
+.greeting[data-layout="arch"] > p {
+  margin-top: var(--card-gap);
+}
+.greeting[data-layout="arch"] h2:not(.foreign) {
+  font-size: clamp(36px, 12cqi, 66px);
+}
+.greeting[data-layout="arch"] h2.long:not(.foreign) {
+  font-size: clamp(30px, 9.4cqi, 50px);
 }
 
 /* A paper label on the dark card; the vine hangs over its upper edge. */
 .greeting[data-layout="label"] {
-  --side: clamp(40px, 11vw, 68px);
+  --card-side: clamp(42px, 12.5cqi, 68px);
+  --card-bottom: clamp(56px, 16cqi, 76px);
   --gold: #a0722c;
   background: #4a1523;
   color: #4a1523;
-  padding-bottom: 60px;
 }
 .greeting[data-layout="label"]::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 26px 20px 20px;
-  border-radius: 3px;
   outline: 1.5px solid #a0722c;
   outline-offset: -9px;
   background: linear-gradient(160deg, #fffaf0, #f3e3c6);
-  box-shadow: 0 5px 12px #0d061066;
+  box-shadow: 0 2px 0 #cdb58c, 0 6px 12px #0d061066;
 }
 
 /* The only mark of Sealday on the card page: its name, small, off the card. */

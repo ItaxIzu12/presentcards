@@ -232,3 +232,64 @@ test("Kartenlink in der offenen App führt zur Karte", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Deine Karte öffnen" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Abmelden" })).toHaveCount(0);
 });
+
+test("Neue Motive lassen sich im Wechsel und fest wählen", async ({ page }) => {
+  const account = seed({ people: [{ name: "Mira Beispiel", theme: "pearl" }] });
+  await signIn(page, account);
+  const open = async () => {
+    await page.goto("about:blank");
+    await page.goto("/#person/" + account.people[0].id);
+    await page.getByRole("button", { name: "Bearbeiten", exact: true }).click();
+    await page.getByText("Kartenmotiv", { exact: true }).click();
+  };
+  const years = page.getByRole("combobox", { name: "In den Jahren danach" });
+  for (const [mode, label, title, id] of [
+    ["all3", "Wechselnd, 15 Motive", "Koi", "koi"],
+    ["fixed", "Immer dasselbe Motiv", "Collier", "emerald"],
+  ]) {
+    await open();
+    await years.selectOption({ label });
+    await page.getByRole("radio", { name: title, exact: true }).check({ force: true });
+    await page.getByRole("button", { name: "Speichern" }).click();
+    await expect(page.getByRole("status")).toContainText("gespeichert");
+    await open();
+    await expect(years).toHaveValue(mode);
+    await expect(page.getByRole("radio", { name: title, exact: true })).toBeChecked();
+    await expect(page.locator(".greeting." + id).first()).toBeAttached();
+  }
+});
+
+// The measures come from web/styles/00-cards.css and hold for every layout.
+for (const width of [320, 390, 1280])
+  test("Ränder und Kanten sind auf jeder Karte gleich, Breite " + width, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 900 });
+    const themes = ["onyx", "pearl", "jade", "sage", "koi"];
+    const { people } = seed({ people: themes.map((theme) => ({ name: "Mira Beispiel", theme })) });
+    for (const [i, theme] of themes.entries()) {
+      await page.goto("about:blank");
+      await page.goto(CARDS + "/#c/" + people[i].link);
+      await page.locator("button.envelope").click();
+      const card = page.locator("article.greeting." + theme);
+      await expect(card.locator("pc-scene svg")).toBeVisible();
+      const m = await card.evaluate((e) => {
+        const ink = (s: string) => {
+          const r = document.createRange();
+          r.selectNodeContents(e.querySelector(s)!);
+          return r.getBoundingClientRect();
+        };
+        const c = e.getBoundingClientRect();
+        const [head, name, text] = [ink("small"), ink("h2"), ink(":scope > p")];
+        const css = getComputedStyle(e);
+        return {
+          radius: css.borderTopLeftRadius, gap: c.width * 0.05,
+          lefts: [head.left - c.left, name.left - c.left, text.left - c.left],
+          rights: [c.right - head.right, c.right - name.right, c.right - text.right],
+        };
+      });
+      expect(m.radius, theme).toBe("0px");
+      for (const side of [...m.lefts, ...m.rights]) expect(side, theme).toBeGreaterThan(m.gap);
+      // Written from the left edge: every line starts on the same one.
+      if (["jade", "sage"].includes(theme)) expect(Math.max(...m.lefts) - Math.min(...m.lefts), theme).toBeLessThan(2);
+    }
+  });

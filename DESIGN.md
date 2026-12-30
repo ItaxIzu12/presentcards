@@ -28,18 +28,18 @@ Anlässe stehen in der Übersicht nur als kurzer Block mit höchstens drei Zeile
 
 Der Bereich ordnet nach Ereignis statt nach Person: Weihnachten steht einmal da, darunter alle, die eine Karte bekommen. Das nächste Ereignis zeigt seine Umschläge, ab fünf Karten eine Liste. Die übrigen folgen als ruhige Zeilen, das Datum am Rand.
 
-Je Sammlung gibt es zwei Motive, die nur dort erscheinen, beim Jahreswechsel vier. Der Ablauf beim Öffnen ist derselbe wie beim Geburtstag. Eigen sind Farben, Bild, Aufbau, Schrift des Namens, Umschlag mit Futter und Verzierung, und das, was nach dem Öffnen fällt.
+Je Sammlung gibt es zwei bis fünf Motive, nie dieselben wie beim Geburtstag. Die Feiertage teilen sich keine Motive, die Anlässe der Liebe schon („Schwäne“, „Kronleuchter“). Der Ablauf beim Öffnen ist derselbe wie beim Geburtstag. Eigen sind Farben, Bild, Aufbau, Schrift des Namens, Umschlag mit Futter und Verzierung, und das, was nach dem Öffnen fällt.
 
 | Sammlung | Motive | Umschlag | Zieht einmal über die Seite |
 |---|---|---|---|
 | Heiligabend | Kerzenschein, Rote Schleife | Satinband | warme Lichter steigen auf |
-| Weihnachten | Tannenbaum, Winterabend | Schnur | Schnee |
-| Silvester und Jahreswechsel | Wunderkerze, Feuerwerk, Mitternacht, Erster Morgen | Konfetti, Goldstaub | Funken, Raketen, Raketen, Glitzern |
-| Hochzeit | Blütenkranz, Zwei Ringe | doppelter Rand | Blütenblätter |
-| Hochzeitstag, Jahrestag | Rosenholz, Lampions | Naht | Blütenblätter, Glitzern |
-| Muttertag, Vatertag | Pfingstrose, Eiche | Banderole | Blütenblätter, Blätter |
-| Meilenstein, Namenstag | Horizont, Papierschiff | Luftpostrand | Konfetti |
-| Eigener Anlass | Horizont, Papierschiff | Luftpostrand | nichts, der Tag kann ein trauriger sein |
+| Weihnachten | Tannenbaum, Winterabend, Christbaumkugel | Schnur | Schnee |
+| Silvester und Jahreswechsel | Wunderkerze, Feuerwerk, Mitternacht, Erster Morgen, Champagnerturm | Konfetti, Goldstaub | Funken, Raketen, Raketen, Glitzern, Raketen |
+| Hochzeit | Blütenkranz, Zwei Ringe, Schwäne, Kronleuchter | doppelter Rand, Goldschnitt | Blütenblätter, Glitzern |
+| Hochzeitstag, Jahrestag | Rosenholz, Lampions, Schwäne, Kronleuchter | Naht, Goldschnitt, doppelter Rand | Blütenblätter, Glitzern |
+| Muttertag, Vatertag | Pfingstrose, Eiche, Porzellan | Banderole, doppelter Rand | Blütenblätter, Blätter |
+| Meilenstein, Namenstag | Horizont, Papierschiff, Kompass | Luftpostrand, Naht | Konfetti |
+| Eigener Anlass | Horizont, Papierschiff, Kompass | Luftpostrand, Naht | nichts, der Tag kann ein trauriger sein |
 
 Ein neues Motiv braucht einen Eintrag in `occasions.py` und `occasion-cards.ts`, Farben, eine Zeichnung in `web/app/artwork/` und einen Aufbau (`layouts` in `designs.ts`). `scripts/check_designs.py` prüft das.
 
@@ -65,18 +65,22 @@ Die öffentliche Kartenansicht hat eine eigene Freigabeliste in `web/Caddyfile.p
 
 ## Animierte Grußkarten
 
-Es gibt zwölf Motive für Geburtstage und sechzehn für Anlässe. Jedes ist eine eigene Karte, keine Farbvariante: Bild, Aufbau, Schrift des Namens, Umschlag und Bewegung gehören zusammen.
+Es gibt 15 Motive für Geburtstage und 29 für Anlässe. Jedes ist eine eigene Karte, keine Farbvariante: Bild, Aufbau, Schrift des Namens, Umschlag und Bewegung gehören zusammen.
 
 **Papiertheater.** Jede Karte ist ein Guckkasten aus geschnittenem Papier: Schichten mit weichem Schatten, Papierkorn (`web/public/paper.webp`), Folie in Gold und Silber. Das Bild nimmt rund die halbe Karte ein und ist zugleich die Bühne für das Öffnen.
 
-**Bild.** Eine Zeichnung je Motiv in `web/app/artwork/`: `birthdays.ts`, `festive.ts` (Heiligabend bis Silvester) und `life.ts`. Sie werden mit dem Baukasten `kit.ts` beschrieben, `scene.ts` macht daraus SVG im Browser. Es gibt keine Bilddateien und keine Inline-Styles. In der Motivauswahl steht dieselbe Zeichnung als Ausschnitt (`crop`), ohne Namen, denn der wäre auf manchen Bildern nicht lesbar.
+**Bild.** Eine Zeichnung je Motiv in `web/app/artwork/`: `birthdays.ts`, `festive.ts` (Heiligabend bis Silvester), `life.ts`, `world.ts` und `grand.ts` (Schmuck, Messing, Kristall, Porzellan). Sie werden mit dem Baukasten `kit.ts` beschrieben, `scene.ts` macht daraus SVG im Browser. Es gibt keine Bilddateien und keine Inline-Styles. In der Motivauswahl steht dieselbe Zeichnung als Ausschnitt (`crop`), ohne Namen, denn der wäre auf manchen Bildern nicht lesbar.
+
+**Maße und Schriften** stehen nur einmal, oben in `web/styles/00-cards.css`: Seitenrand, Rand oben und unten, Abstand vom Bild zu den Worten, Abstände zwischen Name, Text, Abschluss und Unterschrift, Zeilenlänge, Schriftarten und -größen, Goldkante, Kartonstärke und Ecken. Alle Karten in Ansicht, Editor und Demo rechnen damit. Die Maße richten sich nach der Breite der Karte, nicht nach der des Bildschirms. Welcher Name in Schreibschrift oder Versalien steht, legen zwei Listen in derselben Datei fest.
+
+**Kanten.** Karten haben gerade Schnittkanten ohne Rundung, eine feine Goldlinie und unten die Stärke des Kartons. Das Papierkorn liegt unter den Worten, damit die Schrift scharf bleibt. Papierteile bekommen eine Schnittkante aus Licht und Schatten (`cut()` in `kit.ts`) und einen einzigen engen Schatten.
 
 **Aufbau** (`layoutOf()` in `web/app/designs.ts`, Styles in `14-card-details.css`):
 
 | Aufbau | Motive |
 |---|---|
-| Bild oben (`top`) | Onyx, Marmor, Jade, Mondnacht, Art déco, Rote Schleife, Tannenbaum, Wunderkerze, Mitternacht, Zwei Ringe, Rosenholz, Lampions |
-| Bild unten (`foot`) | Champagner, Perlmutt, Blütenpost, Alpenglühen, Meeresbrise, Kerzenschein, Winterabend, Feuerwerk, Erster Morgen, Pfingstrose, Eiche, Horizont, Papierschiff |
+| Bild oben (`top`) | Onyx, Marmor, Jade, Mondnacht, Art déco, Rote Schleife, Tannenbaum, Wunderkerze, Mitternacht, Zwei Ringe, Rosenholz, Lampions, Collier, Planetarium, Koi, Kronleuchter, Christbaumkugel, Champagnerturm, Goldfächer, Kompass |
+| Bild unten (`foot`) | Champagner, Perlmutt, Blütenpost, Alpenglühen, Meeresbrise, Kerzenschein, Winterabend, Feuerwerk, Erster Morgen, Pfingstrose, Eiche, Horizont, Papierschiff, Schwäne, Porzellan |
 | Bild am Rand (`side`) | Salbeigarten |
 | Bild um den Text (`arch`) | Blütenkranz |
 | Etikett unter der Rebe (`label`) | Bordeaux |
