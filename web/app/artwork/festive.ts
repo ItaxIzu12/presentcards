@@ -1,7 +1,8 @@
 // Christmas Eve, Christmas and the turn of the year.
 import {
-  at, circle, dark, dice, type Drawing, type El, ellipse, gleam, group, type Kit, light, line, move, path, range, rect, ridge, round, star,
+  at, circle, dark, dice, type Drawing, type El, ellipse, gleam, group, type Kit, light, line, move, path, range, rect, ride, ridge, round, star,
 } from "./kit";
+import { birds, boat, calm, pendulum, rocket, smoke, snowfall, soft, span, sparks, taper } from "./motion";
 
 /** A house of the snowed-in village; its windows light up later. */
 function house(k: Kit, x: number, y: number, w: number, hh: number, color: string, start: number, lamp: number, tower = false): El[] {
@@ -49,6 +50,7 @@ export const festive: Record<string, Drawing> = {
       return [
         rect(40, 14, 320, 270, k.linear([[0, "#06151f"], [0.6, "#16405a"], [1, "#2f6480"]])),
         k.dust(60, [44, 16, 312, 190], "#ffffff", 5, 1.6),
+        snowfall(0.2, 26, [46, 18, 308, 256], 34, 71),
         at(286, 70, {}, k.glow(0, 0, 60, "#fff3cf", 0.5), circle(0, 0, 17, k.ball("#ffe9b8"))),
         path(ridge([[40, 206], [110, 176], [190, 200], [270, 170], [360, 196]], 284), "#3d6f88"),
         ...[[64, 206, 40], [86, 212, 56], [334, 200, 60], [312, 208, 42], [350, 210, 46]].map(([x, y, s]) => at(x, y, {}, k.pine(s, "#2b5a63", "#eaf4f8"))),
@@ -64,8 +66,9 @@ export const festive: Record<string, Drawing> = {
             path(`M${-w} ${-hh}V${-hh + 22}Q${-w + 3} ${-hh + 27} ${-w + 6} ${-hh + 20}V${-hh + 11}Q${-w + 9} ${-hh + 8} ${-w + 12} ${-hh + 13}V${-hh + 4}Z`, "#fffdf6"),
             ellipse(0, -hh + 1, w, 4.5, k.radial([[0, "#ffd68c"], [1, "#fff3da"]])), line(`M0 ${-hh + 1}V${-hh - 7}`, "#2e1d0e", 1.8),
           ])),
-          at(x, 277 - hh, {}, k.flame(12, 1.5 + i * 0.45)),
+          at(x, 277 - hh, {}, k.flame(12, 2.2 + i * 1.05)),
         ]),
+        taper(k, candles.map(([x, hh], i): [number, number, number] => [2.2 + i * 1.05, x, 275 - hh]), "#b8894e"),
         ...[[22, 288, -8, 78, 3], [48, 294, 6, 64, 5], [378, 288, 188, 78, 7], [350, 294, 174, 64, 9]].map(([x, y, r, l, s], i) => at(x, y, { turn: r }, move("grow", 0.9 + i * 0.1, k.twig(l, s)))),
         ...[[60, 288, 6.5], [72, 295, 5.5], [50, 297, 5], [338, 288, 6.5], [326, 295, 5.5], [350, 298, 5]].map(([x, y, r], i) => at(x, y, {}, move("grow", 1.4 + i * 0.06, circle(0, 0, r, k.ball("#c0302b"))))),
       ];
@@ -100,7 +103,7 @@ export const festive: Record<string, Drawing> = {
         at(200, 158, {}, move("grow", 1.65, [path("M-20 -19Q0 -28 20 -19Q27 2 20 22Q0 30 -20 22Q-27 2 -20 -19Z", "#2a1206", { opacity: 0.4, transform: "translate(2 6)" }), path("M-20 -19Q0 -28 20 -19Q27 2 20 22Q0 30 -20 22Q-27 2 -20 -19Z", satin([0, 0, 1, 0])), line("M-9 -20Q-14 2 -9 23M7 -21Q12 2 7 24", "#5d0914", 1.5, { opacity: 0.6 })])),
         ...[[262, 184, 8], [276, 172, 7], [270, 196, 6.5]].map(([x, y, r], i) => at(x, y, {}, move("grow", 2.2 + i * 0.1, [circle(1, 3, r, "#2a1206", { opacity: 0.4 }), circle(0, 0, r, k.ball("#c9202c"))]))),
         at(316, 226, { turn: 16 }, move("grow", 2.1, range(6).map((i) => at(0, 0, { turn: i * 60 }, path("M0 0L8 -12L0 -32L-8 -12Z", "#2a1206", { opacity: 0.25, transform: "translate(2 4)" }), path("M0 0L8 -12L0 -32Z", "#a8733c"), path("M0 0L-8 -12L0 -32Z", "#6f4520"), ellipse(0, -15, 2.6, 5, k.ball("#8d3f1c")))))),
-        at(92, 86, { turn: -14 }, move("hang", 2.3, [
+        at(92, 86, { turn: -14 }, pendulum(2.6, 26, 1.8, 11, ...[
           path("M-34 -20H26L40 0L26 20H-34Z", "#2a1206", { opacity: 0.3, transform: "translate(3 6)" }), path("M-34 -20H26L40 0L26 20H-34Z", k.linear([[0, "#fffaf0"], [1, "#eadabd"]])), circle(28, 0, 3.4, "#9d7343"), line("M30 0C56 10 74 34 104 62", "#f3e9d6", 1.5),
           line("M-24 -6Q-12 -14 -4 -5T14 -7M-24 6H10", "#a5212f", 1.3, { opacity: 0.75 }),
         ])),
@@ -153,7 +156,7 @@ export const festive: Record<string, Drawing> = {
         path(`M0 ${-hh - 3}C-6 ${-hh - 20} -26 ${-hh - 18} -20 ${-hh - 6}Q-12 ${-hh} 0 ${-hh - 3}C6 ${-hh - 20} 26 ${-hh - 18} 20 ${-hh - 6}Q12 ${-hh} 0 ${-hh - 3}Z`, band), circle(0, -hh - 4, 3.5, light(band, 0.3)),
       ], { "--x": from }));
       return [
-        k.dust(70, [0, 0, 400, 330], "#ffffff", 14, 1.5),
+        k.dust(40, [0, 0, 400, 330], "#ffffff", 14, 1.2), snowfall(0.2, 26, [0, 0, 400, 390], 40, 19),
         move("lit", 3.3, k.glow(200, 230, 230, "#ffc766", 0.36)),
         move("rise", 0.05, path(ridge([[-10, 398], [90, 384], [200, 396], [310, 382], [410, 398]], 436), k.linear([[0, "#ffffff"], [1, "#c5d8d6"]]))),
         at(200, 404, {}, move("stand", 0.15, [ellipse(0, 0, 96, 8, "#0d2a1e", { opacity: 0.35 }), path("M-11 0L-8 -46H8L11 0Z", k.linear([[0, "#3b2417"], [0.4, "#8a5b3a"], [1, "#2e1a10"]], [0, 0, 1, 0])), path("M-24 2L-19 -20H19L24 2Z", k.linear([[0, "#7d1f1f"], [0.4, "#c84a3c"], [1, "#651515"]], [0, 0, 1, 0])), line("M-21.5 -9H21.500", "#e9bd62", 2.5)])),
@@ -178,11 +181,12 @@ export const festive: Record<string, Drawing> = {
       k.dust(70, [0, 0, 400, 180], "#fff3e2", 31, 1.5),
       at(284, 62, {}, move("from twinkle", 1.9, [
         path("M4 -3L-190 74L-2 7Z", k.linear([[0, "#ffe5a8", 0], [1, "#fff2cc", 0.85]], [0, 1, 1, 0])), k.glow(0, 0, 58, "#ffe09a", 0.9), path(gleam(32), k.foil("gold", 160)), at(0, 0, { turn: 45, size: 0.5 }, path(gleam(32), "#fff6dc")),
-      ], { "--x": "-330px", "--y": "130px", "--for": "2.6s" })),
+      ], { "--x": "-330px", "--y": "130px", "--for": "4.2s" })),
       move("rise", 0.1, k.layer(ridge([[-10, 214], [70, 158], [150, 200], [240, 150], [330, 196], [410, 164]], 354), k.linear([[0, "#f3c2a6"], [1, "#b9594a"]]), 5)),
       move("rise", 0.25, k.layer(ridge([[-10, 236], [90, 212], [200, 236], [300, 210], [410, 232]], 354), k.linear([[0, "#ffe9d9"], [1, "#d9957f"]]), 5)),
       ...[[20, 238, 52], [44, 236, 38], [372, 232, 60], [392, 240, 46], [226, 240, 36], [344, 238, 38]].map(([x, y, s], i) => at(x, y, {}, move("stand", 0.5 + i * 0.07, k.pine(s, "#5d3340", "#fff3ea")))),
       ...house(k, 190, 256, 28, 62, "#a8503c", 0.5, 1.5, true), ...house(k, 128, 262, 50, 38, "#8f3a30", 0.6, 1.8), ...house(k, 258, 260, 56, 56, "#7c3340", 0.7, 2), ...house(k, 312, 266, 46, 34, "#a34c33", 0.8, 2.4), ...house(k, 76, 270, 46, 52, "#74303a", 0.85, 2.2),
+      at(142, 204, {}, smoke(2, 20, 3.6, "#ffe9dc")), at(274, 180, {}, smoke(2.4, 20, 4, "#ffe9dc")),
       move("rise", 0.45, k.layer(ridge([[-10, 276], [80, 262], [180, 274], [290, 262], [410, 280]], 354), k.linear([[0, "#ffffff"], [1, "#f0d3c6"]]), 4)),
       move("lit", 2.3, [ellipse(130, 276, 40, 6, "#ffc569", { opacity: 0.45 }), ellipse(258, 274, 40, 6, "#ffc569", { opacity: 0.45 })]),
       move("rise", 0.6, path("M170 356C176 330 220 318 200 300S184 280 192 272H198C194 282 214 290 222 304S226 334 236 356Z", "#d9a893", { opacity: 0.6 })),
@@ -210,6 +214,7 @@ export const festive: Record<string, Drawing> = {
           line(`M0 ${-r.f}Q${round(r.l * 0.05)} ${round(-r.l * 0.6)} 0 ${-r.l}`, r.hot ? "#fffaf0" : i % 2 ? "#ffc65c" : "#f39a35", r.w, { opacity: r.hot ? 1 : 0.85 }),
           ...(r.l > 78 ? [at(0, -r.l - 3, { turn: i * 31 }, line("M0 0L0 -8M0 0L6 -5M0 0L-6 -5M0 0L5 5M0 0L-5 5", r.hot ? "#ffffff" : "#ffd98a", 0.9))] : []),
         ])))),
+        at(200, 138, {}, sparks(0.9, 17, 175)),
         at(200, 138, {}, move("lit", 0.8, [k.glow(0, 0, 58, "#ffffff", 1), circle(0, 0, 7, "#ffffff")]), move("flash", 0.8, path(gleam(110), "#fffdf2"))),
       ];
     },
@@ -224,13 +229,15 @@ export const festive: Record<string, Drawing> = {
       return [
         k.sky(360, [[0, "#461a41", 0], [0.3, "#30143f"], [0.68, "#6d2c5a"], [0.72, "#a14a62"]]),
         k.dust(50, [0, 0, 400, 180], "#ffe7e0", 3, 1.1),
-        at(104, 98, {}, k.firework(72, "#ff9f5a", 1.1, 3, 150)), at(286, 74, {}, k.firework(88, "#ffd98a", 1.7, 5, 170)), at(196, 140, {}, k.firework(52, "#ff7fa8", 2.2, 7, 110)), at(352, 160, {}, k.firework(44, "#9fd0ff", 2.55, 9, 90)), at(40, 176, {}, k.firework(40, "#ff7fa8", 2.8, 11, 70)),
+        // One after the other. Those that burn out leave room for the ones that stay.
+        at(70, 120, {}, rocket(k, 46, "#ffd98a", 0.9, 31, 130, false)), at(330, 104, {}, rocket(k, 58, "#ff7fa8", 1.8, 33, 146, false)), at(180, 82, {}, rocket(k, 66, "#9fd0ff", 2.9, 35, 168, false)),
+        at(104, 98, {}, rocket(k, 72, "#ff9f5a", 4, 3, 150)), at(286, 74, {}, rocket(k, 88, "#ffd98a", 4.9, 5, 174)), at(196, 140, {}, rocket(k, 52, "#ff7fa8", 5.7, 7, 108)), at(352, 160, {}, rocket(k, 44, "#9fd0ff", 6.3, 9, 88)), at(40, 176, {}, rocket(k, 40, "#ff7fa8", 6.8, 11, 72)),
         move("rise", 0.1, [path(skyline, "#7a3560", { transform: "translate(12 252) scale(1 1.25)" })]),
         move("rise", 0.25, [path(skyline, k.linear([[0, "#3a1740"], [1, "#1c0a24"]]), { transform: "translate(0 252)" })]),
         move("lit", 0.7, windows),
         rect(-2, 251, 404, 111, k.linear([[0, "#a14a62"], [0.12, "#532149"], [1, "#220c2b"]])),
         move("show", 0.4, path(skyline, "#1c0a24", { transform: "translate(0 252) scale(1 -.55)", opacity: 0.55 })),
-        ...[[104, "#ff9f5a", 1.2], [286, "#ffd98a", 1.8], [196, "#ff7fa8", 2.3], [352, "#9fd0ff", 2.65]].map(([x, c, t], i) => move("lit", +t, line(range(8).map((n) => { const w = 27 - n * 2 - (i % 2) * 3; return `M${round(+x - w + (n % 3) * 5)} ${264 + n * 10}H${round(+x + w - (n % 2) * 8)}`; }).join(""), String(c), 2.2, { opacity: 0.5 }))),
+        ...[[104, "#ff9f5a", 4.75], [286, "#ffd98a", 5.65], [196, "#ff7fa8", 6.45], [352, "#9fd0ff", 7.05]].map(([x, c, t], i) => move("lit", +t, line(range(8).map((n) => { const w = 27 - n * 2 - (i % 2) * 3; return `M${round(+x - w + (n % 3) * 5)} ${264 + n * 10}H${round(+x + w - (n % 2) * 8)}`; }).join(""), String(c), 2.2, { opacity: 0.5 }))),
         move("rise", 0.35, [
           path("M-10 280H410V287H-10Z", "#12061a"), line(range(5).map((i) => `M${i * 100 - 50} 281Q${i * 100} 214 ${i * 100 + 50} 281`).join(""), "#12061a", 3), line(range(24).map((i) => { const x = i * 17 - 2; const p = ((x + 50) % 100) / 100; return `M${x} 281V${round(281 - 134 * p * (1 - p))}`; }).join(""), "#12061a", 1), path(range(5).map((i) => `M${i * 100 - 56} 285H${i * 100 - 44}V318H${i * 100 - 56}Z`).join(""), "#12061a"),
         ]),
@@ -256,21 +263,30 @@ export const festive: Record<string, Drawing> = {
         }
         return { d, w: x - 3 };
       };
+      // Each step overshoots a little, as clockwork does.
+      const hand = (t: number) => {
+        const s = Math.min(5, Math.max(0, t - 0.6));
+        const done = Math.floor(s);
+        const p = s - done;
+        const tick = p < 0.72 ? 0 : p < 0.86 ? 1.18 * soft((p - 0.72) / 0.14) : 1 + 0.18 * (1 - (p - 0.86) / 0.14);
+        return -30 + 6 * Math.min(5, done + tick);
+      };
       return [
         k.sky(350, [[0, "#0e1230"], [0.7, "#232a5a"], [1, "#1b1f3b"]]),
         k.dust(80, [0, 0, 400, 340], "#e9edff", 15, 1.3),
-        at(52, 70, {}, k.firework(58, "#ffd98a", 2.7, 13, 120)), at(350, 84, {}, k.firework(62, "#a9c4ff", 2.9, 17, 120)), at(40, 254, {}, k.firework(46, "#a9c4ff", 3.2, 19, 70)), at(362, 262, {}, k.firework(48, "#ffb3a0", 3.35, 23, 70)),
-        move("lit", 2.5, k.glow(200, 176, 200, "#ffd98a", 0.42)),
+        at(52, 70, {}, rocket(k, 58, "#ffd98a", 4.4, 13, 160)), at(350, 84, {}, rocket(k, 62, "#a9c4ff", 5, 17, 160)), at(40, 254, {}, rocket(k, 46, "#a9c4ff", 5.9, 19, 90)), at(362, 262, {}, rocket(k, 48, "#ffb3a0", 6.5, 23, 90)),
+        move("lit", 4.5, k.glow(200, 176, 200, "#ffd98a", 0.42)),
         at(200, 176, {}, move("grow", 0.1, [
           circle(3, 9, 132, "#04061a", { opacity: 0.5 }), circle(0, 0, 132, foil), circle(0, 0, 124, "#0f1433"), circle(0, 0, 121, k.radial([[0, "#3a4486"], [0.7, "#222a5c"], [1, "#151a40"]])), circle(0, 0, 118, "none", { stroke: foil, "stroke-width": 0.9 }), circle(0, 0, 78, "none", { stroke: foil, "stroke-width": 0.7 }),
           ...range(60).map((i) => at(0, 0, { turn: i * 6 }, line(`M0 -115V${i % 5 ? -111 : -107}`, foil, i % 5 ? 0.9 : 2.4))),
           ...roman.map((s, i) => { const n = stroke(s); return at(0, 0, { turn: i * 30 }, h_(n, foil)); }),
           ...range(24).map((i) => at(0, 0, { turn: i * 15 }, path("M0 -72L4 -40L0 -18L-4 -40Z", foil, { opacity: i % 2 ? 0.16 : 0.32 }))),
         ])),
-        at(200, 176, {}, move("from", 0.7, [path("M0 16L-6 4L-4.5 -46L-9 -52L0 -76L9 -52L4.500 -46L6 4Z", "#04061a", { opacity: 0.5, transform: "translate(3 5)" }), path("M0 16L-6 4L-4.5 -46L-9 -52L0 -76L9 -52L4.500 -46L6 4Z", foil)], { "--r": "-62deg", "--for": "1.9s" })),
-        at(200, 176, {}, move("from", 0.7, [path("M0 22L-4 4L-3 -78L-6 -84L0 -112L6 -84L3 -78L4 4Z", "#04061a", { opacity: 0.5, transform: "translate(3 6)" }), path("M0 22L-4 4L-3 -78L-6 -84L0 -112L6 -84L3 -78L4 4Z", k.linear([[0, "#ffffff"], [1, "#c9d3f2"]]))], { "--r": "-744deg", "--for": "1.9s" })),
+        // The last five steps to twelve, one a second.
+        at(200, 176, {}, ride(0.8, 5.6, (t) => ({ turn: hand(t) / 12, opacity: span(t, 0, 0.4) }), path("M0 16L-6 4L-4.5 -46L-9 -52L0 -76L9 -52L4.500 -46L6 4Z", "#04061a", { opacity: 0.5, transform: "translate(3 5)" }), path("M0 16L-6 4L-4.5 -46L-9 -52L0 -76L9 -52L4.500 -46L6 4Z", foil))),
+        at(200, 176, {}, ride(0.8, 5.6, (t) => ({ turn: hand(t), opacity: span(t, 0, 0.4) }), path("M0 22L-4 4L-3 -78L-6 -84L0 -112L6 -84L3 -78L4 4Z", "#04061a", { opacity: 0.5, transform: "translate(3 6)" }), path("M0 22L-4 4L-3 -78L-6 -84L0 -112L6 -84L3 -78L4 4Z", k.linear([[0, "#ffffff"], [1, "#c9d3f2"]])))),
         at(200, 176, {}, circle(0, 0, 8, foil), circle(0, 0, 3, "#151a40")),
-        at(200, 58, {}, move("flash", 2.55, path(gleam(54), "#fffbe8"))),
+        at(200, 58, {}, move("flash", 4.4, path(gleam(54), "#fffbe8"))),
       ];
     },
   },
@@ -288,11 +304,13 @@ export const festive: Record<string, Drawing> = {
       rect(-2, 216, 404, 136, k.linear([[0, "#fbc79d"], [0.25, "#e39a86"], [1, "#7d4a62"]])),
       move("lit", 1.2, line(range(13).map((n) => { const w = 62 - n * 1.5 - (n % 3) * 13; return `M${round(200 - w + (n % 2) * 9)} ${224 + n * 9}H${round(200 + w - (n % 4) * 5)}`; }).join(""), "#fff1cf", 2.8, { opacity: 0.8 })),
       move("from drift", 0.9, path("M-60 214Q20 200 120 212T300 208T460 214Q380 224 260 220T-60 222Z", "#fff1e4", { opacity: 0.75 }), { "--x": "90px", "--for": "3.4s" }),
-      at(128, 268, {}, move("from float", 1, [
+      at(128, 268, {}, boat(1, 20, -170, ...[
         ellipse(2, 13, 52, 4.5, "#4a2b3a", { opacity: 0.35 }), path("M-48 -4Q0 8 50 -6Q42 13 22 14H-24Q-42 13 -48 -4Z", k.linear([[0, "#8d4b44"], [1, "#4a2636"]])), line("M-47 -3Q0 8 49 -5", "#f0b793", 1.5),
-        path("M-10 4C-14 -12 -8 -22 0 -22S12 -12 10 4Z", "#4a2b3a"), circle(1, -29, 6.5, "#4a2b3a"), line("M8 -12L36 20M2 -10L-22 16", "#5d3344", 2),
-      ], { "--x": "-130px", "--for": "3.6s" })),
-      move("from drift", 1.5, line("M260 66q9 -9 16 0q8 -9 16 0M300 92q7 -7 12 0q6 -7 12 0M242 98q5 -6 10 0q5 -6 10 0M326 60q5 -6 9 0q5 -6 9 0", "#4a2b3a", 1.8), { "--x": "-150px", "--y": "70px", "--for": "3s" }),
+        path("M-10 4C-14 -12 -8 -22 0 -22S12 -12 10 4Z", "#4a2b3a"), circle(1, -29, 6.5, "#4a2b3a"),
+        // The oars dip in, pull, and come back above the water.
+        at(2, -10, {}, ride(1, 13, (t) => { const go = calm(t, 13, 3); return { turn: Math.sin(t * 1.9) * 17 * go, y: Math.cos(t * 1.9) * 2 * go }; }, line("M6 -2L34 30M0 0L-24 26", "#5d3344", 2))),
+      ])),
+      birds([[276, 66, 16], [312, 92, 12], [252, 98, 10], [335, 60, 9]], "#4a2b3a", 2.2, 16, [-250, 80]),
       ...range(17).map((i) => { const x = i < 9 ? 10 + i * 9 : 312 + (i - 9) * 11; const l = 48 + ((i * 17) % 6) * 11; const b = (i % 5) - 2; return at(x, 354, {}, move("stand sway", 0.6 + (i % 6) * 0.08, [line(`M0 0Q${b} ${-l * 0.6} ${b * 5} ${-l}`, "#4a2b3a", 2), ellipse(b * 5, -l - 5, 2.8, 9, k.linear([[0, "#8a4f42"], [1, "#4a2430"]]), { transform: `rotate(${b * 5} ${b * 5} ${-l - 5})` })])); }),
     ],
   },

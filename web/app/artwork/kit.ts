@@ -6,6 +6,8 @@ export type El = {
   attrs: Record<string, string | number>;
   children: El[];
   vars?: Record<string, string>;
+  /** Drawn anew for every frame on the recipients' page, see play(). */
+  play?: { at: number; seconds: number; frame: (t: number) => El };
 };
 type Attrs = Record<string, string | number>;
 type Stop = [number, string, number?];
@@ -42,8 +44,8 @@ export function at(x: number, y: number, how: { turn?: number; size?: number; fl
   );
 }
 
-/** One pace for all drawings: unhurried, but nobody should wait for one. */
-const PACE = 0.8;
+/** One pace for all drawings: one thing after the other. A tap shows all at once. */
+export const PACE = 1.55;
 
 /**
  * How a part comes in when the card opens. The names are the movements in
@@ -79,7 +81,7 @@ export type Life =
   | "beat"; // swells softly
 const lives: Partial<Record<Move, Life>> = { lit: "glimmer", burst: "glimmer", hang: "sway" };
 /** Seconds until a part has arrived and may start to live. */
-const arrival: Partial<Record<Move, number>> = { hang: 2.6, from: 1.9, rise: 1.7 };
+const arrival: Partial<Record<Move, number>> = { hang: 3.4, from: 1.9, rise: 1.7 };
 export function move(how: Move | `${Move} ${Life}`, start: number, child: El | El[], vars: Record<string, string> = {}): El {
   const [name, own] = how.split(" ") as [Move, Life?];
   let children = Array.isArray(child) ? child : [child];
@@ -93,6 +95,27 @@ export function move(how: Move | `${Move} ${Life}`, start: number, child: El | E
     children = [{ tag: "g", attrs: { class: "life " + life }, children, vars: { "--at": pace(after) } }];
   }
   return { tag: "g", attrs: { class: "act " + name }, children, vars: { ...vars, ...time } };
+}
+
+/**
+ * A part whose shape depends on time: `frame` gets the seconds since its start
+ * and always returns the same elements with other attributes. The last frame is
+ * the finished drawing, and the only one seen everywhere else. Colours made by
+ * the kit must be fetched outside of `frame`. `start` counts like that of
+ * move(), `seconds` are real ones.
+ */
+export function play(start: number, seconds: number, frame: (t: number) => El): El {
+  return { ...frame(seconds), play: { at: start * PACE, seconds, frame } };
+}
+export type Pose = { x?: number; y?: number; turn?: number; sx?: number; sy?: number; skew?: number; opacity?: number };
+/** Moves finished parts as one piece. Pivot and scale around `origin`. */
+export function ride(start: number, seconds: number, pose: (t: number) => Pose, ...children: El[]): El {
+  const frame = (t: number) => {
+    const { x = 0, y = 0, turn = 0, sx = 1, sy = 1, skew = 0, opacity = 1 } = pose(t);
+    const at0 = `translate(${round(x)} ${round(y)}) rotate(${round(turn)})`;
+    return h("g", { transform: at0 + (skew ? ` skewY(${round(skew)})` : "") + ` scale(${round(sx)} ${round(sy)})`, opacity: round(opacity) });
+  };
+  return { ...play(start, seconds, frame), children };
 }
 
 export const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -420,37 +443,6 @@ export class Kit {
       ),
       path(`M0 ${-s * 0.1}C${-s * 0.3} ${-s * 0.4} ${-s * 0.2} ${-s * 0.8} 0 ${-s * 1.2}C${s * 0.2} ${-s * 0.8} ${s * 0.3} ${-s * 0.4} 0 ${-s * 0.1}Z`, "#fff6d2"),
     ]);
-  }
-  /** A rocket's flower of light, opening at `start`. */
-  firework(r: number, color: string, start: number, seed: number, trail = 0) {
-    const d = dice(seed);
-    const rays = range(30);
-    return group(
-      ...(trail ? [move("draw", start - 0.75, line(`M${round(d(-14, 14))} ${trail}Q${round(d(-6, 6))} ${round(trail * 0.4)} 0 0`, light(color, 0.3), 1.3, { opacity: 0.45 }))] : []),
-      move("burst", start, [
-        this.glow(0, 0, r * 1.25, color, 0.34),
-        this.glow(0, 0, r * 0.42, "#fff6e0", 0.9),
-        line(
-          rays
-            .map((i) => {
-              const a = (i / 30) * 6.283 + d(-0.05, 0.05);
-              const l = r * (i % 2 ? 1 : 0.68) * d(0.9, 1.05);
-              const x = Math.cos(a) * l;
-              const y = Math.sin(a) * l + l * 0.13;
-              return `M${round(x * 0.07)} ${round(y * 0.07)}Q${round(x * 0.62)} ${round(y * 0.6 - l * 0.06)} ${round(x)} ${round(y)}`;
-            })
-            .join(""),
-          this.radial([[0, "#ffffff"], [0.45, light(color, 0.4)], [1, color]]),
-          1.25,
-          { "stroke-opacity": 0.9 },
-        ),
-        ...rays.map((i) => {
-          const a = (i / 30) * 6.283;
-          const l = r * (i % 2 ? 1.08 : 0.74);
-          return circle(Math.cos(a) * l, Math.sin(a) * l + l * 0.14, d(0.7, 1.7), i % 3 ? light(color, 0.55) : "#ffffff");
-        }),
-      ]),
-    );
   }
 }
 

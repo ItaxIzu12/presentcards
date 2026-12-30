@@ -51,7 +51,16 @@ test("Zweiter Tipp überspringt das Öffnen, ein Tipp auf die Karte den Rest", a
   // Later than an accidental double tap, well before the envelope is done.
   await page.waitForTimeout(1300);
   await expect(page.locator("article.greeting")).toBeHidden();
-  await page.locator(".envelope").click();
+  // The third tap was still meant for the envelope and must end nothing. All in
+  // the page, because it only counts as such within the first second.
+  const stillRunning = await page.evaluate(async () => {
+    document.querySelector<HTMLElement>(".envelope")!.click();
+    const card = document.querySelector<HTMLElement>("article.greeting")!;
+    while (!card.getAnimations({ subtree: true }).length) await new Promise(requestAnimationFrame);
+    card.click();
+    return card.getAnimations({ subtree: true }).some((a) => a.playState === "running" || a.pending);
+  });
+  expect(stillRunning).toBe(true);
   const card = page.locator("article.greeting");
   await expect(card).toBeVisible({ timeout: 1000 });
   const animations = () =>
@@ -60,18 +69,44 @@ test("Zweiter Tipp überspringt das Öffnen, ein Tipp auf die Karte den Rest", a
       end: Number(a.effect!.getComputedTiming().endTime),
       life: !!((a.effect as KeyframeEffect).target as Element).closest(".life"),
     })));
-  // Nobody waits long: everything has arrived soon. What lives on comes to rest.
+  // It may take its time, but it ends: all has arrived, what lives on comes to rest.
   const all = await animations();
   expect(all.some((a) => a.life)).toBe(true);
-  for (const { end, life } of all) expect(end).toBeLessThan(life ? 25000 : 5000);
-  // A tap that was still meant for the envelope ends nothing. Sent directly,
-  // because click() would first wait until the card has landed.
-  await card.dispatchEvent("click");
-  expect((await animations()).some((a) => a.state === "running")).toBe(true);
+  for (const { end, life } of all) expect(end).toBeLessThan(life ? 28000 : 13000);
   await page.waitForTimeout(1100);
   await card.click();
   expect((await animations()).filter((a) => a.state === "running")).toEqual([]);
 });
+
+// A pond, a toast, a starting sky: drawn anew for every frame.
+for (const theme of ["koi", "champagne", "orrery"])
+  test("Was sich bewegt, endet genau im fertigen Bild, " + theme, async ({ page }) => {
+    const account = seed({ people: [{ name: "Mira Beispiel", theme }] });
+    const drawing = page.locator("article.greeting pc-scene");
+    const drawn = () => drawing.evaluate((el) => el.innerHTML.replace(/s\d+-/g, ""));
+    const open = async () => {
+      await page.goto("about:blank");
+      await page.goto(CARDS + "/#c/" + account.people[0].link);
+      await page.getByRole("button", { name: "Deine Karte öffnen" }).click();
+      await expect(page.locator("article.greeting")).toBeVisible();
+    };
+    await open();
+    await drawing.scrollIntoViewIfNeeded();
+    const early = await drawn();
+    await expect.poll(drawn).not.toBe(early);
+    await page.waitForTimeout(1100);
+    await page.locator("article.greeting").click();
+    const end = await drawn();
+    // It stands still from here on.
+    await page.waitForTimeout(300);
+    expect(await drawn()).toBe(end);
+    // With reduced motion the finished drawing is there from the start.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open();
+    expect(await drawn()).toBe(end);
+    await page.waitForTimeout(300);
+    expect(await drawn()).toBe(end);
+  });
 
 // One design for each cut of the flap: straight, pointed, round, stepped.
 for (const theme of ["onyx", "jade", "rose", "deco"])

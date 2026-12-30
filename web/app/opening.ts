@@ -89,7 +89,9 @@ export class Opening {
   finish() {
     // Not with the tap that was still meant for the envelope.
     if (Date.now() - this.changed < 1000) return;
-    document.querySelector(".guest pc-scene")?.classList.add("seen");
+    const scene = document.querySelector(".guest pc-scene");
+    scene?.classList.add("seen");
+    scene?.dispatchEvent(new Event("finish"));
     document
       .querySelector(".guest .greeting")
       ?.getAnimations({ subtree: true })
@@ -99,7 +101,8 @@ export class Opening {
     if (this.phase() === "open") return;
     this.changed = Date.now();
     this.phase.set("open");
-    setTimeout(() => this.effect.set(true), 1500);
+    // When the drawing stands and the words are there to be read.
+    setTimeout(() => this.effect.set(true), 7000);
     this.opened.emit();
     setTimeout(() =>
       document
