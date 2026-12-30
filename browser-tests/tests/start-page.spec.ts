@@ -68,6 +68,17 @@ test("Beim Schreiben auf dem Handy bleibt die Karte im Blick", async ({ page }) 
   await expect(card.getByText("Auf ein ruhiges Jahr.")).toBeInViewport({ ratio: 0.99 });
   const words = (await card.getByText("Auf ein ruhiges Jahr.").boundingBox())!;
   expect(words.y + words.height).toBeLessThan((await message.boundingBox())!.y);
+  // Fewer words make the card shorter. The field must not slip under it.
+  const free = () =>
+    message.evaluate((e) => {
+      const box = e.getBoundingClientRect();
+      return document.elementFromPoint(box.left + box.width / 2, box.top + 4) === e;
+    });
+  await expect.poll(free).toBe(true);
+  await message.fill("Auf ein ruhiges Jahr. ".repeat(12));
+  await expect.poll(free).toBe(true);
+  await message.fill("Kurz.");
+  await expect.poll(free).toBe(true);
   // Nothing below may move, or the next tap would miss.
   const before = await place();
   await message.blur();
