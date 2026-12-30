@@ -15,7 +15,7 @@ let count = 0;
  * of the card; where it sits is decided by layoutOf(). Parts carry the class
  * "act" and a movement that only the recipients' page plays (07-opened-card.css).
  */
-@Component({ selector: "pc-scene", template: "" })
+@Component({ selector: "pc-scene", template: "", host: { "(finish)": "finish()" } })
 export class Scene implements OnChanges, AfterViewInit, OnDestroy {
   @Input({ required: true }) theme = "";
   /** Of the Chinese year, for the one drawing that shows its sign. */
@@ -25,6 +25,9 @@ export class Scene implements OnChanges, AfterViewInit, OnDestroy {
   private host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   private observer?: IntersectionObserver;
+  /** Parts that are drawn anew for every frame, with their elements. */
+  private live: Live[] = [];
+  private frame = 0;
 
   /** On a phone the drawing may lie below the words: it waits to be seen. */
   ngAfterViewInit() {
@@ -34,6 +37,7 @@ export class Scene implements OnChanges, AfterViewInit, OnDestroy {
         if (!entry.isIntersecting) return;
         this.host.classList.add("seen");
         this.observer?.disconnect();
+        this.perform();
       },
       { threshold: 0.35 },
     );
@@ -41,6 +45,31 @@ export class Scene implements OnChanges, AfterViewInit, OnDestroy {
   }
   ngOnDestroy() {
     this.observer?.disconnect();
+    cancelAnimationFrame(this.frame);
+  }
+
+  private perform() {
+    let time = 0;
+    let last = performance.now();
+    const step = (now: number) => {
+      // A tab in the background gets no frames; it goes on where it was.
+      time += Math.min(0.1, Math.max(0, now - last) / 1000);
+      last = now;
+      this.live = this.live.filter((part) => {
+        const t = time - part.play.at;
+        if (t > 0) redraw(part, Math.min(t, part.play.seconds));
+        return t < part.play.seconds;
+      });
+      if (this.live.length) this.frame = requestAnimationFrame(step);
+    };
+    cancelAnimationFrame(this.frame);
+    this.frame = requestAnimationFrame(step);
+  }
+  /** Shows the finished drawing at once. */
+  finish() {
+    cancelAnimationFrame(this.frame);
+    for (const part of this.live) redraw(part, part.play.seconds);
+    this.live = [];
   }
 
   ngOnChanges() {
@@ -57,11 +86,29 @@ export class Scene implements OnChanges, AfterViewInit, OnDestroy {
       h("defs", {}, ...kit.defs.values()),
       ...parts,
     );
-    this.host.replaceChildren(create(svg, id));
+    const moving = !!this.host.closest(".guest") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.live = [];
+    this.host.replaceChildren(create(svg, id, moving ? this.live : null));
+    for (const part of this.live) redraw(part, 0);
+    if (this.host.classList.contains("seen")) this.perform();
   }
 }
 
-function create({ tag, attrs, children, vars }: El, id: string): SVGElement {
+type Live = { el: SVGElement; last: El; play: NonNullable<El["play"]> };
+function redraw(part: Live, t: number) {
+  const next = part.play.frame(t);
+  change(part.el, part.last, next);
+  part.last = next;
+}
+/** Only what differs is written. Parts that ride along unchanged are not listed in a frame. */
+function change(el: Element, last: El, next: El) {
+  for (const [name, value] of Object.entries(next.attrs))
+    if (value !== last.attrs[name] && !String(value).startsWith("@")) el.setAttribute(name, String(value));
+  next.children.forEach((child, i) => change(el.children[i]!, last.children[i]!, child));
+}
+
+function create(part: El, id: string, live: Live[] | null): SVGElement {
+  const { tag, attrs, children, vars, play } = part;
   const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [name, value] of Object.entries(attrs)) {
     if (name === "text") {
@@ -73,6 +120,7 @@ function create({ tag, attrs, children, vars }: El, id: string): SVGElement {
   }
   // Set as properties: the content security policy allows no style attributes.
   for (const [name, value] of Object.entries(vars ?? {})) el.style.setProperty(name, value);
-  el.append(...children.map((child) => create(child, id)));
+  el.append(...children.map((child) => create(child, id, live)));
+  if (play) live?.push({ el, last: part, play });
   return el;
 }

@@ -1,8 +1,9 @@
 // The twelve birthday cards. Each drawing is listed from back to front; the
 // second number of move() is the second in which that part comes in.
 import {
-  at, circle, cloud, dark, dice, type Drawing, ellipse, gleam, group, light, line, mix, move, path, range, rect, ridge, round, waves,
+  at, circle, cloud, dark, dice, type Drawing, ellipse, gleam, group, light, line, mix, move, path, play, range, rect, ride, ridge, round, waves,
 } from "./kit";
+import { birds, boat, calm, falling, flutter, land, meteor, smoke, soft, span, taper, tide, wings } from "./motion";
 
 export const birthdays: Record<string, Drawing> = {
   // A black cake with foil, stacked tier by tier before its candles are lit.
@@ -44,10 +45,11 @@ export const birthdays: Record<string, Drawing> = {
               line("M-2.4 -8L2.4 -13M-2.4 -18L2.4 -23M-2.4 -28L2.4 -33", "#7d5518", 1),
               line("M0 -36V-40", "#2a1c0a", 1.2),
             ])),
-            at(x, y - 39, {}, k.flame(8, 2.5 + i * 0.14)),
+            at(x, y - 39, {}, k.flame(8, 3.2 + i * 0.6)),
           );
         }),
-        ...[[70, 84, 9], [330, 70, 11], [52, 190, 6], [350, 178, 7], [112, 36, 6], [292, 28, 5]].map(([x, y, r], i) => at(x, y, {}, move("grow twinkle", 2.9 + i * 0.12, path(gleam(r), "#ffeec2")))),
+        taper(k, range(5).map((i): [number, number, number] => [3.2 + i * 0.6, 172 + i * 14, 77 + (i % 2 ? 2 : -1)]), "#c9a468"),
+        ...[[70, 84, 9], [330, 70, 11], [52, 190, 6], [350, 178, 7], [112, 36, 6], [292, 28, 5]].map(([x, y, r], i) => at(x, y, {}, move("grow twinkle", 6 + i * 0.16, path(gleam(r), "#ffeec2")))),
       ];
     },
   },
@@ -65,7 +67,8 @@ export const birthdays: Record<string, Drawing> = {
       const grapes = (x: number, y: number, rows: number[], start: number, seed: number) => {
         const d = dice(seed);
         let n = 0;
-        return at(x, y, {},
+        // Heavy bunches in a light wind.
+        return at(x, y, {}, ride(start, 20, (t) => ({ turn: Math.sin(t * 1.25 + seed) * 2.6 * calm(t, 20, 6) * span(t, 0, 4) }),
           line("M0 -16V4", "#7a5c39", 3),
           ...rows.flatMap((count, row) => range(count).map((i) => {
             const c = mix("#6d1f45", "#3a1440", d());
@@ -76,7 +79,7 @@ export const birthdays: Record<string, Drawing> = {
               circle(0, 0, 9, k.ball(c)),
               ellipse(-3, -3.6, 2.6, 1.7, "#ffffff", { opacity: 0.55 }),
             ]));
-          })));
+          }))));
       };
       return [
         move("draw", 0.2, line("M-6 34C70 6 130 52 200 34S330 8 406 38", "#6b4c2e", 5.5)),
@@ -98,22 +101,35 @@ export const birthdays: Record<string, Drawing> = {
       const d = dice(12);
       const glass = (x: number, turn: number, from: string, seed: number) => {
         const b = dice(seed);
-        return at(x, 350, { turn }, move("from", 0.2, [
+        const side = from.startsWith("-") ? -1 : 1;
+        const ring = 4.4;
+        return at(x, 350, { turn }, ride(0.2, 12, (t) => ({
+          x: side * (92 * (1 - land(span(t, 0, 2.4))) + 13 * (soft(span(t, 2.6, 3.7)) - span(t, 4.1, ring) ** 2) + (t > ring ? 5 * Math.exp(-2.4 * (t - ring)) * Math.sin((t - ring) * 6.5) : 0)),
+          turn: side * (14 * (1 - land(span(t, 0, 2.4))) + 6 * (soft(span(t, 2.6, 3.7)) - span(t, 4.1, ring) ** 2) + (t > ring ? 2.6 * Math.exp(-1.9 * (t - ring)) * Math.sin((t - ring) * 6.5) : 0)),
+          opacity: span(t, 0, 0.8),
+        }), ...[
           ellipse(0, -14, 40, 6, "#5a4026", { opacity: 0.2 }),
           path("M-36 -18Q0 -30 36 -18Q0 -8 -36 -18Z", k.linear([[0, "#ffffff", 0.9], [0.5, "#d9c7a0", 0.55], [1, "#ffffff", 0.85]], [0, 0, 1, 0]), { stroke: "#b59a68", "stroke-width": 0.8 }),
           path("M-2.6 -22Q-3 -90 -5 -112H5Q3 -90 2.6 -22Z", k.linear([[0, "#b9a072"], [0.4, "#ffffff"], [1, "#c9b080"]], [0, 0, 1, 0])),
           path("M-29 -290C-36 -200 -30 -124 0 -110C30 -124 36 -200 29 -290Z", k.linear([[0, "#ffffff", 0.75], [0.35, "#fff8e6", 0.35], [1, "#e6d3a8", 0.55]], [0, 0, 1, 0]), { stroke: "#b99c66", "stroke-width": 1.1 }),
-          at(0, -113, {}, move("stand", 1, [
+          at(0, -113, {}, ride(0.2, 12, (t) => ({ skew: t > ring ? side * 7 * Math.exp(-0.75 * (t - ring)) * Math.sin((t - ring) * 7) : 0 }), move("stand", 1, [
             path("M-31.6 -128C-31 -60 -26 -9 0 0C26 -9 31 -60 31.6 -128Z", k.linear([[0, "#c98d2c"], [0.25, "#f3cb6c"], [0.55, "#f9dd92"], [1, "#c08327"]], [0, 0, 1, 0]), { opacity: 0.94 }),
             path("M-31.6 -128Q0 -121 31.6 -128Q0 -138 -31.6 -128Z", "#fff3cf"),
-          ])),
-          ...range(22).map((i) => circle(b(-20, 20) * (0.4 + i / 36), -128 - i * 4.9, b(0.8, 2.1), "#fffbe8", { opacity: 0.85 })),
+          ]))),
+          rising(range(22).map(() => [b(-20, 20), b(0.8, 2.1)])),
           move("show", 2.1, group(...range(11).map((i) => circle(-25 + i * 5, -241 + (i % 2) * 2.5, 3.2, "#fffaf0")))),
           line("M-23 -280C-28 -205 -23 -152 -13 -132", "#ffffff", 4, { opacity: 0.75 }),
           line("M22 -276C25 -230 24 -190 20 -166", "#ffffff", 1.5, { opacity: 0.6 }),
           ellipse(0, -290, 29, 3.6, "none", { stroke: "#a98a50", "stroke-width": 1 }),
-        ], { "--x": from, "--r": from.startsWith("-") ? "-16deg" : "16deg" }));
+        ]));
       };
+      // Pearls rise in strings and vanish at the surface.
+      function rising(pearls: number[][]) {
+        return play(1.8, 22, (t) => group(...pearls.map(([x, r], i) => {
+          const p = (((i / 22 - (22 - t) * (0.13 + (i % 4) * 0.025)) % 1) + 1) % 1;
+          return circle(x! * (0.4 + p * 0.6), -126 - p * 108, r! * (0.7 + p * 0.5), "#fffbe8", { opacity: round(0.85 * span(t, i * 0.05, i * 0.05 + 0.5) * Math.min(1, (1 - p) * 12)) });
+        })));
+      }
       return [
         k.glow(200, 110, 190, "#ffffff", 0.75),
         ...range(26).map((i) => {
@@ -125,7 +141,7 @@ export const birthdays: Record<string, Drawing> = {
         }),
         glass(133, 12, "-90px", 3),
         glass(267, -12, "90px", 8),
-        at(200, 72, {}, move("burst", 1.9, [
+        at(200, 72, {}, move("burst", 0.2 + 4.4 / 1.55, [
           k.glow(0, 0, 60, "#ffe29a", 0.8),
           line(range(12).map((i) => { const a = (i * Math.PI) / 6; const l = i % 2 ? 24 : 36; return `M${round(Math.cos(a) * 13)} ${round(Math.sin(a) * 13)}L${round(Math.cos(a) * l)} ${round(Math.sin(a) * l)}`; }).join(""), "#c0912f", 1.8),
         ])),
@@ -217,7 +233,7 @@ export const birthdays: Record<string, Drawing> = {
         leaf(350, 38, 168, 1.02, 0, 1), leaf(318, 44, 205, 0.86, 1, 1.15), leaf(372, 34, 140, 0.9, 2, 1.05), leaf(290, 60, 150, 0.8, 1, 1.3),
         leaf(262, 128, 196, 1.08, 0, 1.5), leaf(268, 116, 128, 0.78, 3, 1.6), leaf(276, 94, 240, 0.72, 2, 1.45), leaf(240, 76, 172, 0.86, 2, 1.55),
         leaf(212, 78, 208, 0.9, 1, 1.7), leaf(176, 44, -34, 0.7, 0, 1.8), leaf(180, 74, 160, 0.92, 0, 1.85), leaf(140, 78, 205, 0.74, 3, 2), leaf(94, 97, 232, 0.86, 1, 2.1), leaf(96, 96, 170, 0.62, 2, 2.15),
-        ...[[70, 226, 60, 0.62], [146, 286, 200, 0.52]].map(([x, y, r, s], i) => at(x, y, { turn: r, size: s }, move("from", 2 + i * 0.3, [path(fan, "#001512", { opacity: 0.3, transform: "translate(2 6)" }), path(fan, foil)], { "--x": "120px", "--y": "-190px", "--r": "150deg" }))),
+        ...[[70, 226, 60, 0.62], [146, 286, 200, 0.52]].map(([x, y, r, s], i) => at(x, y, { turn: r, size: s }, at(0, 0, { turn: -r }, falling(2.8 + i * 1.6, 6.5, 70, 190, 150, at(0, 0, { turn: r }, path(fan, "#001512", { opacity: 0.3, transform: "translate(2 6)" }), path(fan, foil)))))),
       ];
     },
   },
@@ -241,10 +257,10 @@ export const birthdays: Record<string, Drawing> = {
           at(+x, +y, {}, move("grow sway", 1.6 + i * 0.1, [path("M0 6C-14 2 -13 -20 0 -30C13 -20 14 2 0 6Z", k.linear([[0, light(String(c), 0.3)], [1, dark(String(c), 0.3)]])), path("M0 7C-12 4 -14 -6 -13 -13Q-4 -8 0 -16Q4 -8 13 -13C14 -6 12 4 0 7Z", "#5f8055")])),
         )),
         ...flowers.map(([x, y, r, c, t]) => at(x, y, {}, k.rose(r, c, t))),
-        at(232, 44, { turn: 14 }, move("from float", 2.4, [
+        at(232, 44, { turn: 14 }, flutter(3, 9, [190, -60], wings(3, 13, 11, ...[
           path("M0 0C-10 -26 -36 -24 -32 -6C-30 4 -14 6 0 0C-14 6 -20 20 -8 20C-2 18 0 8 0 0C10 -26 36 -24 32 -6C30 4 14 6 0 0C14 6 20 20 8 20C2 18 0 8 0 0Z", k.linear([[0, "#ffe3a8"], [1, "#d98c4a"]]), { stroke: "#8a4a2a", "stroke-width": 0.8 }),
           line("M0 -4V14M0 -4Q-4 -14 -8 -15M0 -4Q4 -14 8 -15", "#5d2f22", 1.5),
-        ], { "--x": "190px", "--y": "-60px", "--r": "50deg" })),
+        ]))),
       ];
     },
   },
@@ -264,8 +280,9 @@ export const birthdays: Record<string, Drawing> = {
           ...[[232, 104, 15], [290, 96, 10], [276, 148, 19], [230, 156, 9], [304, 134, 7], [252, 76, 7], [216, 128, 6]].map(([x, y, r]) => group(circle(x, y, r, "#d9a45d", { opacity: 0.34 }), circle(x + 1.5, y + 2, r * 0.86, "#ffe9bd", { opacity: 0.5 }))),
         ]),
         ...[[48, 92, 13], [104, 54, 9], [150, 126, 10], [366, 66, 9], [24, 170, 7]].map(([x, y, r], i) => at(x, 0, {}, move("drop sway", 0.7 + i * 0.14, [line(`M0 0V${y - r}`, "#ffeccb", 0.7, { opacity: 0.55 }), at(0, y, {}, path(gleam(r * 1.5), k.foil()))]))),
+        meteor(3.4, 330, 40), meteor(8, 200, 24),
         c(180, 232, 210, "#4a4f86", 0.5, "90px"),
-        at(118, 168, {}, move("from float", 0.9, [
+        at(118, 168, {}, ride(0.9, 17, (t) => ({ x: -96 * (1 - land(t / 17)), y: 200 * (1 - land(t / 13 > 1 ? 1 : t / 13)) + Math.sin(t * 0.9) * 4 * calm(t, 17, 5), turn: Math.sin(t * 0.8) * 3.5 * calm(t, 17, 5), opacity: span(t, 0, 1) }), ...[
           line("M-15 26L-7 47M15 26L7 47M0 30V47", "#ffe3b5", 0.9),
           rect(-9, 46, 18, 13, k.linear([[0, "#b97c45"], [1, "#6d4122"]]), { rx: 2.5 }),
           line("M-9 50H9M-9 54H9", "#e2b27a", 0.8),
@@ -274,7 +291,7 @@ export const birthdays: Record<string, Drawing> = {
           path("M0 34C-7 24 -13 6 -13 -14C-13 -34 -6 -47 0 -48C6 -47 13 -34 13 -14C13 6 7 24 0 34Z", k.linear([[0, "#fff2d2"], [1, "#e0a95c"]])),
           path("M0 34C-14 26 -34 6 -34 -14H-26C-25 6 -10 26 0 34ZM0 34C14 26 34 6 34 -14H26C25 6 10 26 0 34Z", "#e9b867", { opacity: 0.8 }),
           line("M-33 -8Q0 4 33 -8", "#ffeccb", 1.5),
-        ], { "--x": "-70px", "--y": "190px", "--r": "-9deg", "--for": "3.4s" })),
+        ])),
         c(-30, 288, 230, "#3d4277", 0.6, "-110px"),
         c(410, 296, 260, "#343966", 0.7, "110px", true),
         c(60, 334, 300, "#2f3462", 0.8, "-60px"),
@@ -298,10 +315,18 @@ export const birthdays: Record<string, Drawing> = {
         path("M0 0C-4 -2 -5 -7 -3 -10H3C5 -7 4 -2 0 0Z", "#4c7253"),
       ])))),
       ...range(5).flatMap((i) => [-1, 1].map((s) => at(92, 188 - i * 13, { turn: s * (55 - i * 5), size: 0.72 - i * 0.06 }, move("open", 2.2 + i * 0.12, path("M0 0C-4 -7 -7 -13 -5 -21Q0 -26 5 -21C7 -13 4 -7 0 0Z", k.linear([[0, "#d9ccf4"], [1, "#8d79c4"]])))))),
-      at(114, 100, { turn: -24 }, move("from float", 2.5, [
-        ellipse(-7, -9, 9, 5.5, "#ffffff", { opacity: 0.75, transform: "rotate(35 -7 -9)" }), ellipse(5, -10, 9, 5.5, "#ffffff", { opacity: 0.75, transform: "rotate(-30 5 -10)" }),
+      // The bee calls at both lavenders before it stays.
+      at(114, 100, { turn: -24 }, ride(3, 13, (t) => {
+        const stops = [[-140, 260], [-38, 96], [-38, 96], [-6, 14], [-6, 14], [0, 0]];
+        const n = Math.min(4, Math.floor((t / 13) * 5));
+        const p = soft((t / 13) * 5 - n);
+        const [a, b] = [stops[n]!, stops[n + 1]!];
+        const live = calm(t, 13, 1.5);
+        return { x: a[0]! + (b[0]! - a[0]!) * p + Math.sin(t * 6) * 4 * live, y: a[1]! + (b[1]! - a[1]!) * p + Math.cos(t * 7.3) * 4 * live, turn: Math.sin(t * 3) * 9 * live, opacity: span(t, 0, 0.5) };
+      }, ...[
+        play(3, 14, (t) => { const beat = Math.sin(t * 46) * 2.4 * calm(t, 14, 0.8); return group(ellipse(-7, -9, 9, 5.5 + beat, "#ffffff", { opacity: 0.75, transform: "rotate(35 -7 -9)" }), ellipse(5, -10, 9, 5.5 + beat, "#ffffff", { opacity: 0.75, transform: "rotate(-30 5 -10)" })); }),
         ellipse(0, 0, 11, 7, k.ball("#e9b23f")), line("M-3 -6.5V6.500M3 -6.5V6.500", "#3b2a14", 2.8), circle(11, -1, 4, "#3b2a14"),
-      ], { "--x": "120px", "--y": "-80px", "--r": "40deg" })),
+      ])),
     ],
   },
 
@@ -324,9 +349,10 @@ export const birthdays: Record<string, Drawing> = {
           path("M-22 -18H22V6H-22Z", k.linear([[0, "#8a5a38"], [1, "#57351f"]])), line("M-22 -12H22M-22 -6H22M-22 0H22", "#3d2414", 0.8, { opacity: 0.6 }),
           path("M-28 -16L0 -40L28 -16L24 -12L0 -32L-24 -12Z", "#ffffff"), rect(12, -40, 6, 14, "#57351f"), rect(-4, -10, 9, 16, "#3d2414"),
         ])),
-        at(182, 276, {}, move("lit", 2.4, [k.glow(-12, -8, 34, "#ffc45c", 0.8), rect(-17, -13, 9, 9, "#ffe08a"), rect(9, -13, 8, 9, "#ffe08a"), line("M15 -42C10 -52 22 -58 16 -68S24 -84 19 -94", "#ffffff", 4, { opacity: 0.45 })])),
+        at(182, 276, {}, move("lit", 2.4, [k.glow(-12, -8, 34, "#ffc45c", 0.8), rect(-17, -13, 9, 9, "#ffe08a"), rect(9, -13, 8, 9, "#ffe08a")])),
+        at(197, 236, {}, smoke(2.8, 17, 4.6)),
         move("rise", 0.95, k.layer(ridge([[-10, 318], [120, 296], [250, 318], [410, 298]], 344), "#122f40")),
-        move("from drift", 1.6, line("M96 76q8 -8 14 0q7 -8 14 0M132 92q6 -6 10 0q5 -6 10 0M74 98q5 -5 9 0q4 -5 9 0", "#193e51", 1.7), { "--x": "-120px", "--y": "30px" }),
+        birds([[110, 76, 14], [142, 92, 10], [83, 98, 9]], "#193e51", 2.4, 14, [-150, 60]),
       ];
     },
   },
@@ -336,17 +362,17 @@ export const birthdays: Record<string, Drawing> = {
     height: 340,
     draw: (k) => {
       const w = (y: number, hh: number, l: number, s: number, c: string, start: number, from: string) =>
-        move("from drift", start, [k.layer(waves(y, hh, l, s, 346), k.linear([[0, light(c, 0.24)], [0.3, c]]), 4, 0.6)], { "--x": from, "--y": "50px" });
+        { const fill = k.linear([[0, light(c, 0.24)], [0.3, c]]); return move("show", start, tide(start, 21, from.startsWith("-") ? -hh * 2.6 : hh * 2.6, l, (shift, rise, swell) => k.layer(waves(y + rise, hh * swell, l, s + shift, 346), fill, 4, 0.6))); };
       return [
         k.sky(340, [[0, "#fff1d9", 0], [0.35, "#ffe2b8"], [0.62, "#fbb98a"], [1, "#f29a72"]]),
         move("rise", 0.2, [k.glow(128, 190, 150, "#ffcf7d", 0.9), circle(128, 190, 46, k.radial([[0, "#fffbe6"], [0.65, "#ffd384"], [1, "#f99f58"]]))], { "--y": "110px", "--for": "2.6s" }),
         ...[[20, 116, 96, 0.4, "-80px"], [250, 86, 120, 0.6, "90px"], [118, 66, 66, 0.8, "-60px"]].map(([x, y, s, t, from]) => at(+x, +y, {}, move("from drift", +t, k.sheet(cloud(+s), "#fff7ea", 4), { "--x": String(from) }))),
         w(208, 5, 86, 20, "#8fcac3", 0.2, "-40px"),
-        at(176, 220, {}, move("from float", 1.1, [
+        at(176, 220, {}, boat(1.1, 19, -210, ...[
           path("M-30 0H34L24 14H-20Z", k.linear([[0, "#b3472f"], [1, "#74261a"]])), line("M2 0V-62", "#6b4a2c", 2.2),
           path("M5 -60Q36 -34 34 -6H5Z", k.linear([[0, "#ffffff"], [1, "#e6d2b4"]], [0, 0, 1, 0])), path("M-1 -52Q-22 -28 -23 -6H-1Z", k.linear([[0, "#fff4de"], [1, "#d9bd95"]], [1, 0, 0, 0])),
           path("M2 -62L14 -58L2 -54Z", "#b3472f"),
-        ], { "--x": "-190px", "--y": "6px", "--r": "-6deg", "--for": "3.4s" })),
+        ])),
         w(232, 6, 104, 70, "#4fa5a6", 0.35, "50px"),
         move("rise", 0.5, k.sheet("M410 344H252C258 316 280 322 286 296C292 272 312 280 320 262C336 250 360 256 376 246L410 238Z", k.linear([[0, "#8b7a6b"], [0.4, "#5f5349"], [1, "#37302d"]]), 5)),
         move("rise", 0.55, path("M320 262C336 250 360 256 376 246L410 238V252C380 256 350 266 324 268Z", "#7ba06a")),
@@ -356,9 +382,9 @@ export const birthdays: Record<string, Drawing> = {
           path("M-13.7 -24L-12.4 -48H12.400L13.700 -24ZM-11.2 -72L-10 -96H10L11.200 -72Z", k.linear([[0, "#8e2c22"], [0.35, "#dd5a45"], [1, "#7c241b"]], [0, 0, 1, 0])),
           rect(-14, -100, 28, 4.5, "#2b3338"), rect(-8, -115, 16, 15, "#ffe9a8", { stroke: "#2b3338", "stroke-width": 1.5 }), path("M-11 -115Q0 -130 11 -115Z", "#7c241b"), rect(-3, -14, 7, 14, "#4a2e22", { rx: 3 }),
         ])),
-        at(346, 146, {}, move("lit sway", 2.3, [path("M0 0L-370 -66V30Z", k.linear([[0, "#fff3c0", 0], [1, "#fff3c0", 0.75]], [0, 0, 1, 0])), k.glow(0, 0, 40, "#fff0b0", 0.95)])),
+        at(346, 146, {}, move("lit", 2.6, [ride(2.6, 18, (t) => ({ sx: Math.cos(2 * Math.PI * 4 * (1 - t / 18) ** 1.3) }), path("M0 0L-370 -66V30Z", k.linear([[0, "#fff3c0", 0], [1, "#fff3c0", 0.75]], [0, 0, 1, 0]))), k.glow(0, 0, 40, "#fff0b0", 0.95)])),
         w(262, 8, 122, 14, "#25868d", 0.5, "-60px"), w(290, 9, 146, 88, "#15747c", 0.65, "70px"), w(316, 8, 166, 30, "#0c4f5a", 0.8, "-50px"),
-        move("from drift", 1.5, line("M228 52q9 -9 16 0q8 -9 16 0M276 74q6 -7 11 0q6 -7 11 0", "#114953", 1.8), { "--x": "120px", "--y": "40px" }),
+        birds([[244, 52, 16], [287, 74, 11]], "#114953", 2.2, 14, [170, 60]),
       ];
     },
   },

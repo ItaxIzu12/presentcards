@@ -1,7 +1,8 @@
 // Valentine's Day and Chinese New Year.
 import {
-  at, circle, dark, dice, type Drawing, ellipse, gleam, glyph, group, light, line, mix, move, path, range, rect, ridge, round,
+  at, circle, dark, dice, type Drawing, ellipse, gleam, glyph, group, light, line, mix, move, path, play, range, rect, ride, ridge, round,
 } from "./kit";
+import { along, calm, falling, pendulum, soft, span } from "./motion";
 
 /** Plum blossom: five round petals and long stamens. */
 const plum = (r: number, color: string, start: number, turn = 0) =>
@@ -20,10 +21,13 @@ export const world: Record<string, Drawing> = {
     draw: (k) => {
       const heart = "M200 272C150 236 92 196 98 142C103 98 160 88 200 138C240 88 297 98 302 142C308 196 250 236 200 272";
       const thread = "M-10 330C60 352 120 300 200 272" + heart.slice(8) + "C176 292 214 318 262 306C316 292 330 250 344 214";
-      const yarn = (d: string, start: number, seconds: string) => [
-        move("draw", start, line(d, "#3a1216", 6, { opacity: 0.2, transform: "translate(1.5 5)" }), { "--for": seconds }),
-        move("draw", start, line(d, "#a81f2b", 5.4), { "--for": seconds }),
-        move("draw", start, line(d, "#d8525a", 1.5, { transform: "translate(-0.8 -1)", opacity: 0.8 }), { "--for": seconds }),
+      // The needle leads, the thread follows it, with a breath at the tip of the heart.
+      const route = along([-10, 330], [[60, 352, 120, 300, 200, 272], [150, 236, 92, 196, 98, 142], [103, 98, 160, 88, 200, 138], [240, 88, 297, 98, 302, 142], [308, 196, 250, 236, 200, 272], [176, 292, 214, 318, 262, 306], [316, 292, 330, 250, 344, 214]]);
+      const sewing = 8.5;
+      const done = (t: number) => { const p = t / sewing; return p - (0.8 / (8 * Math.PI)) * Math.sin(p * 8 * Math.PI); };
+      const pull = (d: string, color: string, width: number, attrs = {}) => play(0.7, sewing, (t) => line(d, color, width, { ...attrs, pathLength: 1, "stroke-dasharray": "1 1.1", "stroke-dashoffset": Math.round((1 - done(t)) * 10000) / 10000, "stroke-opacity": t ? 1 : 0 }));
+      const yarn = (d: string) => [
+        pull(d, "#3a1216", 6, { opacity: 0.2, transform: "translate(1.5 5)" }), pull(d, "#a81f2b", 5.4), pull(d, "#d8525a", 1.5, { transform: "translate(-0.8 -1)", opacity: 0.8 }),
       ];
       const weave = dice(7);
       return [
@@ -40,14 +44,14 @@ export const world: Record<string, Drawing> = {
           circle(200, 180, 150, "none", { stroke: "#8a5529", "stroke-width": 0.8, opacity: 0.5 }),
         ), { "--o": "200px 180px" }),
         at(200, 27, {}, move("drop", 0.5, [rect(-17, -7, 34, 14, k.foil("gold"), { rx: 3 }), rect(-5, -14, 10, 28, k.linear([[0, "#f3d794"], [1, "#8f6426"]]), { rx: 2 }), line("M-3 -9H3M-3 -4H3M-3 1H3M-3 6H3", "#7a531d", 0.9)])),
-        ...yarn(thread, 0.7, "3.4s"),
+        ...yarn(thread),
         // Small stitches around it, as if someone had taken their time.
-        ...range(30).map((i) => { const a = (i / 30) * 6.283; return at(200 + Math.cos(a) * 126, 180 + Math.sin(a) * 126, { turn: (a * 180) / Math.PI + 90 }, move("grow", 1.4 + i * 0.05, line("M-5 0H5", i % 3 ? "#c8737a" : "#a81f2b", 2))); }),
-        at(344, 214, { turn: 24 }, move("from sway", 2.6, [
+        ...range(30).map((i) => { const a = (i / 30) * 6.283; return at(200 + Math.cos(a) * 126, 180 + Math.sin(a) * 126, { turn: (a * 180) / Math.PI + 90 }, move("grow", 5.8 + i * 0.05, line("M-5 0H5", i % 3 ? "#c8737a" : "#a81f2b", 2))); }),
+        ride(0.7, sewing + 3, (t) => { const [x, y, a] = route(done(Math.min(t, sewing))); const end = soft(span(t, sewing - 1, sewing)); const from = a + ((((24 - a) % 360) + 540) % 360 - 180) * end; return { x: 344 * end + x * (1 - end), y: 214 * end + y * (1 - end), turn: (t > sewing ? 24 + 5 * Math.sin((t - sewing) * 4) * calm(t, sewing + 3, 3) : from), opacity: span(t, 0, 0.3) }; }, ...[
           path("M-3.600 10Q-4.200 -40 0 -104Q4.200 -40 3.600 10Q3 22 0 24Q-3 22 -3.600 10Z", "#1f1014", { opacity: 0.22, transform: "translate(5 5)" }),
           path("M-3.600 10Q-4.200 -40 0 -104Q4.200 -40 3.600 10Q3 22 0 24Q-3 22 -3.600 10Z", k.linear([[0, "#8d99a5"], [0.45, "#ffffff"], [1, "#66707c"]], [0, 0, 1, 0])),
           ellipse(0, 7, 1.3, 8, "#5a2026"), line("M-14 0Q-6 -2 0 4", "#a81f2b", 4),
-        ], { "--x": "60px", "--y": "-70px", "--r": "40deg", "--for": "1.6s" })),
+        ]),
       ];
     },
   },
@@ -84,9 +88,17 @@ export const world: Record<string, Drawing> = {
         move("show", 0.8, group(...range(38).map(() => rect(d(100, 296), d(266, 330), 2.4, 3.2, d() > 0.4 ? "#ffd28a" : "#f6a97c", { opacity: round(d(0.35, 0.9)) })))),
         move("rise", 0.3, k.layer(ridge([[-10, 334], [90, 322], [200, 334], [310, 322], [410, 336]], 384), k.linear([[0, "#2a2550"], [1, "#171a36"]]), 3, 0.12)),
         house(-14, 168, 116, "#33305f", 3, 5, [1, 1], 0.35), house(306, 206, 112, "#2d3158", 3, 4, [1, 1], 0.45),
-        window(44, 246, 1.5, true), window(362, 284, 1.9, false),
-        move("show", 2.2, line("M66 232C120 150 250 138 288 200", "#ffe9c9", 1.4, { "stroke-dasharray": "2 8", opacity: 0.75 })),
-        at(292, 204, { turn: 40 }, move("from float", 2.2, [path("M-24 -9L16 0L-24 9L-16 0Z", "#0a0d1e", { opacity: 0.3, transform: "translate(3 6)" }), path("M-24 -11L18 0L-14 1Z", "#ffffff"), path("M-14 1L18 0L-22 11Z", "#d9c9d6"), path("M-14 1L18 0L-15 8Z", "#a992b0")], { "--x": "-190px", "--y": "30px", "--r": "-62deg", "--for": "3.2s" })),
+        window(44, 246, 1.6, true), window(362, 284, 2.6, false),
+        move("show", 7, line("M66 232C120 126 250 118 292 204", "#ffe9c9", 1.4, { "stroke-dasharray": "2 8", opacity: 0.75 })),
+        // From the left window to the right one, on a rising and falling wind.
+        ride(3.4, 13, (t) => {
+          const p = soft(Math.min(1, t / 9.5));
+          const q = 1 - p;
+          const [x, y] = [q ** 3 * 66 + 3 * q * q * p * 120 + 3 * q * p * p * 250 + p ** 3 * 292, q ** 3 * 232 + 3 * q * q * p * 126 + 3 * q * p * p * 118 + p ** 3 * 204];
+          const [vx, vy] = [q * q * 54 + 2 * q * p * 130 + p * p * 42, q * q * -106 + 2 * q * p * -8 + p * p * 86];
+          const air = Math.sin(t * 1.7) * calm(t, 13, 5) * span(t, 0, 1);
+          return { x, y: y + air * 5, turn: (Math.atan2(vy, vx) * 180) / Math.PI * (1 - soft(span(t, 8.5, 9.5))) + 40 * soft(span(t, 8.5, 9.5)) + air * 5, opacity: span(t, 0, 0.6) };
+        }, ...[path("M-24 -9L16 0L-24 9L-16 0Z", "#0a0d1e", { opacity: 0.3, transform: "translate(3 6)" }), path("M-24 -11L18 0L-14 1Z", "#ffffff"), path("M-14 1L18 0L-22 11Z", "#d9c9d6"), path("M-14 1L18 0L-15 8Z", "#a992b0")]),
       ];
     },
   },
@@ -143,11 +155,11 @@ export const world: Record<string, Drawing> = {
         const ribs = [0.96, 0.72, 0.42, 0.12].map((t) => `M${round(-r * 0.36 * t)} ${-r}C${round(-w * t * 1.24)} ${-r * 0.6} ${round(-w * t * 1.24)} ${r * 0.6} ${round(-r * 0.36 * t)} ${r}M${round(r * 0.36 * t)} ${-r}C${round(w * t * 1.24)} ${-r * 0.6} ${round(w * t * 1.24)} ${r * 0.6} ${round(r * 0.36 * t)} ${r}`).join("");
         const body = `M${-r * 0.36} ${-r}C${round(-w * 1.26)} ${-r * 0.62} ${round(-w * 1.26)} ${r * 0.62} ${-r * 0.36} ${r}H${r * 0.36}C${round(w * 1.26)} ${r * 0.62} ${round(w * 1.26)} ${-r * 0.62} ${r * 0.36} ${-r}Z`;
         const cap = (y: number) => [rect(-r * 0.42, y - 5, r * 0.84, 10, gold, { rx: 2 }), line(`M${-r * 0.42} ${y - 1.500}H${r * 0.42}`, "#7a531d", 0.8, { opacity: 0.6 })];
-        return at(x, -6, {}, move("hang", start, [
+        return at(x, -6, {}, pendulum(start, 7, 1.6 + drop / 90, 17, ...[
           line(`M0 0V${drop - r}`, "#f0cf8a", 1.6),
           at(0, drop, {},
             path(body, "#2a0508", { opacity: 0.35, transform: "translate(5 12)" }), path(body, k.radial([[0, "#c8262c"], [1, "#7d0f18"]], 0.4, 0.35, 0.8)),
-            move("lit", start + 1, [k.glow(0, 0, r * 2.5, "#ffb04a", 0.42), path(body, k.radial([[0, "#fff0b8"], [0.28, "#ffb04f"], [0.66, "#e2392f"], [1, "#a3151f"]], 0.5, 0.55, 0.62))]),
+            move("lit", start * 2 + 1.2, [k.glow(0, 0, r * 2.5, "#ffb04a", 0.42), path(body, k.radial([[0, "#fff0b8"], [0.28, "#ffb04f"], [0.66, "#e2392f"], [1, "#a3151f"]], 0.5, 0.55, 0.62))]),
             line(ribs, "#5f0a12", 1, { opacity: 0.5 }), ...cap(-r), ...cap(r),
             line(`M0 ${r + 5}V${r + 16}`, "#f0cf8a", 1.8), circle(0, r + 20, 4.500, k.ball("#e9bd6b")),
             path(`M-6 ${r + 26}H6L9 ${r + 62}H-9Z`, k.linear([[0, "#e2392f"], [1, "#8e1019"]])), line(range(6).map((i) => `M${-5 + i * 2} ${r + 27}L${round(-7.500 + i * 3)} ${r + 62}`).join(""), "#ffb9a0", 0.6, { opacity: 0.55 }), rect(-7, r + 24, 14, 4, gold, { rx: 1 })),
@@ -157,7 +169,7 @@ export const world: Record<string, Drawing> = {
         path("M-2 -2H402V374H-2Z", k.radial([[0, "#c5262b", 0.9], [0.6, "#a11a22", 0.4], [1, "#8f1720", 0]], 0.5, 0.36, 0.62)),
         cloud(14, 122, 0.92, false, 0.2), cloud(392, 196, 1, true, 0.35), cloud(-22, 300, 1.05, false, 0.5), cloud(424, 330, 0.9, true, 0.65), cloud(150, 344, 0.72, false, 0.8),
         k.dust(30, [10, 10, 380, 330], "#f3d794", 5, 1.5),
-        lamp(84, 98, 40, 0.5), lamp(322, 126, 46, 0.7), lamp(200, 176, 66, 0.9),
+        lamp(84, 98, 40, 0.4), lamp(322, 126, 46, 0.9), lamp(200, 176, 66, 1.4),
       ];
     },
   },
@@ -187,7 +199,7 @@ export const world: Record<string, Drawing> = {
         ...twigs.map((t, i) => move("draw", 1.1 + i * 0.1, line(t, ink, i % 2 ? 2.4 : 3.1))),
         ...buds.map(([x, y], i) => at(x, y, {}, move("grow", 1.8 + i * 0.07, [circle(0, 0, 5.500, k.ball("#c93a3f")), path("M-5 3Q0 8 5 3Q2 1 0 3Q-2 1 -5 3Z", "#5b2a26")]))),
         ...flowers.map(([x, y, r, c], i) => at(x, y, {}, plum(r, c, 1.7 + i * 0.13, i * 31))),
-        ...[[150, 300, 40], [206, 326, 130], [92, 318, 220], [300, 300, 300]].map(([x, y, r], i) => at(x, y, { turn: r, size: 0.8 }, move("from", 3 + i * 0.16, path("M0 0C-9 -4 -9 -15 0 -18C9 -15 9 -4 0 0Z", ["#d95a5a", "#e58a84", "#c93a3f"][i % 3], { opacity: 0.85 }), { "--y": "-130px", "--x": i % 2 ? "40px" : "-40px", "--r": "210deg", "--for": "2.4s" }))),
+        ...[[150, 300, 40], [206, 326, 130], [92, 318, 220], [300, 300, 300]].map(([x, y, r], i) => at(x, y, { size: 0.8 }, falling(3 + i * 1.1, 5.2, i % 2 ? 50 : -50, 150, 200, at(0, 0, { turn: r }, path("M0 0C-9 -4 -9 -15 0 -18C9 -15 9 -4 0 0Z", ["#d95a5a", "#e58a84", "#c93a3f"][i % 3], { opacity: 0.85 }))))),
         // The seal of the painter: 春, spring.
         at(340, 268, { turn: -3 }, move("drop", 3, [
           rect(-19, -19, 38, 38, "#b3202a", { rx: 4 }), rect(-15.500, -15.500, 31, 31, "none", { rx: 2, stroke: "#fbeee0", "stroke-width": 1.4 }), glyph("春", 0, 1, 24, "#fbeee0"),

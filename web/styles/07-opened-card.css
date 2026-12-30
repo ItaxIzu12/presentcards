@@ -5,12 +5,13 @@
    2 Reveal        the seal breaks, the flap turns and shows the lining
    3 Surprise      the letter rises and the name is written on it, the envelope
                    drops away, the letter becomes the card (after 2.9 s)
-   4 Emotion       the drawing is built up part by part while headline, name,
-                   words and signature appear; then it lives on for some
-                   seconds and comes to rest
+   4 Emotion       a small performance: the drawing is built up (0 to 5 s) while
+                   the headline appears and the name is written (2 to 4.4 s),
+                   then the words (4.6 s) and the signature (7.2 to 9.2 s).
+                   Fish, boats and flames go on for up to 25 s and come to rest
 
    Only transform and opacity move (the pen is a mask). Nothing repeats
-   forever. A second tap skips ahead. With reduced motion nothing travels:
+   forever. A second tap skips ahead, a tap on the card shows all of it. With reduced motion nothing travels:
    see the end of this file.
    Editor and previews stay still: everything here is below .guest. */
 .guest {
@@ -117,7 +118,7 @@
   animation: card-lands 1.1s var(--out) both;
 }
 .guest .greeting > small {
-  animation: words-in 1s var(--out) 500ms both;
+  animation: words-in 1.4s var(--out) 1s both;
 }
 .guest .greeting h2 {
   width: fit-content;
@@ -125,13 +126,13 @@
   padding: 0.2em 0.4em;
   margin: calc(var(--card-name) - 0.2em) -0.4em -0.2em calc(var(--indent) - 0.4em);
   mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 250% 100% no-repeat;
-  animation: ink 1.6s cubic-bezier(0.37, 0, 0.63, 1) 800ms both;
+  animation: ink 2.4s cubic-bezier(0.37, 0, 0.63, 1) 2s both;
 }
 .guest .greeting > p {
-  animation: words-in 1s var(--out) 1.7s both;
+  animation: words-in 1.6s var(--out) 4.6s both;
 }
 .guest .greeting .card-signoff {
-  animation: words-in 900ms var(--out) 2.3s both;
+  animation: words-in 1.4s var(--out) 6.2s both;
 }
 /* Signed at the end, with the same pen as the name. */
 .guest .greeting .card-senders {
@@ -139,28 +140,30 @@
   padding: 4px 12px;
   margin: calc(var(--card-sign) - 4px) -12px calc(var(--end) - 4px) calc(var(--indent) - 12px);
   mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 250% 100% no-repeat;
-  animation: ink 1.3s cubic-bezier(0.37, 0, 0.63, 1) 2.7s both;
+  animation: ink 2s cubic-bezier(0.37, 0, 0.63, 1) 7.2s both;
 }
 
 /* scene.ts sets .seen as soon as enough of the drawing is on the screen. */
 .guest pc-scene:not(.seen) :is(.act, .act > *, .life) {
   animation-play-state: paused !important;
 }
-/* How the parts of a drawing come in. artwork/kit.ts names the movement of
+/* What has a shape of its own at every moment (fish, waves, rockets) is drawn
+   by scene.ts, see play() in artwork/kit.ts.
+   How the parts of a drawing come in. artwork/kit.ts names the movement of
    each part and sets --at, its second in the sequence. */
 .guest pc-scene .act {
   --ease: cubic-bezier(0.3, 0.2, 0.15, 1);
   transform-box: view-box;
   transform-origin: var(--o, 0 0);
-  animation: act-show var(--for, 870ms) var(--ease) var(--at) both;
+  animation: act-show var(--for, 1.35s) var(--ease) var(--at) both;
 }
 .guest pc-scene .act.rise {
   animation-name: act-rise;
-  animation-duration: var(--for, 1.37s);
+  animation-duration: var(--for, 2.1s);
 }
 .guest pc-scene .act.drop {
   animation-name: act-drop;
-  animation-duration: 760ms;
+  animation-duration: 1s;
   animation-timing-function: linear;
 }
 .guest pc-scene .act.grow {
@@ -168,20 +171,20 @@
 }
 .guest pc-scene .act.open {
   animation-name: act-open;
-  animation-duration: 1.05s;
+  animation-duration: 1.7s;
 }
 .guest pc-scene .act.stand {
   animation-name: act-stand;
-  animation-duration: var(--for, 960ms);
+  animation-duration: var(--for, 1.6s);
 }
 .guest pc-scene .act.hang {
   animation-name: act-hang;
-  animation-duration: 2.4s;
+  animation-duration: 4.8s;
   animation-timing-function: ease-out;
 }
 .guest pc-scene .act.lit {
   animation-name: act-lit;
-  animation-duration: 730ms;
+  animation-duration: 900ms;
   animation-timing-function: linear;
 }
 .guest pc-scene .act.burst {
@@ -190,19 +193,19 @@
 }
 .guest pc-scene .act.flash {
   animation-name: act-flash;
-  animation-duration: 1.44s;
+  animation-duration: 1.9s;
   animation-timing-function: linear;
 }
 .guest pc-scene .act.from {
   animation-name: act-from;
-  animation-duration: var(--for, 1.51s);
+  animation-duration: var(--for, 2.3s);
 }
 .guest pc-scene .act.draw {
   animation: none;
 }
 .guest pc-scene .act.draw > * {
   stroke-dasharray: 1 1;
-  animation: act-draw 1.28s var(--both) var(--at) both;
+  animation: act-draw var(--for, 2s) var(--both) var(--at) both;
 }
 
 /* Once a part has arrived it lives on: flames flicker, boats rock. Every

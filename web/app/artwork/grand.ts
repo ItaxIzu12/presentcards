@@ -1,8 +1,9 @@
 // The precious ones: jewels, brass, crystal and porcelain. Built from flat
 // facets with hard edges, so they stay sharp at any size.
 import {
-  at, circle, dark, dice, type Drawing, type El, ellipse, gleam, group, light, line, mix, move, path, range, rect, round,
+  at, circle, dark, dice, type Drawing, type El, ellipse, gleam, group, light, line, mix, move, path, play, range, rect, ride, round,
 } from "./kit";
+import { calm, land, pendulum, soft, span } from "./motion";
 
 type Point = [number, number];
 const TAU = Math.PI * 2;
@@ -28,11 +29,14 @@ function brilliant(r: number, tone = "#dfe9f2"): El {
 }
 
 /** A koi seen from above, its body bent along an arc of a circle. */
-function koi(patches: [number, number, string][], base: string): El {
+function koi(patches: [number, number, string][], base: string, beat = 0, force = 0): El {
+  /** A wave runs from the head to the tail and grows on its way. */
+  const wave = (t: number) => force * 15 * Math.max(0, t) ** 1.7 * Math.sin(beat - t * 5.2);
   const spine = (t: number): [Point, number] => {
     const a = -2.45 + t * 2.5;
-    const [x, y] = [Math.cos(a) * 88, Math.sin(a) * 88];
-    return [[x, y], a];
+    const [x, y] = [Math.cos(a) * (88 + wave(t)), Math.sin(a) * (88 + wave(t))];
+    // The slope of the wave, so that fins and tail follow it.
+    return [[x, y], a - (wave(t + 0.02) - wave(t - 0.02)) / 0.04 / 220];
   };
   // The snout is round, not cut off.
   const snout = (t: number) => (t < 0.12 ? Math.pow(1 - ((0.12 - t) / 0.12) ** 2, 0.42) : 1);
@@ -52,7 +56,7 @@ function koi(patches: [number, number, string][], base: string): El {
     const [[x, y], a] = spine(t);
     const w = wide(t) * 0.82 * s;
     const d = `M0 -7C${8 * size} -12 ${27 * size} -4 ${31 * size} ${12 * size}C${24 * size} ${15 * size} ${9 * size} ${14 * size} 0 7Z`;
-    return at(x + Math.cos(a) * w, y + Math.sin(a) * w, { turn: (a * 180) / Math.PI + (s === 1 ? 0 : 180) + lean, flip: false },
+    return at(x + Math.cos(a) * w, y + Math.sin(a) * w, { turn: (a * 180) / Math.PI + (s === 1 ? 0 : 180) + lean + s * force * 13 * Math.sin(beat * 0.5 + size * 3) },
       path(d, base, { opacity: 0.72, stroke: "#ffffff", "stroke-width": 0.7 }),
       line(range(6).map((i) => `M2 ${-4 + i * 1.8}L${round((27 - i * 1.5) * size)} ${round((-3 + i * 3.1) * size)}`).join(""), dark(base, 0.3), 0.5, { opacity: 0.5 }));
   };
@@ -125,18 +129,22 @@ export const grand: Record<string, Drawing> = {
         k.glow(200, 190, 190, "#ffffff", 0.75),
         move("from", 0.1, chain, { "--y": "-120px", "--for": "1.6s" }),
         move("from", 0.3, [
-          at(200, 206, {},
+          at(200, 84, {}, pendulum(1.5, 3.2, 3.1, 13, at(0, 122, {},
             path(shape(oct(82, 98)), "#1c1208", { opacity: 0.16, transform: "translate(5 15)" }),
             path(shape(oct(80, 96)), "#1c1208", { opacity: 0.22, transform: "translate(2 6)" }),
             path("M-9 -122H9L6 -94H-6Z", gold), circle(0, -121, 9, "none", { stroke: gold, "stroke-width": 3.4 }), at(0, -104, {}, brilliant(7.5)),
             path(shape(oct(81, 97)), gold), path(shape(oct(65, 81)), "#5f431b"),
             ...halo.map(([x, y]) => at(x, y, {}, brilliant(6.7))),
-            ...steps.slice(0, 3).flatMap((ring, i) => ring.map((p, j) => path(shape([p, ring[(j + 1) % 8]!, steps[i + 1]![(j + 1) % 8]!, steps[i + 1]![j]!]), tone(i % 2 ? flip[j]! : side[j]!), { stroke: "#9debc8", "stroke-width": 0.45, "stroke-opacity": 0.55 }))),
+            // Light runs through the facets as the stone swings.
+            play(1.6, 13, (t) => group(...steps.slice(0, 3).flatMap((ring, i) => ring.map((p, j) => {
+              const glint = Math.max(0, Math.sin(t * 1.9 + j * 0.8 + i * 1.7)) ** 6 * calm(t, 13) * span(t, 0, 0.5);
+              return path(shape([p, ring[(j + 1) % 8]!, steps[i + 1]![(j + 1) % 8]!, steps[i + 1]![j]!]), tone(Math.min(1, (i % 2 ? flip[j]! : side[j]!) + glint * 0.55)), { stroke: "#9debc8", "stroke-width": 0.45, "stroke-opacity": 0.55 });
+            })))),
             path(shape(steps[3]!), k.linear([[0, "#18a878"], [0.46, "#0a6a4d"], [0.47, "#0f8260"], [1, "#043528"]], [0, 0, 1, 1])),
             path("M-32 -27L-13 -46H6L-32 6Z", "#d9ffee", { opacity: 0.5 }), path("M-32 15L18 -46H23L-32 24Z", "#d9ffee", { opacity: 0.22 }),
             path("M32 20L11 46H-4L32 1Z", "#5fe0ae", { opacity: 0.3 }),
             ...[[-46, -62], [46, -62], [46, 62], [-46, 62]].map(([x, y]) => at(x!, y!, { turn: (Math.atan2(y!, x!) * 180) / Math.PI }, rect(-5, -4, 17, 8, gold, { rx: 3.6 }), line("M-3 -2H8", "#fff6d8", 1))),
-          ),
+          ))),
         ], { "--y": "-160px", "--for": "1.9s" }),
         ...[[152, 132, 15], [262, 246, 11], [248, 118, 8]].map(([x, y, r], i) => at(x!, y!, {}, move("grow twinkle", 2.1 + i * 0.2, path(gleam(r!), "#ffffff")))),
         at(200, 206, {}, move("flash", 2.3, path(gleam(96), "#ffffff"))),
@@ -160,11 +168,15 @@ export const grand: Record<string, Drawing> = {
         return `M${a.join(" ")}L${b.join(" ")}`;
       }).join("");
       const planet = (orbit: number, deg: number, r: number, color: string, start: number, extra: El[] = []) => {
-        const [x, y] = around(orbit, (deg * Math.PI) / 180);
-        return at(cx, cy, {}, move("from", start, [
-          line(`M0 0L${x} ${y}`, "#000000", 3, { opacity: 0.3, transform: "translate(1.5 3)" }), line(`M0 0L${x} ${y}`, brass, 2),
-          at(x, y, {}, circle(3, 7, r, "#000000", { opacity: 0.38 }), ...extra.slice(0, 1), circle(0, 0, r, k.ball(color)), circle(0, 0, r, "none", { stroke: light(color, 0.6), "stroke-width": 0.6, opacity: 0.6 }), ...extra.slice(1)),
-        ], { "--r": "-150deg", "--for": "2.4s" }));
+        // The wheels are wound up and run down. The nearer the sun, the faster.
+        const seconds = 17;
+        const turns = 5.2 * (44 / orbit) ** 1.5;
+        const way = (t: number) => { const [x, y] = around(orbit, (deg * Math.PI) / 180 + turns * TAU * ((1 - t / seconds) ** 2)); return { x, y }; };
+        const arm = play(start, seconds, (t) => { const { x, y } = way(t); return group(line(`M0 0L${x} ${y}`, "#000000", 3, { opacity: 0.3, transform: "translate(1.5 3)" }), line(`M0 0L${x} ${y}`, brass, 2)); });
+        return at(cx, cy, {}, move("show", start, [
+          arm,
+          ride(start, seconds, way, circle(3, 7, r, "#000000", { opacity: 0.38 }), ...extra.slice(0, 1), circle(0, 0, r, k.ball(color)), circle(0, 0, r, "none", { stroke: light(color, 0.6), "stroke-width": 0.6, opacity: 0.6 }), ...extra.slice(1)),
+        ]));
       };
       return [
         k.glow(cx, cy, 190, "#d8a860", 0.24),
@@ -206,12 +218,22 @@ export const grand: Record<string, Drawing> = {
         ]));
       };
       const lily = (x: number, y: number, s: number, start: number) => at(x, y, { size: s }, k.bloom([[9, 38, 0.36, "#f3b9c8"], [8, 30, 0.36, "#f8d6de"], [7, 21, 0.38, "#fdf0f1"]], start), move("grow", start + 0.8, k.stamens(6.5, "#f0bd4e")));
+      const koiAt = (base: string, patches: [number, number, string][]) => (beat: number, force: number) => koi(patches, base, beat, force);
+      // Head first around the pond. They push off, glide, and come to rest nose to tail.
+      const swim = (start: number, lag: number, fish: (beat: number, force: number) => El, x: number, y: number, turn: number, size: number) => {
+        const seconds = 21;
+        return at(x, y, { turn, size }, ride(start, seconds, (t) => ({ turn: 640 * (1 - t / seconds) ** 1.5, opacity: soft(span(t, lag, lag + 1.6)) }),
+          play(start, seconds, (t) => fish(t * 5.4 - Math.sin(t * 0.8), (0.35 + 0.65 * (1 - t / seconds)) * calm(t, seconds, 4)))));
+      };
+      // Rings of water where a fish broke the surface.
+      const ripple = (x: number, y: number, start: number) => play(start, 4, (t) => group(...range(3).map((i) => circle(x, y, 4 + 62 * land(span(t, i * 0.5, i * 0.5 + 2.8)), "none", { stroke: "#ffffff", "stroke-width": 1.4, opacity: round(0.8 * span(t, i * 0.5, i * 0.5 + 0.2) * (1 - span(t, i * 0.5 + 0.6, i * 0.5 + 2.8))) }))));
       return [
         k.glow(200, 178, 230, "#ffffff", 0.6),
+        ripple(150, 120, 0.8), ripple(262, 236, 1.8), ripple(210, 90, 5), ripple(120, 214, 8),
         ...[56, 92, 130, 170].map((r, i) => move("grow", 0.1 + i * 0.15, [circle(200, 178, r, "none", { stroke: "#ffffff", "stroke-width": 1.5, opacity: 0.75 - i * 0.12 }), circle(200, 180, r, "none", { stroke: "#2f6f6a", "stroke-width": 0.7, opacity: 0.3 })], { "--o": "200px 178px", "--for": "1.6s" })),
         pad(46, 58, 50, 30, 0.5), pad(362, 306, 56, 200, 0.6), pad(108, 26, 27, 100, 0.75), pad(306, 338, 29, -20, 0.8),
-        at(206, 172, { turn: -8, size: 1.06 }, move("from float", 0.7, koi([[0.05, 0.3, "#d8431f"], [0.42, 0.62, "#d8431f"], [0.72, 0.93, "#c93a1a"]], "#fdf6ee"), { "--r": "-120deg", "--for": "2.6s" })),
-        at(194, 186, { turn: 172, size: 0.98 }, move("from float", 0.9, koi([[0.14, 0.36, "#24262c"], [0.5, 0.58, "#24262c"], [0.74, 0.86, "#24262c"]], "#eda536"), { "--r": "-120deg", "--for": "2.6s" })),
+        swim(0.9, 0, koiAt("#fdf6ee", [[0.05, 0.3, "#d8431f"], [0.42, 0.62, "#d8431f"], [0.72, 0.93, "#c93a1a"]]), 206, 172, -8, 1.06),
+        swim(0.9, 1.7, koiAt("#eda536", [[0.14, 0.36, "#24262c"], [0.5, 0.58, "#24262c"], [0.74, 0.86, "#24262c"]]), 194, 186, 172, 0.98),
         lily(58, 74, 0.94, 1.5), lily(352, 292, 1.1, 1.7),
       ];
     },
@@ -229,10 +251,10 @@ export const grand: Record<string, Drawing> = {
         ...(shadow ? [path("M46 236C70 262 176 264 214 208C186 226 120 214 97 206Z", "#1d1430", { opacity: 0.18, transform: "translate(2 8)" })] : []),
         path("M56 224C52 196 84 182 116 188C150 194 176 190 206 158C214 186 200 230 164 246C126 258 66 256 56 224Z", white),
         // Neck and head look towards the other swan.
-        at(180, 0, { flip: true },
+        at(180, 0, { flip: true }, at(108, 214, {}, ride(0.6, 10, (t) => ({ turn: 13 * (1 - soft(span(t, 4.6, 8.6))) - 2 * Math.sin(t * 1.4) * calm(t, 10, 5) }), at(-108, -214, {},
         path("M97 226C71 214 50 190 45 160C40 128 57 104 82 107C98 109 105 121 101 134L93 132C93 124 88 119 80 120C66 122 62 140 68 160C76 184 99 194 121 204Z", k.linear([[0, "#ffffff"], [0.6, "#f6f1f7"], [1, "#cfc3d9"]], [0, 0, 1, 0.4])),
         line(neck.replace("Z", ""), "#a493b5", 0.7, { opacity: 0.55 }),
-        path("M100 118L117 142C110 143 102 140 95 133C93 124 96 119 100 118Z", "#e07b33"), path("M90 117L101 119L96 131L89 127Z", "#241a2b"), circle(91, 116.5, 1.7, "#241a2b")),
+        path("M100 118L117 142C110 143 102 140 95 133C93 124 96 119 100 118Z", "#e07b33"), path("M90 117L101 119L96 131L89 127Z", "#241a2b"), circle(91, 116.5, 1.7, "#241a2b"))))),
         ...range(7).map((i) => feather(112 + i * 6, 236 - i * 3.6, 92 - i * 5, -14 - i * 7, mix("#d9cee2", "#f7f3f8", i / 6))),
         ...range(6).map((i) => feather(100 + i * 7, 228 - i * 3.4, 66 - i * 4, -12 - i * 8, mix("#ece5f0", "#ffffff", i / 5))),
         ...range(5).map((i) => feather(92 + i * 7, 217 - i * 2.2, 40 - i * 2, -8 - i * 9, "#ffffff")),
@@ -244,12 +266,17 @@ export const grand: Record<string, Drawing> = {
         move("rise", 0.2, k.layer("M-6 190C50 172 88 184 130 176C180 168 240 182 288 172C330 164 366 178 406 170V340H-6Z", "#a593bd", 3)),
         move("rise", 0.3, k.layer("M-6 214C90 204 160 214 220 208C290 202 350 212 406 206V340H-6Z", k.linear([[0, "#8d7bab"], [0.35, "#6b5a90"], [1, "#3c2a55"]]), 3)),
         // The pair again, upside down on the water.
-        move("show", 1.8, h2o(pair(false)), { "--for": "1.4s" }),
-        ...pair(true).map((s, i) => move("from bob", 0.6, s, { "--x": i ? "110px" : "-110px", "--for": "2.2s" })),
+        h2o(pair(false).map((s, i) => glide(i, s))),
+        ...[0, 1].map((i) => play(0.6, 9, (t) => group(...range(4).map((n) => { const p = span(t, n * 1.1, n * 1.1 + 4.4); return ellipse((i ? 270 : 130) + (i ? 1 : -1) * 170 * (1 - land(span(t, 0, 7.5))), 250, 30 + 95 * p, 5 + 10 * p, "none", { stroke: "#efe4fa", "stroke-width": 1, opacity: round(0.6 * Math.sin(Math.PI * p)) }); })))),
+        ...pair(true).map((s, i) => glide(i, s)),
         ...range(15).map((i) => { const y = 252 + i * 5.4; const w = 40 + ((i * 37) % 60); const x = 200 + (((i * 71) % 180) - 90); return move("draw drift", 1.6 + i * 0.04, line(`M${x - w} ${round(y)}H${x + w}`, i % 3 ? "#cbbbe0" : "#ffe9cf", 1.1, { opacity: round(0.75 - i * 0.025) })); }),
         ...[[30, 300], [372, 310]].map(([x, y], i) => at(x!, y!, { size: i ? 0.9 : 1 }, k.bloom([[8, 34, 0.36, "#f0b7c6"], [7, 25, 0.38, "#fbe3e8"]], 1.7 + i * 0.15), move("grow", 2.4, k.stamens(5.5, "#f0bd4e")))),
         at(200, 96, {}, move("grow twinkle", 2.6, path(gleam(13), "#ffffff"))),
       ];
+      // Each comes from its shore without haste.
+      function glide(i: number, bird: El) {
+        return ride(0.6, 12, (t) => ({ x: (i ? 170 : -170) * (1 - land(span(t, 0, 7.5))), y: Math.sin(t * 1.5 + i) * 2.2 * calm(t, 12, 4), opacity: span(t, 0, 1.2) }), bird);
+      }
       function h2o(parts: El[]) {
         return at(0, 494, {}, h2(parts));
       }
@@ -283,7 +310,7 @@ export const grand: Record<string, Drawing> = {
       );
       return [
         k.glow(200, 170, 215, "#ffcf8a", 0.42),
-        at(200, -8, {}, move("hang", 0.1, [
+        at(200, -8, {}, ride(0, 3.4, (t) => ({ y: -300 * (1 - land(t / 3.4)), opacity: span(t, 0, 0.6) }), pendulum(0, 2.4, 3.6, 17, ...[
           ...range(11).map((i) => ellipse(0, 6 + i * 6.4, i % 2 ? 1.2 : 2.8, 4.2, "none", { stroke: gold, "stroke-width": 1.5 })),
           path("M-15 78H15L10 86H-10Z", gold), path("M-6 86C-13 104 -13 112 -5 126H5C13 112 13 104 6 86Z", gold, { stroke: "#5d4015", "stroke-width": 0.6 }),
           path("M-8 126C-21 144 -21 166 -8 184H8C21 166 21 144 8 126Z", gold, { stroke: "#5d4015", "stroke-width": 0.6 }), circle(0, 190, 9, k.ball("#e0b65e")),
@@ -296,9 +323,11 @@ export const grand: Record<string, Drawing> = {
           ...[-82, -44, 0, 44, 82].map((x) => at(x, 158, {}, drop(1))), ...[-156, -108, -58, 58, 108, 156].map((x) => at(x, 236, {}, drop(1.25))),
           ...range(9).map((i) => at((i - 4) * 9, 246 + (4 - Math.abs(i - 4)) * 5.4, {}, drop(1.3))),
           ...garland(-58, 236, 0, 262, 24, 17), ...garland(58, 236, 0, 262, 24, 17), at(0, 292, {}, drop(2.4)),
-          ...[-82, -44, 44, 82].map((x, i) => candle(x, 140, 22, 1.7 + i * 0.1)), ...[-156, -108, -58, 58, 108, 156].map((x, i) => candle(x, 218, 26, 2 + i * 0.1)),
-        ])),
-        ...[[118, 238, 9], [292, 262, 11], [200, 316, 13], [276, 158, 8]].map(([x, y, r], i) => at(x!, y!, {}, move("grow twinkle", 3 + i * 0.2, path(gleam(r!), "#ffffff")))),
+          ...[-82, -44, 44, 82].map((x, i) => candle(x, 140, 22, 4 + i * 0.22)), ...[-156, -108, -58, 58, 108, 156].map((x, i) => candle(x, 218, 26, 2.6 + i * 0.22)),
+        ]))),
+        // The crystals catch the light, now here, now there.
+        play(4.6, 14, (t) => group(...range(16).map((i) => { const d = dice(i + 61); const [x, y] = [d(50, 350), d(150, 318)]; return at(round(x), round(y), { size: round(0.2 + 0.8 * Math.max(0, Math.sin(t * 1.7 + i * 2.1)) ** 5) }, path(gleam(9), "#ffffff", { opacity: round(Math.max(0, Math.sin(t * 1.7 + i * 2.1)) ** 5 * calm(t, 14) * span(t, 0, 1)) })); }))),
+        ...[[118, 238, 9], [292, 262, 11], [200, 316, 13], [276, 158, 8]].map(([x, y, r], i) => at(x!, y!, {}, move("grow twinkle", 5 + i * 0.2, path(gleam(r!), "#ffffff")))),
       ];
     },
   },
@@ -328,14 +357,14 @@ export const grand: Record<string, Drawing> = {
       const striped = (r: number) => range(7).map((i) => line(band(r, -0.6 + i * 0.2), gold, i % 2 ? 1 : 2.2));
       const plain = (r: number) => range(26).map((i) => { const d = dice(i + 3); const [x, y, w] = on(r, d(-0.7, 0.75), d(-1.3, 1.3)); return path(gleam(3.4 + w * 2.4), "#fff6dc", { transform: `translate(${round(x)} ${round(y)})` }); });
       const bow = (s: number) => at(0, 0, { size: s }, path("M0 0C-14 -20 -40 -20 -42 -4C-43 10 -18 10 0 0ZM0 0C14 -20 40 -20 42 -4C43 10 18 10 0 0Z", k.linear([[0, "#e9cf97"], [0.5, "#b98a3c"], [1, "#7a531d"]]), { stroke: "#fbe9bd", "stroke-width": 0.8 }), path("M-3 2L-20 34L-11 31L-6 40L3 4ZM3 2L20 34L11 31L6 40L-3 4Z", "#b98a3c", { stroke: "#fbe9bd", "stroke-width": 0.7 }), rect(-6, -6, 12, 12, "#d9b064", { rx: 2.5 }));
-      const hanging = (x: number, y: number, drop: number, r: number, start: number, body: El[], s: number) => at(x, y, {}, move("hang", start, [line(`M0 0V${drop - r * 1.2}`, gold, 1.6), at(0, drop, {}, ...body), bow(s)]));
+      const hanging = (x: number, y: number, drop: number, r: number, start: number, body: El[], s: number) => at(x, y, {}, pendulum(start, s > 0.9 ? 8 : 13, 1.5 + drop / 110, 15, line(`M0 0V${drop - r * 1.2}`, gold, 1.6), at(0, drop, {}, ...body), bow(s)));
       const twigs: [number, number, number, number][] = [[-14, 20, 22, 128], [60, 26, 4, 150], [150, 34, -4, 150], [250, 34, 6, 160], [410, 14, 164, 150], [330, 22, 24, 90], [100, 22, 46, 76], [300, 26, 128, 74], [200, 24, 100, 58], [20, 14, 60, 74], [384, 14, 118, 72]];
       return [
         k.glow(200, 190, 200, "#ffffff", 0.85),
         ...twigs.map(([x, y, r, l], i) => at(x, y, { turn: r }, move("grow", 0.1 + i * 0.05, k.twig(l, i + 21, i % 2 ? "#2f6b4d" : "#3f7a58")))),
-        hanging(76, 30, 122, 45, 0.7, ball(45, "#1f5a47", striped), 0.62), hanging(330, 34, 96, 41, 0.9, ball(41, "#d3a24a", plain), 0.58),
-        hanging(204, 34, 200, 88, 0.5, ball(88, "#a3182b", ornate), 1),
-        at(166, 184, {}, move("flash", 2.6, path(gleam(54), "#ffffff"))),
+        hanging(76, 30, 122, 45, 1.8, ball(45, "#1f5a47", striped), 0.62), hanging(330, 34, 96, 41, 2.4, ball(41, "#d3a24a", plain), 0.58),
+        hanging(204, 34, 200, 88, 1, ball(88, "#a3182b", ornate), 1),
+        at(166, 184, {}, move("flash", 4, path(gleam(54), "#ffffff"))),
       ];
     },
   },
@@ -350,10 +379,12 @@ export const grand: Record<string, Drawing> = {
         ellipse(0, 0, 17, 3.4, "#dce9e6", { opacity: 0.32 }), ellipse(0, 0, 17, 3.4, "none", { stroke: "#ffffff", "stroke-width": 0.9, opacity: 0.85 }),
         path("M-1.6 -1C-0.9 -14 -1.2 -24 -3.6 -30H3.6C1.2 -24 0.9 -14 1.6 -1Z", "#e9f4f1", { opacity: 0.75 }), circle(0, -19, 2.7, k.ball("#cfe3df")),
         path("M-37 -58C-35 -38 -20 -29 0 -29C20 -29 35 -38 37 -58Z", "#e9f4f1", { opacity: 0.22 }),
-        move("show", start, [
+        // It fills from the stem, the bowl gets wider on the way up.
+        at(0, -31, {}, ride(start, 1.9, (t) => { const p = soft(t / 1.9); return { sx: 0.12 + 0.88 * p ** 0.5, sy: p, opacity: t ? 1 : 0 }; }, at(0, 31, {},
           path("M-35 -53C-31 -38 -18 -31 0 -31C18 -31 31 -38 35 -53Z", wine), ellipse(0, -53, 35, 5.6, "#ffe9a8"), ellipse(0, -52.4, 31, 4, "#f7cf73"),
           ...range(9).map((i) => circle(-22 + i * 5.5, -39 - ((i * 7) % 11), 0.8 + (i % 3) * 0.35, "#fffbe8", { opacity: 0.9 })),
-        ]),
+        ))),
+        play(start + 1.2, 12, (t) => group(...range(6).map((i) => { const p = ((i * 0.37 + 9 - (12 - t) * (0.5 + (i % 3) * 0.12)) % 1 + 1) % 1; return circle(-17 + i * 6.8, -34 - 18 * p, 1 + p * 0.5, "#fffbe8", { opacity: round(0.9 * Math.sin(Math.PI * p) * span(t, 0, 0.6)) }); }))),
         path("M-37 -58C-35 -38 -20 -29 0 -29C20 -29 35 -38 37 -58", "none", { stroke: "#ffffff", "stroke-width": 1.1, opacity: 0.9 }),
         ellipse(0, -58, 37, 6, "none", { stroke: "#ffffff", "stroke-width": 1.1 }),
         path("M-32 -52C-30 -42 -24 -36 -16 -33C-23 -39 -27 -45 -28 -53Z", "#ffffff", { opacity: 0.75 }), line("M29 -48Q26 -41 20 -37", "#ffffff", 1.2, { opacity: 0.6 }),
@@ -364,11 +395,11 @@ export const grand: Record<string, Drawing> = {
         k.glow(200, 170, 220, "#f0c46a", 0.34),
         ...range(34).map((i) => { const a = d(-3.3, 0.2); const l = d(120, 205); return at(200 + Math.cos(a) * l, 190 + Math.sin(a) * l * 0.9, {}, move("grow twinkle", 1.6 + i * 0.03, i % 4 ? circle(0, 0, d(0.9, 2.6), "#f3d794") : path(gleam(d(5, 10)), "#fff3cf"))); }),
         move("rise", 0, [ellipse(200, 350, 176, 13, "#000000", { opacity: 0.35 }), ellipse(200, 346, 174, 12, k.foil("gold")), ellipse(200, 344, 170, 10.5, "#1d4a45"), line("M34 341Q200 326 366 341", "#ffffff", 0.8, { opacity: 0.35 })], { "--y": "40px" }),
-        ...rows.map(([x, y, row], i) => at(x, y, {}, move("drop", 0.2 + i * 0.09, coupe(3.2 - row * 0.5)))),
+        ...rows.map(([x, y, row], i) => at(x, y, {}, move("from", 0.2 + i * 0.13, coupe(2.35 + (3 - row) * 0.75), { "--y": "-34px", "--for": "0.8s" }))),
         // Running over from glass to glass.
-        ...rows.filter(([, , row]) => row).flatMap(([x, y, row]) => [-1, 1].map((s) => move("draw", 2.9 - row * 0.5, line(`M${x + s * 37} ${y - 57}C${x + s * 42} ${y - 44} ${x + s * 40} ${y - 20} ${x + s * 38} ${y + 6}`, "#ffd97e", 2, { opacity: 0.9 })))),
-        move("draw", 1, line("M200 -4V104", "#ffd97e", 4.4, { opacity: 0.95 }), { "--for": "0.6s" }), move("draw", 1, line("M199 -4V102", "#fff8dc", 1.2), { "--for": "0.6s" }),
-        at(200, 104, {}, move("flash", 1.7, [k.glow(0, 0, 80, "#fff0b8", 0.9), path(gleam(60), "#ffffff")])),
+        ...rows.filter(([, , row]) => row).flatMap(([x, y, row]) => [-1, 1].map((s) => move("draw", 3.2 + (3 - row) * 0.75, line(`M${x + s * 37} ${y - 57}C${x + s * 42} ${y - 44} ${x + s * 40} ${y - 20} ${x + s * 38} ${y + 6}`, "#ffd97e", 2, { opacity: 0.9 })))),
+        move("draw", 2, line("M200 -4V104", "#ffd97e", 4.4, { opacity: 0.95 }), { "--for": "0.6s" }), move("draw", 2, line("M199 -4V102", "#fff8dc", 1.2), { "--for": "0.6s" }),
+        at(200, 104, {}, move("flash", 5.2, [k.glow(0, 0, 80, "#fff0b8", 0.9), path(gleam(60), "#ffffff")])),
       ];
     },
   },
@@ -412,33 +443,43 @@ export const grand: Record<string, Drawing> = {
       const [cx, cy] = [200, 246];
       const n = 24;
       const from = -Math.PI + 0.16;
-      const span = Math.PI - 0.32;
-      const angle = (i: number) => from + (span * i) / n;
+      const span0 = Math.PI - 0.32;
+      const angle = (i: number) => from + (span0 * i) / n;
       const p = (r: number, i: number): Point => around(r, angle(i));
       const [inner, outer] = [84, 188];
       const fold = (i: number, r1: (j: number) => number, r2: (j: number) => number, fill: string, attrs = {}) => path(shape([p(r1(i), i), p(r1(i + 1), i + 1), p(r2(i + 1), i + 1), p(r2(i), i)]), fill, attrs);
       const all = (r1: number | ((j: number) => number), r2: number | ((j: number) => number), light1: string, dark1: string) => range(n).map((i) => fold(i, typeof r1 === "number" ? () => r1 : r1, typeof r2 === "number" ? () => r2 : r2, i % 2 ? dark1 : light1));
       const ranges = (base: number, high: number, s: number) => (j: number) => base + high * Math.max(0, 0.45 + 0.35 * Math.sin(j * 0.62 + s) + 0.25 * Math.sin(j * 1.37 + s * 2));
       const [sx, sy] = around(148, angle(16.4));
-      const at0 = (...parts: El[]) => at(cx, cy, {}, ...parts);
+      // Opened fold by fold, then it is waved twice.
+      const at0 = (...parts: El[]) => at(cx, cy, {}, ride(3, 7, (t) => ({ turn: 7 * Math.sin((t / 7) * 6 * Math.PI) * Math.sin((t / 7) * Math.PI) }), ...parts));
+      /** One fold with its rib; all lie on the first until it is their turn. */
+      const fan = (t: number, i: number) => {
+        const open = (j: number) => from + span0 * Math.min(j / n, soft(Math.min(1, t / 3.2)) * 1.02);
+        const [a, b] = [open(i), open(i + 1)];
+        return group(line(`M0 0L${around(inner + 6, b).join(" ")}`, i % 2 ? "#a3242b" : "#c33a3a", 3.6), path(shape([around(inner, a), around(inner, b), around(outer, b), around(outer, a)]), i % 2 ? "#c4924a" : "#f0cf85", { stroke: "#7d121c", "stroke-width": 0.8, opacity: t ? 1 : 0 }));
+      };
       return [
         k.glow(cx, 150, 220, "#d9a441", 0.3), k.dust(40, [10, 10, 380, 300], "#e9c98a", 23, 1.4),
-        at0(move("open", 0.2, [
-          path(shape([[0, 0], ...range(n + 1).map((i) => p(outer, i))]), "#000000", { opacity: 0.4, transform: "translate(4 12)" }),
+        at0(play(0.2, 3.4, (t) => group(
+          path(shape([[0, 0], ...range(n + 1).map((i) => p(outer, i))]), "#000000", { opacity: round(0.4 * soft(t / 3.4)), transform: "translate(4 12)" }),
+          ...range(n).map((i) => fan(t, i)),
+        ))),
+        at0(move("show", 2.3, [
           ...range(n + 1).map((i) => { const [x, y] = p(inner + 6, i); return group(line(`M0 0L${x} ${y}`, "#3b0b0d", 5.2), line(`M0 0L${x} ${y}`, i % 2 ? "#a3242b" : "#c33a3a", 3.6)); }),
           ...all(inner, outer, "#f0cf85", "#c4924a"),
           ...all(inner, inner + 7, "#a81f2b", "#7d121c"), ...all(outer - 8, outer, "#a81f2b", "#7d121c"),
-        ], { "--for": "1.5s" })),
-        at0(move("show", 1.3, [circle(sx, sy, 23, "#c0262f"), circle(sx, sy, 23, "none", { stroke: "#f7dda0", "stroke-width": 1 })])),
-        at0(move("show", 1.5, all(inner + 7, ranges(inner + 26, 48, 0.4), "#d9a86a", "#ad7a3f"))),
-        at0(move("show", 1.7, all(inner + 7, ranges(inner + 14, 42, 2.6), "#3f6f66", "#2b524d"))),
-        at0(move("show", 1.9, all(inner + 7, ranges(inner + 8, 26, 4.4), "#1f4642", "#143230"))),
-        at0(move("draw", 2, line(range(n + 1).map((i) => (i ? "L" : "M") + p(ranges(inner + 14, 42, 2.6)(i), i).join(" ")).join(""), "#f7dda0", 1.1)), move("draw", 2.1, line(range(n + 1).map((i) => (i ? "L" : "M") + p(ranges(inner + 8, 26, 4.4)(i), i).join(" ")).join(""), "#f7dda0", 1))),
+        ])),
+        at0(move("show", 2.5, [circle(sx, sy, 23, "#c0262f"), circle(sx, sy, 23, "none", { stroke: "#f7dda0", "stroke-width": 1 })])),
+        at0(move("show", 2.8, all(inner + 7, ranges(inner + 26, 48, 0.4), "#d9a86a", "#ad7a3f"))),
+        at0(move("show", 3.1, all(inner + 7, ranges(inner + 14, 42, 2.6), "#3f6f66", "#2b524d"))),
+        at0(move("show", 3.4, all(inner + 7, ranges(inner + 8, 26, 4.4), "#1f4642", "#143230"))),
+        at0(move("draw", 3.6, line(range(n + 1).map((i) => (i ? "L" : "M") + p(ranges(inner + 14, 42, 2.6)(i), i).join(" ")).join(""), "#f7dda0", 1.1)), move("draw", 3.7, line(range(n + 1).map((i) => (i ? "L" : "M") + p(ranges(inner + 8, 26, 4.4)(i), i).join(" ")).join(""), "#f7dda0", 1))),
         // The folds and both rims once more, as sharp lines.
-        at0(move("show", 1.2, [line(range(n + 1).map((i) => `M${p(inner, i).join(" ")}L${p(outer, i).join(" ")}`).join(""), "#5a3a12", 0.6, { opacity: 0.55 }), line(range(n + 1).map((i) => (i ? "L" : "M") + p(outer, i).join(" ")).join(""), "#fff0c4", 1.4), line(range(n + 1).map((i) => (i ? "L" : "M") + p(inner, i).join(" ")).join(""), "#fff0c4", 1)])),
-        ...[[-58, -148, 0], [-34, -160, 8], [-76, -128, -8]].map(([x, y, r], i) => at(cx + x!, cy + y!, { turn: r!, size: 0.9 }, move("from drift", 2.3 + i * 0.12, path("M0 0C-6 -9 -15 -11 -22 -8C-14 -7 -8 -2 -4 4C-1 7 6 7 9 3L20 1L10 -1C10 -5 14 -11 20 -14C11 -14 4 -9 0 0Z", "#fffaf0", { stroke: "#7d121c", "stroke-width": 0.5 }), { "--x": "-60px", "--y": "20px" }))),
+        at0(move("show", 2.4, [line(range(n + 1).map((i) => `M${p(inner, i).join(" ")}L${p(outer, i).join(" ")}`).join(""), "#5a3a12", 0.6, { opacity: 0.55 }), line(range(n + 1).map((i) => (i ? "L" : "M") + p(outer, i).join(" ")).join(""), "#fff0c4", 1.4), line(range(n + 1).map((i) => (i ? "L" : "M") + p(inner, i).join(" ")).join(""), "#fff0c4", 1)])),
+        ...[[-58, -148, 0], [-34, -160, 8], [-76, -128, -8]].map(([x, y, r], i) => at(cx + x!, cy + y!, { turn: r!, size: 0.9 }, move("from drift", 4.4 + i * 0.3, path("M0 0C-6 -9 -15 -11 -22 -8C-14 -7 -8 -2 -4 4C-1 7 6 7 9 3L20 1L10 -1C10 -5 14 -11 20 -14C11 -14 4 -9 0 0Z", "#fffaf0", { stroke: "#7d121c", "stroke-width": 0.5 }), { "--x": "-60px", "--y": "20px" }))),
         at0(move("drop", 0.6, [circle(0, 0, 9, k.ball("#e0b65e")), circle(0, 0, 3.4, "#7d121c")])),
-        at(cx, cy + 6, {}, move("hang", 0.9, [line("M0 0C-6 12 6 18 0 28", "#c33a3a", 2.4), at(0, 34, {}, circle(0, 0, 6.4, k.ball("#3f8f76"))), rect(-6, 41, 12, 5, k.foil("gold")), path("M-5 46H5L8 76H-8Z", k.linear([[0, "#d8433f"], [1, "#8e1019"]])), line(range(6).map((i) => `M${-4 + i * 1.6} 46L${round(-6.6 + i * 2.6)} 76`).join(""), "#ffb9a0", 0.6, { opacity: 0.6 })])),
+        at(cx, cy + 6, {}, pendulum(2.2, 24, 1.7, 12, ...[line("M0 0C-6 12 6 18 0 28", "#c33a3a", 2.4), at(0, 34, {}, circle(0, 0, 6.4, k.ball("#3f8f76"))), rect(-6, 41, 12, 5, k.foil("gold")), path("M-5 46H5L8 76H-8Z", k.linear([[0, "#d8433f"], [1, "#8e1019"]])), line(range(6).map((i) => `M${-4 + i * 1.6} 46L${round(-6.6 + i * 2.6)} 76`).join(""), "#ffb9a0", 0.6, { opacity: 0.6 })])),
       ];
     },
   },
@@ -468,7 +509,8 @@ export const grand: Record<string, Drawing> = {
           ...["N", "O", "S", "W"].map((sign, i) => { const [x, y] = around(101, (i / 4) * TAU - TAU / 4); return { tag: "text", attrs: { x, y: y + 0.5, fill: i ? "#3b2810" : "#a3322a", "font-size": 18, "text-anchor": "middle", "dominant-baseline": "central", class: "engraved", text: sign }, children: [] }; }),
         ])),
         ...range(4).map((i) => at(cx, cy, {}, move("grow", 1 + i * 0.05, ray(58, 9, 45 + i * 90, "#d9b064", "#8f6426")))), ...range(4).map((i) => at(cx, cy, {}, move("grow", 1.2 + i * 0.05, ray(84, 13, i * 90, "#355c6b", "#173643")))),
-        at(cx, cy, { turn: 24 }, move("hang", 1.5, [
+        // It swings past north many times before it is sure.
+        at(cx, cy, { turn: 24 }, ride(1.9, 12, (t) => ({ turn: 210 * Math.exp(-0.42 * t) * Math.cos(t * 2.1) * calm(t, 12, 4), opacity: span(t, 0, 0.4) }), ...[
           path("M0 -98L9 0L0 98L-9 0Z", "#1c1208", { opacity: 0.25, transform: "translate(4 6)" }),
           path("M0 -98L-9 0H0Z", "#d8433f"), path("M0 -98L9 0H0Z", "#8e1f1c"), path("M0 98L-9 0H0Z", "#f3f1ec"), path("M0 98L9 0H0Z", "#a9a294"), line("M0 -98L9 0L0 98L-9 0Z", "#3b2810", 0.6),
         ])),

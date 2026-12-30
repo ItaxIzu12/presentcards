@@ -94,11 +94,29 @@ Die Anordnung gehört zum Motiv, deshalb zeigt die Vorschau genau, was der Empf�
 1. Vorfreude: Der Umschlag liegt da, das Siegel fängt einmal Licht.
 2. Enthüllung: Das Siegel bricht, die Klappe dreht sich und zeigt das Futter.
 3. Überraschung: Der Brief steigt heraus, der Umschlag fällt weg, aus dem Brief wird die Karte. Darauf schreibt sich der Name mit Tinte. Das dauert bis hier knapp 3 Sekunden.
-4. Emotion: Das Bild baut sich Teil für Teil auf. Der Tannenbaum wächst Lage für Lage, dann kommen Kugeln, Lichterkette, Geschenke und der Stern. Der Zeiger springt auf zwölf, erst danach steigen Raketen. Dabei erscheinen Überschrift, Name, Worte und Unterschriften, die Unterschriften mit derselben Feder wie der Name. Rund drei Sekunden nach dem Umschlag ist der Text lesbar, ein bis zwei Sekunden später steht das Bild. Anderthalb Sekunden nach dem Umschlag zieht ein Effekt einmal über die ganze Seite (`effects.ts`, `birthdayFall()`) und entfernt sich danach selbst. Beim eigenen Anlass gibt es keinen. Liegt das Bild auf dem Handy unter dem Text, wartet es, bis es zu sehen ist.
+4. Emotion: Das Bild baut sich Teil für Teil auf. Der Tannenbaum wächst Lage für Lage, dann kommen Kugeln, Lichterkette, Geschenke und der Stern. Der Zeiger springt auf zwölf, erst danach steigen Raketen. Dabei erscheinen Überschrift, Name, Worte und Unterschriften, die Unterschriften mit derselben Feder wie der Name. Nichts drängelt: Der Name schreibt sich von Sekunde 2 bis 4,4 nach dem Umschlag, der Text folgt ab 4,6, der Gruß ab 6,2, die Unterschrift von 7,2 bis 9,2. Bei Sekunde 7 zieht ein Effekt einmal über die ganze Seite (`effects.ts`, `birthdayFall()`) und entfernt sich danach selbst. Beim eigenen Anlass gibt es keinen. Liegt das Bild auf dem Handy unter dem Text, wartet es, bis es zu sehen ist.
 
 Steht ein Teil, lebt es noch einige Sekunden weiter: Flammen flackern, Laternen schwingen, Boote schaukeln, Wolken ziehen (`Life` in `artwork/kit.ts`). Danach ruht jedes Teil genau dort, wo es gezeichnet ist.
 
-Ein zweiter Tipp überspringt den Umschlag, ein Tipp auf die Karte zeigt sofort alles. Direkt nach dem Wechsel zählt ein Tipp eine Sekunde lang nicht, damit ungeduldiges Tippen nicht die ganze Karte überspringt. Nichts läuft endlos, bewegt werden nur Position, Drehung und Deckkraft, dazu die Maske des Namens. Bei reduzierter Bewegung (iPhone: Einstellungen, Bedienungshilfen, Bewegung) wandert nichts: Umschlag, Bildteile und Worte blenden nacheinander ein, Effekte entfallen.
+Zwei Wege der Bewegung, beide in `artwork/`:
+
+- `move()` für Teile, die ihre Form behalten: CSS, nur Ort, Drehung, Größe und Deckkraft.
+- `play()` und `ride()` für alles, was sich verformt oder einer Bahn folgt: `scene.ts` zeichnet je Bild neu und schreibt nur, was sich ändert. Die Bausteine stehen in `motion.ts`: Pendel, fallende Blätter, Boot, Vögel, Flügel, Wellen, Streichholz, Rakete, Rauch, Schnee, Glühwürmchen, Funken, Sternschnuppe. Das letzte Bild ist die fertige Zeichnung, Vorschau und Editor zeigen nur sie. Verläufe (`k.linear()`, `k.glow()`) nie innerhalb eines Bildes anlegen, sonst kommen in jedem Bild neue dazu.
+
+| Motiv | Was geschieht | Bild steht nach | Ruhe nach |
+| --- | --- | --- | --- |
+| Koi | Zwei Fische schwimmen mit schlagendem Körper im Kreis, Ringe laufen über das Wasser | 5 s, die Fische schwimmen weiter | 22 s |
+| Feuerwerk | Acht Raketen steigen einzeln auf, platzen, sinken und knistern | 12 s | 28 s |
+| Mitternacht | Der Zeiger springt fünfmal, dann beginnt das Feuerwerk | 9 s | 24 s |
+| Champagner | Die Gläser füllen sich, stoßen an, der Sekt schwappt, Perlen steigen | 7 s | 25 s |
+| Pyramide | Gläser werden aufgestellt, der Sekt läuft von oben nach unten durch | 10 s | 21 s |
+| Roter Faden | Die Nadel stickt das Herz | 13 s | 13 s |
+| Zwei Fenster | Ein Papierflieger fliegt von Fenster zu Fenster | 12 s | 21 s |
+| Torte, Kerzenschein | Ein Streichholz zündet eine Kerze nach der anderen an | 12 s, 9 s | 26 s |
+
+Die übrigen Karten stehen nach 4 bis 10 Sekunden und ruhen nach 6 bis 27 Sekunden.
+
+Ein zweiter Tipp überspringt den Umschlag, ein Tipp auf die Karte zeigt sofort alles. Direkt nach dem Wechsel zählt ein Tipp eine Sekunde lang nicht, damit ungeduldiges Tippen nicht die ganze Karte überspringt. Nichts läuft endlos. Bewegt werden Position, Drehung, Größe und Deckkraft, dazu die Maske des Namens und die Formen aus `play()`. Bei reduzierter Bewegung (iPhone: Einstellungen, Bedienungshilfen, Bewegung) wandert nichts: Umschlag, Bildteile und Worte blenden nacheinander ein, Effekte entfallen.
 
 Unterschriften stehen unter dem Abschluss, immer in der Schriftfarbe des Motivs und an derselben Kante wie der Text. Zur Wahl stehen „Festlich“ (Great Vibes), „Locker“ (Caveat), „Feiner Füller“ (Sacramento) und „Selbst zeichnen“. Andere Schriftsysteme erscheinen in Fraunces. Eine Zeichnung wird auf ihre Linien zugeschnitten und auf eine einheitliche Größe gebracht. Jede Linie liegt doppelt und leicht versetzt, so wird sie je nach Richtung dicker oder dünner wie bei einer Feder. Ab zwei Absendern stehen die Unterschriften kleiner nebeneinander.
 
