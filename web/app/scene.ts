@@ -1,12 +1,13 @@
 import { booleanAttribute, Component, ElementRef, inject, Input, type AfterViewInit, type OnChanges, type OnDestroy } from "@angular/core";
 import { birthdays } from "./artwork/birthdays";
+import { grand } from "./artwork/grand";
 import { festive } from "./artwork/festive";
 import { life } from "./artwork/life";
 import { type Drawing, type El, h, Kit } from "./artwork/kit";
 import { world } from "./artwork/world";
 import { animalSign } from "./occasion-cards";
 
-const drawings: Record<string, Drawing> = { ...birthdays, ...festive, ...life, ...world };
+const drawings: Record<string, Drawing> = { ...birthdays, ...festive, ...life, ...world, ...grand };
 let count = 0;
 
 /**

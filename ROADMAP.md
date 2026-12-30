@@ -90,6 +90,8 @@ Umgesetzt am 23.12.2026 auf Wunsch des Betreibers. Regeln, Aufbau und Rückweg: 
 
 **Eigene Erinnerungen:** Umgesetzt am 27.12.2026: Uhrzeit und stiller Tag je Person und persönlichem Anlass, Vorlauf auch für Anlässe ([ERINNERUNGEN.md](ERINNERUNGEN.md)).
 
+**Gestaltung der Karten:** Umgesetzt am 30.12.2026: gemeinsame Maße und Schriften für alle Karten, gerade Kanten, zehn weitere Motive und der Wechsel mit 15 Motiven (`all3`). Einzelheiten in [DESIGN.md](DESIGN.md). Nach einem Rückweg kennt der vorige Stand die neuen Motive nicht und zeigt solche Karten ohne Zeichnung, bis das Motiv geändert oder der neue Stand wieder installiert ist.
+
 **Absender:** Umgesetzt am 24.12.2026: bis zu sechs Absender je Karte, drei Handschriften oder selbst gezeichnet. Gemeinsames Unterschreiben über Einladungslinks ist vorbereitet, aber nicht umgesetzt ([ARCHITEKTUR.md](ARCHITEKTUR.md), Abschnitt 9). Nach einem Rückweg zeigt der vorige Stand nur die Namen. Gezeichnete Unterschriften abgelaufener Karten löscht erst wieder der neue Stand.
 
 ## Stufe 5: Größerer Nutzerkreis

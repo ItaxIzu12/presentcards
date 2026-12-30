@@ -48,8 +48,8 @@ class DesignCheckTests(unittest.TestCase):
     def test_editor_and_type(self):
         self.assertIn("Der Editor nennt 8", self.problems((c.EDITOR, ", 7 Motive", ", 8 Motive")))
         self.assertIn("bei keiner Auswahl", self.problems(
-            (c.EDITOR, ", 7 Motive", ""), (c.EDITOR, ", 12 Motive", "")))
-        self.assertIn("Rotation", self.problems((c.TYPES, ' | "all2"', "")))
+            (c.EDITOR, ", 7 Motive", ""), (c.EDITOR, ", 15 Motive", "")))
+        self.assertIn("Rotation", self.problems((c.TYPES, ' | "all3"', "")))
 
     def test_every_card_has_its_scene(self):
         text = self.problems((c.ARTWORK[0], "  sage: {", "  salbei: {"))
@@ -66,7 +66,7 @@ class DesignCheckTests(unittest.TestCase):
 
     def test_occasions(self):
         self.assertIn("Anlass „christmas“ ist verschieden",
-                      self.problems((c.OCCASION_CARDS, 'designs: ["fir", "starlight"]', 'designs: ["fir", "onyx"]')))
+                      self.problems((c.OCCASION_CARDS, 'designs: ["fir", "starlight", "bauble"]', 'designs: ["fir", "onyx", "bauble"]')))
         self.assertIn("Anlass „marriage“ ist verschieden",
                       self.problems((c.OCCASIONS, '"dates": "once", "designs": VOWS', '"dates": "yearly", "designs": VOWS')))
         self.assertIn("Anlass „chunjie“ ist verschieden",

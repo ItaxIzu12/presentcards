@@ -23,7 +23,7 @@ from . import accounts, choices, early, features, feedback, invites, limit, occa
 from .push import subscription_keys
 from pywebpush import webpush, WebPushException
 from .zones import time_zone
-from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES_2
+from .calendar import occurrence, token, theme_for, CYCLES, ALL_THEMES_3
 
 
 def error(status=400):
@@ -349,7 +349,7 @@ def action(r, op):
                 if not isinstance(mode, str) or mode not in ("fixed", *CYCLES):
                     return error()
                 theme = string(d, "theme", 20)
-                if theme not in CYCLES.get(mode, ALL_THEMES_2):
+                if theme not in CYCLES.get(mode, ALL_THEMES_3):
                     return error()
                 p.theme = theme
                 p.rotation = mode

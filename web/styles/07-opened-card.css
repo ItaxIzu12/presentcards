@@ -121,9 +121,9 @@
 }
 .guest .greeting h2 {
   width: fit-content;
-  max-width: calc(100% + 0.8em);
+  max-width: calc(100% - 2 * var(--card-side) + 0.8em);
   padding: 0.2em 0.4em;
-  margin: calc(8px - 0.2em) -0.4em -0.2em;
+  margin: calc(var(--card-name) - 0.2em) -0.4em -0.2em calc(var(--indent) - 0.4em);
   mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 250% 100% no-repeat;
   animation: ink 1.6s cubic-bezier(0.37, 0, 0.63, 1) 800ms both;
 }
@@ -135,8 +135,9 @@
 }
 /* Signed at the end, with the same pen as the name. */
 .guest .greeting .card-senders {
+  max-width: calc(100% - 2 * var(--card-side) + 24px);
   padding: 4px 12px;
-  margin: -2px -12px -4px;
+  margin: calc(var(--card-sign) - 4px) -12px calc(var(--end) - 4px) calc(var(--indent) - 12px);
   mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 250% 100% no-repeat;
   animation: ink 1.3s cubic-bezier(0.37, 0, 0.63, 1) 2.7s both;
 }
@@ -357,11 +358,11 @@
 /* Takes over from the letter at its size and unfolds downwards. */
 @keyframes card-lands {
   from {
-    clip-path: inset(0 0 56% 0 round 6px);
+    clip-path: inset(0 0 56% 0);
     transform: translateY(14px) scale(0.95);
   }
   to {
-    clip-path: inset(-60px -60px -60px -60px round 10px);
+    clip-path: inset(-60px);
   }
 }
 @keyframes words-in {

@@ -117,6 +117,13 @@ export const occasionDesigns: { id: string; title: string; trim: string; fall: F
   { id: "oak", title: "Eiche", trim: "band", fall: "leaf" },
   { id: "horizon", title: "Horizont", trim: "airmail", fall: "paper" },
   { id: "paperboat", title: "Papierschiff", trim: "airmail", fall: "paper" },
+  { id: "swans", title: "Schwäne", trim: "gilt", fall: "petal" },
+  { id: "chandelier", title: "Kronleuchter", trim: "border", fall: "glint" },
+  { id: "bauble", title: "Christbaumkugel", trim: "ribbon", fall: "snow" },
+  { id: "coupes", title: "Champagnerturm", trim: "confetti", fall: "rocket" },
+  { id: "porcelain", title: "Porzellan", trim: "border", fall: "petal" },
+  { id: "goldfan", title: "Goldfächer", trim: "knot", fall: "glint" },
+  { id: "compass", title: "Kompass", trim: "stitch", fall: "paper" },
 ];
 
 export const kinds: Kind[] = [
@@ -125,7 +132,7 @@ export const kinds: Kind[] = [
     title: "Valentinstag",
     category: "love",
     dates: "fixed",
-    designs: ["redthread", "twowindows", "tulips"],
+    designs: ["redthread", "twowindows", "tulips", "swans"],
     informal: true,
     forms: {
       de: {
@@ -196,7 +203,7 @@ export const kinds: Kind[] = [
     title: "Weihnachten",
     category: "holidays",
     dates: "fixed",
-    designs: ["fir", "starlight"],
+    designs: ["fir", "starlight", "bauble"],
     forms: {
       de: {
         several: {
@@ -234,7 +241,7 @@ export const kinds: Kind[] = [
     short: "Silvester",
     category: "holidays",
     dates: "fixed",
-    designs: ["sparkler", "fireworks", "midnight", "firstlight"],
+    designs: ["sparkler", "fireworks", "midnight", "firstlight", "coupes"],
     languages: ["de", "en", "zh", "zh-Hant", "ja", "ko"],
     forms: {
       de: {
@@ -300,7 +307,7 @@ export const kinds: Kind[] = [
     title: "Hochzeit",
     category: "love",
     dates: "once",
-    designs: ["wreath", "rings"],
+    designs: ["wreath", "rings", "swans", "chandelier"],
     forms: {
       de: {
         several: {
@@ -353,7 +360,7 @@ export const kinds: Kind[] = [
     title: "Hochzeitstag",
     category: "love",
     dates: "yearly",
-    designs: ["rosewood", "lantern"],
+    designs: ["rosewood", "lantern", "swans", "chandelier"],
     // Speaks for everyone as it is.
     forms: {},
     wording: {
@@ -376,7 +383,7 @@ export const kinds: Kind[] = [
     title: "Jahrestag",
     category: "love",
     dates: "yearly",
-    designs: ["rosewood", "lantern"],
+    designs: ["rosewood", "lantern", "swans", "chandelier"],
     // Speaks for everyone as it is.
     forms: {},
     wording: {
@@ -399,7 +406,7 @@ export const kinds: Kind[] = [
     title: "Muttertag",
     category: "family",
     dates: "movable",
-    designs: ["peony", "oak"],
+    designs: ["peony", "oak", "porcelain"],
     forms: {
       de: {
         several: { message: "Danke für alles. Ich wünsche euch heute einen schönen Tag.", closing: "Hab euch lieb" },
@@ -438,7 +445,7 @@ export const kinds: Kind[] = [
     title: "Vatertag",
     category: "family",
     dates: "movable",
-    designs: ["oak", "peony"],
+    designs: ["oak", "peony", "porcelain"],
     forms: {
       de: {
         several: { message: "Danke für alles. Ich wünsche euch heute einen schönen Tag.", closing: "Hab euch lieb" },
@@ -478,7 +485,7 @@ export const kinds: Kind[] = [
     title: "Chinesisches Neujahr",
     category: "culture",
     dates: "lunar",
-    designs: ["redlantern", "plumbranch", "papercut"],
+    designs: ["redlantern", "plumbranch", "papercut", "goldfan"],
     languages: ["de", "en", "zh", "zh-Hant"],
     forms: {
       de: {
@@ -514,7 +521,7 @@ export const kinds: Kind[] = [
     title: "Meilenstein",
     category: "personal",
     dates: "once",
-    designs: ["horizon", "paperboat"],
+    designs: ["horizon", "paperboat", "compass"],
     languages: ["de", "en", "zh", "zh-Hant", "ja", "ko"],
     forms: {
       de: {
@@ -548,7 +555,7 @@ export const kinds: Kind[] = [
     title: "Namenstag",
     category: "personal",
     dates: "yearly",
-    designs: ["horizon", "paperboat"],
+    designs: ["horizon", "paperboat", "compass"],
     forms: {
       de: {
         several: { message: "Ich denke heute an euch und wünsche euch einen schönen Tag." },
@@ -582,7 +589,7 @@ export const kinds: Kind[] = [
     title: "Eigener Anlass",
     category: "personal",
     dates: "either",
-    designs: ["horizon", "paperboat"],
+    designs: ["horizon", "paperboat", "compass"],
     languages: ["de", "en", "zh", "zh-Hant", "ja", "ko"],
     forms: {
       de: {

@@ -153,7 +153,8 @@ test("Die nächste Erinnerung folgt Änderungen, ohne neu einzuschalten", async 
   const next = page.getByRole("group", { name: "Nächste Erinnerung" });
   await expect(next).toContainText("Nora Beispiel hat in 60 Tagen Geburtstag.");
   const day = (n: number) => {
-    const d = new Date(Date.now() + n * 86400000);
+    const d = new Date();
+    d.setDate(d.getDate() + n);
     return { day: String(d.getDate()), month: d.toLocaleDateString("de-DE", { month: "long" }) };
   };
 

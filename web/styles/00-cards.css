@@ -1,0 +1,85 @@
+/* All measures and typefaces of the greeting cards, set here and nowhere
+   else. Change a value and every card, preview and envelope follows.
+
+   cqi is one hundredth of the card's own width, so a card keeps its
+   proportions on a phone, in the editor and on a large screen. */
+:root {
+  /* Outside: the edge of the paper to the words. */
+  --card-width: 530px;
+  --card-side: clamp(24px, 8cqi, 46px);
+  --card-top: clamp(44px, 13cqi, 64px);
+  --card-bottom: clamp(44px, 13cqi, 64px);
+  /* Inside: from one part to the next, top to bottom. */
+  --card-gap: clamp(34px, 9.5cqi, 48px); /* drawing and words, either way round */
+  --card-name: clamp(6px, 2cqi, 10px); /* headline to name */
+  --card-text: clamp(22px, 6.4cqi, 32px); /* name to message */
+  --card-close: clamp(26px, 7.4cqi, 36px); /* message to closing */
+  --card-sign: 4px; /* closing to signature */
+  --card-measure: 34ch; /* longest line of the message */
+
+  /* Typefaces: print, and the three handwritings. */
+  --card-serif: F, serif;
+  --card-script: Script, cursive;
+  --card-caveat: Caveat, cursive;
+  --card-sacramento: Sacramento, cursive;
+  /* Sizes, always with their line height. */
+  --card-type-head: 500 clamp(18px, 5cqi, 21px) / 1.35;
+  --card-type-text: 400 clamp(17px, 4.7cqi, 18px) / 1.65;
+  --card-type-close: 500 clamp(17px, 4.7cqi, 18px) / 1.5;
+  --card-type-small: 500 clamp(14px, 4cqi, 16px) / 1.4;
+  --card-name-size: clamp(46px, 14cqi, 74px);
+  --card-name-long: clamp(36px, 11cqi, 58px); /* more than ten letters */
+  --card-name-foreign: clamp(30px, 8.6cqi, 46px); /* set in the serif */
+  --card-hand: clamp(32px, 9cqi, 40px); /* one signature */
+  --card-hand-several: 28px;
+
+  /* Edges: cut straight, on board one can see the thickness of. */
+  --card-corner: 0px;
+  --card-board: 3px;
+  --card-gilt: 1px;
+  --envelope-corner: 2px;
+  --card-fibre: 0.3; /* how strongly the paper shows */
+}
+
+/* How a design sets the name: in script, unless it is listed here for the
+   serif or for spaced capitals. */
+.onyx, .marble, .jade, .alpine, .sea, .sage, .oak, .horizon, .firstlight, .starlight, .parcel, .fireworks, .paperboat, .twowindows, .redlantern, .plumbranch, .papercut, .emerald, .koi, .goldfan, .compass, .porcelain {
+  --name-font: var(--card-serif);
+  --name-weight: 350;
+  --name-size: 0.8;
+}
+.deco, .midnight, .sparkler, .orrery, .coupes {
+  --name-font: var(--card-serif);
+  --name-weight: 400;
+  --name-size: 0.62;
+  --name-space: 0.12em;
+  --name-case: uppercase;
+}
+
+/* The third edition. */
+.emerald { --card: #ece7df; --text: #17342c; --gold: #a67c37; }
+.orrery { --card: #211917; --text: #f8ead0; --gold: #d8a860; }
+.koi { --card: #cfe2dc; --text: #143a3a; --gold: #b4452a; }
+.swans { --card: #eadfe9; --text: #3b2850; --gold: #9a6f9f; }
+.chandelier { --card: #1e2e3f; --text: #f7eedd; --gold: #e0b76c; }
+.bauble { --card: #f3ebde; --text: #571420; --gold: #a97b32; }
+.coupes { --card: #0f2f2d; --text: #f8efd6; --gold: #e4bb62; }
+.porcelain { --card: #e6edf5; --text: #1b3563; --gold: #56719c; }
+.goldfan { --card: #1c1315; --text: #f9e8c6; --gold: #dcae5c; }
+.compass { --card: #ead9b7; --text: #3a2814; --gold: #93682c; }
+
+/* Chinese, Japanese and Korean are set in the serif of the device, each in its
+   own: the same character is drawn differently in all of them. No font is
+   loaded. "lang" on the card decides, never the name. */
+:lang(zh) {
+  --card-serif: "Songti SC", STSong, "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
+}
+:lang(zh-Hant) {
+  --card-serif: "Songti TC", "LiSong Pro", "Noto Serif CJK TC", "Noto Serif TC", "Source Han Serif TC", PMingLiU, serif;
+}
+:lang(ja) {
+  --card-serif: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif CJK JP", "Noto Serif JP", "Source Han Serif", serif;
+}
+:lang(ko) {
+  --card-serif: AppleMyungjo, "Noto Serif CJK KR", "Noto Serif KR", "Source Han Serif K", Batang, serif;
+}

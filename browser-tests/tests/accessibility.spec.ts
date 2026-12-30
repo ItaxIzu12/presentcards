@@ -150,11 +150,11 @@ for (const colorScheme of ["light", "dark"] as const)
 
 // Every occasion design: contrast, headline and envelope on the card page.
 const themes = {
-  holyeve: ["candlelight", "parcel"], christmas: ["fir", "starlight"],
-  silvester: ["sparkler", "fireworks", "midnight", "firstlight"], newyear: ["midnight", "firstlight"],
-  marriage: ["wreath", "rings"],
-  wedding: ["rosewood", "lantern"], mothersday: ["peony", "oak"],
-  valentine: ["redthread", "twowindows", "tulips"], chunjie: ["redlantern", "plumbranch", "papercut"], custom: ["horizon", "paperboat"],
+  holyeve: ["candlelight", "parcel"], christmas: ["fir", "starlight", "bauble"],
+  silvester: ["sparkler", "fireworks", "midnight", "firstlight", "coupes"], newyear: ["midnight", "firstlight"],
+  marriage: ["wreath", "rings", "chandelier"],
+  wedding: ["rosewood", "lantern"], mothersday: ["peony", "oak", "porcelain"],
+  valentine: ["redthread", "twowindows", "tulips", "swans"], chunjie: ["redlantern", "plumbranch", "papercut", "goldfan"], custom: ["horizon", "paperboat", "compass"],
 };
 for (const [kind, designs] of Object.entries(themes))
   test("Anlasskarte ohne Barrieren: " + kind, async ({ page }) => {
@@ -170,6 +170,8 @@ for (const [kind, designs] of Object.entries(themes))
       await page.goto(CARDS + "/#c/o1.2026." + "a".repeat(64));
       const envelope = page.locator("button.envelope");
       await expect(envelope).toBeVisible();
+      // Whatever its layout, the card waits unseen until the envelope is open.
+      await expect(page.locator("article.greeting")).toBeHidden();
       await check(page, "Umschlag " + theme);
       await envelope.click();
       await expect(page.locator("article." + theme)).toBeVisible();
@@ -180,8 +182,8 @@ for (const [kind, designs] of Object.entries(themes))
   });
 
 // Every birthday design on a narrow phone, with a long name and a long greeting.
-const birthday = ["onyx", "bordeaux", "champagne", "marble", "pearl", "jade", "rose", "night", "sage", "alpine", "sea", "deco"];
-for (const half of [birthday.slice(0, 6), birthday.slice(6)])
+const birthday = ["onyx", "bordeaux", "champagne", "marble", "pearl", "jade", "rose", "night", "sage", "alpine", "sea", "deco", "emerald", "orrery", "koi"];
+for (const half of [birthday.slice(0, 5), birthday.slice(5, 10), birthday.slice(10)])
   test("Geburtstagskarte ohne Barrieren: " + half.join(", "), async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 320, height: 568 });

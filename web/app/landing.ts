@@ -58,13 +58,16 @@ export class Landing {
     });
   }
 
-  /** On a phone the card stays above the field someone types in, see .demo-card. Once more when the keyboard is up. */
+  /** On a phone the card stays above the field someone types in, see .demo-card. Once more when the keyboard is up, and when the card grows or shrinks with the words. */
   uncover({ target }: FocusEvent) {
     const field = target as HTMLElement;
     if (!field.matches("input, textarea")) return;
     const move = () => document.activeElement === field && field.scrollIntoView({ block: "nearest" });
     move();
     visualViewport?.addEventListener("resize", move, { once: true });
+    const watch = new ResizeObserver(move);
+    watch.observe(document.querySelector(".demo-card")!);
+    field.addEventListener("blur", () => watch.disconnect(), { once: true });
   }
 
   days = days;

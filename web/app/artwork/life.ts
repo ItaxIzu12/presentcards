@@ -9,7 +9,7 @@ const heart = (s: number) =>
 export const life: Record<string, Drawing> = {
   // Eucalyptus and white blossoms are bound into an arch.
   wreath: {
-    height: 420,
+    height: 322,
     draw: (k) => {
       const spot = (deg: number, r = 1) => {
         const a = (deg * Math.PI) / 180;

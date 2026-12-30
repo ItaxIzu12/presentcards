@@ -2,7 +2,7 @@ import type { Language, OccasionKind, Voice } from "./occasion-cards";
 import type { RelationKind } from "./relations";
 import type { Remind } from "./reminder-choice";
 
-export type Rotation = "fixed" | "luxury" | "all" | "luxury2" | "all2";
+export type Rotation = "fixed" | "luxury" | "all" | "luxury2" | "all2" | "all3";
 /** One signature on a card. A drawn one is stored as lines, see ink.ts. */
 export type Sender = {
   name: string;

@@ -189,7 +189,10 @@ ALL_THEMES = ("onyx", "rose", "alpine", "pearl", "night", "sage", "deco", "sea",
 NEW_THEMES = ("bordeaux", "champagne", "marble")
 LUXURY_2 = ("onyx", "bordeaux", "pearl", "champagne", "jade", "marble", "deco")
 ALL_THEMES_2 = ALL_THEMES + NEW_THEMES
-CYCLES = {"luxury": LUXURY, "all": ALL_THEMES, "luxury2": LUXURY_2, "all2": ALL_THEMES_2}
+# Third edition (December 2026): Collier, Planetarium and Koi, spread over the years.
+ALL_THEMES_3 = ("onyx", "rose", "alpine", "emerald", "pearl", "night", "sage", "koi", "deco", "sea", "jade", "orrery",
+                "bordeaux", "champagne", "marble")
+CYCLES = {"luxury": LUXURY, "all": ALL_THEMES, "luxury2": LUXURY_2, "all2": ALL_THEMES_2, "all3": ALL_THEMES_3}
 
 
 def theme_for(p, year):

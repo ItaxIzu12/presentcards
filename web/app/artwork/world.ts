@@ -16,7 +16,7 @@ const plum = (r: number, color: string, start: number, turn = 0) =>
 export const world: Record<string, Drawing> = {
   // One thread runs through the cloth and becomes a heart. The needle still hangs on it.
   redthread: {
-    height: 366,
+    height: 356,
     draw: (k) => {
       const heart = "M200 272C150 236 92 196 98 142C103 98 160 88 200 138C240 88 297 98 302 142C308 196 250 236 200 272";
       const thread = "M-10 330C60 352 120 300 200 272" + heart.slice(8) + "C176 292 214 318 262 306C316 292 330 250 344 214";
@@ -133,7 +133,7 @@ export const world: Record<string, Drawing> = {
 
   // Silk lanterns light up one after the other, clouds of gold behind them.
   redlantern: {
-    height: 372,
+    height: 362,
     draw: (k) => {
       const gold = k.foil("gold");
       const swirl = "M0 0H74C92 0 92 -22 76 -22C64 -22 62 -8 72 -8M74 0C98 2 112 -14 104 -32C96 -50 68 -48 64 -32M64 -32C50 -44 28 -36 30 -20C31 -10 44 -10 44 -19M30 -20C16 -26 -2 -18 0 0";
@@ -164,7 +164,7 @@ export const world: Record<string, Drawing> = {
 
   // Ink on paper: an old branch, and the first blossoms of the year on it.
   plumbranch: {
-    height: 366,
+    height: 348,
     draw: (k) => {
       const ink = "#2f2422";
       const d = dice(17);
@@ -198,7 +198,7 @@ export const world: Record<string, Drawing> = {
 
   // Cut from one red sheet: a window of blossoms around the sign of the year.
   papercut: {
-    height: 384,
+    height: 372,
     draw: (k, sign = "春") => {
       const red = k.linear([[0, "#c9252d"], [1, "#96131d"]], [0, 0, 1, 1]);
       const gap = "var(--card)";

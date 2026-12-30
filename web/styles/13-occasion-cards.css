@@ -116,7 +116,7 @@
 .mail-trim {
   z-index: 4;
   inset: 0;
-  border-radius: 10px;
+  border-radius: var(--envelope-corner);
   pointer-events: none;
 }
 .trim-twine .mail-trim {
@@ -167,14 +167,12 @@
   position: absolute;
   inset: 8px;
   border: 3px double var(--gold);
-  border-radius: 5px;
 }
 .trim-stitch .mail-trim::before {
   content: "";
   position: absolute;
   inset: 8px;
   border: 1.5px dashed var(--gold);
-  border-radius: 6px;
 }
 .trim-airmail .mail-trim {
   padding: 7px;
@@ -238,7 +236,7 @@
 /* The Chinese year, small under the name. */
 .card-year {
   margin-top: 6px;
-  font: 500 15px / 1.4 F, serif;
+  font: var(--card-type-small) var(--card-serif);
   color: color-mix(in srgb, var(--gold) 60%, var(--text));
 }
 .guest .greeting .card-year {
@@ -248,28 +246,6 @@
   .guest .greeting .card-year {
     animation: show 900ms ease-out 500ms both !important;
   }
-}
-/* Chinese, Japanese and Korean are set in the serif of the device, each in its
-   own: the same character is drawn differently in all of them. No font is
-   loaded. "lang" on the card decides, never the name. */
-:lang(zh) {
-  --serif: "Songti SC", STSong, "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
-}
-:lang(zh-Hant) {
-  --serif: "Songti TC", "LiSong Pro", "Noto Serif CJK TC", "Noto Serif TC", "Source Han Serif TC", PMingLiU, serif;
-}
-:lang(ja) {
-  --serif: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif CJK JP", "Noto Serif JP", "Source Han Serif", serif;
-}
-:lang(ko) {
-  --serif: AppleMyungjo, "Noto Serif CJK KR", "Noto Serif KR", "Source Han Serif K", Batang, serif;
-}
-.greeting:lang(zh),
-.greeting:lang(ja),
-.greeting:lang(ko),
-.greeting:is(:lang(zh), :lang(ja), :lang(ko)) :is(small, p, .card-signoff, .card-year, .foreign),
-.invite:is(:lang(zh), :lang(ja), :lang(ko)) .mail-name.foreign {
-  font-family: var(--serif);
 }
 .greeting:is(:lang(zh), :lang(ja), :lang(ko)) > p {
   line-height: 1.95;

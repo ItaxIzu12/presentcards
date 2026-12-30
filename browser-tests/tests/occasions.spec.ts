@@ -22,7 +22,7 @@ test("Anlass anlegen: Karte und Text passen und wechseln mit dem Anlass", async 
   await expect(card(page)).toHaveClass(/\bpeony\b/);
   await expect(card(page)).toContainText("Muttertag");
   await expect(card(page)).not.toContainText("Weihnacht");
-  await expect(page.getByRole("group", { name: "Kartenmotiv", exact: true }).getByRole("radio")).toHaveCount(2);
+  await expect(page.getByRole("group", { name: "Kartenmotiv", exact: true }).getByRole("radio")).toHaveCount(3);
   await expect(page.getByText("Das Datum wechselt jedes Jahr.")).toBeVisible();
 
   await page.getByRole("combobox", { name: "Sprache der Karte" }).selectOption({ label: "Englisch" });

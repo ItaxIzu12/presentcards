@@ -1,5 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// The app, the test accounts and the browser count days in German time. The tests must too:
+// on a machine in UTC, "in 20 days" was a day off between midnight and one o'clock.
+const timeZone = "Europe/Berlin";
+process.env["TZ"] = timeZone;
+
 export default defineConfig({
   testDir: "tests",
   // Tests share one database, but every test has its own account.
@@ -15,7 +20,7 @@ export default defineConfig({
     baseURL: "https://localhost:18443",
     ignoreHTTPSErrors: true,
     locale: "de-DE",
-    timezoneId: "Europe/Berlin",
+    timezoneId: timeZone,
     // Push is simulated where a test needs it.
     serviceWorkers: "block",
     trace: "retain-on-failure",
