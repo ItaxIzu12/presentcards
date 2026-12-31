@@ -193,7 +193,7 @@ test("Von der Einladung über die Probekarte zur ersten eigenen Karte", async ({
   await expect(page.getByLabel("Passwort wiederholen")).toBeVisible();
 
   // The invitation is still there after a look at the demo.
-  await page.getByRole("link", { name: "Karte ausprobieren, ganz ohne Konto" }).click();
+  await page.getByRole("link", { name: "Karte ohne Konto ausprobieren" }).click();
   await page.getByLabel("Für wen").fill("Aylin Beispiel");
   await page.getByLabel("Nachricht").fill("Schön, dass es dich gibt.");
   await page.getByRole("banner").getByRole("link", { name: "Konto anlegen" }).click();
@@ -234,7 +234,7 @@ test("Die Begrüßung verdeckt das erste Formular nicht", async ({ page }) => {
 test("Eine Karte zu einem Anlass kommt ebenfalls mit", async ({ page }) => {
   const { invite } = seed({ invite: true });
   await page.goto("/#invite/" + invite);
-  await page.getByRole("link", { name: "Karte ausprobieren, ganz ohne Konto" }).click();
+  await page.getByRole("link", { name: "Karte ohne Konto ausprobieren" }).click();
   await page.getByRole("radio", { name: "Hochzeitstag" }).check();
   await page.getByLabel("Für wen").fill("Mira und Ben");
   await page.getByLabel("Nachricht").fill("Auf euch.");
@@ -264,8 +264,54 @@ test("Wer schon angemeldet war, sieht gleich das Formular", async ({ page }) => 
   await expect(page.getByLabel("Benutzername")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Häufige Fragen" })).toBeHidden();
   // The start page stays within reach.
-  await page.getByRole("link", { name: "Karte ausprobieren, ganz ohne Konto" }).click();
-  await expect(page.getByRole("heading", { name: "Schreib eine Karte zur Probe" })).toBeVisible();
+  await page.getByRole("link", { name: "Karte ohne Konto ausprobieren" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Schreib eine Karte zur Probe" })).toBeAttached();
+});
+
+test("Der Knopf zum Ausprobieren steht unter „Anmelden“ und führt an den Anfang der Startseite", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [width, height] of [[320, 640], [390, 844], [1440, 900]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/#anmelden");
+    const form = page.locator("form.login");
+    const submit = form.getByRole("button", { name: "Anmelden" });
+    const demo = form.getByRole("link", { name: "Karte ohne Konto ausprobieren" });
+    await expect(demo).toBeInViewport({ ratio: 1 });
+    const [a, b] = [(await submit.boundingBox())!, (await demo.boundingBox())!];
+    expect(b.y, String(width)).toBeGreaterThan(a.y + a.height);
+    expect(Math.round(b.width)).toBe(Math.round(a.width));
+    // One line, and as tall as the button above it.
+    expect(Math.round(b.height), String(width)).toBe(Math.round(a.height));
+    // The last line of the letter must not slip behind the slanted edge of the envelope.
+    const room = await page.evaluate(() => {
+      const front = document.querySelector(".post-front")!.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector(".login .join-hint")!);
+      return Math.min(...[...range.getClientRects()].map((r) => {
+        const side = Math.min(r.left - front.left, front.right - r.right);
+        return front.top + (front.height * 0.54 * side) / (front.width / 2) - r.bottom;
+      }));
+    });
+    expect(room, String(width)).toBeGreaterThan(0);
+    await demo.click();
+    // Not to the second part: what comes before it would be skipped.
+    await expect(page.locator(".hero .envelope")).toBeVisible();
+    await expect.poll(() => page.evaluate(() => scrollY), String(width)).toBe(0);
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  }
+});
+
+test("Fehlt beim Anmelden etwas, sagt das Formular, was", async ({ page }) => {
+  await page.goto("/#anmelden");
+  const submit = page.locator("form.login").getByRole("button", { name: "Anmelden" });
+  await submit.click();
+  await expect(page.getByRole("alert")).toContainText("Bitte trag deinen Benutzernamen ein.");
+  await expect(page.getByLabel("Benutzername")).toBeFocused();
+  await page.getByLabel("Benutzername").fill("erfunden");
+  await submit.click();
+  await expect(page.getByRole("alert")).toContainText("Bitte trag dein Passwort ein.");
+  await expect(page.getByLabel("Passwort")).toBeFocused();
 });
 
 test("Auf einem langsamen Gerät nimmt die Seite niemandem das Feld wieder weg", async ({ page }) => {

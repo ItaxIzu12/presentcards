@@ -4,7 +4,7 @@ Die Verwaltung nutzt eine ruhige, eigenständige Oberfläche mit festen Farben s
 
 ## Logo und Schrift
 
-Das Zeichen in `web/public/logo.svg` ist ein Wachssiegel in Burgunder mit einem S. Es wird als Marke und Browsericon verwendet; `192.png` und `512.png` sind die passenden App-Icons. DM Sans bleibt die lokal ausgelieferte Schrift der Verwaltung. Fraunces steht im Schriftzug „Sealday“, auf den Siegeln und auf den Karten, Great Vibes nur auf den Karten. Caveat und Sacramento stehen für Unterschriften zur Wahl. Der Empfänger lädt sie nur, wenn seine Karte sie braucht. Es werden keine externen Schriftanbieter kontaktiert.
+Das Zeichen in `web/public/logo.svg` ist ein Wachssiegel in Burgunder mit einem S. Es wird als Marke und Browsericon verwendet; `192.png` und `512.png` sind die passenden App-Icons. DM Sans bleibt die lokal ausgelieferte Schrift der Verwaltung. Fraunces steht im Schriftzug „Sealday“, auf den Siegeln, auf den Karten und als Überschrift im Brief der Anmeldung, Great Vibes nur auf den Karten. Caveat und Sacramento stehen für Unterschriften zur Wahl. Der Empfänger lädt sie nur, wenn seine Karte sie braucht. Es werden keine externen Schriftanbieter kontaktiert.
 
 ## Responsive Darstellung
 
@@ -15,6 +15,10 @@ Das Zeichen in `web/public/logo.svg` ist ein Wachssiegel in Burgunder mit einem 
 - Suchfeld, Statusmeldungen, beschriftete Schaltflächen und sichtbare Tastaturfokusse bleiben in allen Größen zugänglich. Bedienelemente sind mindestens 44 Pixel hoch.
 
 Personenzahlen und heutige Geburtstage stammen aus den tatsächlichen Kontodaten. Die Verwaltung zeigt keine erfundenen Statistiken oder Altersangaben. Personen, Kartentexte, Motive, jährlicher Wechsel und Erinnerungen behalten ihre vorhandenen Funktionen.
+
+## Anmelden und Konto anlegen
+
+Die Seite liegt auf demselben rosa Papier wie der Auftakt der Startseite. Das Formular ist der Brief in einem geöffneten Umschlag, die Felder sind Schreiblinien. Beim Laden gleitet der Brief einmal heraus. „Karte ohne Konto ausprobieren“ steht als zweiter Knopf unter der Hauptaktion und führt an den Anfang der Startseite, damit niemand den Auftakt überspringt. Auf dem Handy sind beide Knöpfe ohne Scrollen zu sehen. Datenschutz und Impressum stehen außerhalb des Briefs. Die Styles liegen in `web/styles/22-sign-in.css`.
 
 ## Übersicht
 
