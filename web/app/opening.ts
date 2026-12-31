@@ -101,8 +101,8 @@ export class Opening {
     if (this.phase() === "open") return;
     this.changed = Date.now();
     this.phase.set("open");
-    // When the drawing stands and the words are there to be read.
-    setTimeout(() => this.effect.set(true), 7000);
+    // Only after the signature, or it would fall across the pen.
+    setTimeout(() => this.effect.set(true), 9500);
     this.opened.emit();
     setTimeout(() =>
       document

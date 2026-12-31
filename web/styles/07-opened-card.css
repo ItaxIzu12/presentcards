@@ -7,12 +7,13 @@
                    drops away, the letter becomes the card (after 2.9 s)
    4 Emotion       a small performance: the drawing is built up (0 to 5 s) while
                    the headline appears and the name is written (2 to 4.4 s),
-                   then the words (4.6 s) and the signature (7.2 to 9.2 s).
+                   the words follow (3.6 s), then the signature (7.2 to 9.2 s)
+                   and what falls over the page (9.5 s).
                    Fish, boats and flames go on for up to 25 s and come to rest
 
    Only transform and opacity move (the pen is a mask). Nothing repeats
-   forever. A second tap skips ahead, a tap on the card shows all of it. With reduced motion nothing travels:
-   see the end of this file.
+   forever. A second tap skips ahead, a tap on the card shows all
+   of it. With reduced motion nothing travels: see the end of this file.
    Editor and previews stay still: everything here is below .guest. */
 .guest {
   --out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -129,7 +130,7 @@
   animation: ink 2.4s cubic-bezier(0.37, 0, 0.63, 1) 2s both;
 }
 .guest .greeting > p {
-  animation: words-in 1.6s var(--out) 4.6s both;
+  animation: words-in 1.6s var(--out) 3.6s both;
 }
 .guest .greeting .card-signoff {
   animation: words-in 1.4s var(--out) 6.2s both;

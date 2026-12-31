@@ -44,7 +44,7 @@ test("Unterschrift aus dem Editor steht auf der Karte", async ({ page }) => {
 });
 
 test("Zweiter Tipp überspringt das Öffnen, ein Tipp auf die Karte den Rest", async ({ page }) => {
-  const account = seed({ people: [{ name: "Mira & Jonas", theme: "rose", message: "Kurz und gut." }] });
+  const account = seed({ people: [{ name: "Mira & Jonas", theme: "rose", message: "Kurz und gut.", senders: [{ name: "Tom", style: "caveat" }] }] });
   await page.goto(CARDS + "/#c/" + account.people[0].link);
   await expect(page.locator(".mail-seal").first()).toContainText("M&J");
   await page.getByRole("button", { name: "Deine Karte öffnen" }).click();
@@ -73,6 +73,10 @@ test("Zweiter Tipp überspringt das Öffnen, ein Tipp auf die Karte den Rest", a
   const all = await animations();
   expect(all.some((a) => a.life)).toBe(true);
   for (const { end, life } of all) expect(end).toBeLessThan(life ? 28000 : 13000);
+  // Nothing falls across the pen while it is still signing.
+  const signed = await card.locator(".card-senders").evaluate((el) => Number(el.getAnimations()[0]!.effect!.getComputedTiming().endTime));
+  expect(signed).toBeLessThan(9500);
+  await expect(page.locator("canvas.effect")).toHaveCount(0);
   await page.waitForTimeout(1100);
   await card.click();
   expect((await animations()).filter((a) => a.state === "running")).toEqual([]);
