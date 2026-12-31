@@ -6,44 +6,49 @@ const language = (page: Page) => page.getByRole("combobox", { name: "Sprache der
 const address = (page: Page) => page.getByRole("combobox", { name: "Anrede" });
 const save = (page: Page) => page.getByRole("button", { name: "Speichern" });
 
-test("Geburtstagskarten in allen Sprachen, die App bleibt deutsch", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.setViewportSize({ width: 320, height: 568 });
-  // Name, language, respectful, then what the page has to say.
-  const cards = [
-    ["Camille Exemple", "fr", false, "fr", "Une carte d'anniversaire pour", "Ouvrir la carte", "Joyeux anniversaire"],
-    ["Lucía Ejemplo", "es", true, "es", "Una tarjeta de cumpleaños para", "Abrir la tarjeta", "Muchas felicidades"],
-    ["Giulia Esempio", "it", false, "it", "Un biglietto di compleanno per", "Apri il biglietto", "Buon compleanno"],
-    ["王美", "zh", true, "zh-Hans", "生日贺卡，送给", "打开贺卡", "祝您生日快乐"],
-    ["陳美玲", "zh-Hant", false, "zh-Hant", "生日卡片，送給", "打開賀卡", "生日快樂"],
-    ["田中 花子", "ja", true, "ja", "お誕生日カード", "カードを開く", "お誕生日を心よりお祝い申し上げます"],
-    ["김민준", "ko", false, "ko", "생일 카드", "카드 열기", "생일 축하해요"],
-  ] as const;
-  const account = seed({ people: cards.map(([name, language, formal], i) => ({
-    name, language, formal, theme: ["jade", "pearl", "sage", "night", "rose", "deco", "marble"][i]! })) });
-  for (const [i, [name, , , lang, envelope, open, headline]] of cards.entries()) {
-    await page.goto("about:blank");
-    await page.goto(CARDS + "/#c/" + account.people[i]!.link);
-    await expect(page.locator("html")).toHaveAttribute("lang", lang);
-    await expect(page.locator(".invite")).toContainText(envelope);
-    // Only the respectful Japanese card adds a title to the name.
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name + (lang === "ja" ? " 様" : ""));
-    expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
-    await page.getByRole("button", { name: open }).click();
-    const card = page.locator(".guest .greeting");
-    await expect(card).toBeVisible();
-    await expect(card).toContainText(headline);
-    await expect(card.locator("h2")).toHaveText(name + (lang === "ja" ? " 様" : ""));
-    // Nothing German is left, and the offer to join only stands where someone can follow it.
-    await expect(page.locator("body")).not.toContainText(/Karte|Geburtstag|Ich möchte/);
-    await expect(page.locator(".sealday-note button")).toHaveCount(0);
-    expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  }
-  await signIn(page, account);
-  await expect(page.locator("html")).toHaveAttribute("lang", "de");
-  await expect(page.getByRole("heading", { name: "田中 花子" }).first()).toBeVisible();
-});
+// Two tests, because one walk through every language came close to the time
+// limit on slow machines. Name, language, respectful, design, then what the
+// page has to say.
+for (const [group, cards] of [
+  ["europäischen", [
+    ["Camille Exemple", "fr", false, "jade", "fr", "Une carte d'anniversaire pour", "Ouvrir la carte", "Joyeux anniversaire"],
+    ["Lucía Ejemplo", "es", true, "pearl", "es", "Una tarjeta de cumpleaños para", "Abrir la tarjeta", "Muchas felicidades"],
+    ["Giulia Esempio", "it", false, "sage", "it", "Un biglietto di compleanno per", "Apri il biglietto", "Buon compleanno"],
+  ]],
+  ["ostasiatischen", [
+    ["王美", "zh", true, "night", "zh-Hans", "生日贺卡，送给", "打开贺卡", "祝您生日快乐"],
+    ["陳美玲", "zh-Hant", false, "rose", "zh-Hant", "生日卡片，送給", "打開賀卡", "生日快樂"],
+    ["김민준", "ko", false, "marble", "ko", "생일 카드", "카드 열기", "생일 축하해요"],
+    ["田中 花子", "ja", true, "deco", "ja", "お誕生日カード", "カードを開く", "お誕生日を心よりお祝い申し上げます"],
+  ]],
+] as const)
+  test("Geburtstagskarten in " + group + " Sprachen, die App bleibt deutsch", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 320, height: 568 });
+    const account = seed({ people: cards.map(([name, language, formal, theme]) => ({ name, language, formal, theme })) });
+    for (const [i, [name, , , , lang, envelope, open, headline]] of cards.entries()) {
+      await page.goto("about:blank");
+      await page.goto(CARDS + "/#c/" + account.people[i]!.link);
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await expect(page.locator(".invite")).toContainText(envelope);
+      // Only the respectful Japanese card adds a title to the name.
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(name + (lang === "ja" ? " 様" : ""));
+      expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
+      await page.getByRole("button", { name: open }).click();
+      const card = page.locator(".guest .greeting");
+      await expect(card).toBeVisible();
+      await expect(card).toContainText(headline);
+      await expect(card.locator("h2")).toHaveText(name + (lang === "ja" ? " 様" : ""));
+      // Nothing German is left, and the offer to join only stands where someone can follow it.
+      await expect(page.locator("body")).not.toContainText(/Karte|Geburtstag|Ich möchte/);
+      await expect(page.locator(".sealday-note button")).toHaveCount(0);
+      expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+    await signIn(page, account);
+    await expect(page.locator("html")).toHaveAttribute("lang", "de");
+    await expect(page.getByRole("heading", { name: cards.at(-1)![0] }).first()).toBeVisible();
+  });
 
 test("Sprache und Anrede einer Geburtstagskarte wählen, mit Hinweis auf ungeprüfte Texte", async ({ page }) => {
   await signIn(page, seed());
