@@ -85,7 +85,7 @@ export class App {
     const target = this.hash() && document.getElementById(this.hash().slice(1));
     if (target) {
       target.scrollIntoView();
-      target.querySelector<HTMLElement>("h2[tabindex]")?.focus({ preventScroll: true });
+      target.querySelector<HTMLElement>(":is(h1, h2)[tabindex]")?.focus({ preventScroll: true });
     } else {
       window.scrollTo(0, 0);
       // On a slow device someone may already be typing in the form.
@@ -179,7 +179,8 @@ export class App {
   }
   /** The browser's own bar continues the top of the page. The same colours are in theme.js. */
   private paintBar() {
-    const [light, dark] = this.atDoor() ? ["#f2c9c3", "#4a1f2c"] : ["#f5f5f3", "#17171b"];
+    // Neutral until the server has said whether someone is signed in.
+    const [light, dark] = this.atDoor() || (this.state() && !this.state()!.user) ? ["#f2c9c3", "#4a1f2c"] : ["#f5f5f3", "#17171b"];
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", this.dark ? dark! : light!);
   }
   /** Offer to report only what the user cannot solve. */

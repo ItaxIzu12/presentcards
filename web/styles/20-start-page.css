@@ -169,6 +169,13 @@
   min-height: min(calc(100dvh - 88px), 860px);
   padding-block: 0;
 }
+/* A link to the first screen shows all of it, with the header above. */
+.hero {
+  scroll-margin-top: 120px;
+}
+.hero h1 {
+  outline: none;
+}
 .hero-text {
   position: relative;
   z-index: 2;

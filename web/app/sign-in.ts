@@ -21,6 +21,12 @@ export class SignIn {
     });
     if (ok) this.password = "";
   }
+  /** The button is never greyed out, so it has to say what it is waiting for. */
+  missing() {
+    const field = this.username ? "password" : "user";
+    document.querySelector<HTMLElement>(`.login [name="${field}"]`)?.focus();
+    this.app.error.set(this.username ? "Bitte trag dein Passwort ein." : "Bitte trag deinen Benutzernamen ein.");
+  }
   async register() {
     const app = this.app;
     if (this.registering()) return;

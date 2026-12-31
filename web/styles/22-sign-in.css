@@ -1,0 +1,276 @@
+/* Signing in and signing up: the same rose paper as the start page. On it lies
+   an opened envelope, and the form is the letter in it. */
+.page:has(> main > pc-sign-in) {
+  --side: clamp(16px, 3.4vw, 64px);
+  --edge: max(var(--side), calc(50% - 860px));
+  --bg: #f2c9c3;
+  --ink: #561d2d;
+  --muted: #561d2d;
+  --paper: #f8ddd8;
+  --line: #561d2d73;
+  --primary: #561d2d;
+  --on: #fbe8e4;
+  --tint: #f8ddd8;
+  position: relative;
+  isolation: isolate;
+  padding: 0 var(--edge);
+}
+.dark.page:has(> main > pc-sign-in) {
+  --bg: #4a1f2c;
+  --ink: #f8d9d3;
+  --muted: #f8d9d3;
+  --paper: #5e2c3b;
+  --line: #f8d9d373;
+  --primary: #f8d9d3;
+  --on: #4a1f2c;
+  --tint: #5e2c3b;
+}
+.page:has(> main > pc-sign-in)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url(/paper.webp);
+  mix-blend-mode: multiply;
+  opacity: 0.3;
+  pointer-events: none;
+}
+.page:has(> main > pc-sign-in) > header {
+  max-width: none;
+  border: 0;
+}
+.page:has(> main > pc-sign-in) > main {
+  max-width: none;
+  margin: 0;
+}
+
+.welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+  grid-template-rows: 1fr auto;
+  gap: 32px clamp(40px, 7vw, 128px);
+  max-width: 1240px;
+  min-height: min(calc(100dvh - 88px), 860px);
+  margin: 0 auto;
+  padding: 16px 0 40px;
+}
+.welcome-text {
+  align-self: center;
+}
+.welcome h1 {
+  font-size: clamp(40px, 4.5vw, 66px);
+  line-height: 1;
+  letter-spacing: -0.042em;
+  text-wrap: balance;
+  overflow-wrap: normal;
+}
+.welcome-text > p {
+  max-width: 27em;
+  margin-top: 24px;
+  font-size: clamp(17px, 1.4vw, 20px);
+  text-wrap: pretty;
+}
+.fine-print {
+  align-self: end;
+  max-width: 54ch;
+  font-size: 13px;
+}
+.fine-print a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: 20px;
+  color: inherit;
+  font-weight: 500;
+  text-underline-offset: 4px;
+}
+
+/* The envelope, in the colours of the card "Bordeaux". */
+.post {
+  --post-paper: color-mix(in srgb, var(--card) 93%, var(--text));
+  --mouth-depth: 54%;
+  --deep: 224px;
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  padding: 0 24px 24px;
+  filter: drop-shadow(0 1px 1px #2a0c1624) drop-shadow(0 18px 24px #2a0c1633);
+}
+/* At night the rose is the envelope and the bordeaux is the table. */
+.dark .post {
+  --card: #dba7a3;
+  --text: #4a1f2c;
+  --gold: #8a4a50;
+  --liner: #f3d9cf;
+}
+.post-back,
+.post-front {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--deep);
+  border-radius: 4px;
+  pointer-events: none;
+}
+.post-back {
+  bottom: 2px;
+  background: var(--lining) var(--liner);
+}
+.post-front {
+  z-index: 2;
+  clip-path: polygon(0 0, 50% var(--mouth-depth), 100% 0, 100% 100%, 0 100%);
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.6px), color-mix(in srgb, var(--gold) 45%, transparent) 50%, transparent calc(50% + 0.6px)) left bottom / 50% 46% no-repeat,
+    linear-gradient(to top left, transparent calc(50% - 0.6px), color-mix(in srgb, var(--gold) 45%, transparent) 50%, transparent calc(50% + 0.6px)) right bottom / 50% 46% no-repeat,
+    repeating-linear-gradient(color-mix(in srgb, var(--text) 4%, transparent) 0 1px, transparent 1px 4px),
+    var(--post-paper);
+}
+
+/* The letter. Its last line runs down into the mouth of the envelope. */
+.login {
+  --paper: #fffaf7;
+  --ink: #3f1420;
+  --muted: #74434f;
+  --line: #a3737d;
+  --primary: #561d2d;
+  --on: #fbe8e4;
+  --tint: #f7e6e2;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  /* As deep as the pocket reaches at the centre, less the line that stands there. */
+  padding: 40px 40px 152px;
+  border: 0;
+  border-radius: 3px 3px 0 0;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 6px #2a0c162e;
+}
+.dark .login {
+  --paper: #2b121a;
+  --ink: #f8e3dd;
+  --muted: #d6b1ae;
+  --line: #a3737d;
+  --primary: #f2c9c3;
+  --on: #4a1f2c;
+  --tint: #3d1c27;
+}
+.login h2 {
+  font: 500 34px / 1.15 F, serif;
+  letter-spacing: -0.015em;
+}
+.login > p:not(.join-hint) {
+  margin-top: 12px;
+  font-size: 15px;
+}
+.login label {
+  margin-top: 24px;
+  color: var(--muted);
+}
+/* Lines to write on */
+.login input {
+  min-height: 48px;
+  margin-top: 0;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  font-size: 18px;
+  transition: box-shadow 0.15s;
+}
+.login input:focus-visible {
+  /* Seen only where the system replaces the colours. */
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  border-color: var(--primary);
+  box-shadow: inset 0 -2px var(--primary);
+}
+.login input:autofill {
+  -webkit-text-fill-color: var(--ink);
+  box-shadow: inset 0 0 0 100px var(--tint);
+}
+.login small {
+  display: block;
+  margin-top: 16px;
+}
+.login > :is(button, .action) {
+  width: 100%;
+  min-height: 56px;
+  margin-top: 32px;
+  padding: 12px 8px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+.login > .action.light {
+  margin-top: 12px;
+  background: transparent;
+  border-color: var(--line);
+}
+.login .join-hint {
+  margin-top: 12px;
+  font-size: 15px;
+  text-align: center;
+}
+.join-hint a,
+.login .join-hint .text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  text-underline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .login {
+    animation: letter-out 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+@keyframes letter-out {
+  from {
+    transform: translateY(88px);
+  }
+}
+
+@media (max-width: 899px) {
+  .welcome {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 24px;
+    max-width: 480px;
+    min-height: 0;
+    padding: 8px 0 32px;
+  }
+  .welcome h1 {
+    font-size: clamp(32px, 9.4vw, 48px);
+  }
+  .welcome-text > p {
+    margin-top: 12px;
+  }
+  /* Both buttons have to be in sight without scrolling. */
+  .welcome:not(.invited) .welcome-text > p {
+    display: none;
+  }
+  .post,
+  .fine-print {
+    grid-area: auto;
+  }
+}
+@media (max-width: 479px) {
+  .post {
+    --deep: 184px;
+    margin-inline: -8px;
+    padding: 0 12px 16px;
+  }
+  .login {
+    padding: 28px 20px 144px;
+  }
+  .login h2 {
+    font-size: 30px;
+  }
+  .login > .action.light {
+    padding-inline: 4px;
+    font-size: clamp(14px, 4.4vw, 16px);
+  }
+}
