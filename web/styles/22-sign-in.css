@@ -95,7 +95,6 @@
   grid-row: 1 / span 2;
   align-self: center;
   padding: 0 24px 24px;
-  filter: drop-shadow(0 1px 1px #2a0c1624) drop-shadow(0 18px 24px #2a0c1633);
 }
 /* At night the rose is the envelope and the bordeaux is the table. */
 .dark .post {
@@ -115,6 +114,10 @@
 .post-back {
   bottom: 2px;
   background: var(--lining) var(--liner);
+  /* Not a filter around both: Safari would draw it anew for every letter typed. */
+  box-shadow:
+    0 2px 2px #2a0c1624,
+    0 20px 40px #2a0c1640;
 }
 .post-front {
   z-index: 2;
@@ -146,7 +149,9 @@
   border-radius: 3px 3px 0 0;
   background: var(--paper);
   color: var(--ink);
-  box-shadow: 0 1px 6px #2a0c162e;
+  box-shadow:
+    0 1px 6px #2a0c162e,
+    0 18px 40px #2a0c1633;
 }
 .dark .login {
   --paper: #2b121a;
