@@ -294,6 +294,11 @@ test("Der Knopf zum Ausprobieren steht unter „Anmelden“ und führt an den An
       }));
     });
     expect(room, String(width)).toBeGreaterThan(0);
+    // A filter around the form made typing slow in Safari.
+    expect(await form.evaluate((e) => {
+      for (let n: Element | null = e; n; n = n.parentElement) if (getComputedStyle(n).filter !== "none") return n.className;
+      return "";
+    })).toBe("");
     await demo.click();
     // Not to the second part: what comes before it would be skipped.
     await expect(page.locator(".hero .envelope")).toBeVisible();
