@@ -86,10 +86,11 @@ echo "== Start mit Health-Checks"
 dc up -d --no-build --wait --wait-timeout 150 db api worker web public-api public-web edge >/dev/null 2>&1 \
   || { dc ps -a; dc logs --tail 20; fail "Nicht alle Dienste wurden healthy"; }
 ok "alle sieben Dienste sind healthy"
+# Birthdays half a year away: on a fixed day, all three would be due once a year.
 sql "INSERT INTO auth_user (id,username,password,is_superuser,is_staff,is_active,first_name,last_name,email,date_joined)
        VALUES (1,'test','!',false,false,true,'','','',now());
      INSERT INTO cards_person (id,owner_id,name,day,month,zone,theme,rotation,headline,message,salt)
-       SELECT n,1,'Testperson '||n,1,1,'UTC','jade','fixed','','',gen_random_uuid() FROM generate_series(1,3) n" >/dev/null
+       SELECT n,1,'Testperson '||n,1,extract(month from now() + interval '6 months'),'UTC','jade','fixed','','',gen_random_uuid() FROM generate_series(1,3) n" >/dev/null
 
 echo "== Limits je Besucher hinter Tailscale"
 # A visitor as Tailscale passes it on: one X-Forwarded-For value, overwritten there.

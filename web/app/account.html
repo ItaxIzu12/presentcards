@@ -1,7 +1,93 @@
 @let s = app.state()!;
 <div class="settings account">
-  <small>Angemeldet als {{ s.user }}</small>
-  <h1>Mein Konto</h1>
+  <div class="heading">
+    <h1>Mein Konto</h1>
+    <small>Angemeldet als {{ s.user }}</small>
+  </div>
+
+  <div class="account-parts">
+  <div class="account-part">
+    <h2>Personen importieren</h2>
+    <p>
+      Aus Kontakten, einem Kalender oder einer Tabelle. Du siehst vorher, was
+      in der Datei steht, und wählst aus.
+    </p>
+    <div class="actions">
+      <button type="button" class="light" [disabled]="!!busy()" (click)="app.openImport()">
+        <i class="users"></i>Personen importieren
+      </button>
+    </div>
+  </div>
+
+  <div class="account-part">
+    <h2>Geburtstage mitnehmen</h2>
+    @if (s.people.length) {
+      <p>
+        Für andere Programme, mit Name, Tag und Monat. In der Tabelle stehen
+        auch Zeitzone und Beziehung. Kartentexte und Anlässe sind nur in der
+        vollständigen Datei darunter.
+      </p>
+      <div class="actions">
+        <button type="button" class="light" (click)="people('vcf')"><i class="download"></i>Kontakte (VCF)</button>
+        <button type="button" class="light" (click)="people('ics')"><i class="download"></i>Kalender (ICS)</button>
+        <button type="button" class="light" (click)="people('csv')"><i class="download"></i>Tabelle (CSV)</button>
+      </div>
+    } @else {
+      <p>Sobald du Personen eingetragen hast, bekommst du sie hier als Datei.</p>
+    }
+  </div>
+
+  <div class="account-part">
+    <h2>Deine Daten herunterladen</h2>
+    <p>
+      Du bekommst eine JSON-Datei mit deinen Geburtstagen, Kartentexten,
+      Geräten, dem Verlauf der Erinnerungen und deinen Rückmeldungen. Sie enthält Namen und
+      Nachrichten im Klartext, bewahre sie also sicher auf. Passwort,
+      Push-Schlüssel und Kartenlinks sind nicht dabei.
+    </p>
+    @if (exportError()) {
+      <p class="form-error" role="alert">
+        <i class="circle-alert"></i>{{ exportError() }}
+      </p>
+    }
+    <div class="actions">
+      <button type="button" class="light" [disabled]="!!busy()" (click)="download()">
+        <i class="download"></i
+        >{{ busy() === "export" ? "Wird erstellt …" : "Daten herunterladen" }}
+      </button>
+    </div>
+  </div>
+
+  <pc-own-feedback></pc-own-feedback>
+  @if (s.features?.includes("invite")) {
+    <pc-own-invites></pc-own-invites>
+  }
+
+  <div class="account-part">
+    <h2>Konto löschen</h2>
+    @if (s.isAdmin) {
+      <p>
+        Administratorkonten sind vor dem Löschen geschützt, damit die
+        Verwaltung nicht verloren geht.
+      </p>
+    } @else {
+      <p>
+        Löscht dein Konto mit allen Geburtstagen, Karten und Erinnerungen. Lade
+        deine Daten vorher herunter, wenn du sie behalten möchtest.
+      </p>
+      <div class="actions">
+        <button
+          type="button"
+          class="light danger"
+          [disabled]="!!busy()"
+          (click)="openDelete()"
+        >
+          <i class="trash-2"></i>Konto löschen …
+        </button>
+      </div>
+    }
+  </div>
+  </div>
 
   <form
     class="account-part"
@@ -59,88 +145,6 @@
       </button>
     </div>
   </form>
-
-  <pc-own-feedback></pc-own-feedback>
-  @if (s.features?.includes("invite")) {
-    <pc-own-invites></pc-own-invites>
-  }
-
-  <div class="account-part">
-    <h2>Personen importieren</h2>
-    <p>
-      Aus Kontakten, einem Kalender oder einer Tabelle. Du siehst vorher, was
-      in der Datei steht, und wählst aus.
-    </p>
-    <div class="actions">
-      <button type="button" class="light" [disabled]="!!busy()" (click)="app.openImport()">
-        <i class="users"></i>Personen importieren
-      </button>
-    </div>
-  </div>
-
-  <div class="account-part">
-    <h2>Geburtstage mitnehmen</h2>
-    @if (s.people.length) {
-      <p>
-        Für andere Programme, mit Name, Tag und Monat. In der Tabelle stehen
-        auch Zeitzone und Beziehung. Kartentexte und Anlässe sind nur in der
-        vollständigen Datei darunter.
-      </p>
-      <div class="actions">
-        <button type="button" class="light" (click)="people('vcf')"><i class="download"></i>Kontakte (VCF)</button>
-        <button type="button" class="light" (click)="people('ics')"><i class="download"></i>Kalender (ICS)</button>
-        <button type="button" class="light" (click)="people('csv')"><i class="download"></i>Tabelle (CSV)</button>
-      </div>
-    } @else {
-      <p>Sobald du Personen eingetragen hast, bekommst du sie hier als Datei.</p>
-    }
-  </div>
-
-  <div class="account-part">
-    <h2>Deine Daten herunterladen</h2>
-    <p>
-      Du bekommst eine JSON-Datei mit deinen Geburtstagen, Kartentexten,
-      Geräten, dem Verlauf der Erinnerungen und deinen Rückmeldungen. Sie enthält Namen und
-      Nachrichten im Klartext, bewahre sie also sicher auf. Passwort,
-      Push-Schlüssel und Kartenlinks sind nicht dabei.
-    </p>
-    @if (exportError()) {
-      <p class="form-error" role="alert">
-        <i class="circle-alert"></i>{{ exportError() }}
-      </p>
-    }
-    <div class="actions">
-      <button type="button" class="light" [disabled]="!!busy()" (click)="download()">
-        <i class="download"></i
-        >{{ busy() === "export" ? "Wird erstellt …" : "Daten herunterladen" }}
-      </button>
-    </div>
-  </div>
-
-  <div class="account-part">
-    <h2>Konto löschen</h2>
-    @if (s.isAdmin) {
-      <p>
-        Administratorkonten sind vor dem Löschen geschützt, damit die
-        Verwaltung nicht verloren geht.
-      </p>
-    } @else {
-      <p>
-        Löscht dein Konto mit allen Geburtstagen, Karten und Erinnerungen. Lade
-        deine Daten vorher herunter, wenn du sie behalten möchtest.
-      </p>
-      <div class="actions">
-        <button
-          type="button"
-          class="light danger"
-          [disabled]="!!busy()"
-          (click)="openDelete()"
-        >
-          <i class="trash-2"></i>Konto löschen …
-        </button>
-      </div>
-    }
-  </div>
 </div>
 
 @if (!s.isAdmin) {

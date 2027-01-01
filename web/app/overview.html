@@ -195,7 +195,9 @@
       <i class="plus"></i><span>Person hinzufügen</span>
     </button>
   </div>
-} @else if (filtered()) {
+} @else {
+<div class="today" [class.blank]="!first && !filtered()">
+@if (filtered()) {
   <h1>{{ app.query ? "Suche" : group() }}</h1>
 } @else if (!first) {
   <div class="next">
@@ -278,9 +280,21 @@
     <pc-next-reminder></pc-next-reminder>
   }
 }
+</div>
+}
 
 <div class="people-feed" [class.by-month]="!app.tab">
   @if (s.people.length || s.occasions?.length) {
+    @if (!app.tab) {
+      <div class="feed-head">
+        @if (first && rows.length) {
+          <h2>Danach</h2>
+        }
+        <button type="button" class="light" (click)="app.create()">
+          <i class="plus"></i>Person hinzufügen
+        </button>
+      </div>
+    }
     <div class="list-tools">
       <label class="find"
         ><i class="search"></i
@@ -311,11 +325,6 @@
             }
           </select>
         }
-      }
-      @if (!app.tab) {
-        <button type="button" class="light" (click)="app.create()">
-          <i class="plus"></i>Person hinzufügen
-        </button>
       }
     </div>
   }
@@ -368,7 +377,7 @@
                 @if (!$first) {
                   <span class="sr-only">und</span>
                 }
-                <span class="cal-name" [class.occasion]="e.card">{{ e.name }}{{ e.card ? ", " + occasionTitle(e.card.occasion) : "" }}</span>
+                <span class="cal-name"><span [class]="'mini-mail ' + (e.card?.occasion ?? e.person!).theme" aria-hidden="true"></span>{{ e.name }}{{ e.card ? ", " + occasionTitle(e.card.occasion) : "" }}</span>
               }
             </button>
           } @else {
@@ -385,6 +394,7 @@
       </div>
     </div>
   }
+  <div class="feed-list">
   @if (app.tab || app.query) {
     @if (rows.length) {
       <h2 class="list-title">
@@ -432,4 +442,5 @@
       <small>{{ app.shown }} von {{ rows.length }}</small>
     </div>
   }
+  </div>
 </div>

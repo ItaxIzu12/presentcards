@@ -1,8 +1,11 @@
 @let s = app.state()!;
 @let ps = pushState();
 <div class="settings reminders">
-  <small>Auf diesem Gerät</small>
-  <h1>Erinnerungen</h1>
+  <div class="heading">
+    <h1>Erinnerungen</h1>
+    <small>Auf diesem Gerät</small>
+  </div>
+  <div class="reminder-now">
   <div class="push-status" [attr.data-state]="ps" aria-live="polite">
     <span class="status-icon"
       ><i [class]="ps === 'on' ? 'bell' : 'bell-off'"></i
@@ -146,6 +149,9 @@
     </div>
   }
 
+  </div>
+
+  <div class="reminder-form">
   <div class="reminder-block">
     <h3 id="hour-label" class="with-value">
       Uhrzeit<span>{{ r.hour }}:00 Uhr</span>
@@ -203,6 +209,46 @@
     </div>
   </div>
 
+  <div class="reminder-block">
+    <h3>Auf dem Sperrbildschirm</h3>
+    <label class="mode-option" [class.selected]="r.showName">
+      <input type="checkbox" [(ngModel)]="r.showName" [disabled]="pushBusy() || ps === 'checking'" />
+      <span>
+        <strong>Namen in Benachrichtigungen anzeigen</strong>
+        <small>Wer dein Gerät in der Hand hat, kann dann Namen und Bezeichnungen von Anlässen lesen.</small>
+      </span>
+    </label>
+  </div>
+
+  <div class="actions save-reminders">
+    <button
+      (click)="push(true)"
+      [disabled]="pushBusy() || ps === 'checking' || ps === 'denied' || ps === 'unsupported' || (ps === 'on' && !r.reminderDirty())"
+    >
+      {{ ps === "on" ? "Änderungen speichern" : "Aktivieren und speichern" }}
+    </button>
+    @if (ps === "on" && r.reminderDirty()) {
+      <button type="button" class="light" (click)="r.discard()">Verwerfen</button>
+      <span class="unsaved">Nicht gespeichert</span>
+    }
+  </div>
+
+  </div>
+
+  <div class="reminder-more">
+  @let example = notice();
+  <div class="reminder-block">
+    <h3>Vorschau der Benachrichtigung</h3>
+    <p class="hint">So liest du sie in dem Moment, in dem sie ankommt.</p>
+    <div class="notice-preview" role="group" aria-label="Vorschau der Benachrichtigung">
+      <img src="/192.png" alt="" width="40" height="40" />
+      <div>
+        <strong>{{ example.title }}</strong>
+        <p>{{ example.body }}</p>
+      </div>
+    </div>
+  </div>
+
   @if (exceptions(); as list) {
     @if (list.length) {
       <div class="reminder-block" role="group" aria-labelledby="own-label">
@@ -222,43 +268,6 @@
       </div>
     }
   }
-
-  <div class="reminder-block">
-    <h3>Auf dem Sperrbildschirm</h3>
-    <label class="mode-option" [class.selected]="r.showName">
-      <input type="checkbox" [(ngModel)]="r.showName" [disabled]="pushBusy() || ps === 'checking'" />
-      <span>
-        <strong>Namen in Benachrichtigungen anzeigen</strong>
-        <small>Wer dein Gerät in der Hand hat, kann dann Namen und Bezeichnungen von Anlässen lesen.</small>
-      </span>
-    </label>
-  </div>
-
-  @let example = notice();
-  <div class="reminder-block">
-    <h3>Vorschau der Benachrichtigung</h3>
-    <p class="hint">So liest du sie in dem Moment, in dem sie ankommt.</p>
-    <div class="notice-preview" role="group" aria-label="Vorschau der Benachrichtigung">
-      <img src="/192.png" alt="" width="40" height="40" />
-      <div>
-        <strong>{{ example.title }}</strong>
-        <p>{{ example.body }}</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="actions save-reminders">
-    <button
-      (click)="push(true)"
-      [disabled]="pushBusy() || ps === 'checking' || ps === 'denied' || ps === 'unsupported' || (ps === 'on' && !r.reminderDirty())"
-    >
-      {{ ps === "on" ? "Änderungen speichern" : "Aktivieren und speichern" }}
-    </button>
-    @if (ps === "on" && r.reminderDirty()) {
-      <button type="button" class="light" (click)="r.discard()">Verwerfen</button>
-      <span class="unsaved">Nicht gespeichert</span>
-    }
-  </div>
 
   @if (s.isAdmin) {
     <div class="reminder-block">
@@ -343,4 +352,5 @@
       }
     </details>
   </div>
+</div>
 </div>

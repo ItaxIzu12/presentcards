@@ -1,0 +1,850 @@
+/* The app for people with an account: rose paper, on it a large envelope, and
+   over both sheets of frosted glass. The places are in a bar at the top, on
+   phones at the bottom. Editors and dialogs are opaque sheets in the same
+   colours, because nothing lies behind them. */
+:where(.pc-app pc-root) > .page {
+  --ground: #f2c9c3;
+  --bg: #f9dfd9;
+  --ink: #4a1625;
+  --muted: #612b39;
+  --paper: #fdebe6;
+  --field: #fff7f4;
+  --line: #561d2d33;
+  --edge-line: #8d5b66;
+  --primary: #561d2d;
+  --on: #fdece8;
+  --tint: #f7d8d1;
+  --quiet: #ffffff80;
+  --bad: #8f1b2a;
+  --glass: #fff6f3b8;
+  --glass-still: #fbe6e1;
+  --rim: #ffffff99;
+  --shade: 0 1px 2px #4a162512, 0 12px 32px #4a162526;
+}
+:where(.pc-app pc-root) > .page.dark {
+  --ground: #4a1f2c;
+  --bg: #47202c;
+  --ink: #fbe6e1;
+  --muted: #e6c3bf;
+  --paper: #34151f;
+  --field: #43202b;
+  --line: #ffffff26;
+  --edge-line: #a3737d;
+  --primary: #f6d3cc;
+  --on: #431a27;
+  --tint: #55303b;
+  --quiet: #ffffff14;
+  --bad: #ffb4ae;
+  --glass: #2c1119cc;
+  --glass-still: #34151f;
+  --rim: #ffffff1f;
+  --shade: 0 12px 32px #17060c66;
+}
+.signed-in {
+  position: relative;
+  isolation: isolate;
+  /* paper.webp already mixed with the colour: mixing it here is slow in Safari. */
+  background: var(--ground) url(/paper-rose.webp);
+  overflow-x: clip;
+}
+.signed-in.dark {
+  background-image: url(/paper-wine.webp);
+}
+
+/* Glass */
+.signed-in > header,
+.signed-in nav,
+.today:not(.blank) + .people-feed,
+.month-view,
+.heading + .people-feed > .feed-list,
+.occasions-empty,
+.event-lead,
+.events,
+.events-past,
+.holiday-ideas,
+.reminder-form,
+.push-status,
+.reminder-now > .reminder-block,
+.reminder-more > .reminder-block,
+.account-parts,
+.account > form {
+  background: var(--glass);
+  border: 1px solid var(--rim);
+  border-radius: 24px;
+  box-shadow: var(--shade);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  backdrop-filter: blur(22px) saturate(1.25);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .signed-in {
+    --glass: var(--glass-still);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .signed-in {
+    --glass: var(--glass-still);
+  }
+}
+
+/* The places */
+.signed-in > header {
+  position: sticky;
+  z-index: 8;
+  top: 12px;
+  max-width: 1280px;
+  min-height: 64px;
+  margin-top: 20px;
+  padding: 8px 12px 8px 20px;
+  border-radius: 20px;
+}
+.signed-in .brand strong {
+  font-size: 20px;
+}
+.signed-in .brand img {
+  width: 32px;
+  height: 32px;
+}
+.signed-in .tools {
+  gap: 4px;
+}
+.signed-in nav button,
+.signed-in .tools button {
+  border-radius: 12px;
+  color: var(--muted);
+}
+.signed-in :is(nav, .tools) button[aria-current="page"] {
+  background: var(--quiet);
+  border-color: var(--rim);
+  color: var(--ink);
+}
+@media (min-width: 900px) {
+  .signed-in nav {
+    gap: 4px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .signed-in nav button {
+    padding: 8px 16px;
+    font-size: 15px;
+  }
+  .signed-in nav button > i {
+    display: none;
+  }
+}
+@media (max-width: 899px) {
+  .signed-in {
+    padding-bottom: calc(120px + env(safe-area-inset-bottom));
+  }
+  /* The glass of the header would hold a fixed bar inside it. */
+  .signed-in > header {
+    position: static;
+    min-height: 56px;
+    margin-top: 12px;
+    padding: 4px 4px 4px 14px;
+    border-radius: 18px;
+    background: var(--glass-still);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .signed-in nav {
+    position: fixed;
+    z-index: 10;
+    inset: auto 12px calc(12px + env(safe-area-inset-bottom));
+    max-width: 560px;
+    margin: 0 auto;
+    gap: 0;
+    padding: 6px;
+    border-radius: 22px;
+  }
+  .signed-in nav button {
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    min-height: 56px;
+    padding: 6px 2px;
+    border-radius: 16px;
+    font-size: 12px;
+  }
+}
+
+/* What lies under the glass */
+.behind {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.behind .envelope {
+  position: absolute;
+  left: calc(50% + 40px);
+  top: 560px;
+  width: 820px;
+  margin: 0;
+  padding: 0;
+  transform: rotate(-7deg);
+}
+.signed-in :is(.behind, .next-mail, .next-several, .event-mail) .mail {
+  width: 100%;
+  margin: 0;
+  /* Not a filter: Safari would draw it anew with the glass above it. */
+  filter: none;
+  border-radius: var(--envelope-corner);
+  box-shadow:
+    0 2px 3px #2a0c1624,
+    0 24px 48px #2a0c1633;
+}
+.signed-in.dark :is(.behind, .next-mail, .next-several, .event-mail) .mail {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent),
+    0 24px 48px #17060c66;
+}
+/* No linen and only one shadow: it is large, mostly blurred, and drawn with every change above it. */
+.signed-in .behind .mail {
+  box-shadow: 0 16px 32px #2a0c1633;
+}
+.behind .mail {
+  --laid: none;
+  --lining: none;
+}
+.behind .mail-seal {
+  scale: 2.2;
+}
+/* Behind words the wax would only be a stain. */
+.on-2 .mail-seal {
+  display: none;
+}
+
+/* Headings and controls */
+.signed-in main {
+  max-width: 1280px;
+  margin: 44px auto 0;
+}
+.signed-in :is(.today, .heading, .settings, .editor) h1 {
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+.signed-in .heading {
+  margin-bottom: 32px;
+}
+.signed-in .heading h1 {
+  font-size: 52px;
+  line-height: 1.06;
+}
+.signed-in .heading h1 {
+  flex-shrink: 0;
+  margin: 0;
+}
+.signed-in .heading > small {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+  font-size: 15px;
+  font-weight: 400;
+}
+.signed-in :is(h2, h3, legend) {
+  font-weight: 500;
+}
+.signed-in :is(input, select, textarea, .find) {
+  background-color: var(--field);
+  border-color: var(--edge-line);
+}
+.signed-in .find input {
+  background: transparent;
+}
+.signed-in button.light {
+  background: var(--quiet);
+}
+.signed-in button {
+  border-radius: 12px;
+}
+.signed-in button:is(.brief-row, .kind, .text-link) {
+  border-radius: 0;
+}
+.signed-in :is(.tones, .hour-chips) button {
+  background: var(--quiet);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.signed-in :is(.tones, .hour-chips) button[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on);
+}
+.signed-in :is(.form-error i, .toast.is-error > i, .delete-warning i, .reminder-missed, button.light.danger, .options-menu .danger, .push-status[data-state="denied"] .status-icon),
+.signed-in .today-reminders li:is([data-status="failed"], [data-status="retry"]) span {
+  color: var(--bad);
+}
+.signed-in .today-reminders ul {
+  background: none;
+}
+
+/* Overview: text and envelope on the left, the list as a sheet beside them,
+   its edge on the envelope. */
+.today .next {
+  display: contents;
+}
+.today .next-mail {
+  order: 1;
+}
+.today h1 {
+  max-width: none;
+  font-size: clamp(38px, 4.6vw, 64px);
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.today .next-facts {
+  margin-top: 16px;
+  font-size: 17px;
+}
+.today .next-facts p {
+  color: var(--ink);
+}
+.today .reminder-line,
+.today .reminder-nudge {
+  margin: 20px 0 0;
+}
+.reminder-nudge {
+  border-radius: 16px;
+}
+.signed-in .reminder-nudge {
+  background: var(--glass);
+}
+.today .also {
+  margin-top: 24px;
+}
+.today .event {
+  grid-template-columns: minmax(0, 1fr);
+}
+.feed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.feed-head > button {
+  margin-left: auto;
+}
+.feed-head + .list-tools {
+  margin-top: 16px;
+}
+.people-feed .list-tools .group-filter {
+  flex: 0 1 auto;
+  width: auto;
+}
+.people-feed .month-group {
+  display: block;
+  padding-top: 20px;
+}
+.people-feed .month-group > h2 {
+  padding: 0;
+}
+.people-feed .entry {
+  min-height: 68px;
+}
+.people-feed .entry-date {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  width: 36px;
+}
+.people-feed .entry-date b {
+  min-width: 0;
+  font-size: 22px;
+  line-height: 1.1;
+  text-align: left;
+}
+.people-feed {
+  position: relative; /* above the envelope */
+  padding: 24px 32px;
+}
+.heading + .people-feed,
+.blank + .people-feed {
+  padding: 0;
+}
+
+/* Calendar: the month beside its people */
+.heading + .people-feed > .list-tools {
+  max-width: 640px;
+  margin: 0 0 20px;
+}
+.list-tools + .month-view,
+.month-view,
+.heading + .people-feed > .feed-list {
+  margin: 0;
+  padding: 28px 32px;
+}
+.feed-list > .list-title:first-child {
+  margin-top: 0;
+  font-size: 20px;
+}
+.month-bar h3 {
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.month-grid {
+  gap: 6px;
+}
+.signed-in .cell {
+  min-height: 88px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.signed-in button.cell.has {
+  justify-content: space-between;
+  background: var(--quiet);
+  border-color: var(--line);
+}
+.signed-in button.cell.has .num {
+  color: var(--ink);
+}
+.signed-in .cal-name {
+  color: var(--ink);
+}
+.cal-name .mini-mail {
+  display: inline-block;
+  width: 18px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+.cal-name .mini-mail::after {
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+}
+
+/* Occasions */
+.signed-in .heading + .tones {
+  margin: -8px 0 20px;
+}
+.occasion-area,
+.occasion-list,
+.reminder-now,
+.reminder-more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 20px;
+}
+.occasion-area {
+  align-items: start;
+}
+.event-lead,
+.events,
+.events-past,
+.holiday-ideas,
+.occasions-empty {
+  margin: 0;
+  padding: 28px 32px;
+}
+.events .event:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.events .event:last-child {
+  padding-bottom: 0;
+}
+.events-past {
+  padding-block: 12px;
+}
+.holiday-ideas > button.text-link {
+  margin-top: 8px;
+}
+@media (min-width: 761px) {
+  /* One card: the envelope, and everything about it beside it. */
+  .event-lead:has(> .event-mails > li:only-child) {
+    display: grid;
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr) auto auto;
+    align-content: center;
+    column-gap: 8px;
+  }
+  .event-lead:has(> .event-mails > li:only-child) > :is(h2, p, button) {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+  .event-lead > .event-mails:has(> li:only-child),
+  .event-lead > .event-mails > li:only-child {
+    display: contents;
+  }
+  .event-mails > li:only-child > .event-mail {
+    grid-area: 1 / 1 / span 5 / 2;
+    align-self: center;
+    margin-right: 28px;
+    width: calc(100% - 28px);
+  }
+  .event-mails > li:only-child > .event-who {
+    grid-column: 2;
+    margin: 16px 0;
+  }
+}
+
+/* Reminders and account: one wide sheet, smaller ones beside it */
+.settings:is(.reminders, .account) {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.reminder-form,
+.reminder-now > .reminder-block,
+.reminder-more > .reminder-block,
+.account-parts,
+.account > form {
+  margin: 0;
+  padding: 28px 32px;
+}
+.push-status,
+.signed-in .push-status[data-state="on"] {
+  flex-wrap: wrap;
+  padding: 24px 32px;
+  border-color: var(--rim);
+  background: var(--glass);
+}
+.push-status > div {
+  flex-basis: 240px;
+}
+.reminders .form-error {
+  margin: 0;
+}
+.signed-in .reminder-block h3 {
+  font-size: 20px;
+  line-height: 1.3;
+}
+.reminder-form > * + * {
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.reminder-form > .reminder-block {
+  margin: 0 0 24px;
+}
+.reminder-form .mode-list {
+  gap: 0;
+}
+.reminder-form .mode-option,
+.reminder-form .mode-option.selected {
+  padding: 14px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.reminder-form .mode-option + .mode-option {
+  border-top: 1px solid var(--line);
+}
+.reminder-form > .save-reminders {
+  margin: 0;
+}
+.next-reminder {
+  padding: 0;
+  border: 0;
+}
+.next-reminder strong {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.signed-in .notice-preview {
+  max-width: none;
+  background: var(--field);
+  border-color: var(--rim);
+  box-shadow: none;
+}
+.account-part,
+.account-parts > pc-own-feedback > .account-part {
+  margin-top: 24px;
+  padding-top: 24px;
+}
+.account-parts > .account-part:first-child,
+.account > form {
+  margin-top: 0;
+  padding-top: 28px;
+  border-top: 0;
+}
+.account-parts > .account-part:first-child {
+  padding-top: 0;
+}
+.account > form {
+  border-top: 1px solid var(--rim);
+}
+.account-part h2 {
+  font-size: 20px;
+}
+.account-part label {
+  max-width: none;
+}
+
+/* Sheets without anything behind them */
+.signed-in :is(.editor, .traditions, .people-import, .usage, .admin-editor) {
+  border-color: var(--rim);
+  border-radius: 24px;
+  box-shadow: var(--shade);
+}
+.account-dialog .admin-editor {
+  border-radius: 0;
+  box-shadow: none;
+}
+.signed-in .sheet {
+  border-color: var(--rim);
+  border-radius: 24px;
+}
+.signed-in .mode-option.selected,
+.signed-in .variant:has(input:checked) {
+  background: var(--tint);
+}
+.signed-in .reminder-form .mode-option.selected {
+  background: none;
+}
+
+@media (min-width: 761px) {
+  /* A text and one button: side by side. */
+  .account-parts .account-part:has(> .actions:last-child > button:only-child):not(:has(> :is(label, .notes, .form-error))) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 32px;
+  }
+  .account-parts .account-part:has(> .actions:last-child > button:only-child):not(:has(> :is(label, .notes, .form-error))) > .actions {
+    grid-area: 1 / 2 / span 2 / 3;
+    align-self: center;
+    margin: 0;
+  }
+}
+@media (min-width: 1000px) {
+  .signed-in main:has(> pc-overview > .today) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+    align-items: start;
+  }
+  .today {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px 40px 0 0;
+  }
+  .today > * {
+    max-width: 100%;
+  }
+  .today > .also,
+  .today > .next-several {
+    width: 100%;
+  }
+  .today .next-mail {
+    width: 112%;
+    max-width: none;
+    margin: 64px 0 24px -12px;
+    transform: rotate(-7deg);
+  }
+  .today .next-mail .mail-seal {
+    scale: 2;
+  }
+  .today .next-several .next-mail {
+    width: 100%;
+    margin: 0;
+    transform: none;
+  }
+  .today .next-several .mail-seal {
+    scale: none;
+  }
+  .today.blank {
+    grid-column: 1 / -1;
+    min-height: 640px;
+    padding-right: 52%;
+  }
+  .today.blank .next-mail {
+    position: absolute;
+    left: 52%;
+    top: 120px;
+    width: 660px;
+    margin: 0;
+  }
+  .occasion-area:has(> .holiday-ideas),
+  .settings:is(.reminders, .account) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+  }
+  .settings > .heading {
+    grid-column: 1 / -1;
+    margin-bottom: 12px;
+  }
+  .reminders {
+    grid-template-rows: auto auto 1fr;
+  }
+  .reminder-form {
+    grid-area: 2 / 1 / span 2 / 2;
+  }
+}
+@media (min-width: 1180px) {
+  .heading + .people-feed:has(> .month-view) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 0 20px;
+  }
+  .heading + .people-feed > .list-tools {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 1179px) {
+  .signed-in .heading + .people-feed > .month-view + .feed-list {
+    margin-top: 16px;
+  }
+}
+@media (min-width: 900px) {
+  /* Below the bar at the top, which stays. A message would cover its buttons. */
+  .signed-in .toast-region {
+    top: 92px;
+  }
+  .signed-in .editor-preview {
+    top: 96px;
+  }
+  html:has(.signed-in) {
+    scroll-padding-top: 96px;
+  }
+}
+@media (max-width: 999px) {
+  .today .next-facts + .next-actions {
+    margin-top: 20px;
+  }
+  .today {
+    display: flex;
+    flex-direction: column;
+  }
+  .today .next-mail {
+    width: min(86%, 420px);
+    margin: 32px auto -40px;
+    transform: rotate(-5deg);
+  }
+  .today.blank .next-mail {
+    margin-bottom: 40px;
+  }
+  .today .next-several .next-mail {
+    width: 100%;
+    margin: 0;
+    transform: none;
+  }
+  .today + .people-feed {
+    position: relative;
+    margin-top: 20px;
+  }
+  .settings:is(.reminders, .account) > * + *:not(.heading) {
+    margin-top: 16px;
+  }
+}
+@media (max-width: 760px) {
+  .signed-in main {
+    margin-top: 24px;
+  }
+  .signed-in .heading {
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .signed-in .heading h1 {
+    font-size: 34px;
+  }
+  .signed-in .heading > button span {
+    display: inline;
+  }
+  .signed-in .heading > button {
+    padding: 10px 14px;
+  }
+  .people-feed,
+  .month-view,
+  .heading + .people-feed > .feed-list,
+  .event-lead,
+  .events,
+  .events-past,
+  .holiday-ideas,
+  .occasions-empty,
+  .reminder-form,
+  .push-status,
+  .signed-in .push-status[data-state="on"],
+  .reminder-now > .reminder-block,
+  .reminder-more > .reminder-block,
+  .account-parts,
+  .account > form {
+    padding: 20px 18px;
+    border-radius: 20px;
+  }
+  .heading + .people-feed,
+  .blank + .people-feed {
+    padding: 0;
+    border-radius: 0;
+  }
+  .list-tools + .month-view,
+  .month-view {
+    padding-inline: 10px;
+  }
+  .month-grid {
+    gap: 4px;
+  }
+  .signed-in .cell {
+    min-height: 48px;
+    border-radius: 10px;
+  }
+  .occasion-area,
+  .occasion-list,
+  .reminder-now,
+  .reminder-more {
+    gap: 12px;
+  }
+  .behind .envelope {
+    left: 120px;
+    width: 420px;
+  }
+  .behind .mail-seal {
+    display: none;
+  }
+  .signed-in .sheet {
+    border-radius: 20px 20px 0 0;
+  }
+  .list-tools .find {
+    margin-bottom: 0;
+  }
+  .people-feed .list-tools .group-filter {
+    flex: 1 1 100%;
+  }
+  .today .next-actions button:first-child:nth-last-child(2) {
+    flex-basis: auto;
+  }
+  .people-feed .entry-date {
+    width: 30px;
+  }
+  .people-feed .entry-who > p {
+    gap: 0 12px;
+  }
+  .signed-in button.cell.has {
+    justify-content: center;
+  }
+  /* Small envelopes instead of names; the label of the button has them. */
+  .signed-in .cal-name {
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    line-height: 0;
+  }
+  .cal-name .mini-mail {
+    margin: 0;
+    vertical-align: top;
+  }
+}
+@media (max-width: 359px) {
+  .signed-in nav button {
+    font-size: 11px;
+  }
+  .signed-in .heading {
+    flex-wrap: wrap;
+  }
+}

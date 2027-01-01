@@ -92,47 +92,52 @@
   </div>
 }
 
-@for (e of next; track e.key) {
-  @if ($first) {
-    <div class="event-lead" role="group" [attr.aria-labelledby]="headingId(e)">
-      <h2 [id]="headingId(e)" tabindex="-1">{{ headline(e) }}</h2>
-      <p>{{ opening(e.cards[0]) }}</p>
-      @if (e.cards.length > 4) {
-        <!-- Christmas can mean many cards: then a list is easier to use. -->
-        <ul class="entries">
-          @for (c of e.cards; track c.occasion.id) {
-            <ng-container *ngTemplateOutlet="entry; context: { $implicit: c }" />
-          }
-        </ul>
-      } @else {
-      <ul class="event-mails">
+@if (next.length || past().length) {
+<div class="occasion-area">
+<div class="occasion-list">
+@for (e of next.slice(0, 1); track e.key) {
+  <div class="event-lead" role="group" [attr.aria-labelledby]="headingId(e)">
+    <h2 [id]="headingId(e)" tabindex="-1">{{ headline(e) }}</h2>
+    <p>{{ opening(e.cards[0]) }}</p>
+    @if (e.cards.length > 4) {
+      <!-- Christmas can mean many cards: then a list is easier to use. -->
+      <ul class="entries">
         @for (c of e.cards; track c.occasion.id) {
-          <li>
-            <button
-              type="button"
-              [class]="'event-mail envelope ' + c.occasion.theme + ' ' + trim(c.occasion)"
-              aria-haspopup="dialog"
-              [attr.aria-label]="'Vorschau: ' + c.name + ', ' + e.title"
-              (click)="preview(c)"
-            >
-              <ng-container *ngTemplateOutlet="mail; context: { $implicit: c }" />
-            </button>
-            <div class="event-who">
-              <h3>{{ cardOf(c).name }}</h3>
-              <p>{{ written(c.occasion) ? "Text steht" : "Noch ohne eigenen Text" }}</p>
-            </div>
-            <ng-container *ngTemplateOutlet="actions; context: { $implicit: c }" />
-          </li>
+          <ng-container *ngTemplateOutlet="entry; context: { $implicit: c }" />
         }
       </ul>
+    } @else {
+    <ul class="event-mails">
+      @for (c of e.cards; track c.occasion.id) {
+        <li>
+          <button
+            type="button"
+            [class]="'event-mail envelope ' + c.occasion.theme + ' ' + trim(c.occasion)"
+            aria-haspopup="dialog"
+            [attr.aria-label]="'Vorschau: ' + c.name + ', ' + e.title"
+            (click)="preview(c)"
+          >
+            <ng-container *ngTemplateOutlet="mail; context: { $implicit: c }" />
+          </button>
+          <div class="event-who">
+            <h3>{{ cardOf(c).name }}</h3>
+            <p>{{ written(c.occasion) ? "Text steht" : "Noch ohne eigenen Text" }}</p>
+          </div>
+          <ng-container *ngTemplateOutlet="actions; context: { $implicit: c }" />
+        </li>
       }
-      @if (repeatable(e)) {
-        <button type="button" class="light" (click)="add(e.kind, e)">
-          <i class="plus"></i>Noch eine Karte zu {{ e.title }}
-        </button>
-      }
-    </div>
-  } @else {
+    </ul>
+    }
+    @if (repeatable(e)) {
+      <button type="button" class="light" (click)="add(e.kind, e)">
+        <i class="plus"></i>Noch eine Karte zu {{ e.title }}
+      </button>
+    }
+  </div>
+}
+@if (next.length > 1) {
+  <div class="events">
+  @for (e of next.slice(1); track e.key) {
     <div class="event" role="group" [attr.aria-label]="e.title">
       <div class="event-when">
         <h2 [id]="headingId(e)" tabindex="-1">{{ e.title }}</h2>
@@ -145,29 +150,8 @@
       </ul>
     </div>
   }
+  </div>
 }
-
-@if (next.length || past().length) {
-  @if (suggested(); as ideas) {
-    <div class="holiday-ideas" role="group" aria-labelledby="holiday-ideas">
-      <h2 id="holiday-ideas">{{ ideas.length ? "Kommende Feiertage" : "Feiertage" }}</h2>
-      @if (ideas.length) {
-        <ul class="entries">
-          @for (h of ideas; track h.kind) {
-            <li>
-              <button type="button" class="brief-row" (click)="add(h.kind)">
-                <span>{{ h.title }}<small>{{ h.day }}</small></span>
-                <i class="plus"></i>
-              </button>
-            </li>
-          }
-        </ul>
-      }
-      <button type="button" class="text-link" (click)="app.switchTab(6)">Meine Feiertage & Traditionen</button>
-    </div>
-  }
-}
-
 @if (past().length) {
   <details class="events-past">
     <summary>Vergangen</summary>
@@ -193,6 +177,27 @@
       }
     </ul>
   </details>
+}
+</div>
+  @if (suggested(); as ideas) {
+    <div class="holiday-ideas" role="group" aria-labelledby="holiday-ideas">
+      <h2 id="holiday-ideas">{{ ideas.length ? "Kommende Feiertage" : "Feiertage" }}</h2>
+      @if (ideas.length) {
+        <ul class="entries">
+          @for (h of ideas; track h.kind) {
+            <li>
+              <button type="button" class="brief-row" (click)="add(h.kind)">
+                <span>{{ h.title }}<small>{{ h.day }}</small></span>
+                <i class="plus"></i>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      <button type="button" class="text-link" (click)="app.switchTab(6)">Meine Feiertage & Traditionen</button>
+    </div>
+  }
+</div>
 }
 
 <dialog #dialog class="sheet" aria-labelledby="occasion-preview-title" (close)="closed()" (click)="backdrop($event)">

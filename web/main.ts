@@ -179,9 +179,7 @@ export class App {
   }
   /** The browser's own bar continues the top of the page. The same colours are in theme.js. */
   private paintBar() {
-    // Neutral until the server has said whether someone is signed in.
-    const [light, dark] = this.atDoor() || (this.state() && !this.state()!.user) ? ["#f2c9c3", "#4a1f2c"] : ["#f5f5f3", "#17171b"];
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", this.dark ? dark! : light!);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", this.dark ? "#4a1f2c" : "#f2c9c3");
   }
   /** Offer to report only what the user cannot solve. */
   canReport = computed(() => !!this.state()?.user && this.error() === serverTrouble && this.feedback() === null);
