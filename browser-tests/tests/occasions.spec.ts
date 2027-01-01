@@ -629,7 +629,7 @@ for (const [zone, end, place] of [["Europe/Berlin", "2027-01-01T01:00:00+01:00",
       const response = await route.fetch();
       const json = await response.json();
       Object.assign(json.people[0], { zone });
-      Object.assign(json.people[0].occasions[0], { year: 2026, start, expires: end, past: false });
+      Object.assign(json.people[0].occasions[0], { year: 2026, on: "2026-12-31", start, expires: end, past: false });
       await route.fulfill({ json });
     });
     const at = async (time: string) => {
