@@ -19,7 +19,7 @@
   --glass: #fff6f3b8;
   --glass-still: #fbe6e1;
   --rim: #ffffff99;
-  --shade: 0 1px 2px #4a162512, 0 24px 56px #4a162526;
+  --shade: 0 1px 2px #4a162512, 0 12px 32px #4a162526;
 }
 :where(.pc-app pc-root) > .page.dark {
   --ground: #4a1f2c;
@@ -38,18 +38,17 @@
   --glass: #2c1119cc;
   --glass-still: #34151f;
   --rim: #ffffff1f;
-  --shade: 0 24px 56px #17060c66;
+  --shade: 0 12px 32px #17060c66;
 }
 .signed-in {
   position: relative;
   isolation: isolate;
-  /* The paper is blended once into the background, not over everything. */
-  background:
-    linear-gradient(color-mix(in srgb, var(--ground) 70%, transparent) 0 0),
-    url(/paper.webp),
-    var(--ground);
-  background-blend-mode: normal, multiply, normal;
+  /* paper.webp already mixed with the colour: mixing it here is slow in Safari. */
+  background: var(--ground) url(/paper-rose.webp);
   overflow-x: clip;
+}
+.signed-in.dark {
+  background-image: url(/paper-wine.webp);
 }
 
 /* Glass */
@@ -204,6 +203,14 @@
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent),
     0 24px 48px #17060c66;
+}
+/* No linen and only one shadow: it is large, mostly blurred, and drawn with every change above it. */
+.signed-in .behind .mail {
+  box-shadow: 0 16px 32px #2a0c1633;
+}
+.behind .mail {
+  --laid: none;
+  --lining: none;
 }
 .behind .mail-seal {
   scale: 2.2;
