@@ -797,86 +797,9 @@ legend {
   padding: 14px 24px;
   border-radius: 9px;
 }
-@media (min-width: 1100px) {
-  .signed-in {
-    padding-left: 272px;
-  }
-  .signed-in > header {
-    position: fixed;
-    inset: 0 auto 0 0;
-    width: 240px;
-    padding: 28px 20px;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    border: 0;
-    border-right: 1px solid var(--line);
-    background: var(--paper);
-    z-index: 5;
-  }
-  .signed-in nav {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-    margin-top: 44px;
-  }
-  .signed-in nav button {
-    min-height: 48px;
-    padding: 12px 16px;
-  }
-  .signed-in .tools {
-    margin-top: auto;
-    border-top: 1px solid var(--line);
-    padding-top: 20px;
-  }
-  .signed-in main {
-    margin-top: 48px;
-  }
-  .signed-in .brand {
-    gap: 8px;
-  }
-  .signed-in .brand strong {
-    font-size: 20px;
-  }
-}
-@media (min-width: 900px) and (max-width: 1099px) {
-  /* Tablets and small laptops: the tabs sit in the header row. */
-  .signed-in nav {
-    gap: 4px;
-  }
-  .signed-in nav button {
-    min-height: 44px;
-    padding: 8px 12px;
-  }
-}
 @media (max-width: 1099px) {
   .page {
     padding: 0 24px 48px;
-  }
-}
-@media (max-width: 899px) {
-  .signed-in {
-    padding-bottom: 120px;
-  }
-  .signed-in nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 10;
-    background: var(--paper);
-    border-top: 1px solid var(--line);
-    justify-content: center;
-    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-  }
-  .signed-in nav button {
-    flex: 1;
-    max-width: 180px;
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-    font-size: 12px;
-    min-height: 56px;
   }
 }
 @media (max-width: 1099px) {

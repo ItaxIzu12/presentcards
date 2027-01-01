@@ -4,6 +4,19 @@
   [class.signed-in]="!!state()?.user"
   [class.editing]="!!edit || !!occasionDraft() || importing()"
 >
+  @if (state()?.user && !edit && !occasionDraft() && !importing() && tab && tab !== 3) {
+    <!-- Only decoration: what the glass of these pages lies on. -->
+    <div [class]="'behind on-' + tab" aria-hidden="true">
+      <div [class]="'envelope ' + (tab === 5 || tab === 6 ? 'swans' : dark || tab === 4 ? 'rose' : 'bordeaux')">
+        <span class="mail">
+          <span class="mail-back"></span>
+          <span class="mail-pocket"></span>
+          <span class="mail-flap"></span>
+          <span class="mail-seal">S</span>
+        </span>
+      </div>
+    </div>
+  }
   <button class="skip-link" (click)="focusContent()">Zum Inhalt</button>
   <header>
     <a class="brand" href="/" aria-label="Sealday Startseite" (click)="leaving() || $event.preventDefault()"

@@ -218,15 +218,6 @@ button.brief-row {
   color: var(--muted);
 }
 
-.cal-name.occasion::before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-right: 4px;
-  border: 1.5px solid currentColor;
-  border-radius: 2px;
-}
 @media (max-width: 760px) {
   .event {
     grid-template-columns: minmax(0, 1fr);
@@ -243,16 +234,6 @@ button.brief-row {
   .event-mails li {
     align-content: start;
   }
-  .cal-name.occasion {
-    width: 7px;
-    height: 7px;
-    border: 1.5px solid var(--primary);
-    border-radius: 2px;
-    background: transparent;
-  }
-  .cal-name.occasion::before {
-    content: none;
-  }
 }
 .field-hint {
   margin-top: 8px;
@@ -267,15 +248,4 @@ button.brief-row {
 }
 .calendar-heart {
   --icon: url(/calendar-heart.svg);
-}
-@media (max-width: 899px) {
-  /* Four places at the bottom instead of three. */
-  .signed-in nav {
-    gap: 4px;
-    padding-inline: 4px;
-  }
-  .signed-in nav button {
-    min-width: 0;
-    padding: 8px 2px;
-  }
 }

@@ -7,6 +7,12 @@ html.pc-dark {
   background: #17171b;
   color-scheme: dark;
 }
+html:has(pc-root > .page:not(.guest)) {
+  background: #f2c9c3;
+}
+html.pc-dark:has(pc-root > .page:not(.guest)) {
+  background: #4a1f2c;
+}
 /* The loading line only shows if starting takes noticeably long;
    a fast start goes straight to the content without a flicker. */
 main > p.loading {
